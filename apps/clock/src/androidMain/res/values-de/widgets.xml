@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_digital">Digitaluhr</string>
+    <string name="widget_analog">Analoguhr</string>
+    <string name="widget_world">Weltzeituhr</string>
+</resources>

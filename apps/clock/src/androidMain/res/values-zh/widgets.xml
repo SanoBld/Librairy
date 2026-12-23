@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_digital">数字时钟</string>
+    <string name="widget_analog">指针时钟</string>
+    <string name="widget_world">世界时钟</string>
+</resources>
