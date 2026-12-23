@@ -15,7 +15,9 @@ import com.sanobld.suite.core.LocaleManager
 import com.sanobld.suite.ui.components.M3OverlayHost
 import com.sanobld.suite.ui.navigation.NavController
 import com.sanobld.suite.ui.navigation.SuiteNavigation
+import com.sanobld.suite.ui.navigation.hiddenFromReaders
 import com.sanobld.suite.ui.theme.LocalIsDarkTheme
+import com.sanobld.suite.ui.theme.LocalPageActive
 import com.sanobld.suite.ui.theme.SuiteTheme
 import com.sanobld.suite.ui.theme.SystemBarsStyle
 
@@ -30,8 +32,13 @@ fun SuiteRoot(frame: @Composable (@Composable () -> Unit) -> Unit = { it() }) {
         key(code) {
             CompositionLocalProvider(LocalLayoutDirection provides if (code == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr) {
                 frame {
+                    val overlay = SuiteContainer.instance.app.overlay
+                    val covered = overlay?.visible?.collectAsState()?.value == true
                     Box(Modifier.fillMaxSize()) {
-                        SuiteNavigation(nav)
+                        Box(Modifier.fillMaxSize().hiddenFromReaders(covered)) {
+                            CompositionLocalProvider(LocalPageActive provides !covered) { SuiteNavigation(nav) }
+                        }
+                        overlay?.content?.invoke()
                         M3OverlayHost()
                     }
                 }

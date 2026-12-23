@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.sanobld.suite.ui.navigation.NavController
 import com.sanobld.suite.ui.theme.DesignStyle
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What an app of the suite gives to the common base. The base does the rest: theme, navigation bar or side
@@ -26,7 +27,22 @@ class SuiteApp(
     val settingsPages: List<SuiteSettingsPage> = emptyList(),
     /** Where the data of the app comes from, shown on the About page (name to web address). */
     val credits: List<Pair<String, String>> = emptyList(),
+    /** Something that can cover the whole app at any time (an alarm that rings). */
+    val overlay: SuiteOverlay? = null,
+    /**
+     * Runs once per process, after the settings are read. On Android the process can start without any screen
+     * (an alarm wakes it): work that must not wait for the interface goes here.
+     */
+    val onStart: (SuiteContainer) -> Unit = {},
+    /**
+     * Computers: while it is true, closing the window hides it next to the system clock instead of quitting,
+     * and only one copy of the app runs. Null: closing always quits.
+     */
+    val keepsRunning: StateFlow<Boolean>? = null,
 )
+
+/** Content drawn above the pages while [visible] is true. It is always composed, so it can play its exit. */
+class SuiteOverlay(val visible: StateFlow<Boolean>, val content: @Composable () -> Unit)
 
 /** One top level screen. */
 class SuiteTab(

@@ -169,6 +169,8 @@
   "tx_txt_font_def": "الافتراضي (أندرويد)",
   "tx_txt_sec": "النص",
   "tx_txt_size": "حجم النص",
+  "tx_tray_open": "فتح",
+  "tx_tray_quit": "إنهاء",
   "tx_ui_always_on": "مفعّل دائمًا",
   "tx_ui_battery_saver": "توفير البطارية",
   "tx_ui_force_eco_mode_on_rega": "يفرض تفعيل وضع التوفير بغض النظر عن مستوى البطارية.",

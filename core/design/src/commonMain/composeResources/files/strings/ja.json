@@ -169,6 +169,8 @@
   "tx_txt_font_def": "既定（Android）",
   "tx_txt_sec": "テキスト",
   "tx_txt_size": "文字サイズ",
+  "tx_tray_open": "開く",
+  "tx_tray_quit": "終了",
   "tx_ui_always_on": "常にオン",
   "tx_ui_battery_saver": "バッテリーセーバー",
   "tx_ui_force_eco_mode_on_rega": "バッテリー残量に関わらず省電力モードを強制的にオンにします。",
