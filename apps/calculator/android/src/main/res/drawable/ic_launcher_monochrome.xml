@@ -1,12 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Made by tools/icons.py from icon.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M36,28H44A8,8 0 0 1 52,36V44A8,8 0 0 1 44,52H36A8,8 0 0 1 28,44V36A8,8 0 0 1 36,28Z M56,40A12,12 0 1 1 80,40A12,12 0 1 1 56,40Z M28,68A12,12 0 1 1 52,68A12,12 0 1 1 28,68Z M64,56H72A8,8 0 0 1 80,64V72A8,8 0 0 1 72,80H64A8,8 0 0 1 56,72V64A8,8 0 0 1 64,56Z M34.00,41.80L46.00,41.80A1.8,1.8 0 0 0 46.00,38.20L34.00,38.20A1.8,1.8 0 0 0 34.00,41.80Z M38.20,34.00L38.20,46.00A1.8,1.8 0 0 0 41.80,46.00L41.80,34.00A1.8,1.8 0 0 0 38.20,34.00Z M62.00,41.80L74.00,41.80A1.8,1.8 0 0 0 74.00,38.20L62.00,38.20A1.8,1.8 0 0 0 62.00,41.80Z M34.33,64.87L43.13,73.67A1.8,1.8 0 0 0 45.67,71.13L36.87,62.33A1.8,1.8 0 0 0 34.33,64.87Z M36.87,73.67L45.67,64.87A1.8,1.8 0 0 0 43.13,62.33L34.33,71.13A1.8,1.8 0 0 0 36.87,73.67Z M62.00,66.20L74.00,66.20A1.8,1.8 0 0 0 74.00,62.60L62.00,62.60A1.8,1.8 0 0 0 62.00,66.20Z M62.00,73.40L74.00,73.40A1.8,1.8 0 0 0 74.00,69.80L62.00,69.80A1.8,1.8 0 0 0 62.00,73.40Z" />
+        android:pathData="M32,42L50,42M41,33L41,51M59,42L76,42"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M32.5,61.5L49.5,61.5M32.5,72.5L49.5,72.5"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M60.5,67A7,7 0 1 1 74.5,67A7,7 0 1 1 60.5,67Z"
+        android:fillColor="#FFFFFFFF" />
 </vector>

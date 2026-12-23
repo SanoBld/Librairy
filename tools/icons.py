@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Makes every icon of an app from apps/<id>/icon.svg.
 
-The drawing is 108 x 108, like an Android adaptive icon: one <rect> for the background, then plain
-<path fill d> elements, kept inside the middle 66 x 66 (Android cuts the rest).
+The drawing is 108 x 108, like an Android adaptive icon, in the style of the LastStats logo: one <rect>
+for the background, then <path> elements (fill, or a round stroke), kept inside the middle 66 x 66
+(Android cuts the rest). A colour is #RRGGBB or url(#id) of a gradient in user space; the gradient
+named "shine" is a highlight, left out of the single colour icon.
 
 Usage: pip install cairosvg pillow ; python tools/icons.py [id ...]
 """
@@ -18,42 +20,68 @@ ROOT = Path(__file__).resolve().parent.parent
 SVG = "{http://www.w3.org/2000/svg}"
 
 
-def vector(paths, mono):
+def vector(shapes, gradients, mono=False):
+    """Android vector drawable. [mono]: one flat white shape, which the launcher tints."""
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            '<!-- Made by tools/icons.py from icon.svg -->',
            '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+           '    xmlns:aapt="http://schemas.android.com/aapt"',
            '    android:width="108dp"', '    android:height="108dp"',
            '    android:viewportWidth="108"', '    android:viewportHeight="108">']
-    for color, d in paths:
-        out += ['    <path', f'        android:fillColor="{mono or color}"', f'        android:pathData="{d}" />']
+    for s in shapes:
+        stroke = s.get("stroke")
+        paint = stroke or s.get("fill")
+        attr = "strokeColor" if stroke else "fillColor"
+        ref = paint.startswith("url(#")
+        if mono and ref and paint[5:-1] == "shine":
+            continue  # a highlight adds nothing to a single colour
+        out += ['    <path', f'        android:pathData="{s.get("d")}"']
+        if stroke:
+            out += [f'        android:strokeWidth="{s.get("stroke-width")}"',
+                    '        android:strokeLineCap="round"', '        android:strokeLineJoin="round"']
+        if mono or not ref:
+            out[-1] += ""
+            out += [f'        android:{attr}="{"#FFFFFFFF" if mono else paint}" />']
+        else:
+            out[-1] += ">"
+            out += [f'        <aapt:attr name="android:{attr}">', *gradients[paint[5:-1]], '        </aapt:attr>', '    </path>']
     return "\n".join(out + ["</vector>", ""])
 
 
-def luminance(c):
-    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    return 0.299 * r + 0.587 * g + 0.114 * b
+def argb(color, opacity):
+    return f"#{round(float(opacity) * 255):02X}{color[1:]}"
 
 
-def monochrome(paths):
-    """Android tints this one with a single colour: light details drawn on a dark shape become holes in it."""
-    if not any(luminance(c) > 0.6 for c, _ in paths):
-        return vector(paths, "#FFFFFFFF")
-    dark = [d for c, d in paths if luminance(c) <= 0.6]
-    light = [d for c, d in paths if luminance(c) > 0.6]
-    out = vector([("#FFFFFFFF", " ".join(dark + light))], None)
-    return out.replace('        android:pathData=', '        android:fillType="evenOdd"\n        android:pathData=')
+def read_gradients(root):
+    """The <linearGradient> and <radialGradient> of <defs> (user space coordinates only), as Android XML."""
+    found = {}
+    for g in root.iter():
+        kind = g.tag.removeprefix(SVG)
+        if kind == "linearGradient":
+            head = (f'android:type="linear" android:startX="{g.get("x1")}" android:startY="{g.get("y1")}" '
+                    f'android:endX="{g.get("x2")}" android:endY="{g.get("y2")}"')
+        elif kind == "radialGradient":
+            head = (f'android:type="radial" android:centerX="{g.get("cx")}" android:centerY="{g.get("cy")}" '
+                    f'android:gradientRadius="{g.get("r")}"')
+        else:
+            continue
+        stops = [f'                <item android:offset="{s.get("offset")}" '
+                 f'android:color="{argb(s.get("stop-color"), s.get("stop-opacity", "1"))}" />' for s in g]
+        found[g.get("id")] = [f'            <gradient {head}>', *stops, '            </gradient>']
+    return found
 
 
 def build(app):
     root = ET.parse(app / "icon.svg").getroot()
     bg = root.find(SVG + "rect").get("fill")
-    paths = [(p.get("fill"), p.get("d")) for p in root.findall(SVG + "path")]
+    shapes = root.findall(SVG + "path")
+    gradients = read_gradients(root)
 
     res = app / "android/src/main/res"
     for folder in ("drawable", "mipmap-anydpi", "values"):
         (res / folder).mkdir(parents=True, exist_ok=True)
-    (res / "drawable/ic_launcher_foreground.xml").write_text(vector(paths, None))
-    (res / "drawable/ic_launcher_monochrome.xml").write_text(monochrome(paths))
+    (res / "drawable/ic_launcher_foreground.xml").write_text(vector(shapes, gradients))
+    (res / "drawable/ic_launcher_monochrome.xml").write_text(vector(shapes, gradients, mono=True))
     (res / "values/ic_launcher.xml").write_text(
         f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">{bg}</color>\n</resources>\n')
     (res / "mipmap-anydpi/ic_launcher.xml").write_text(
