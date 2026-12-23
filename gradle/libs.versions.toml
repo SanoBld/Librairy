@@ -16,6 +16,7 @@ okio = "3.9.1"
 ktor = "3.0.3"
 materialKolor = "3.0.1"
 graphicsShapes = "1.0.1"
+bignum = "0.4.0"
 jna = "5.19.1"
 
 [libraries]
@@ -42,6 +43,7 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
+bignum = { module = "com.ionspin.kotlin:bignum", version.ref = "bignum" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 
 # Gradle plugins, for build-logic
