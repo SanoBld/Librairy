@@ -12,7 +12,7 @@ Chaque application existe dans deux styles, au choix dans ses réglages :
 | Horloge | `apps/clock` | socle prêt, écrans à venir |
 | Calculatrice | `apps/calculator` | socle prêt, écrans à venir |
 | Météo | `apps/weather` | socle prêt, écrans à venir |
-| Dictaphone | `apps/recorder` | socle prêt, écrans à venir |
+| Dictaphone | `apps/recorder` | enregistrement, lecture, coupe et transcription sur l'appareil |
 
 ## Organisation
 

@@ -28,6 +28,11 @@ Kotlin, Compose Multiplatform, Compose Material 3, Material Icons, androidx.grap
 serialization), Okio and AndroidX are under the Apache License 2.0. JNA is under the Apache License 2.0 (or LGPL-2.1).
 MaterialKolor is under the MIT License.
 
+The dictaphone writes speech down with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) — Copyright (c)
+2023-2026 The ggml authors, MIT License — built from source on Android, and reached on desktop through
+[whisper-jni](https://github.com/GiviMAD/whisper-jni) (Apache License 2.0). Its Whisper models (OpenAI, MIT License)
+are downloaded on demand and are part of neither the repository nor the applications.
+
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,

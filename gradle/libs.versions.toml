@@ -17,6 +17,7 @@ ktor = "3.0.3"
 materialKolor = "3.0.1"
 graphicsShapes = "1.0.1"
 jna = "5.19.1"
+whisperJni = "1.7.1"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
@@ -43,6 +44,7 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
+whisper-jni = { module = "io.github.givimad:whisper-jni", version.ref = "whisperJni" }
 
 # Gradle plugins, for build-logic
 plugin-agp = { module = "com.android.tools.build:gradle", version.ref = "agp" }
