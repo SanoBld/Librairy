@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The activity, the theme and the languages come from core/design. Add here what only this app needs. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Exchange rates of the converter -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".CalculatorApplication"
         android:icon="@mipmap/ic_launcher"
