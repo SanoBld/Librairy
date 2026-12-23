@@ -9,7 +9,7 @@ Chaque application existe dans deux styles, au choix dans ses réglages :
 
 | Application | Dossier | État |
 |---|---|---|
-| Horloge | `apps/clock` | socle prêt, écrans à venir |
+| Horloge | `apps/clock` | alarmes, fuseaux, minuteurs, chronomètre, coucher |
 | Calculatrice | `apps/calculator` | socle prêt, écrans à venir |
 | Météo | `apps/weather` | socle prêt, écrans à venir |
 | Dictaphone | `apps/recorder` | socle prêt, écrans à venir |
