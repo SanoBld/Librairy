@@ -20,8 +20,15 @@ import com.sanobld.suite.weather.data.parseNws
 import com.sanobld.suite.weather.data.parsePlaces
 import com.sanobld.suite.weather.data.readCapDetail
 import com.sanobld.suite.weather.data.sameArea
+import com.sanobld.suite.weather.glance
+import com.sanobld.suite.weather.newNotices
 import com.sanobld.suite.weather.map.WorldMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import com.sanobld.suite.SuiteBootstrap
+import com.sanobld.suite.data.Prefs
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -189,6 +196,25 @@ class LogicTest {
         assertEquals(4, source.calls)
         again.arrange(emptyList())
         assertTrue(File(folder, "weather").list().orEmpty().isEmpty(), "the forecast of a removed place stays on the disk")
+    }
+
+    @Test
+    fun warningsAreToldOnce() {
+        // The words of the app are loaded when it starts
+        val settings = freshSettings()
+        settings.put(Prefs.locale, "fr")
+        SuiteBootstrap.start(WeatherApp, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val f = Forecast(SavedWeather(NOW, demoForecast(rain = List(16) { if (it == 3) 1.0 else 0.0 }), alerts = listOf(DemoAlert)))
+        val (first, told) = newNotices(Paris, f, NOW, Units(), emptyList(), alerts = true, rain = true)
+        assertEquals(listOf(false, true), first.map { it.rain })
+        assertEquals("Vent violent · Paris", first[0].title)
+        assertEquals("Pluie dans 40 min", first[1].text)
+        assertTrue(newNotices(Paris, f, NOW + 60_000, Units(), told, alerts = true, rain = true).first.isEmpty())
+        // A warning that gets worse is told again
+        val worse = Forecast(f.saved.copy(alerts = listOf(DemoAlert.copy(level = 3))))
+        assertEquals(1, newNotices(Paris, worse, NOW, Units(), told, alerts = true, rain = true).first.size)
+        assertTrue(newNotices(Paris, f, NOW, Units(), emptyList(), alerts = false, rain = false).first.isEmpty())
+        assertEquals("10°", glance(Paris, f, NOW, Units())!!.temp)
     }
 
     @Test

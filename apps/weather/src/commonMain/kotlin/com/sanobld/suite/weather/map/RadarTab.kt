@@ -185,7 +185,6 @@ fun RadarTab() {
     }
 }
 
-@Composable
 internal fun placeName(p: com.sanobld.suite.weather.data.Place): String = p.name.ifEmpty { tx("weather_here") }
 
 @Composable

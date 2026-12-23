@@ -433,7 +433,7 @@ internal fun alertIcon(kind: AlertKind): ImageVector = when (kind) {
     AlertKind.Fog, AlertKind.Other -> Icons.Rounded.WarningAmber
 }
 
-internal fun alertName(a: WeatherAlert): String = tx("weather_al_" + a.kind.name.lowercase())
+internal fun alertName(a: WeatherAlert): String = tx("weather_al_${a.kind.name.lowercase()}")
 
 internal fun alertLevel(level: Int): String = tx("weather_level_$level")
 
