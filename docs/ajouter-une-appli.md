@@ -11,6 +11,9 @@ Tout part de `apps/<id>/src/commonMain/.../<Nom>App.kt`, un objet `SuiteApp` :
 | `strings` | les textes de l'application, un fichier JSON par langue |
 | `settingsPages` | les pages de réglages propres à l'application, affichées en premier |
 | `credits` | les sources de données, affichées dans « À propos » (obligatoire pour beaucoup d'API) |
+| `overlay` | un écran qui couvre toute l'application tant qu'il est visible (une alarme qui sonne) |
+| `onStart` | du travail lancé à chaque démarrage du processus, même sans écran |
+| `keepsRunning` | sur ordinateur : tant que c'est vrai, fermer la fenêtre laisse l'application ouverte en fond (zone de notification) |
 
 Le socle s'occupe du reste : thème, barre d'onglets ou volet latéral, transitions, retour, réglages, langues, mode allégé.
 
