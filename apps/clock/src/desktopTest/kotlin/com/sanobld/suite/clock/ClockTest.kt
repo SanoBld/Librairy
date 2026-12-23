@@ -109,7 +109,7 @@ fun DesktopComposeUiTest.screen() = onAllNodes(isRoot())[0].captureToImage()
 /** Saves what is on screen as [name].png when the build has -Pshots=<folder>. */
 fun DesktopComposeUiTest.shot(name: String) {
     val folder = System.getProperty("suite.shots") ?: return
-    waitForIdle()
+    if (mainClock.autoAdvance) waitForIdle()
     val file = File(folder, "$name.png").apply { parentFile.mkdirs() }
     ImageIO.write(screen().toAwtImage(), "png", file)
 }

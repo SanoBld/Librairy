@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -54,7 +55,20 @@ fun fill() {
 
 class ScreensTest {
     private fun DesktopComposeUiTest.open(tab: String) {
-        onAllNodes(hasText(tab) and hasClickAction()).onFirst().performClick()
+        onAllNodes((hasText(tab) or hasContentDescription(tab)) and hasClickAction()).onFirst().performClick()
+        waitForIdle()
+    }
+
+    /** The ring screen keeps moving, so the test clock is turned by hand while it shows. */
+    private fun DesktopComposeUiTest.ring() {
+        mainClock.autoAdvance = false
+        ClockEngine.check()
+        mainClock.advanceTimeBy(1_500)
+    }
+
+    private fun DesktopComposeUiTest.settle() {
+        mainClock.advanceTimeBy(1_500)
+        mainClock.autoAdvance = true
         waitForIdle()
     }
 
@@ -148,6 +162,7 @@ class ScreensTest {
             onNodeWithContentDescription("Supprimer").performClick()
             waitForIdle()
             assertTrue(ClockEngine.data.value.alarms.isEmpty())
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Annuler")).fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText("Annuler").performClick()
             waitForIdle()
             assertEquals("tone:crystal", ClockEngine.data.value.alarms.single().sound, "undo brings it back")
@@ -212,13 +227,12 @@ class ScreensTest {
             onNodeWithContentDescription("Paramètres").performClick()
             waitForIdle()
             testNow = at("2026-12-23T10:09")
-            ClockEngine.check()
-            waitForIdle()
+            ring()
             onNodeWithText("Partir à la gare").assertIsDisplayed()
             shot("ring-${style.key}-${if (dark) "dark" else "light"}")
             onAllNodesWithText("Interface").assertCountEquals(0)
             onNodeWithText("Répéter dans 10 min").performClick()
-            waitForIdle()
+            settle()
             onAllNodesWithText("Partir à la gare").assertCountEquals(0)
             onNodeWithText("Interface").assertIsDisplayed()
             assertEquals(testNow + 600_000, ClockEngine.data.value.alarms.single().snoozedUntil)
@@ -229,11 +243,10 @@ class ScreensTest {
     fun ringingTimerWithTheKeyboard() = clockUi(width = 800, height = 420) {
         ClockEngine.addTimer(1_000)
         testNow += 4_000
-        ClockEngine.check()
-        waitForIdle()
+        ring()
         shot("ring-timer-wide")
         onAllNodes(androidx.compose.ui.test.isFocused()).onFirst().performKeyInput { pressKey(Key.Escape) }
-        waitForIdle()
+        settle()
         assertTrue(ClockEngine.ringing.value.isEmpty())
     }
 
@@ -280,10 +293,7 @@ class ScreensTest {
     fun noAnimations() = clockUi(before = { it.put(Prefs.animLevel, 2) }) {
         ClockEngine.newAlarm(10, 9)
         testNow = at("2026-12-23T10:09")
-        ClockEngine.check()
-        waitForIdle()
-        mainClock.autoAdvance = false
-        mainClock.advanceTimeBy(300)
+        ring()
         val first = screen().toPixelMap().buffer
         mainClock.advanceTimeBy(700)
         assertContentEquals(first, screen().toPixelMap().buffer)

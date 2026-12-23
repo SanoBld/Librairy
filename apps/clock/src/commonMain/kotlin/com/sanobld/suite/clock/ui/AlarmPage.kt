@@ -1,5 +1,6 @@
 package com.sanobld.suite.clock.ui
 
+import com.sanobld.suite.ui.theme.showApp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -151,7 +152,8 @@ private fun ClearButton(onClick: () -> Unit) {
 /** A message with a button that brings back what was just deleted. */
 internal fun undo(message: String, restore: () -> Unit) {
     SuiteContainer.instance.appScope.launch {
-        val answer = M3Overlay.snackbar.showSnackbar(message, tx("clock_undo"), duration = androidx.compose.material3.SnackbarDuration.Short)
+        // showApp: the message replaces the one on screen instead of waiting behind it
+        val answer = M3Overlay.snackbar.showApp(message, tx("clock_undo"))
         if (answer == androidx.compose.material3.SnackbarResult.ActionPerformed) restore()
     }
 }
