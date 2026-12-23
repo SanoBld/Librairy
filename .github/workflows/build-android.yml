@@ -78,6 +78,7 @@ jobs:
           name: android-apks
           path: dist/*
           if-no-files-found: error
+          retention-days: 7
 
   # Installs the shrunk apps on an Android emulator and opens each one: R8 can break an app that compiles.
   launch:
@@ -112,3 +113,4 @@ jobs:
           name: android-launch
           path: launch
           if-no-files-found: ignore
+          retention-days: 7
