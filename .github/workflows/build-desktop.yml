@@ -118,6 +118,7 @@ jobs:
           name: desktop-windows-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
+          retention-days: 7
 
   linux:
     name: linux-${{ matrix.arch }}
@@ -186,6 +187,7 @@ jobs:
           name: desktop-linux-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
+          retention-days: 7
 
   macos:
     name: macos-${{ matrix.arch }}
@@ -241,3 +243,4 @@ jobs:
           name: desktop-macos-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
+          retention-days: 7
