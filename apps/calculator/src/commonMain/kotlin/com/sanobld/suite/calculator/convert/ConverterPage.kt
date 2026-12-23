@@ -216,7 +216,7 @@ private fun typedText(amount: String, style: NumberStyle): String {
     val s = buildString {
         if (amount.startsWith('-')) append(MINUS)
         whole.forEachIndexed { i, c ->
-            if (i > 0 && (whole.length - i) % 3 == 0) append(style.group)
+            if (i > 0 && style.startsGroup(whole.length - i)) append(style.group)
             append(c)
         }
         if ('.' in amount) append(style.decimal).append(amount.substringAfter('.'))

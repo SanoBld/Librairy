@@ -9,7 +9,7 @@ object CalculatorPrefs {
     /** Angles in degrees (else radians). */
     val degrees = BoolPref("calculator_degrees", true)
 
-    /** "auto" (from the language), "space", "comma" or "dot". See NumberStyle. */
+    /** "auto" (from the country), "space", "comma", "dot", "apostrophe" or "indian". See NumberStyle. */
     val numberStyle = StringPref("calculator_number_style", "auto")
 
     /** Significant digits of a result. */
@@ -23,9 +23,16 @@ object CalculatorPrefs {
     val memory = StringPref("calculator_memory")
     val history = StringPref("calculator_history")
 
+    /** "auto" (from the country), "metric", "us" or "uk". */
+    val unitSystem = StringPref("calculator_unit_system", "auto")
     val unitCategory = StringPref("calculator_unit_category", "length")
     /** "category=from,to;category=from,to" */
     val unitPairs = StringPref("calculator_unit_pairs")
     val unitAmount = StringPref("calculator_unit_amount", "1")
     val rates = StringPref("calculator_rates")
+
+    val dateMode = StringPref("calculator_date_mode", "gap")
+    val dateBack = BoolPref("calculator_date_back", false)
+    /** "years,months,weeks,days" */
+    val dateAmounts = StringPref("calculator_date_amounts", "0,0,0,30")
 }
