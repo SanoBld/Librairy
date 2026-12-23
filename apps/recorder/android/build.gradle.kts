@@ -5,6 +5,11 @@ plugins {
 // Where CMake puts the versions of whisper made for each kind of processor
 val processorLibs = layout.buildDirectory.dir("processorLibs").get().asFile
 
+// The computer builds also read this file, on machines without the Android tools (Linux on ARM): asking
+// for a native build there would stop them
+val hasAndroidSdk = System.getenv("ANDROID_HOME") != null || System.getenv("ANDROID_SDK_ROOT") != null ||
+    rootProject.file("local.properties").let { it.exists() && "sdk.dir" in it.readText() }
+
 android {
     // The same tools on every machine: Gradle downloads them when they are missing
     ndkVersion = "28.2.13676358"
@@ -16,7 +21,7 @@ android {
         }
     }
 
-    externalNativeBuild {
+    if (hasAndroidSdk) externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
             version = "3.31.6"
