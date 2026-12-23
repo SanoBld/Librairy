@@ -1,5 +1,6 @@
 package com.sanobld.suite.clock.ui
 
+import androidx.compose.ui.unit.Density
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -59,6 +60,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -171,6 +174,7 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val cell = remember(style, density) { with(density) { "0123456789".maxOf { measurer.measure(it.toString(), style).size.width }.toDp() } }
+    val dots = nothing
     val plain = LocalStyleMotion.current.plain
     val still = !animate || LocalReducedMotion.current
     // Times read from left to right in every language
@@ -179,7 +183,9 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
             text.forEachIndexed { i, ch ->
                 // Counted from the end: when "9:59" becomes "10:00" each digit keeps its place
                 key(text.length - i) {
-                    if (!ch.isDigit()) Text(ch.toString(), style = style, color = color, maxLines = 1, softWrap = false)
+                    // The colon of the dot font reads like a cross: two plain dots instead
+                    if (ch == ':' && dots) DotColon(style, color)
+                    else if (!ch.isDigit()) Text(ch.toString(), style = style, color = color, maxLines = 1, softWrap = false)
                     else Box(Modifier.width(cell), contentAlignment = Alignment.Center) {
                         if (still) Digit(ch, style, color)
                         else AnimatedContent(
@@ -205,6 +211,19 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
 }
 
 @Composable
+private fun DotColon(style: TextStyle, color: Color) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val size = remember(style, density) { measurer.measure(":", style).size }
+    Box(
+        Modifier.size(with(density) { size.width.toDp() * 0.7f }, with(density) { size.height.toDp() }).drawBehind {
+            val radius = style.fontSize.toPx() * 0.055f
+            for (y in floatArrayOf(0.4f, 0.66f)) drawCircle(color, radius, Offset(center.x, this.size.height * y))
+        },
+    )
+}
+
+@Composable
 private fun Digit(ch: Char, style: TextStyle, color: Color) =
     Text(ch.toString(), style = style, color = color, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
 
@@ -218,7 +237,10 @@ fun TimeLabel(
     color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val h24 = use24()
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    val density = LocalDensity.current
+    // Hours are already big: very large text only makes them a little bigger, or they would be cut
+    val capped = Density(density.density, density.fontScale.coerceAtMost(1.25f))
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, LocalDensity provides capped) {
         Row(modifier) {
             ClockDigits(digits(hour, minute, h24), style, Modifier.alignByBaseline(), color)
             if (!h24) Text(halfDay(hour), Modifier.padding(start = 6.dp).alignByBaseline(), style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1)

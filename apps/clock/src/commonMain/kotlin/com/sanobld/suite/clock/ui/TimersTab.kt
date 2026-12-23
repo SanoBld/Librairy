@@ -262,7 +262,7 @@ private fun TimerCard(t: TimerItem, modifier: Modifier) {
                     RoundAction(if (t.running) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tx(if (t.running) "clock_pause_it" else "clock_start"), Modifier.weight(1.6f), strong = true) { ClockEngine.toggleTimer(t.id) }
                 }
                 M3TonalButton({ ClockEngine.addMinute(t.id) }, Modifier.weight(1f).semantics { contentDescription = tx("clock_add_minute") }, s.secondaryContainer, M3Corners.all(28.dp), M3Corners.all(16.dp), height = 56.dp, padding = PaddingValues(4.dp)) {
-                    Text("+1:00", style = MaterialTheme.typography.labelLarge, color = s.onSecondaryContainer, maxLines = 1)
+                    Text("\u200E+1:00", style = MaterialTheme.typography.labelLarge, color = s.onSecondaryContainer, maxLines = 1)
                 }
             }
         }

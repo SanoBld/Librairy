@@ -139,7 +139,7 @@ fun BedtimeTab() {
 @Composable
 private fun HourTile(title: String, hour: Int, minute: Int, modifier: Modifier, onClick: () -> Unit) {
     val s = MaterialTheme.colorScheme
-    M3MorphSurface(M3Corners.all(24.dp), M3Corners.all(14.dp), if (nothing) s.surfaceContainerHighest else s.surface, modifier, padding = PaddingValues(14.dp), onClick = onClick) {
+    M3MorphSurface(M3Corners.all(24.dp), M3Corners.all(14.dp), if (nothing) s.surfaceContainerHighest else s.surface, modifier, padding = PaddingValues(horizontal = 4.dp, vertical = 14.dp), onClick = onClick) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = s.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             TimeLabel(hour, minute, MaterialTheme.typography.headlineLarge)

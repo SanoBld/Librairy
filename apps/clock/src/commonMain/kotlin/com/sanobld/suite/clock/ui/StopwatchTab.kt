@@ -85,7 +85,8 @@ fun StopwatchTab() {
                 }
                 if (laps.isNotEmpty()) LapList(laps, Modifier.weight(1f))
             } else Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.weight(if (laps.isEmpty()) 1f else 0.001f, fill = laps.isEmpty()).heightIn(min = dial + 24.dp), contentAlignment = Alignment.Center) { StopwatchDial(w, Modifier.size(dial.coerceAtLeast(120.dp))) }
+                // With laps the dial takes its own height and the list takes the rest
+                Box(if (laps.isEmpty()) Modifier.weight(1f) else Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { StopwatchDial(w, Modifier.size(dial.coerceAtLeast(120.dp))) }
                 if (laps.isNotEmpty()) LapList(laps, Modifier.weight(1f))
                 controls(Modifier.padding(top = 12.dp, bottom = LocalBottomBarSpace.current + 20.dp))
             }

@@ -54,7 +54,8 @@ fun NightPage(nav: NavController) {
     val now by rememberNow(60_000)
     val t = Instant.fromEpochMilliseconds(now).toLocalDateTime(ClockTime.zone())
     val face by SuiteContainer.instance.settings.collectAsState(ClockPrefs.face)
-    val ink = lerp(Color.Black, if (nothing) Color.White else MaterialTheme.colorScheme.primary, 0.55f)
+    // The accent is made pale first: the dark accent of the light theme would vanish on black
+    val ink = lerp(Color.Black, if (nothing) Color.White else lerp(MaterialTheme.colorScheme.primary, Color.White, 0.5f), 0.6f)
     val step = (now / 60_000).toInt()
     val spec = if (LocalReducedMotion.current) snap<Float>() else tween<Float>(4000)
     val x by animateFloatAsState(((step * 7) % 11 - 5) * 6f, spec, label = "x")

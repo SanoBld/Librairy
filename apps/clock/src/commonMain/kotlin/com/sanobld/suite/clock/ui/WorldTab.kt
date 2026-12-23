@@ -1,5 +1,6 @@
 package com.sanobld.suite.clock.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -180,9 +181,11 @@ private fun DigitalFace(hour: Int, minute: Int, second: Int) {
         val big = base.copy(fontSize = 148.sp, lineHeight = 132.sp)
         Box(Modifier.widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
             if (second >= 0) SecondDots(second)
-            Column(Modifier.clearAndSetSemantics { this.text = AnnotatedString(timeText(hour, minute, h24)) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                val size = if (second >= 0) 92.sp else big.fontSize
-                val style = big.copy(fontSize = size, lineHeight = size * 0.9f)
+            val size = if (second >= 0) 80.sp else 120.sp
+            // A line lower than the font cuts its dots off: full lines, drawn closer together
+            val closer = with(LocalDensity.current) { size.toDp() } * -0.22f
+            Column(Modifier.clearAndSetSemantics { this.text = AnnotatedString(timeText(hour, minute, h24)) }, Arrangement.spacedBy(closer), Alignment.CenterHorizontally) {
+                val style = big.copy(fontSize = size, lineHeight = size * 1.15f)
                 ClockDigits(text.substringBefore(':').padStart(2, if (h24) '0' else ' '), style)
                 ClockDigits(text.substringAfter(':'), style)
                 if (!h24) Text(halfDay(hour), style = MaterialTheme.typography.labelLarge, color = s.onSurfaceVariant)
