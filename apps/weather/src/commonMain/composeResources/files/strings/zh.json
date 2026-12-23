@@ -1,0 +1,9 @@
+{
+ "a": {},
+ "s": {
+  "tx_weather_app": "天气",
+  "tx_weather_tab_forecast": "预报",
+  "tx_weather_tab_places": "地点",
+  "tx_weather_soon": "此界面即将推出。"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "a": {},
+ "s": {
+  "tx_clock_app": "时钟",
+  "tx_clock_tab_alarms": "闹钟",
+  "tx_clock_tab_world": "时钟",
+  "tx_clock_tab_timers": "计时器",
+  "tx_clock_tab_stopwatch": "秒表",
+  "tx_clock_soon": "此界面即将推出。"
+ }
+}

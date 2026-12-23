@@ -1,0 +1,11 @@
+{
+ "a": {},
+ "s": {
+  "tx_clock_app": "Часы",
+  "tx_clock_tab_alarms": "Будильники",
+  "tx_clock_tab_world": "Часы",
+  "tx_clock_tab_timers": "Таймеры",
+  "tx_clock_tab_stopwatch": "Секундомер",
+  "tx_clock_soon": "Этот экран скоро появится."
+ }
+}

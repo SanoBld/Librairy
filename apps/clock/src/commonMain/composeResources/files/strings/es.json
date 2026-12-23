@@ -1,0 +1,11 @@
+{
+ "a": {},
+ "s": {
+  "tx_clock_app": "Reloj",
+  "tx_clock_tab_alarms": "Alarmas",
+  "tx_clock_tab_world": "Reloj",
+  "tx_clock_tab_timers": "Temporizadores",
+  "tx_clock_tab_stopwatch": "Cronómetro",
+  "tx_clock_soon": "Esta pantalla llegará pronto."
+ }
+}

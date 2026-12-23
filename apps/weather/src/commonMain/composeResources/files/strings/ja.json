@@ -1,0 +1,9 @@
+{
+ "a": {},
+ "s": {
+  "tx_weather_app": "天気",
+  "tx_weather_tab_forecast": "予報",
+  "tx_weather_tab_places": "場所",
+  "tx_weather_soon": "この画面は近日公開です。"
+ }
+}

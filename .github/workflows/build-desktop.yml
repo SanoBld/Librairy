@@ -1,0 +1,243 @@
+name: Build Desktop
+
+# Reusable: called by build-all.yml / release.yml, also runnable manually.
+# Builds Windows, Linux and macOS (Intel and Apple silicon) with Compose Desktop.
+# Each platform is built on a runner of its own CPU type (every app bundles a JRE).
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version to build (e.g. 1.2.0). Empty = dev build'
+        required: false
+        type: string
+        default: ''
+      apps:
+        description: 'Apps to build, as printed by tools/apps.py (clock:Horloge ...)'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. 1.2.0). Empty = dev build'
+        required: false
+        type: string
+        default: ''
+      apps:
+        description: 'Apps to build (e.g. clock:Horloge weather:Meteo)'
+        required: true
+        type: string
+        default: 'calculator:Calculatrice clock:Horloge recorder:Dictaphone weather:Meteo'
+
+permissions:
+  contents: read
+
+env:
+  APPS: ${{ inputs.apps }}
+  VERSION: ${{ inputs.version || format('0.0.0-dev.{0}', github.run_number) }}
+  BUILD: ${{ github.run_number }}
+
+jobs:
+  windows:
+    name: windows-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64,   runner: windows-latest, suffix: '' }
+          - { arch: arm64, runner: windows-11-arm, suffix: '-arm64' }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          TASKS=()
+          for app in $APPS; do
+            TASKS+=(":apps:${app%%:*}:desktop:createDistributable")
+          done
+          ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Show errors
+        if: failure()
+        shell: bash
+        run: .github/scripts/show_errors.sh
+
+      # Inno Setup: installed per user, with silent update switches.
+      - name: Build installers (Inno Setup)
+        shell: pwsh
+        env:
+          APP_ARCH: ${{ matrix.arch }}
+        run: |
+          $env:APP_VERSION = $env:VERSION
+          # Numbers only for the Windows "File version" (1.2.0-beta -> 1.2.0)
+          $env:APP_VERSION_NUM = ($env:VERSION -replace '[^0-9.].*$', '').TrimEnd('.')
+          choco install innosetup -y --no-progress
+          foreach ($app in $env:APPS.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) {
+            $env:APP_ID, $env:APP_NAME = $app.Split(':')
+            $uuid = Select-String -Path "apps/$env:APP_ID/app.properties" -Pattern '^windowsUuid=(.+)$'
+            $env:APP_UUID = $uuid.Matches[0].Groups[1].Value.Trim()
+            & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' desktop\installer.iss
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed for $app" }
+          }
+
+      - name: Collect files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          foreach ($app in $env:APPS.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) {
+            $id, $name = $app.Split(':')
+            Compress-Archive -Path "apps/$id/desktop/build/compose/binaries/main/app/$name" -DestinationPath "dist/$name-windows${{ matrix.suffix }}.zip"
+          }
+          Copy-Item "desktop/installer_output/*.exe" dist
+          Get-ChildItem dist
+
+      # Compiling is not enough: every app must open and stay open
+      - name: Open every app
+        shell: pwsh
+        run: |
+          foreach ($app in $env:APPS.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)) {
+            $id, $name = $app.Split(':')
+            $p = Start-Process "apps/$id/desktop/build/compose/binaries/main/app/$name/$name.exe" -PassThru
+            Start-Sleep -Seconds 20
+            if ($p.HasExited) { throw "$name closed by itself (code $($p.ExitCode))" }
+            Write-Host "$name is open"
+            Stop-Process -Id $p.Id -Force
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  linux:
+    name: linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64,   runner: ubuntu-latest,    suffix: '',       appimage: x86_64 }
+          - { arch: arm64, runner: ubuntu-24.04-arm, suffix: '-arm64', appimage: aarch64 }
+    env:
+      SUFFIX: ${{ matrix.suffix }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot rpm binutils desktop-file-utils
+
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          TASKS=()
+          for app in $APPS; do
+            TASKS+=(":apps:${app%%:*}:desktop:createDistributable")
+            TASKS+=(":apps:${app%%:*}:desktop:packageDeb")
+            TASKS+=(":apps:${app%%:*}:desktop:packageRpm")
+          done
+          ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Show errors
+        if: failure()
+        shell: bash
+        run: .github/scripts/show_errors.sh
+
+      - name: Collect files
+        shell: bash
+        env:
+          ARCH: ${{ matrix.appimage }}
+        run: |
+          mkdir -p dist
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage"
+          chmod +x appimagetool
+          for app in $APPS; do
+            ID="${app%%:*}"; NAME="${app##*:}"
+            SRC="apps/$ID/desktop/build/compose/binaries/main"
+            (cd "$SRC/app" && zip -qr "$GITHUB_WORKSPACE/dist/$NAME-linux$SUFFIX.zip" "$NAME")
+            cp "$SRC"/deb/*.deb "dist/$NAME-linux$SUFFIX.deb"
+            cp "$SRC"/rpm/*.rpm "dist/$NAME-linux$SUFFIX.rpm"
+            tools/appimage.sh "$ID" "AppDirs/$ID"
+            ./appimagetool --appimage-extract-and-run "AppDirs/$ID" "dist/$NAME-linux$SUFFIX.AppImage"
+          done
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    name: macos-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-latest }
+          - { arch: x64,   runner: macos-15-intel }
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          TASKS=()
+          for app in $APPS; do
+            TASKS+=(":apps:${app%%:*}:desktop:createDistributable")
+            TASKS+=(":apps:${app%%:*}:desktop:packageDmg")
+          done
+          ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Show errors
+        if: failure()
+        shell: bash
+        run: .github/scripts/show_errors.sh
+
+      - name: Collect files
+        shell: bash
+        run: |
+          mkdir -p dist
+          for app in $APPS; do
+            ID="${app%%:*}"; NAME="${app##*:}"
+            SRC="apps/$ID/desktop/build/compose/binaries/main"
+            ditto -c -k --keepParent "$SRC/app/$NAME.app" "dist/$NAME-macos-$ARCH.zip"
+            cp "$SRC"/dmg/*.dmg "dist/$NAME-macos-$ARCH.dmg"
+          done
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-macos-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error

@@ -1,0 +1,47 @@
+package com.sanobld.suite
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.sanobld.suite.ui.navigation.NavController
+import com.sanobld.suite.ui.theme.DesignStyle
+
+/**
+ * What an app of the suite gives to the common base. The base does the rest: theme, navigation bar or side
+ * rail, page transitions, settings, languages, battery saver.
+ *
+ * With one tab only, no navigation bar is shown.
+ */
+class SuiteApp(
+    /** Short stable id ("clock"). Names the settings folder on computers. */
+    val id: String,
+    /** Name shown to the person. Read again after a language change. */
+    val name: () -> String,
+    val version: String,
+    val tabs: List<SuiteTab>,
+    /** Designs the app offers. With Material only, the choice is not shown. */
+    val styles: Set<DesignStyle> = setOf(DesignStyle.Material, DesignStyle.Nothing),
+    /** Strings of the app: gets a language code, returns the JSON file. Null when it has none. */
+    val strings: (suspend (String) -> ByteArray)? = null,
+    /** The app's own settings pages, shown first in the settings. */
+    val settingsPages: List<SuiteSettingsPage> = emptyList(),
+    /** Where the data of the app comes from, shown on the About page (name to web address). */
+    val credits: List<Pair<String, String>> = emptyList(),
+)
+
+/** One top level screen. */
+class SuiteTab(
+    val id: String,
+    val outlined: ImageVector,
+    val filled: ImageVector,
+    val label: () -> String,
+    val content: @Composable () -> Unit,
+)
+
+/** A settings page that belongs to one app. */
+class SuiteSettingsPage(
+    val id: String,
+    val icon: ImageVector,
+    val title: () -> String,
+    val subtitle: () -> String,
+    val content: @Composable (NavController) -> Unit,
+)

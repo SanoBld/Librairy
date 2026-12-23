@@ -1,0 +1,9 @@
+{
+ "a": {},
+ "s": {
+  "tx_weather_app": "Météo",
+  "tx_weather_tab_forecast": "Prévisions",
+  "tx_weather_tab_places": "Lieux",
+  "tx_weather_soon": "Cet écran arrive bientôt."
+ }
+}

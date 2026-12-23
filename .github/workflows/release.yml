@@ -1,0 +1,149 @@
+name: Release suite
+
+# Every app of the suite is released together, with one version number.
+# Two ways to trigger a real release:
+#  1) Push a tag like v1.2.0 (or v1.2.0-beta for a pre-release)
+#  2) Run this workflow manually from the Actions tab
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g. 1.2.0)'
+        required: true
+      prerelease:
+        description: 'Mark as pre-release? (beta, rc...)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Resolves the version before the builds, so it can be passed down to them.
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      tag:        ${{ steps.meta.outputs.tag }}
+      version:    ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      apps:       ${{ steps.meta.outputs.apps }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Resolve version, pre-release flag and apps
+        id: meta
+        env:
+          IN_VERSION: ${{ inputs.version }}
+          IN_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          VERSION="${IN_VERSION:-$GITHUB_REF_NAME}"
+          VERSION="${VERSION#v}"
+          # Box ticked and no suffix yet: the version says it too
+          if [ "$IN_PRERELEASE" = "true" ] && [[ "$VERSION" != *-* ]]; then VERSION="$VERSION-beta"; fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Not a version: $VERSION"; exit 1
+          fi
+          if [[ "$VERSION" == *-* ]]; then PRE=true; else PRE=false; fi
+          {
+            echo "tag=v$VERSION"
+            echo "version=$VERSION"
+            echo "prerelease=$PRE"
+            echo "apps=$(python3 tools/apps.py)"
+          } >> "$GITHUB_OUTPUT"
+
+  tests:
+    needs: resolve
+    uses: ./.github/workflows/tests.yml
+
+  android:
+    needs: resolve
+    uses: ./.github/workflows/build-android.yml
+    with:
+      version: ${{ needs.resolve.outputs.version }}
+      apps: ${{ needs.resolve.outputs.apps }}
+
+  desktop:
+    needs: resolve
+    uses: ./.github/workflows/build-desktop.yml
+    with:
+      version: ${{ needs.resolve.outputs.version }}
+      apps: ${{ needs.resolve.outputs.apps }}
+
+  ios:
+    needs: resolve
+    uses: ./.github/workflows/build-ios.yml
+    with:
+      version: ${{ needs.resolve.outputs.version }}
+      apps: ${{ needs.resolve.outputs.apps }}
+
+  # Once the builds are done, gather every file and publish the release (this also creates the tag).
+  publish-release:
+    needs: [ resolve, tests, android, desktop, ios ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.resolve.outputs.tag }}
+      VERSION: ${{ needs.resolve.outputs.version }}
+      APPS: ${{ needs.resolve.outputs.apps }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets/
+
+      # The section of this version in CHANGELOG.md, then one table with every file.
+      - name: Prepare files and notes
+        run: |
+          mkdir -p flat-assets
+          find release-assets -type f -not -path '*/screenshots/*' -exec cp {} flat-assets/ \;
+          ls -la flat-assets
+          NOTES=$(awk -v heading="## $TAG" '
+            $0 == heading { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md)
+          {
+            echo "${NOTES:-_(No changelog entry for $TAG)_}"
+            echo
+            echo '| App | Android | Windows | Linux | macOS | iPhone |'
+            echo '|---|---|---|---|---|---|'
+            URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
+            for app in $APPS; do
+              N="${app##*:}"
+              echo "| **$N** | [APK]($URL/$N-android.apk) | [x64]($URL/$N-Setup.exe) · [ARM]($URL/$N-Setup-arm64.exe) | [deb]($URL/$N-linux.deb) · [rpm]($URL/$N-linux.rpm) · [AppImage]($URL/$N-linux.AppImage) | [Apple silicon]($URL/$N-macos-arm64.dmg) · [Intel]($URL/$N-macos-x64.dmg) | [ipa]($URL/$N-iphone.ipa) |"
+            done
+            echo
+            echo 'Portable (.zip) and Linux ARM64 files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.'
+          } > notes.md
+
+      - name: Create GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag:                  ${{ needs.resolve.outputs.tag }}
+          commit:               ${{ github.sha }}
+          name:                 "Librairy ${{ needs.resolve.outputs.tag }}"
+          artifacts:            "flat-assets/*"
+          bodyFile:             notes.md
+          generateReleaseNotes: true
+          prerelease:           ${{ needs.resolve.outputs.prerelease }}
+          makeLatest:           ${{ needs.resolve.outputs.prerelease == 'false' }}
+          token:                ${{ secrets.GITHUB_TOKEN }}
+
+      # Local builds then report the right version too.
+      - name: Update version.properties on main
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          sed -i "s/^VERSION_NAME=.*/VERSION_NAME=$VERSION/; s/^VERSION_CODE=.*/VERSION_CODE=${{ github.run_number }}/" version.properties
+          if ! git diff --quiet -- version.properties; then
+            git add version.properties
+            git commit -m "chore: bump version to $VERSION [skip ci]"
+            git push origin main
+          fi

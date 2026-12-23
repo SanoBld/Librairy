@@ -1,0 +1,9 @@
+{
+ "a": {},
+ "s": {
+  "tx_weather_app": "Погода",
+  "tx_weather_tab_forecast": "Прогноз",
+  "tx_weather_tab_places": "Места",
+  "tx_weather_soon": "Этот экран скоро появится."
+ }
+}

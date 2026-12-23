@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="suite_window">#FFFFFF</color>
+
+    <style name="Theme.Suite" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/suite_window</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Splash screen: the logo of the app on white, or on black in the dark -->
+    <style name="Theme.Suite.Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/suite_window</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Suite</item>
+    </style>
+</resources>

@@ -1,0 +1,11 @@
+{
+ "a": {},
+ "s": {
+  "tx_clock_app": "時計",
+  "tx_clock_tab_alarms": "アラーム",
+  "tx_clock_tab_world": "時計",
+  "tx_clock_tab_timers": "タイマー",
+  "tx_clock_tab_stopwatch": "ストップウォッチ",
+  "tx_clock_soon": "この画面は近日公開です。"
+ }
+}

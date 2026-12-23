@@ -1,0 +1,38 @@
+# Librairy
+
+Copyright (C) 2026 Sano Bld
+
+Librairy is free software: you can redistribute it and/or modify it under the terms of the GNU General
+Public License, version 3, as published by the Free Software Foundation. It is distributed WITHOUT ANY
+WARRANTY; see the `LICENSE` file for the full text.
+
+This project is not affiliated with, or endorsed by, Nothing Technology Ltd. or Google LLC.
+
+## Third-party work
+
+### Code and design (GPL-3.0)
+
+- [LastStats](https://github.com/SanoBld/LastStats) — Copyright (C) 2026 Sano Bld. The theme, the components,
+  the navigation, the settings, the desktop shell and the workflows come from it.
+- [Metrolist](https://github.com/MetrolistGroup/Metrolist) — Copyright (C) 2026 Metrolist Project. Through LastStats:
+  the bubble selection menu, the extra colour styles, the page transitions, the list scrollbar, the settings home
+  and the filter groups are adapted or copied from it.
+- [Tomato](https://github.com/nsh07/tomato) — Copyright (C) 2026 Nishant Mishra. Through LastStats: the floating
+  tab bar, the segmented settings rows and the expressive title font settings follow it.
+
+Those parts keep their original copyright notices in addition to the one above.
+
+### Libraries
+
+Kotlin, Compose Multiplatform, Compose Material 3, Material Icons, androidx.graphics shapes, kotlinx (coroutines,
+serialization), Okio and AndroidX are under the Apache License 2.0. JNA is under the Apache License 2.0 (or LGPL-2.1).
+MaterialKolor is under the MIT License.
+
+### Fonts
+
+Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,
+Single Day, Spirax, Betania Patmos GDL, Geist, Geist Mono and Doto. They are under the SIL Open Font License 1.1
+(Roboto Slab: Apache License 2.0). The texts are in `licenses/`.
+
+The fonts of Nothing (Ndot, NType 82) are **not** part of this repository: their licence reserves them to the Nothing
+brand. On a Nothing phone the apps only try to read the copy installed by the system.

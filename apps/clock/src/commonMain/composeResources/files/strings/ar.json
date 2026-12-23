@@ -1,0 +1,11 @@
+{
+ "a": {},
+ "s": {
+  "tx_clock_app": "الساعة",
+  "tx_clock_tab_alarms": "المنبهات",
+  "tx_clock_tab_world": "الساعة",
+  "tx_clock_tab_timers": "المؤقتات",
+  "tx_clock_tab_stopwatch": "ساعة الإيقاف",
+  "tx_clock_soon": "هذه الشاشة قادمة قريبًا."
+ }
+}

@@ -1,1 +1,45 @@
 # Librairy
+
+Une suite d'applications du quotidien, libres, gratuites et sans publicité, pour Android, Windows, Linux, macOS et iPhone.
+
+Chaque application existe dans deux styles, au choix dans ses réglages :
+
+- **Material You** : les couleurs, formes, polices et animations de Material 3 Expressive, avec toutes les options de personnalisation de [LastStats](https://github.com/SanoBld/LastStats) ;
+- **Nothing** : noir, blanc, une touche de rouge et des points, avec des animations courtes et nettes.
+
+| Application | Dossier | État |
+|---|---|---|
+| Horloge | `apps/clock` | socle prêt, écrans à venir |
+| Calculatrice | `apps/calculator` | socle prêt, écrans à venir |
+| Météo | `apps/weather` | socle prêt, écrans à venir |
+| Dictaphone | `apps/recorder` | socle prêt, écrans à venir |
+
+## Organisation
+
+```
+core/design     le socle commun : les deux styles, la navigation, les réglages, les langues
+apps/<id>       une application : ses écrans, son logo, ses textes
+  android/      son enveloppe Android
+  desktop/      son enveloppe Windows, Linux et macOS
+  ios/          son icône iPhone (l'enveloppe Swift, commune, est dans iosApp/)
+build-logic     les réglages de compilation partagés
+tools           icônes, projet Xcode, liste des applications
+```
+
+## Compiler
+
+Il faut un JDK 17 ou plus récent, et le SDK Android pour les APK.
+
+```sh
+./gradlew :apps:clock:desktop:run                # lancer sur ordinateur
+./gradlew :apps:clock:android:assembleDebug      # APK de test
+./gradlew desktopTest -Pshots=/tmp/captures      # tests, avec images des écrans
+```
+
+Pour l'iPhone (sur un Mac, avec XcodeGen) : `python3 tools/ios_project.py 0.1.0 1 && cd iosApp && xcodegen generate`.
+
+À lire avant de coder : [ajouter ou écrire une application](docs/ajouter-une-appli.md), [le thème Nothing](docs/design-nothing.md), [contribuer](CONTRIBUTING.md).
+
+## Licence
+
+[GPL-3.0](LICENSE). Les crédits sont dans [NOTICE.md](NOTICE.md). Ce projet n'est lié ni à Nothing Technology, ni à Google.

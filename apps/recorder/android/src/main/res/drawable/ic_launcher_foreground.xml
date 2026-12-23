@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/icons.py from icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#5C1A15"
+        android:pathData="M28.50,50.00L28.50,58.00A3.0,3.0 0 0 0 34.50,58.00L34.50,50.00A3.0,3.0 0 0 0 28.50,50.00Z" />
+    <path
+        android:fillColor="#5C1A15"
+        android:pathData="M37.50,42.00L37.50,66.00A3.0,3.0 0 0 0 43.50,66.00L43.50,42.00A3.0,3.0 0 0 0 37.50,42.00Z" />
+    <path
+        android:fillColor="#B3261E"
+        android:pathData="M46.50,34.00L46.50,74.00A3.0,3.0 0 0 0 52.50,74.00L52.50,34.00A3.0,3.0 0 0 0 46.50,34.00Z" />
+    <path
+        android:fillColor="#5C1A15"
+        android:pathData="M55.50,44.00L55.50,64.00A3.0,3.0 0 0 0 61.50,64.00L61.50,44.00A3.0,3.0 0 0 0 55.50,44.00Z" />
+    <path
+        android:fillColor="#5C1A15"
+        android:pathData="M64.50,38.00L64.50,70.00A3.0,3.0 0 0 0 70.50,70.00L70.50,38.00A3.0,3.0 0 0 0 64.50,38.00Z" />
+    <path
+        android:fillColor="#5C1A15"
+        android:pathData="M73.50,49.00L73.50,59.00A3.0,3.0 0 0 0 79.50,59.00L79.50,49.00A3.0,3.0 0 0 0 73.50,49.00Z" />
+</vector>

@@ -1,0 +1,68 @@
+name: Build suite
+
+# Runs on every push to main and on pull requests that touch the code. It builds the apps for
+# verification, without creating a GitHub Release (release.yml does that).
+# Only the apps that changed are built; a change of the shared code builds them all.
+on:
+  push:
+    branches: [ main, socle ]
+    paths-ignore: [ '**.md', 'docs/**' ]
+  pull_request:
+    paths-ignore: [ '**.md', 'docs/**' ]
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to build (e.g. clock weather). Empty = all'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# Cancel an in-progress run if a newer push arrives, saves CI minutes.
+concurrency:
+  group: build-all-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - id: list
+        env:
+          ONLY: ${{ inputs.apps }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          APPS=$(python3 tools/apps.py --only "$ONLY" --changed "$BASE")
+          echo "Apps: $APPS" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
+
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  android:
+    needs: apps
+    if: needs.apps.outputs.apps != ''
+    uses: ./.github/workflows/build-android.yml
+    with:
+      apps: ${{ needs.apps.outputs.apps }}
+
+  # Computers and iPhone take long: after a merge or on request, not on every pull request
+  desktop:
+    needs: apps
+    if: needs.apps.outputs.apps != '' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/build-desktop.yml
+    with:
+      apps: ${{ needs.apps.outputs.apps }}
+
+  ios:
+    needs: apps
+    if: needs.apps.outputs.apps != '' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/build-ios.yml
+    with:
+      apps: ${{ needs.apps.outputs.apps }}
