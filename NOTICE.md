@@ -26,7 +26,10 @@ Those parts keep their original copyright notices in addition to the one above.
 
 Kotlin, Compose Multiplatform, Compose Material 3, Material Icons, androidx.graphics shapes, kotlinx (coroutines,
 serialization), Okio and AndroidX are under the Apache License 2.0. JNA is under the Apache License 2.0 (or LGPL-2.1).
-MaterialKolor is under the MIT License.
+MaterialKolor is under the MIT License. ionspin's Kotlin Multiplatform BigNum, Ktor and OkHttp
+(calculator) are under the Apache License 2.0.
+
+The calculator reads exchange rates from [Frankfurter](https://frankfurter.dev), without a key.
 
 ### Fonts
 
