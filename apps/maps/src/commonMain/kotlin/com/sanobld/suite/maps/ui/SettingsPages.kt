@@ -9,6 +9,9 @@ import androidx.compose.material.icons.rounded.DirectionsBoat
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocalGasStation
+import androidx.compose.material.icons.rounded.Storefront
+import com.sanobld.suite.maps.data.Fuel
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Toll
@@ -65,6 +68,11 @@ fun GuidancePage(nav: NavController) {
                 SettingChoiceRow(Icons.Rounded.Straighten, tx("maps_units"), listOf(ChoiceOption("km", "km"), ChoiceOption("mi", "mi")), value, { settings.put(MapsPrefs.units, it) })
             }
             row { Switch(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings) }
+            row { Switch(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks) }
+            row {
+                val value by settings.collectAsState(MapsPrefs.fuel)
+                SettingChoiceRow(Icons.Rounded.LocalGasStation, tx("maps_my_fuel"), Fuel.entries.map { ChoiceOption(it.key, it.label) }, value, { settings.put(MapsPrefs.fuel, it) })
+            }
         }
         SettingsNote(Icons.Rounded.Info, tx("maps_no_radar"), tone = 1)
     }
@@ -86,8 +94,9 @@ fun PrivacyPage(nav: NavController) {
             row {
                 SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_erase"), subtitle = tx("maps_erase_s"), onClick = {
                     for (p in listOf(MapsPrefs.recent, MapsPrefs.favorites)) settings.put(p, emptyList())
-                    for (p in listOf(MapsPrefs.home, MapsPrefs.work, MapsPrefs.lastPosition)) settings.remove(p)
+                    for (p in listOf(MapsPrefs.home, MapsPrefs.work, MapsPrefs.parked, MapsPrefs.lastPosition)) settings.remove(p)
                     Maps.navigator.tiles.clear()
+                    Maps.navigator.pictures.clear()
                     M3Overlay.toast(tx("maps_erased"))
                 })
             }

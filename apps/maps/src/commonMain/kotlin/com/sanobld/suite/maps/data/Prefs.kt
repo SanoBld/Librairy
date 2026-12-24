@@ -16,6 +16,11 @@ object MapsPrefs {
     val mapTheme = StringPref("maps_map_theme", "auto") // auto | light | dark
     val keepScreen = BoolPref("maps_keep_screen", true)
     val buildings = BoolPref("maps_buildings", true)
+    val mode = StringPref("maps_mode", "standard")      // a MapMode
+    val marks = BoolPref("maps_marks", true)            // shops, stations... on the map
+    val fuel = StringPref("maps_fuel", "gazole")        // a Fuel
+    /** Where the car was left, a JSON [Poi]. */
+    val parked = StringPref("maps_parked")
 
     /** Home, work and the kept places, each a JSON [Poi]. */
     val home = StringPref("maps_home")

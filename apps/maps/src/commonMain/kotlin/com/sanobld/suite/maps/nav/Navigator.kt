@@ -14,6 +14,8 @@ import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.RouteRequest
 import com.sanobld.suite.maps.data.TileStore
 import com.sanobld.suite.maps.data.Travel
+import androidx.compose.ui.graphics.ImageBitmap
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import com.sanobld.suite.maps.data.bearing
 import com.sanobld.suite.maps.data.distance
 import com.sanobld.suite.maps.map.TileData
@@ -74,6 +76,12 @@ class Navigator(
     screen: CoroutineContext = scope.coroutineContext,
 ) {
     val tiles = TileStore<TileData>(backend, folder, ::readTile, scope, screen)
+    /** Aerial pictures of the IGN, for the satellite face of the map. */
+    val pictures = TileStore<ImageBitmap>(
+        backend, folder?.let { "$it-sat" }, { it.decodeToImageBitmap() }, scope, screen,
+        address = { "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=${it.z}&TILEROW=${it.y}&TILECOL=${it.x}" },
+        extension = "jpg",
+    )
 
     private val _trip = MutableStateFlow<Trip>(Trip.None)
     val trip: StateFlow<Trip> = _trip
@@ -142,6 +150,28 @@ class Navigator(
         compute()
     }
 
+    /** A stop asked while driving: the route is computed again, through it first. */
+    fun stopOnTheWay(stop: Poi) {
+        val t = _trip.value as? Trip.Driving ?: return
+        val from = _position.value?.point ?: t.progress.on
+        rerouting?.cancel()
+        _trip.value = t.copy(rerouting = true)
+        rerouting = scope.launch {
+            val via = listOf(stop) + t.via
+            try {
+                val route = backend.routes(request(listOf(from) + via.map { it.point } + t.to.point, _position.value?.heading)).first()
+                val now = _trip.value as? Trip.Driving ?: return@launch
+                told = mutableSetOf()
+                _trip.value = now.copy(via = via, route = route, progress = progress(route, from), rerouting = false)
+                loadSpeeds(route)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                (_trip.value as? Trip.Driving)?.let { _trip.value = it.copy(rerouting = false) }
+            }
+        }
+    }
+
     fun removeStop(index: Int) {
         val t = _trip.value as? Trip.Planning ?: return
         _trip.value = t.copy(via = t.via.filterIndexed { i, _ -> i != index }, busy = true)
@@ -204,6 +234,8 @@ class Navigator(
     fun start(simulated: Boolean = false) {
         val t = _trip.value as? Trip.Planning ?: return
         val route = t.routes.getOrNull(t.chosen) ?: return
+        // Public transport is followed on its list of parts, not guided turn by turn
+        if (route.legs.isNotEmpty()) return
         remember(t.to)
         told = mutableSetOf()
         strayed = 0
@@ -240,7 +272,7 @@ class Navigator(
                 val speed = when (now.travel) {
                     Travel.Car -> (route.speedAt(i) ?: 50) / 3.6
                     Travel.Bike -> 5.0
-                    Travel.Walk -> 1.4
+                    Travel.Walk, Travel.Transit -> 1.4
                 }
                 onFix(Fix(com.sanobld.suite.maps.data.between(a, b, f), bearing(a, b), speed, 5f))
                 if (done >= route.length) break

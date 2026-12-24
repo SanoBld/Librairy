@@ -4,13 +4,22 @@ import kotlinx.serialization.Serializable
 
 /** A place the person can see, keep or drive to. */
 @Serializable
-data class Poi(val name: String, val detail: String, val point: LatLon)
+data class Poi(
+    val name: String,
+    val detail: String,
+    val point: LatLon,
+    /** Key of its [PlaceKind], empty when unknown. */
+    val kind: String = "",
+    /** A figure to see at once: the price of the fuel. */
+    val note: String = "",
+)
 
 /** How one travels. [valhalla] is the name of the routing service, [co2] the grams of CO2 for one km (estimate). */
 enum class Travel(val key: String, val valhalla: String, val co2: Int) {
     Car("car", "auto", 190),
     Bike("bike", "bicycle", 0),
-    Walk("walk", "pedestrian", 0);
+    Walk("walk", "pedestrian", 0),
+    Transit("transit", "multimodal", 30);
 
     companion object {
         fun of(key: String) = entries.firstOrNull { it.key == key } ?: Car
@@ -42,6 +51,8 @@ data class Route(
     val highways: Boolean = false,
     val ferry: Boolean = false,
     val speeds: List<SpeedSpan> = emptyList(),
+    /** The parts of a trip by public transport. */
+    val legs: List<Leg> = emptyList(),
 ) {
     /** Metres from the start to each point. */
     val along: DoubleArray = DoubleArray(points.size).also {
@@ -62,3 +73,31 @@ data class RouteRequest(
     /** Direction the car is facing, so that a new route does not ask to turn back at once. */
     val heading: Double? = null,
 )
+
+/** One part of a trip by public transport: a walk, or a vehicle from a stop to another. */
+data class Leg(
+    /** "WALK", "BUS", "TRAM", "SUBWAY", "RAIL"... */
+    val mode: String,
+    /** Name of the line, empty on foot. */
+    val line: String,
+    val headsign: String,
+    /** Colour of the line as 0xRRGGBB, null when none is given. */
+    val color: Int?,
+    val from: String,
+    val to: String,
+    /** Instants of departure and arrival, ISO 8601. */
+    val start: String,
+    val end: String,
+    val stops: Int,
+    val points: List<LatLon>,
+    /** Disruptions told by the network: strike, works... */
+    val alerts: List<String> = emptyList(),
+) {
+    val walk get() = mode == "WALK"
+}
+
+/** What is known of a place beyond its name. */
+data class Details(val hours: String = "", val phone: String = "", val website: String = "")
+
+/** A picture taken in the street, from Panoramax. */
+class StreetPhoto(val bytes: ByteArray, val date: String, val author: String, val page: String)

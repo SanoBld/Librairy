@@ -12,6 +12,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -151,5 +152,55 @@ class ScreensTest {
         onNodeWithText("Domicile").performClick()
         settle()
         assertIs<Trip.Planning>(c.nav.trip.value)
+    }
+
+    /** The new screens: around with fuel prices, a shop card, the map styles, public transport. */
+    @Test
+    fun aroundLayersAndTransit() = mapsTest { c ->
+        ui { c.gps.listener!!(Fix(Start.point, accuracy = 20f)) }
+        onNodeWithContentDescription("Type de carte").performClick()
+        settle()
+        onNodeWithText("Satellite").assertIsDisplayed()
+        shot("layers")
+        onNodeWithText("Transports").performClick()
+        settle()
+        onNodeWithText("Vélo").performClick()
+        settle()
+        shot("layers-transit")
+    }
+
+    @Test
+    fun fuelAround() = mapsTest(height = 891) { c ->
+        ui { c.gps.listener!!(Fix(Start.point, accuracy = 20f)) }
+        onNodeWithText("Où allez-vous ?").performClick()
+        settle()
+        onNode(hasSetTextAction()).performTextInput("carbu")
+        settle()
+        onAllNodesWithText("Carburant").onFirst().performClick()
+        settle()
+        onNodeWithText("Les moins chères").assertIsDisplayed()
+        shot("fuel")
+    }
+
+    @Test
+    fun publicTransport() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.travelBy(com.sanobld.suite.maps.data.Travel.Transit) }
+        onNodeWithText("Transports : Transitous (transitous.org/sources)").assertExists()
+        shot("transit")
+    }
+
+    @Test
+    fun searchAndPlaceCard() = mapsTest(dark = true) { c ->
+        ui { c.gps.listener!!(Fix(Start.point, accuracy = 20f)) }
+        shot("home-new-dark")
+        onNodeWithText("Où allez-vous ?").performClick()
+        settle()
+        onNode(hasSetTextAction()).performTextInput("tour")
+        settle()
+        onNodeWithText("Tour Eiffel").performClick()
+        settle()
+        onNodeWithText("Partager").assertIsDisplayed()
+        shot("place-new-dark")
     }
 }

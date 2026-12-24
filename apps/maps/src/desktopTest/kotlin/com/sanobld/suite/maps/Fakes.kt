@@ -4,7 +4,10 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.maps.data.Backend
 import com.sanobld.suite.maps.data.LatLon
-import com.sanobld.suite.maps.data.Nearby
+import com.sanobld.suite.maps.data.PlaceKind
+import com.sanobld.suite.maps.data.Fuel
+import com.sanobld.suite.maps.data.parseFuel
+import com.sanobld.suite.maps.data.parseTransit
 import com.sanobld.suite.maps.data.NoRouteException
 import com.sanobld.suite.maps.data.Poi
 import com.sanobld.suite.maps.data.Route
@@ -42,10 +45,12 @@ class FakeBackend : Backend {
         return if (query.startsWith("tour", true)) parseIgnPlaces(resource("ign-search.json")) else emptyList()
     }
     override suspend fun reverse(point: LatLon): Poi = Poi("12 Rue de la République", "69002 Lyon", point)
-    override suspend fun nearby(kind: Nearby, around: LatLon) = listOf(Poi("Parking", "69002 Lyon", LatLon(45.76, 4.836)))
+    override suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: Fuel) =
+        if (kind == PlaceKind.Fuel) parseFuel(resource("fuel-lyon.json"), fuel) else listOf(Poi("Parking", "69002 Lyon", LatLon(45.76, 4.836), "parking"))
     override suspend fun routes(request: RouteRequest): List<Route> {
         asked += request
         fail?.let { throw it }
+        if (request.travel == Travel.Transit) return parseTransit(resource("transit-lyon.json"))
         return lyon().ifEmpty { throw NoRouteException() }
     }
     override suspend fun speeds(route: Route, travel: Travel) = parseSpeeds(resource("speeds-lyon.json"), route.points.size)

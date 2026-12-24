@@ -40,7 +40,7 @@ import com.sanobld.suite.maps.android.car.RoutesScreen
 import com.sanobld.suite.maps.android.car.SearchScreen
 import com.sanobld.suite.maps.data.Backend
 import com.sanobld.suite.maps.data.LatLon
-import com.sanobld.suite.maps.data.Nearby
+import com.sanobld.suite.maps.data.PlaceKind
 import com.sanobld.suite.maps.data.Poi
 import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.RouteRequest
@@ -88,7 +88,7 @@ private val route = Route(
 private class Cars : Backend {
     override suspend fun search(query: String, near: LatLon?, language: String) = listOf(goal)
     override suspend fun reverse(point: LatLon) = goal
-    override suspend fun nearby(kind: Nearby, around: LatLon) = listOf(goal)
+    override suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: com.sanobld.suite.maps.data.Fuel) = listOf(goal)
     override suspend fun routes(request: RouteRequest) = listOf(route)
     override suspend fun speeds(route: Route, travel: Travel) = emptyList<SpeedSpan>()
     override suspend fun tileTemplate() = ""
@@ -162,8 +162,8 @@ class CarTest {
             assertEquals(1, template.itemList!!.items.size)
         }
         assertTrue((PlacesScreen(car).onGetTemplate() as ListTemplate).singleList!!.items.size >= 2)
-        assertEquals(4, (NearbyScreen(car).onGetTemplate() as ListTemplate).singleList!!.items.size)
-        AroundScreen(car, Nearby.Fuel).let { screen ->
+        assertEquals(6, (NearbyScreen(car).onGetTemplate() as ListTemplate).singleList!!.items.size)
+        AroundScreen(car, PlaceKind.Fuel).let { screen ->
             idle()
             assertEquals(1, (screen.onGetTemplate() as ListTemplate).singleList!!.items.size)
         }

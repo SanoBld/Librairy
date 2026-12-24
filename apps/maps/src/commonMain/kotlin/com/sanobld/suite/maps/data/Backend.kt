@@ -36,19 +36,14 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import kotlin.time.TimeSource
 
-/** Kinds of places offered around the person, with the words and the category IGN knows them by. */
-enum class Nearby(val key: String, val query: String, val category: String) {
-    Fuel("fuel", "station service", "service dédié aux véhicules"),
-    Parking("parking", "parking", "parking"),
-    Rest("rest", "aire", "aire de repos ou de service"),
-    Station("station", "gare", "gare voyageurs uniquement"),
-}
-
 /** Where the data comes from. The tests give their own. */
 interface Backend {
     suspend fun search(query: String, near: LatLon?, language: String): List<Poi>
     suspend fun reverse(point: LatLon): Poi?
-    suspend fun nearby(kind: Nearby, around: LatLon): List<Poi>
+    /** Places of one kind around a point, nearest first. */
+    suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: Fuel = Fuel.Gazole): List<Poi>
+    suspend fun details(place: Poi): Details? = null
+    suspend fun streetPhoto(point: LatLon): StreetPhoto? = null
     /** The best route first. Never empty: throws when there is none. */
     suspend fun routes(request: RouteRequest): List<Route>
     suspend fun speeds(route: Route, travel: Travel): List<SpeedSpan>
@@ -78,7 +73,7 @@ class OnlineBackend : Backend {
         }
     }
 
-    private fun agent() = "LibrairyGPS/$SUITE_VERSION (+https://github.com/SanoBld/Librairy)"
+    private fun agent() = "LibrairyMap/$SUITE_VERSION (+https://github.com/SanoBld/Librairy)"
 
     private suspend fun get(url: String, vararg params: Pair<String, Any>): String = body(
         client.get(url) {
@@ -140,7 +135,16 @@ class OnlineBackend : Backend {
         if (france == null && world == null) throw IllegalStateException("offline")
         // A big town asked by its name ("Barcelone") comes before the French hamlets of the same name
         val town = world?.firstOrNull()?.takeIf { it.name.equals(query.trim(), ignoreCase = true) }
-        return (listOfNotNull(town) + france.orEmpty() + world.orEmpty()).distinctBy { it.name to it.detail }
+        // Shops, restaurants... around, by their name
+        val close = near?.let { at ->
+            val words = query.trim()
+            val found = mutableListOf<Poi>()
+            for (ring in 0..2) for (square in squaresAround(at, ring)) {
+                found += quietly { places(square) }.orEmpty().filter { it.name.contains(words, ignoreCase = true) }
+            }
+            found.sortedBy { distance(at, it.point) }.take(6)
+        }.orEmpty()
+        return (listOfNotNull(town) + close + france.orEmpty() + world.orEmpty()).distinctBy { it.name to it.point }
     }
 
     override suspend fun reverse(point: LatLon): Poi? = quietly {
@@ -148,12 +152,86 @@ class OnlineBackend : Backend {
             .firstOrNull()?.copy(point = point)
     }
 
-    // IGN ranks by the words first: many answers are asked, then the nearest are kept
-    override suspend fun nearby(kind: Nearby, around: LatLon): List<Poi> = parseIgnPlaces(
-        get("https://data.geopf.fr/geocodage/search", "q" to kind.query, "index" to "poi", "category" to kind.category, "lat" to around.lat, "lon" to around.lon, "limit" to 50),
-    ).sortedBy { distance(around, it.point) }.take(15)
+    override suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: Fuel): List<Poi> {
+        // The official prices know the stations of France; elsewhere the map shows them
+        if (kind == PlaceKind.Fuel) {
+            val official = quietly {
+                parseFuel(
+                    get(
+                        "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records",
+                        "where" to "within_distance(geom, geom'POINT(${around.lon} ${around.lat})', 10km)",
+                        "limit" to 80,
+                    ),
+                    fuel,
+                )
+            }.orEmpty()
+            if (official.isNotEmpty()) return official.sortedBy { distance(around, it.point) }.take(30)
+        }
+        // IGN ranks by the words first: many answers are asked, then the nearest are kept
+        if (kind == PlaceKind.Rest) {
+            return parseIgnPlaces(
+                get("https://data.geopf.fr/geocodage/search", "q" to "aire", "index" to "poi", "category" to "aire de repos ou de service", "lat" to around.lat, "lon" to around.lon, "limit" to 50),
+            ).map { it.copy(kind = kind.key) }.sortedBy { distance(around, it.point) }.take(20)
+        }
+        val found = mutableListOf<Poi>()
+        var answered = false
+        // Farther while there are too few, up to about 6 km
+        for (ring in 0..3) {
+            for (square in squaresAround(around, ring)) {
+                val places = quietly { places(square) } ?: continue
+                answered = true
+                found += places.filter { it.kind == kind.key }
+            }
+            if (found.size >= 15 && ring >= 1) break
+        }
+        if (!answered) throw IllegalStateException("offline")
+        return found.sortedBy { distance(around, it.point) }.take(30)
+    }
+
+    private val squares = LinkedHashMap<TileId, List<Poi>>()
+    private val squaresGate = Mutex()
+
+    private suspend fun places(square: TileId): List<Poi> {
+        squaresGate.withLock { squares[square] }?.let { return it }
+        val url = tileTemplate().replace("{z}", "${square.z}").replace("{x}", "${square.x}").replace("{y}", "${square.y}")
+        val found = placesIn(tile(url) ?: throw IllegalStateException("no tile"), square)
+        squaresGate.withLock {
+            squares[square] = found
+            while (squares.size > 60) squares.remove(squares.keys.first())
+        }
+        return found
+    }
+
+    override suspend fun details(place: Poi): Details? = quietly {
+        val d = 0.001
+        parseDetails(
+            get(
+                "https://nominatim.openstreetmap.org/search", "q" to place.name, "format" to "jsonv2", "extratags" to 1, "limit" to 1, "bounded" to 1,
+                "viewbox" to "${place.point.lon - d},${place.point.lat + d},${place.point.lon + d},${place.point.lat - d}",
+            ),
+        )
+    }
+
+    override suspend fun streetPhoto(point: LatLon): StreetPhoto? = quietly {
+        val d = 0.0004
+        val found = parsePhoto(get("https://api.panoramax.xyz/api/search", "bbox" to "${point.lon - d},${point.lat - d},${point.lon + d},${point.lat + d}", "limit" to 1))
+            ?: return@quietly null
+        val bytes = client.get(found[0]) { header(HttpHeaders.UserAgent, agent()) }.takeIf { it.status.isSuccess() }?.readRawBytes()
+            ?: return@quietly null
+        StreetPhoto(bytes, found[1], found[2], found[3])
+    }
+
+    private suspend fun transit(r: RouteRequest): List<Route> {
+        fun text(p: LatLon) = "${p.lat},${p.lon}"
+        val routes = parseTransit(
+            get("https://api.transitous.org/api/v5/plan", "fromPlace" to text(r.points.first()), "toPlace" to text(r.points.last()), "numItineraries" to 3),
+        )
+        if (routes.isEmpty()) throw NoRouteException()
+        return routes
+    }
 
     override suspend fun routes(request: RouteRequest): List<Route> {
+        if (request.travel == Travel.Transit) return transit(request)
         try {
             return parseValhalla(valhalla("route", valhallaRequest(request)))
         } catch (e: CancellationException) {

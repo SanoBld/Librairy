@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.core.tx
+import com.sanobld.suite.ui.components.M3Overlay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -108,3 +110,5 @@ actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit {
         }
     }
 }
+
+actual fun shareText(text: String) = M3Overlay.copy(text, tx("maps_copied"))

@@ -30,6 +30,11 @@ class TileStore<T : Any>(
     private val decode: (ByteArray) -> T,
     private val scope: CoroutineScope,
     private val screen: kotlin.coroutines.CoroutineContext = Dispatchers.Main,
+    /** Address of a tile. */
+    private val address: suspend (TileId) -> String = { id ->
+        backend.tileTemplate().replace("{z}", "${id.z}").replace("{x}", "${id.x}").replace("{y}", "${id.y}")
+    },
+    private val extension: String = "pbf",
 ) {
     private val memory = LinkedHashMap<TileId, T>()
     private val asked = mutableSetOf<TileId>()
@@ -69,11 +74,9 @@ class TileStore<T : Any>(
     fun peek(id: TileId): T? = memory[id]
 
     private suspend fun load(id: TileId): T? = try {
-        val file = folder?.let { "$it/${id.z}-${id.x}-${id.y}.pbf".toPath() }
+        val file = folder?.let { "$it/${id.z}-${id.x}-${id.y}.$extension".toPath() }
         val kept = file?.takeIf { FileSystem.SYSTEM.exists(it) }?.let { f -> FileSystem.SYSTEM.read(f) { readByteArray() } }
-        val bytes = kept ?: backend.tile(
-            backend.tileTemplate().replace("{z}", "${id.z}").replace("{x}", "${id.x}").replace("{y}", "${id.y}"),
-        )?.also { if (file != null) keep(file, it) }
+        val bytes = kept ?: backend.tile(address(id))?.also { if (file != null) keep(file, it) }
         bytes?.let(decode)
     } catch (e: CancellationException) {
         throw e

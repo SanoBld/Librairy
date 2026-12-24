@@ -153,7 +153,7 @@ class CarMap(private val car: CarContext, lifecycle: Lifecycle) : SurfaceCallbac
         val canvas = runCatching { target.lockHardwareCanvas() }.getOrNull() ?: runCatching { target.lockCanvas(null) }.getOrNull() ?: return
         try {
             CanvasDrawScope().draw(screen, LayoutDirection.Ltr, Canvas(canvas), size) {
-                with(map) { draw(next, navigator.tiles, colors, overlay, buildings = false) }
+                with(map) { draw(next, navigator.tiles, colors, overlay, buildings = false, marks = driving == null) }
             }
         } finally {
             runCatching { target.unlockCanvasAndPost(canvas) }

@@ -26,3 +26,6 @@ expect fun keepScreenOn(on: Boolean)
 /** Asks the permission to use the position; the answer comes in [onResult]. */
 @Composable
 expect fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit
+
+/** Gives [text] to another app (share sheet), or copies it where there is none. */
+expect fun shareText(text: String)

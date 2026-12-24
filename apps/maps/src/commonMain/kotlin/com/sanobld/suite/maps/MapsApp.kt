@@ -35,5 +35,9 @@ val MapsApp = SuiteApp(
         "IGN Géoplateforme (Licence Ouverte 2.0)" to "https://geoservices.ign.fr",
         "Valhalla, FOSSGIS e.V." to "https://valhalla1.openstreetmap.de",
         "Open-Meteo, GeoNames (CC BY 4.0)" to "https://open-meteo.com",
+        "Transitous" to "https://transitous.org/sources",
+        "Prix des carburants, data.economie.gouv.fr (Licence Ouverte)" to "https://data.economie.gouv.fr",
+        "Nominatim (OpenStreetMap)" to "https://nominatim.org",
+        "Panoramax" to "https://panoramax.fr",
     ),
 )

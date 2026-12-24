@@ -1,0 +1,71 @@
+package com.sanobld.suite.maps.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apartment
+import androidx.compose.material.icons.rounded.DirectionsBike
+import androidx.compose.material.icons.rounded.DirectionsTransit
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Satellite
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.sanobld.suite.core.tx
+import com.sanobld.suite.data.BoolPref
+import com.sanobld.suite.data.SettingsStore
+import com.sanobld.suite.data.collectAsState
+import com.sanobld.suite.maps.data.MapsPrefs
+import com.sanobld.suite.maps.map.MapMode
+import com.sanobld.suite.ui.settings.SettingSwitchRow
+import com.sanobld.suite.ui.theme.m3Clickable
+
+/** The faces of the map, and what it shows. */
+@Composable
+internal fun LayersContent(settings: SettingsStore) {
+    val mode by settings.collectAsState(MapsPrefs.mode)
+    val scheme = MaterialTheme.colorScheme
+    for (row in MapMode.entries.chunked(2)) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
+        for (m in row) {
+            val on = MapMode.of(mode) == m
+            val (icon, color) = when (m) {
+                MapMode.Standard -> Icons.Rounded.Map to Color(0xFF35A852)
+                MapMode.Satellite -> Icons.Rounded.Satellite to Color(0xFF3B6E4F)
+                MapMode.Transit -> Icons.Rounded.DirectionsTransit to Color(0xFF2F77D1)
+                MapMode.Bike -> Icons.Rounded.DirectionsBike to Color(0xFF0F9D45)
+            }
+            Surface(
+                Modifier.weight(1f).m3Clickable({ settings.put(MapsPrefs.mode, m.key) }, shape = RoundedCornerShape(18.dp)),
+                shape = RoundedCornerShape(18.dp),
+                color = if (on) scheme.secondaryContainer else scheme.surfaceContainerHighest,
+                border = if (on) BorderStroke(2.dp, scheme.primary) else null,
+            ) {
+                Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Mark(icon, color, 44)
+                    Text(tx("maps_mode_map_${m.key}"), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
+            }
+        }
+    }
+    @Composable
+    fun toggle(icon: androidx.compose.ui.graphics.vector.ImageVector, key: String, pref: BoolPref) {
+        val on by settings.collectAsState(pref)
+        SettingSwitchRow(icon, tx(key), on, { settings.put(pref, it) })
+    }
+    Group {
+        toggle(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks)
+        toggle(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings)
+    }
+}

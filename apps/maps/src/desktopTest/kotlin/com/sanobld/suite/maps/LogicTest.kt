@@ -1,5 +1,15 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.PlaceKind
+import com.sanobld.suite.maps.data.placesIn
+import com.sanobld.suite.maps.data.TileId
+import com.sanobld.suite.maps.data.parseFuel
+import com.sanobld.suite.maps.data.Fuel
+import com.sanobld.suite.maps.data.parseTransit
+import com.sanobld.suite.maps.data.parseDetails
+import com.sanobld.suite.maps.data.parsePhoto
+import com.sanobld.suite.maps.data.Details
+import kotlin.test.assertFalse
 import com.sanobld.suite.SuiteBootstrap
 import com.sanobld.suite.core.StringTable
 import com.sanobld.suite.data.Prefs
@@ -183,5 +193,44 @@ class LogicTest {
         assertEquals("Gare é", parseGeo("google.navigation:q=Gare%20%C3%A9")?.query)
         assertNull(parseGeo("geo:0,0"))
         assertNull(parseGeo("https://example.org"))
+    }
+
+    @Test
+    fun kindsOfPlaces() {
+        assertEquals(PlaceKind.Bakery, PlaceKind.of("shop", "bakery"))
+        assertEquals(PlaceKind.Shop, PlaceKind.of("shop", "unknown"))
+        assertNull(PlaceKind.of("art_gallery", "artwork"))
+        assertTrue(placesIn(bytes("tile-lyon.pbf"), TileId(14, 8411, 5844)).any { it.kind == "restaurant" })
+    }
+
+    @Test
+    fun fuelPrices() {
+        val stations = parseFuel(resource("fuel-lyon.json"), Fuel.Gazole)
+        assertTrue(stations.isNotEmpty())
+        val priced = stations.first { it.note.isNotEmpty() }
+        assertTrue(priced.note.matches(Regex("\\d,\\d{3} €")), priced.note)
+        assertFalse("Gazole" in priced.detail)
+    }
+
+    @Test
+    fun publicTransportTrips() {
+        val trips = parseTransit(resource("transit-lyon.json"))
+        assertEquals(2, trips.size)
+        val first = trips.first()
+        assertEquals(listOf("WALK", "SUBWAY", "WALK", "SUBWAY", "WALK"), first.legs.map { it.mode })
+        assertEquals("B", first.legs[1].line)
+        assertEquals(0x0075bf, first.legs[1].color)
+        assertTrue(first.legs[1].alerts.isNotEmpty())
+        assertTrue(first.points.size > 20)
+    }
+
+    @Test
+    fun detailsAndStreetPhoto() {
+        val d = parseDetails("""[{"extratags":{"opening_hours":"Mo-Sa 09:00-19:00","contact:phone":"+33 4 00 00 00 00","website":"https://example.org"}}]""")
+        assertEquals(Details("Mo-Sa 09:00-19:00", "+33 4 00 00 00 00", "https://example.org"), d)
+        assertEquals(Details(), parseDetails("[]"))
+        val photo = parsePhoto("""{"features":[{"id":"a","assets":{"thumb":{"href":"https://x/t.jpg"}},"properties":{"datetime":"2025-05-01T10:00:00Z"},"providers":[{"name":"Ann"}]}]}""")
+        assertEquals(listOf("https://x/t.jpg", "2025-05-01", "Ann", "https://api.panoramax.xyz/?focus=pic&pic=a"), photo)
+        assertNull(parsePhoto("""{"features":[]}"""))
     }
 }

@@ -5,6 +5,10 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateRotation
+import androidx.compose.ui.graphics.ImageBitmap
+import com.sanobld.suite.maps.map.SpotHit
+import kotlin.math.abs
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -70,6 +74,9 @@ fun MapView(
     onTap: (LatLon) -> Unit,
     onLongPress: (LatLon) -> Unit,
     modifier: Modifier = Modifier,
+    pictures: TileStore<ImageBitmap>? = null,
+    marks: Boolean = true,
+    onSpot: (SpotHit) -> Unit = {},
 ) {
     val measurer = rememberTextMeasurer()
     val renderer = remember(measurer) { MapRenderer(measurer) }
@@ -78,6 +85,8 @@ fun MapView(
     val hold by rememberUpdatedState(onLongPress)
     val label = tx("maps_map")
     var again by remember { mutableIntStateOf(0) }
+    val spot by rememberUpdatedState(onSpot)
+    val arrived = pictures?.version?.collectAsState()?.value
 
     Canvas(
         modifier
@@ -89,7 +98,10 @@ fun MapView(
                 detectTapGestures(
                     onDoubleTap = { state.zoom(2f, density, it) },
                     onLongPress = { hold(state.camera.toPoint(it, state.size, density)) },
-                    onTap = { tap(state.camera.toPoint(it, state.size, density)) },
+                    onTap = { at ->
+                        val hit = renderer.spotAt(at)
+                        if (hit != null) spot(hit) else tap(state.camera.toPoint(at, state.size, density))
+                    },
                 )
             }
             .pointerInput(state) {
@@ -98,14 +110,20 @@ fun MapView(
                     awaitFirstDown(requireUnconsumed = false)
                     var moved = Offset.Zero
                     var moving = false
+                    var turned = 0f
                     do {
                         val event = awaitPointerEvent()
                         val pan = event.calculatePan()
                         val zoom = event.calculateZoom()
+                        // Two fingers turn the map, once they have turned enough to mean it
+                        val rotation = event.calculateRotation()
+                        turned += rotation
                         moved += pan
                         if (!moving && (moved.getDistance() > viewConfiguration.touchSlop || zoom != 1f)) moving = true
-                        if (moving && (pan != Offset.Zero || zoom != 1f)) {
+                        val turning = abs(turned) > 14f && rotation != 0f
+                        if (moving && (pan != Offset.Zero || zoom != 1f || turning)) {
                             var camera = state.camera.panned(pan, state.size, density)
+                            if (turning) camera = camera.rotated(-rotation.toDouble(), event.calculateCentroid(), state.size, density)
                             if (zoom != 1f) camera = camera.zoomed(zoom, event.calculateCentroid(), state.size, density)
                             state.moveByHand(camera)
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
@@ -144,9 +162,10 @@ fun MapView(
             .focusable(),
     ) {
         version // Drawn again when a tile arrives
+        arrived
         again // and while some pictures are being refreshed
         if (size.width > 0) {
-            with(renderer) { draw(state.camera, tiles, colors, overlay, buildings) }
+            with(renderer) { draw(state.camera, tiles, colors, overlay, buildings, pictures, marks) }
             if (renderer.pending) again++
         }
     }

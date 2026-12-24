@@ -42,11 +42,13 @@ The world clock names its cities with data from [GeoNames](https://www.geonames.
 reorganised, and names countries, days and months with data from [Unicode CLDR](https://cldr.unicode.org)
 (Unicode License v3).
 
-The GPS app uses the [Android for Cars App Library](https://developer.android.com/training/cars/apps) (Apache
+The Map app uses the [Android for Cars App Library](https://developer.android.com/training/cars/apps) (Apache
 License 2.0). Its map comes from [OpenFreeMap](https://openfreemap.org) (© OpenMapTiles), with data © OpenStreetMap
 contributors (ODbL), also in the test tile of `apps/maps`; addresses and routes come from the
 [IGN Géoplateforme](https://geoservices.ign.fr) (Licence Ouverte 2.0), from Valhalla servers run by FOSSGIS and from
-[Open-Meteo](https://open-meteo.com) (towns, CC BY 4.0).
+[Open-Meteo](https://open-meteo.com) (towns, CC BY 4.0). Aerial pictures come from the IGN, public transport from
+[Transitous](https://transitous.org/sources), fuel prices from data.economie.gouv.fr (Licence Ouverte), opening hours
+from Nominatim (OpenStreetMap) and street pictures from [Panoramax](https://panoramax.fr).
 
 ### Fonts
 

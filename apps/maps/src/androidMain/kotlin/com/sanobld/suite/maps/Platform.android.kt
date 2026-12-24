@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import android.content.Intent
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -133,4 +134,9 @@ actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit {
     val latest by rememberUpdatedState(onResult)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers -> latest(answers.values.any { it }) }
     return { if (allowed(FINE)) latest(true) else ask.launch(arrayOf(FINE, COARSE)) }
+}
+
+actual fun shareText(text: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    AndroidPlatform.app.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

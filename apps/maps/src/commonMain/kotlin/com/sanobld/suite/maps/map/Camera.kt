@@ -61,6 +61,13 @@ data class Camera(val center: LatLon, val zoom: Double = 15.0, val bearing: Doub
         return next.panned(around - moved, size, density)
     }
 
+    /** Turns the map by [degrees], keeping what is under [around] in place. */
+    fun rotated(degrees: Double, around: Offset, size: Size, density: Float): Camera {
+        val next = copy(bearing = (bearing + degrees + 360) % 360)
+        val held = toPoint(around, size, density)
+        return next.panned(around - next.toScreen(held, size, density), size, density)
+    }
+
     companion object {
         /** Shows all of [points], with [margin] pixels around and [bottom] pixels hidden at the bottom. */
         fun fit(points: List<LatLon>, size: Size, density: Float, margin: Float = 48f * density, bottom: Float = 0f): Camera? {

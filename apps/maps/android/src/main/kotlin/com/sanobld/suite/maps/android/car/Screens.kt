@@ -31,8 +31,10 @@ import com.sanobld.suite.core.tx
 import com.sanobld.suite.maps.Maps
 import com.sanobld.suite.maps.co2Text
 import com.sanobld.suite.maps.data.MapsPrefs
-import com.sanobld.suite.maps.data.Nearby
+import com.sanobld.suite.maps.data.Fuel
+import com.sanobld.suite.maps.data.PlaceKind
 import com.sanobld.suite.maps.data.Poi
+import com.sanobld.suite.maps.data.Travel
 import com.sanobld.suite.maps.distanceText
 import com.sanobld.suite.maps.durationText
 import com.sanobld.suite.maps.nav.Problem
@@ -120,12 +122,19 @@ class MapScreen(car: CarContext, private val map: CarMap) : Screen(car) {
     }
 }
 
+/** Public transport is no way to go for someone in a car. */
+private fun planFromCar(to: Poi) {
+    val navigator = Maps.navigator
+    if (navigator.travel == Travel.Transit) navigator.settings.put(MapsPrefs.travel, Travel.Car.key)
+    navigator.plan(to)
+}
+
 private fun Screen.places(list: List<Poi>, empty: String): ItemList = ItemList.Builder().apply {
     setNoItemsMessage(empty)
     for (p in list.take(limit())) {
         addItem(
             Row.Builder().setTitle(p.name).apply { if (p.detail.isNotEmpty()) addText(p.detail) }.setOnClickListener {
-                Maps.navigator.plan(p)
+                planFromCar(p)
                 screenManager.push(RoutesScreen(carContext))
             }.build(),
         )
@@ -180,11 +189,11 @@ class PlacesScreen(car: CarContext) : Screen(car) {
             .mapNotNull(::readPoi).distinctBy { it.point }
         val list = ItemList.Builder()
         // The first row leads to what is around, the others are places
-        list.addItem(Row.Builder().setTitle(Nearby.entries.joinToString(", ") { tx("maps_near_${it.key}") }).setBrowsable(true).setOnClickListener { screenManager.push(NearbyScreen(carContext)) }.build())
+        list.addItem(Row.Builder().setTitle(tx("maps_around")).setBrowsable(true).setOnClickListener { screenManager.push(NearbyScreen(carContext)) }.build())
         for (p in kept.take(limit() - 1)) {
             list.addItem(
                 Row.Builder().setTitle(p.name).apply { if (p.detail.isNotEmpty()) addText(p.detail) }.setOnClickListener {
-                    Maps.navigator.plan(p)
+                    planFromCar(p)
                     screenManager.push(RoutesScreen(carContext))
                 }.build(),
             )
@@ -193,23 +202,27 @@ class PlacesScreen(car: CarContext) : Screen(car) {
     }
 }
 
+/** What one looks for from a car. */
+private val CarKinds = listOf(PlaceKind.Fuel, PlaceKind.Charging, PlaceKind.Parking, PlaceKind.Rest, PlaceKind.Restaurant, PlaceKind.Supermarket)
+
 class NearbyScreen(car: CarContext) : Screen(car) {
     override fun onGetTemplate(): Template {
         val list = ItemList.Builder()
-        for (kind in Nearby.entries) {
-            list.addItem(Row.Builder().setTitle(tx("maps_near_${kind.key}")).setBrowsable(true).setOnClickListener { screenManager.push(AroundScreen(carContext, kind)) }.build())
+        for (kind in CarKinds.take(limit())) {
+            list.addItem(Row.Builder().setTitle(tx("maps_kind_${kind.key}")).setBrowsable(true).setOnClickListener { screenManager.push(AroundScreen(carContext, kind)) }.build())
         }
         return ListTemplate.Builder().setTitle(tx("maps_app")).setHeaderAction(Action.BACK).setSingleList(list.build()).build()
     }
 }
 
-class AroundScreen(car: CarContext, private val kind: Nearby) : Screen(car) {
+class AroundScreen(car: CarContext, private val kind: PlaceKind) : Screen(car) {
     private var found: List<Poi>? = null
 
     init {
         lifecycleScope.launch {
             found = try {
-                Maps.navigator.lastKnown()?.let { Maps.navigator.backend.nearby(kind, it) }.orEmpty()
+                Maps.navigator.lastKnown()?.let { Maps.navigator.backend.nearby(kind, it, Fuel.of(Maps.navigator.settings.get(MapsPrefs.fuel))) }
+                    .orEmpty().map { p -> p.copy(name = p.name.ifEmpty { tx("maps_kind_${p.kind}") }) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -220,7 +233,7 @@ class AroundScreen(car: CarContext, private val kind: Nearby) : Screen(car) {
     }
 
     override fun onGetTemplate(): Template {
-        val builder = ListTemplate.Builder().setTitle(tx("maps_near_${kind.key}")).setHeaderAction(Action.BACK)
+        val builder = ListTemplate.Builder().setTitle(tx("maps_kind_${kind.key}")).setHeaderAction(Action.BACK)
         val list = found
         if (list == null) builder.setLoading(true)
         else builder.setSingleList(places(list, tx(if (Maps.navigator.lastKnown() == null) "maps_no_position" else "maps_nothing")))
