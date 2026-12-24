@@ -210,6 +210,8 @@
   "tx_upd_here": "已安装",
   "tx_upd_beta_tag": "测试版",
   "tx_upd_notes": "更新内容",
-  "tx_upd_downgrade": "要退回旧版本，Android 要求先卸载应用，应用数据会被清除。"
+  "tx_upd_downgrade": "要退回旧版本，Android 要求先卸载应用，应用数据会被清除。",
+  "tx_upd_tab": "更新",
+  "tx_upd_tab_short": "更新"
  }
 }
