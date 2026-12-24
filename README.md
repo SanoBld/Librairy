@@ -13,6 +13,7 @@ Chaque application existe dans deux styles, au choix dans ses réglages :
 | Calculatrice | `apps/calculator` | socle prêt, écrans à venir |
 | Météo | `apps/weather` | socle prêt, écrans à venir |
 | Dictaphone | `apps/recorder` | enregistrement, lecture, coupe et transcription sur l'appareil |
+| Fichiers | `apps/files` | parcourir, copier, corbeille, archives, recherche, analyse de l’espace |
 
 ## Organisation
 

@@ -1,0 +1,189 @@
+package com.sanobld.suite.files
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.media.ExifInterface
+import android.media.MediaMetadataRetriever
+import android.media.MediaScannerConnection
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.StatFs
+import android.os.storage.StorageManager
+import android.provider.Settings
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
+import com.sanobld.suite.AndroidPlatform
+import com.sanobld.suite.files.data.Kind
+import com.sanobld.suite.files.data.extensionOf
+import okio.FileSystem
+import java.io.File
+
+actual val systemFs: FileSystem = FileSystem.SYSTEM
+
+actual fun volumes(): List<Volume> {
+    val app = AndroidPlatform.app
+    val manager = app.getSystemService(StorageManager::class.java)
+    val found = mutableListOf<Volume>()
+    // One folder of the app on each storage: its top is the storage itself
+    for (own in app.getExternalFilesDirs(null)) {
+        if (own == null) continue
+        val top = own.absolutePath.substringBefore("/Android/data/")
+        val info = runCatching { manager.getStorageVolume(own) }.getOrNull()
+        val stat = runCatching { StatFs(top) }.getOrNull()
+        val kind = when {
+            info == null || info.isPrimary -> VolumeKind.Internal
+            info.getDescription(app).contains("USB", ignoreCase = true) -> VolumeKind.Usb
+            else -> VolumeKind.Card
+        }
+        found += Volume(top, kind, info?.getDescription(app).orEmpty(), stat?.totalBytes ?: 0, stat?.availableBytes ?: 0)
+    }
+    if (found.isEmpty()) {
+        @Suppress("DEPRECATION")
+        val top = Environment.getExternalStorageDirectory().absolutePath
+        found += Volume(top, VolumeKind.Internal, "", 0, 0)
+    }
+    return found.sortedBy { it.kind != VolumeKind.Internal }
+}
+
+actual fun places(): List<Place> = listOf(
+    "downloads" to Environment.DIRECTORY_DOWNLOADS,
+    "camera" to Environment.DIRECTORY_DCIM,
+    "pictures" to Environment.DIRECTORY_PICTURES,
+    "movies" to Environment.DIRECTORY_MOVIES,
+    "music" to Environment.DIRECTORY_MUSIC,
+    "documents" to Environment.DIRECTORY_DOCUMENTS,
+).mapNotNull { (id, name) ->
+    @Suppress("DEPRECATION")
+    Environment.getExternalStoragePublicDirectory(name).takeIf { it.isDirectory }?.let { Place(it.absolutePath, id) }
+}
+
+private val oldPermissions = arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+
+actual fun hasFileAccess(): Boolean =
+    if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
+    else oldPermissions.all { ContextCompat.checkSelfPermission(AndroidPlatform.app, it) == PackageManager.PERMISSION_GRANTED }
+
+@Composable
+actual fun rememberAccessRequest(onDone: () -> Unit): () -> Unit {
+    val latest by rememberUpdatedState(onDone)
+    val screen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { latest() }
+    val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { latest() }
+    return {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val own = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + AndroidPlatform.app.packageName))
+            // Some phones only have the list of all apps
+            runCatching { screen.launch(own) }.onFailure { runCatching { screen.launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } }
+        } else {
+            permissions.launch(oldPermissions)
+        }
+    }
+}
+
+private fun mimeOf(path: String): String {
+    val ext = extensionOf(File(path).name)
+    if (ext == "apk") return "application/vnd.android.package-archive"
+    return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
+}
+
+private fun lend(path: String): Uri = FileProvider.getUriForFile(AndroidPlatform.app, AndroidPlatform.app.packageName + ".files", File(path))
+
+private fun start(intent: Intent): Boolean = runCatching {
+    val from = AndroidPlatform.activity
+    if (from != null) from.startActivity(intent) else AndroidPlatform.app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}.isSuccess
+
+actual fun openWithSystem(path: String): Boolean = runCatching {
+    start(Intent(Intent.ACTION_VIEW).setDataAndType(lend(path), mimeOf(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+}.getOrDefault(false)
+
+actual val canShare: Boolean = true
+
+actual fun shareFiles(paths: List<String>): Boolean = runCatching {
+    val uris = ArrayList(paths.map(::lend))
+    val types = paths.map(::mimeOf).distinct()
+    val type = types.singleOrNull() ?: types.map { it.substringBefore('/') }.distinct().singleOrNull()?.let { "$it/*" } ?: "*/*"
+    val send = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).setType(type)
+    if (uris.size == 1) send.putExtra(Intent.EXTRA_STREAM, uris[0]) else send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    start(Intent.createChooser(send, null))
+}.getOrDefault(false)
+
+private fun decodeImage(path: String, px: Int): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    if (bounds.outWidth <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= px) sample *= 2
+    val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    // Phones store a photo as the sensor saw it, with the turn to apply beside it
+    val turn = runCatching {
+        when (ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+    }.getOrDefault(0f)
+    if (turn == 0f) return bitmap
+    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(turn) }, true)
+}
+
+private fun draw(drawable: Drawable, px: Int): Bitmap =
+    (drawable as? BitmapDrawable)?.bitmap ?: createBitmap(px, px).also {
+        drawable.setBounds(0, 0, px, px)
+        drawable.draw(android.graphics.Canvas(it))
+    }
+
+actual fun loadPicture(path: String, kind: Kind, px: Int): ImageBitmap? = runCatching {
+    when (kind) {
+        Kind.Image -> decodeImage(path, px)
+        Kind.Video, Kind.Audio -> {
+            val reader = MediaMetadataRetriever()
+            try {
+                reader.setDataSource(path)
+                if (kind == Kind.Video) {
+                    val frame = reader.frameAtTime ?: return null
+                    val scale = minOf(1f, px.toFloat() / maxOf(frame.width, frame.height))
+                    Bitmap.createScaledBitmap(frame, (frame.width * scale).toInt().coerceAtLeast(1), (frame.height * scale).toInt().coerceAtLeast(1), true)
+                } else {
+                    reader.embeddedPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.let { Bitmap.createScaledBitmap(it, px, px, true) }
+                }
+            } finally {
+                reader.release()
+            }
+        }
+        Kind.Apk -> {
+            val packages = AndroidPlatform.app.packageManager
+            packages.getPackageArchiveInfo(path, 0)?.applicationInfo?.let { info ->
+                info.sourceDir = path
+                info.publicSourceDir = path
+                draw(info.loadIcon(packages), px)
+            }
+        }
+        else -> null
+    }?.asImageBitmap()
+}.getOrNull()
+
+actual fun setModified(path: String, millis: Long) {
+    runCatching { File(path).setLastModified(millis) }
+}
+
+actual fun filesChanged(paths: List<String>) {
+    if (paths.isNotEmpty()) MediaScannerConnection.scanFile(AndroidPlatform.app, paths.take(500).toTypedArray(), null, null)
+}
