@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "ドットフォントを読み込む",
   "tx_nothing_red_s": "オフにするとシステムの色を使います",
   "tx_nothing_red_t": "赤のアクセント",
+  "tx_hours_title": "時刻の形式",
   "tx_rail_collapse": "サイドバーを折りたたむ",
   "tx_rail_expand": "サイドバーを展開",
   "tx_set_grp_about": "アプリと情報",

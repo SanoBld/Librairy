@@ -80,7 +80,7 @@ internal fun glyphPicture(glyph: List<String>, ink: Int): Bitmap {
     val out = createBitmap(glyph[0].length * cell, glyph.size * cell)
     val c = Canvas(out)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
-    glyph.forEachIndexed { y, row -> row.forEachIndexed { x, p -> if (p == '#') c.drawCircle((x + 0.5f) * cell, (y + 0.5f) * cell, cell * 0.49f, paint) } }
+    glyph.forEachIndexed { y, row -> row.forEachIndexed { x, p -> if (p == '#') c.drawCircle((x + 0.5f) * cell, (y + 0.5f) * cell, cell * 0.42f, paint) } }
     return out
 }
 

@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "Punktschrift importieren",
   "tx_nothing_red_s": "Aus: Die Farbe kommt von deinem System",
   "tx_nothing_red_t": "Roter Akzent",
+  "tx_hours_title": "Stundenformat",
   "tx_rail_collapse": "Seitenleiste einklappen",
   "tx_rail_expand": "Seitenleiste erweitern",
   "tx_set_grp_about": "App & Info",

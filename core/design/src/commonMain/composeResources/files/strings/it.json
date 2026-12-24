@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "Importa un carattere a punti",
   "tx_nothing_red_s": "Disattivato: il colore viene dal sistema",
   "tx_nothing_red_t": "Accento rosso",
+  "tx_hours_title": "Formato dell'ora",
   "tx_rail_collapse": "Comprimi barra laterale",
   "tx_rail_expand": "Espandi barra laterale",
   "tx_set_grp_about": "App e informazioni",

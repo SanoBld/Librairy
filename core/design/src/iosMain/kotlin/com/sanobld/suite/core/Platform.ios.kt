@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.core
 
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.currentLocale
 import kotlinx.cinterop.ExperimentalForeignApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -61,3 +63,6 @@ actual fun platformInstallCrashHandler(onCrash: (Throwable) -> Unit) {
 }
 
 actual fun systemDotFont(): FontFamily? = null
+
+actual fun platformUses24Hours(): Boolean =
+    NSDateFormatter.dateFormatFromTemplate("j", 0u, NSLocale.currentLocale)?.contains("a") != true

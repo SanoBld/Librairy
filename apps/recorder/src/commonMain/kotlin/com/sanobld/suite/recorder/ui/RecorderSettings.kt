@@ -25,6 +25,7 @@ import com.sanobld.suite.recorder.speech.SpeechModel
 import com.sanobld.suite.recorder.speechLanguage
 import com.sanobld.suite.recorder.speechLanguages
 import com.sanobld.suite.ui.navigation.NavController
+import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import com.sanobld.suite.ui.settings.ChoiceOption
 import com.sanobld.suite.ui.settings.SettingActionRow
 import com.sanobld.suite.ui.settings.SettingChoiceRow
@@ -61,6 +62,9 @@ private fun RecorderSettings(nav: NavController) {
                     countdown, { settings.put(RecorderPrefs.countdown, it) },
                 )
             }
+        }
+        SettingsSection(tx("recorder_tab_library")) {
+            row { SettingHourFormatRow() }
         }
         if (speech.available) SettingsSection(tx("recorder_transcript"), footer = if (speech.needsModel) tx("recorder_model_s") else tx("recorder_transcript_s")) {
             row {

@@ -71,3 +71,10 @@ actual fun platformInstallCrashHandler(onCrash: (Throwable) -> Unit) {
 }
 
 actual fun systemDotFont(): FontFamily? = null
+
+actual fun platformUses24Hours(): Boolean {
+    val pattern = java.time.format.DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+        null, java.time.format.FormatStyle.SHORT, java.time.chrono.IsoChronology.INSTANCE, java.util.Locale.getDefault(java.util.Locale.Category.FORMAT),
+    )
+    return pattern.none { it == 'a' || it == 'h' || it == 'B' }
+}

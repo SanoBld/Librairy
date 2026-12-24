@@ -3,6 +3,7 @@ package com.sanobld.suite.clock.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import com.sanobld.suite.SuiteContainer
+import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.clock.ClockEngine
 import com.sanobld.suite.clock.ClockPrefs
 import com.sanobld.suite.clock.ClockTime
@@ -23,11 +24,11 @@ private fun resolve(mode: String) = when (mode) {
 }
 
 /** 24 hour clock? Follows the setting, else the device. */
-fun is24(): Boolean = resolve(SuiteContainer.instance.settings.get(ClockPrefs.hours))
+fun is24(): Boolean = resolve(SuiteContainer.instance.settings.get(Prefs.hourFormat))
 
 @Composable
 fun use24(): Boolean {
-    val mode by SuiteContainer.instance.settings.collectAsState(ClockPrefs.hours)
+    val mode by SuiteContainer.instance.settings.collectAsState(Prefs.hourFormat)
     return resolve(mode)
 }
 
