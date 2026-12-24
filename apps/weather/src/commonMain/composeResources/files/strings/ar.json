@@ -205,8 +205,6 @@
   "tx_weather_units": "الوحدات",
   "tx_weather_units_s": "الحرارة والرياح والمطر والضغط والوقت",
   "tx_weather_distance": "المسافة",
-  "tx_weather_hour12": "نظام 12 ساعة",
-  "tx_weather_hour12_s": "2:05 PM بدلًا من 14:05",
   "tx_weather_u_c": "مئوية (°C)",
   "tx_weather_u_f": "فهرنهايت (°F)",
   "tx_weather_u_kmh": "كم/س",

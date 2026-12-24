@@ -9,7 +9,6 @@ object ClockPrefs {
     /** ClockData as JSON. */
     val data = StringPref("clock_data")
 
-    val hours = StringPref("clock_hours", "auto") // auto (the device) | 12 | 24
     val face = StringPref("clock_face", "digital") // digital | analog
     val seconds = BoolPref("clock_seconds", false)
     /** Monday 1 to Sunday 7, 0 = as in the country of the device. */

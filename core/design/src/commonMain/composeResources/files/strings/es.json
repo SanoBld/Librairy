@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "Importar una fuente de puntos",
   "tx_nothing_red_s": "Desactivado: el color viene de tu sistema",
   "tx_nothing_red_t": "Acento rojo",
+  "tx_hours_title": "Formato de hora",
   "tx_rail_collapse": "Contraer barra lateral",
   "tx_rail_expand": "Expandir barra lateral",
   "tx_set_grp_about": "Aplicación e información",

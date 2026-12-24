@@ -196,8 +196,6 @@
   "tx_clock_digital": "Цифровые",
   "tx_clock_analog": "Со стрелками",
   "tx_clock_set_seconds": "Показывать секунды",
-  "tx_clock_set_hours": "Формат времени",
-  "tx_clock_set_device": "Как на устройстве",
   "tx_clock_set_week": "Первый день недели",
   "tx_clock_set_travel": "В поездке",
   "tx_clock_set_home": "Показывать время дома",

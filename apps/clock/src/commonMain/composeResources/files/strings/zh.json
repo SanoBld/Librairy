@@ -196,8 +196,6 @@
   "tx_clock_digital": "数字",
   "tx_clock_analog": "指针",
   "tx_clock_set_seconds": "显示秒",
-  "tx_clock_set_hours": "小时制",
-  "tx_clock_set_device": "跟随设备",
   "tx_clock_set_week": "一周的第一天",
   "tx_clock_set_travel": "旅行时",
   "tx_clock_set_home": "显示家中时间",

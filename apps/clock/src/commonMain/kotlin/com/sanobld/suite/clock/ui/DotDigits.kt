@@ -80,7 +80,7 @@ fun DotDigit(ch: Char, style: TextStyle, color: Color) {
             layout(p.width, p.height, mapOf(FirstBaseline to box.firstBaseline.toInt())) { p.place(0, 0) }
         }.size(width, height),
     ) {
-        // Seven dots as tall as the figures of a font
+        // Same grid and same dots as the dot font (tools/dotfont.py), so both look alike
         val step = minOf(style.fontSize.toPx() * 0.72f / 7f, size.width / 5.4f)
         val left = (size.width - step * 5) / 2 + step / 2
         val top = box.firstBaseline - step * 7 + step / 2
@@ -96,7 +96,7 @@ fun DotDigit(ch: Char, style: TextStyle, color: Color) {
             if (alpha <= 0f) continue
             // A dot that lights up grows into place
             val grow = if (will && !was) 0.6f + 0.4f * k else 1f
-            drawCircle(color.copy(alpha = color.alpha * alpha), step * 0.43f * grow, Offset(left + x * step, top + y * step))
+            drawCircle(color.copy(alpha = color.alpha * alpha), step * 0.40f * grow, Offset(left + x * step, top + y * step))
         }
     }
 }
