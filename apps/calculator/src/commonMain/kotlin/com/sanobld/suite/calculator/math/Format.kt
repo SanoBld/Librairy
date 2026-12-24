@@ -1,7 +1,7 @@
 package com.sanobld.suite.calculator.math
 
 /** How numbers are written: 1 234,5 or 1,234.5 or 1.234,5. */
-class NumberStyle(val group: Char, val decimal: Char) {
+data class NumberStyle(val group: Char, val decimal: Char, /** Groups of two after the first three: 12,34,567. */ val indian: Boolean = false) {
     companion object {
         /** A space that never breaks a line. Every font of the app has it. */
         const val SPACE = '\u00A0'
@@ -9,25 +9,29 @@ class NumberStyle(val group: Char, val decimal: Char) {
         val Comma = NumberStyle(',', '.')
         val Dot = NumberStyle('.', ',')
 
-        /** [choice] is the setting: "space", "comma", "dot", or "auto" for the habit of the [language]. */
-        fun of(choice: String, language: String): NumberStyle = when (choice) {
+        val Apostrophe = NumberStyle('\u2019', '.')
+        val Indian = NumberStyle(',', '.', indian = true)
+
+        /** [choice] is the setting: one of the styles, or "auto" for the habit of the [device]'s country. */
+        fun of(choice: String, device: NumberStyle): NumberStyle = when (choice) {
             "space" -> Space
             "comma" -> Comma
             "dot" -> Dot
-            else -> when (language) {
-                "fr", "ru" -> Space
-                "es", "pt", "de", "it" -> Dot
-                else -> Comma
-            }
+            "apostrophe" -> Apostrophe
+            "indian" -> Indian
+            else -> device
         }
     }
+
+    /** A separator goes before a digit that has [left] digits from it to the end of the whole part. */
+    fun startsGroup(left: Int): Boolean = if (indian) left >= 3 && (left - 3) % 2 == 0 else left % 3 == 0
 }
 
 const val MINUS = '\u2212'
 
 private fun grouped(digits: String, style: NumberStyle): String = buildString {
     digits.forEachIndexed { i, c ->
-        if (i > 0 && (digits.length - i) % 3 == 0) append(style.group)
+        if (i > 0 && style.startsGroup(digits.length - i)) append(style.group)
         append(c)
     }
 }
@@ -112,7 +116,7 @@ fun render(tokens: List<Tok>, style: NumberStyle): Rendered {
             var end = i
             while (end < tokens.size && tokens[end].isDigit) end++
             for (k in i until end) {
-                if (k > i && (end - k) % 3 == 0) out.append(style.group)
+                if (k > i && style.startsGroup(end - k)) out.append(style.group)
                 offsets[k] = out.length
                 out.append(tokens[k].id)
             }
@@ -142,7 +146,7 @@ fun render(tokens: List<Tok>, style: NumberStyle): Rendered {
 
 /** Reads a pasted calculation or number, in any of the usual ways to write it. Null when it makes no sense. */
 fun readPasted(raw: String, style: NumberStyle): List<Tok>? {
-    val s = raw.trim().removePrefix("=").lowercase().filterNot { it.isWhitespace() || it == '\u00A0' || it == '\u202F' || it == '\'' || it == '_' }
+    val s = raw.trim().removePrefix("=").lowercase().filterNot { it.isWhitespace() || it == '\u00A0' || it == '\u202F' || it == '\'' || it == '\u2019' || it == '_' }
     if (s.isEmpty() || s.length > 400) return null
     val out = mutableListOf<Tok>()
     var i = 0

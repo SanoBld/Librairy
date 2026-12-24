@@ -13,6 +13,8 @@ import com.sanobld.suite.calculator.math.CalcError
 import com.sanobld.suite.calculator.math.CalcException
 import com.sanobld.suite.calculator.math.Num
 import com.sanobld.suite.calculator.math.NumberStyle
+import com.sanobld.suite.calculator.region.deviceRegion
+import com.sanobld.suite.calculator.region.numberStyle
 import com.sanobld.suite.calculator.math.Tok
 import com.sanobld.suite.calculator.math.complete
 import com.sanobld.suite.calculator.math.evaluate
@@ -320,6 +322,7 @@ fun rememberCalculator(): CalculatorState {
 @Composable
 fun rememberNumberStyle(): NumberStyle {
     val choice by SuiteContainer.instance.settings.collectAsState(CalculatorPrefs.numberStyle)
+    // Read again when the app language changes: the phone settings may have changed with it
     val language by LocaleManager.code.collectAsState()
-    return remember(choice, language) { NumberStyle.of(choice, language) }
+    return remember(choice, language) { NumberStyle.of(choice, deviceRegion().numberStyle()) }
 }

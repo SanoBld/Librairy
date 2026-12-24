@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Straighten
@@ -77,6 +78,7 @@ import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.calculator.CalculatorPrefs
 import com.sanobld.suite.calculator.CalculatorState
 import com.sanobld.suite.calculator.convert.ConverterPage
+import com.sanobld.suite.calculator.dates.DatesPage
 import com.sanobld.suite.calculator.math.MINUS
 import com.sanobld.suite.calculator.math.NumberStyle
 import com.sanobld.suite.calculator.math.format
@@ -103,6 +105,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val STRIP = 44.dp
+private val TITLE_FROM = 400.dp
 private val SCIENCE_ROW = 44.dp
 
 /** Height of a scientific row next to a main one, when both have to give way. */
@@ -188,6 +191,7 @@ fun CalculatorTab() {
                 focus.requestFocus()
             }
             HeaderButton(Icons.Rounded.Straighten, tx("calculator_converter")) { nav.push("converter") { ConverterPage(it) } }
+            HeaderButton(Icons.Rounded.CalendarMonth, tx("calculator_dates")) { nav.push("dates") { DatesPage(it) } }
         }
         val body: @Composable () -> Unit = {
             Row(Modifier.fillMaxSize()) {
@@ -221,7 +225,8 @@ fun CalculatorTab() {
             }
         }
         if (short) Box(Modifier.fillMaxSize().statusBarsPadding()) { body() }
-        else TabPage(tx("calculator_tab_calculator"), actions = { actions() }) { body() }
+        // The name gives its room to the buttons on a narrow phone
+        else TabPage(if (maxWidth < TITLE_FROM) "" else tx("calculator_tab_calculator"), actions = { actions() }) { body() }
     }
 }
 
@@ -385,6 +390,7 @@ private fun ScienceToggle(open: Boolean, degrees: Boolean, onClick: () -> Unit) 
                 buzz(M3Haptic.Light)
                 onClick()
             }, shape = CircleShape)
+            .background(if (open) scheme.primary else scheme.secondaryContainer)
             .height(40.dp)
             .padding(horizontal = 10.dp)
             .semantics {
@@ -394,8 +400,10 @@ private fun ScienceToggle(open: Boolean, degrees: Boolean, onClick: () -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(Icons.Rounded.ExpandMore, null, Modifier.graphicsLayer { rotationZ = 180f + turn }, tint = scheme.onSurfaceVariant)
-        Text(if (degrees) "DEG" else "RAD", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+        val ink = if (open) scheme.onPrimary else scheme.onSecondaryContainer
+        Text("f(x)", style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1, softWrap = false)
+        Icon(Icons.Rounded.ExpandMore, null, Modifier.size(18.dp).graphicsLayer { rotationZ = 180f + turn }, tint = ink)
+        Text(if (degrees) "DEG" else "RAD", style = MaterialTheme.typography.labelMedium, color = ink, maxLines = 1, softWrap = false)
     }
 }
 

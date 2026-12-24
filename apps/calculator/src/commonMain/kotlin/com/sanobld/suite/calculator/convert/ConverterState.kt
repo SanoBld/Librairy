@@ -8,6 +8,9 @@ import androidx.compose.runtime.setValue
 import com.sanobld.suite.calculator.CalculatorPrefs
 import com.sanobld.suite.calculator.math.CalcException
 import com.sanobld.suite.calculator.math.Num
+import com.sanobld.suite.calculator.region.DeviceRegion
+import com.sanobld.suite.calculator.region.defaultUnits
+import com.sanobld.suite.calculator.region.deviceRegion
 import com.sanobld.suite.data.SettingsStore
 import kotlinx.coroutines.CancellationException
 import kotlin.time.Clock
@@ -15,7 +18,9 @@ import kotlin.time.Clock
 const val CURRENCY = "currency"
 
 /** The converter without its drawing: two units of one category, an amount typed on one side. */
-class ConverterState(private val settings: SettingsStore) {
+class ConverterState(private val settings: SettingsStore, private val region: DeviceRegion = deviceRegion()) {
+    private val system = settings.get(CalculatorPrefs.unitSystem)
+
     var rates by mutableStateOf(RatesSource.saved(settings))
         private set
     var loading by mutableStateOf(false)
@@ -26,7 +31,10 @@ class ConverterState(private val settings: SettingsStore) {
     private val currencies by derivedStateOf {
         val units = rates.units()
         val names = POPULAR.mapNotNull { c -> units.firstOrNull { it.id == c } }
-        UnitCategory(CURRENCY, names + (units - names.toSet()).sortedBy { it.id }, "EUR", if ("USD" in rates.list) "USD" else "EUR")
+        // The money of the country against the dollar, or the euro for the dollar
+        val local = region.currency?.takeIf { it == "EUR" || it in rates.list } ?: "EUR"
+        val other = if (local == "USD") "EUR" else if ("USD" in rates.list) "USD" else "EUR"
+        UnitCategory(CURRENCY, names + (units - names.toSet()).sortedBy { it.id }, local, other)
     }
 
     val categories: List<String> = Categories.map { it.id }.toMutableList().apply { add(1, CURRENCY) }
@@ -45,7 +53,8 @@ class ConverterState(private val settings: SettingsStore) {
     val units: List<MeasureUnit> by derivedStateOf {
         val c = category
         val saved = pairs[c.id].orEmpty()
-        listOf(c.first, c.second).mapIndexed { i, d -> c.units.firstOrNull { it.id == saved.getOrNull(i) } ?: c.units.first { it.id == d } }
+        val habit = defaultUnits(c.id, system, region.country) ?: (c.first to c.second)
+        listOf(habit.first, habit.second).mapIndexed { i, d -> c.units.firstOrNull { it.id == saved.getOrNull(i) } ?: c.units.first { it.id == d } }
     }
 
     /** The side being typed: 0 on top, 1 below. */
