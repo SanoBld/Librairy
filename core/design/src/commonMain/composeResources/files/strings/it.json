@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "Proponi anche le versioni in prova",
   "tx_upd_releases": "Tutte le versioni su GitHub",
   "tx_upd_privacy": "Il controllo interroga GitHub, che vede l'indirizzo IP del dispositivo. Non viene inviato altro.",
-  "tx_upd_notice": "Apri {app} per aggiornare"
+  "tx_upd_notice": "Apri {app} per aggiornare",
+  "tx_upd_history": "Versioni",
+  "tx_upd_get": "Scarica",
+  "tx_upd_here": "installata",
+  "tx_upd_beta_tag": "beta",
+  "tx_upd_notes": "Novità",
+  "tx_upd_downgrade": "Per tornare a una versione precedente, Android richiede di disinstallare prima l'app, cancellandone i dati."
  }
 }

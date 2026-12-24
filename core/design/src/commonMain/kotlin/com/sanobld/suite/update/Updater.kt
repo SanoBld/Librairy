@@ -24,6 +24,8 @@ data class UpdateState(
     val checked: Boolean = false,
     /** A release newer than this app, or null. */
     val release: Release? = null,
+    /** Every release there is, for the older versions. */
+    val history: List<Release> = emptyList(),
     /** Nothing was published yet. */
     val nothingPublished: Boolean = false,
     /** Part of the file already downloaded, null when no download runs. */
@@ -82,11 +84,12 @@ object Updater {
         if (_state.value.checking || _state.value.progress != null) return
         _state.update { it.copy(checking = true, problem = null) }
         try {
-            val latest = Releases.latest(ReleaseSource.releases(), container.settings.get(Prefs.updateBeta))
+            val all = ReleaseSource.releases()
+            val latest = Releases.latest(all, container.settings.get(Prefs.updateBeta))
             val newer = latest?.takeIf { Releases.compare(it.version, container.app.version) > 0 }
             container.settings.put(Prefs.updateLastCheck, now())
             container.settings.put(Prefs.updateSeen, newer?.version ?: "")
-            _state.value = UpdateState(checked = true, release = newer, nothingPublished = latest == null)
+            _state.value = UpdateState(checked = true, release = newer, history = all, nothingPublished = latest == null)
         } catch (e: CancellationException) {
             _state.update { it.copy(checking = false) }
             throw e
@@ -99,13 +102,17 @@ object Updater {
     fun problemOf(e: Throwable): String = if (e is RateLimited) "upd_busy" else "upd_failed"
 
     /** Downloads the new version and opens its installer, or the release page where nothing can be installed. */
-    fun install() {
-        val release = _state.value.release ?: return
-        if (_state.value.progress != null) return
+    fun install(release: Release? = _state.value.release) {
+        if (release == null || _state.value.progress != null) return
         val kind = UpdatePlatform.selfKind()
         val asset = UpdatePlatform.fileName()?.let { release.asset(Releases.assetName(it, platformKey(), kind)) }
         if (asset == null) {
             M3Overlay.openUrl(release.pageUrl)
+            return
+        }
+        // Android refuses to go back to an older version: the browser saves the file, to install after removing the app
+        if (kind == PackageKind.Apk && Releases.compare(release.version, SuiteContainer.instance.app.version) < 0) {
+            M3Overlay.openUrl(asset.url)
             return
         }
         _state.update { it.copy(progress = 0f, problem = null) }

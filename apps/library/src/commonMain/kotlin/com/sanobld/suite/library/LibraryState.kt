@@ -25,6 +25,8 @@ data class LibraryData(
     val answered: Boolean = false,
     /** The newest release, null when nothing was published. */
     val latest: Release? = null,
+    /** Every release, for the older versions. */
+    val history: List<Release> = emptyList(),
     /** Installed version of each app, by id. */
     val installed: Map<String, String> = emptyMap(),
     /** Part of the download done, by app id. */
@@ -60,8 +62,9 @@ class Library(
         _data.update { it.copy(loading = true, problem = null) }
         try {
             val beta = SuiteContainer.instance.settings.get(Prefs.updateBeta)
-            val latest = Releases.latest(releases(), beta)
-            _data.update { it.copy(loading = false, answered = true, latest = latest) }
+            val all = releases()
+            val latest = Releases.latest(all, beta)
+            _data.update { it.copy(loading = false, answered = true, latest = latest, history = all) }
         } catch (e: CancellationException) {
             _data.update { it.copy(loading = false) }
             throw e
@@ -71,8 +74,8 @@ class Library(
     }
 
     /** Downloads [app] and opens its installer, or the release page where nothing can be installed. */
-    fun install(app: CatalogApp) {
-        val release = _data.value.latest ?: return
+    fun install(app: CatalogApp, release: Release? = _data.value.latest) {
+        if (release == null) return
         if (app.id in _data.value.progress) return
         val kind = UpdatePlatform.systemKind()
         val asset = release.asset(Releases.assetName(app.fileName, platformKey(), kind))
@@ -80,7 +83,13 @@ class Library(
             M3Overlay.openUrl(release.pageUrl)
             return
         }
-        val update = app.id in _data.value.installed
+        val mine = _data.value.installed[app.id]
+        // Android refuses to go back to an older version: the browser saves the file, to install after removing the app
+        if (kind == PackageKind.Apk && mine != null && Releases.compare(release.version, mine) < 0) {
+            M3Overlay.openUrl(asset.url)
+            return
+        }
+        val update = mine != null
         _data.update { it.copy(progress = it.progress + (app.id to 0f), appProblems = it.appProblems - app.id) }
         SuiteContainer.instance.appScope.launch {
             val problem = try {

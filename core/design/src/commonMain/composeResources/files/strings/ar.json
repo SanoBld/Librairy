@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "عرض الإصدارات قيد التجربة أيضًا",
   "tx_upd_releases": "كل الإصدارات على GitHub",
   "tx_upd_privacy": "يستعلم التحقق من GitHub الذي يرى عنوان IP للجهاز. لا يُرسل أي شيء آخر.",
-  "tx_upd_notice": "افتح {app} للتحديث"
+  "tx_upd_notice": "افتح {app} للتحديث",
+  "tx_upd_history": "الإصدارات",
+  "tx_upd_get": "تنزيل",
+  "tx_upd_here": "مثبّت",
+  "tx_upd_beta_tag": "تجريبي",
+  "tx_upd_notes": "الجديد",
+  "tx_upd_downgrade": "للعودة إلى إصدار أقدم يطلب Android إلغاء تثبيت التطبيق أولاً، مما يمحو بياناته."
  }
 }

@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "Proposer aussi les versions en cours d'essai",
   "tx_upd_releases": "Toutes les versions sur GitHub",
   "tx_upd_privacy": "La vérification interroge GitHub, qui voit l'adresse IP de l'appareil. Rien d'autre n'est envoyé.",
-  "tx_upd_notice": "Ouvrez {app} pour mettre à jour"
+  "tx_upd_notice": "Ouvrez {app} pour mettre à jour",
+  "tx_upd_history": "Versions",
+  "tx_upd_get": "Télécharger",
+  "tx_upd_here": "installée",
+  "tx_upd_beta_tag": "bêta",
+  "tx_upd_notes": "Nouveautés",
+  "tx_upd_downgrade": "Pour revenir à une ancienne version, Android demande de désinstaller d'abord l'application, ce qui efface ses données."
  }
 }
