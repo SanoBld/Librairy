@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -147,9 +148,11 @@ fun RecordTab() {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             SideButton(busy, -1) {
                 val paused = status == RecStatus.Paused
-                PauseButton(paused, tx(if (paused) "recorder_resume" else "recorder_pause")) {
-                    if (engine.status.value == RecStatus.Paused) engine.resume() else engine.pause()
-                }
+                M3CircleButton(
+                    if (paused) Icons.Rounded.Mic else Icons.Rounded.Pause, active = paused,
+                    onTap = { if (engine.status.value == RecStatus.Paused) engine.resume() else engine.pause() },
+                    tooltip = tx(if (paused) "recorder_resume" else "recorder_pause"),
+                )
             }
             // Above the side buttons, which come out from behind it
             Box(Modifier.zIndex(1f), contentAlignment = Alignment.Center) {

@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.recorder
 
+import androidx.compose.ui.geometry.Offset
 import com.sanobld.suite.SuiteContainer
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
@@ -189,7 +190,13 @@ class UiTest {
                 settle()
                 tab("Enregistrements")
                 settle()
+                // A short drag changes nothing
+                onNodeWithText("Idée de chanson").performTouchInput { down(center); repeat(5) { moveBy(Offset(-12f, 0f), 100) }; up() }
+                settle()
+                assertEquals(3, kept())
                 onNodeWithText("Idée de chanson").performTouchInput { swipeLeft() }
+                settle(300)
+                shot("$n-x0-closing")
                 await { kept() == 2 }
                 settle()
                 shot("$n-x1-deleted")
