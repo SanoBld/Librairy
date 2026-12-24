@@ -6,6 +6,7 @@
 The Swift shell (iosApp/Sources) is the same for every app: each target links its own SuiteKit framework.
 Extra Info.plist keys come from app.properties, for example a permission text:
   iosInfo.NSMicrophoneUsageDescription=...
+  iosInfo.UIBackgroundModes=["audio"]       (a value in brackets is a list)
 """
 import json
 import re
@@ -48,7 +49,7 @@ def target(app_id):
         "UISupportedInterfaceOrientations": [portrait, left, right],
         "UISupportedInterfaceOrientations~ipad": [portrait, down, left, right],
     }
-    info.update({k.removeprefix("iosInfo."): v for k, v in p.items() if k.startswith("iosInfo.")})
+    info.update({k.removeprefix("iosInfo."): json.loads(v) if v.startswith("[") else v for k, v in p.items() if k.startswith("iosInfo.")})
     return {
         "type": "application",
         "platform": "iOS",

@@ -31,6 +31,11 @@ MaterialKolor is under the MIT License. ionspin's Kotlin Multiplatform BigNum, K
 
 The calculator reads exchange rates from [Frankfurter](https://frankfurter.dev), without a key.
 
+The dictaphone writes speech down with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) — Copyright (c)
+2023-2026 The ggml authors, MIT License — built from source on Android, and reached on desktop through
+[whisper-jni](https://github.com/GiviMAD/whisper-jni) (Apache License 2.0). Its Whisper models (OpenAI, MIT License)
+are downloaded on demand and are part of neither the repository nor the applications.
+
 ### Data
 
 The world clock names its cities with data from [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened and
