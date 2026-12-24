@@ -1,0 +1,35 @@
+/* What the suite adds to the LastStats style: the grid of apps and the places of the screenshots. */
+.app-grid, .style-grid {
+  display: grid; gap: 1rem; max-width: 64rem; margin: 0 auto 4rem; padding: 0 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+}
+.style-grid .help-card { margin: 0; }
+.style-grid .help-card > .ms, .style-icon { color: var(--md-primary); margin-bottom: .5rem; display: block; }
+.about-app { padding: 0 1.25rem; }
+.gallery-section-title { scroll-margin-top: 5rem; }
+
+.app-card {
+  display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem;
+  background: var(--md-surface-container); border-radius: var(--shape-xl);
+}
+.app-card-logo { width: 72px; height: 72px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: var(--md-surface-container-high); }
+.app-card-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.app-card-head h3 { font-size: 1.35rem; }
+.app-card p { color: var(--md-on-surface-variant); flex: 1; }
+.project-actions.app-card-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; margin: 0; }
+.project-actions.app-card-actions > * { width: auto; flex: 1 1 8rem; justify-content: center; }
+.project-page-header > .back-link { margin-bottom: 1.5rem; }
+.project-actions button[data-download] { cursor: pointer; }
+.project-logo img { border-radius: 24%; }
+.dl-app-logo { border-radius: 30%; }
+
+.shots, .shot-slots { display: flex; gap: 1rem; max-width: 64rem; margin: 0 auto 1rem; padding: 0 1.25rem; }
+.shots { overflow-x: auto; scroll-snap-type: x mandatory; }
+.shot { flex: 0 0 auto; scroll-snap-align: center; }
+.shot img { height: min(30rem, 70vh); width: auto; max-width: none; border-radius: var(--shape-xl); cursor: zoom-in; }
+.shot-slots { justify-content: center; }
+.shot-slot {
+  width: min(11rem, 28vw); aspect-ratio: 9 / 18; display: grid; place-items: center;
+  border: 2px dashed var(--md-outline-variant); border-radius: var(--shape-xl); color: var(--md-on-surface-variant);
+}
+.shot-note { text-align: center; color: var(--md-on-surface-variant); max-width: 34rem; margin: 1rem auto 4rem; padding: 0 1.25rem; }
