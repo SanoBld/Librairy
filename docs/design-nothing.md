@@ -13,6 +13,8 @@ Cotes, durées et couleurs d'interface sont des **estimations**, faites à parti
 - Doto n'a pas `√ π ² ³ ← →`, Ndot n'a pas `° × ÷ √ π ² ³` et ses chiffres n'ont pas tous la même largeur : écrire les expressions en Geist Mono, et placer chaque chiffre d'une horloge dans une case fixe.
 - Pour animer point par point, dessiner une matrice sur un Canvas : une police ne le permet pas.
 
+Les fonds sombres (`#1B1B1B`, cartes `#292929`) ont été relevés sur les captures officielles de Nothing Weather.
+
 ## Le langage Nothing
 
 ### Principes
@@ -54,9 +56,9 @@ Les deux points de départ sont les textes officiels et deux systèmes non offic
 ### Couleurs
 | Rôle | Sombre | Clair |
 |---|---|---|
-| Fond | `#000000` | `#F2F2F2` |
-| Surface (carte) | `#121212` | `#FFFFFF` |
-| Surface haute (menu, feuille) | `#1C1C1C` | `#FFFFFF` |
+| Fond | `#1B1B1B` | `#F2F2F2` |
+| Surface (carte) | `#292929` | `#FFFFFF` |
+| Surface haute (menu, feuille) | `#333333` | `#FFFFFF` |
 | Contour discret | `#262626` | `#E2E2E2` |
 | Contour visible | `#3A3A3A` | `#C8C8C8` |
 | Texte principal | `#FFFFFF` | `#000000` |

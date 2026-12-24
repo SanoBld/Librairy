@@ -2,6 +2,7 @@
 
 package com.sanobld.suite
 
+import com.sanobld.suite.ui.theme.NothingStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -55,8 +56,8 @@ class NavigationTest {
         onNodeWithText("Nothing").performClick()
         waitForIdle()
         assertEquals("nothing", settings.get(Prefs.designStyle))
-        assertEquals(Color.Black, pageColor())
-        assertNotEquals(Color.Black, before)
+        assertEquals(NothingStyle.Page, pageColor())
+        assertNotEquals(NothingStyle.Page, before)
         onNodeWithText("Grands chiffres à points").performScrollTo().assertIsDisplayed()
         onNodeWithText("Material You").performScrollTo().performClick()
         waitForIdle()

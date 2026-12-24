@@ -63,8 +63,10 @@ object SuiteBootstrap {
         CustomFontStore.load(settings)
         NothingFontStore.load(settings)
         val state = AppState(settings, scope)
-        SuiteContainer.install(SuiteContainer(app, scope, settings, state))
+        val container = SuiteContainer(app, scope, settings, state)
+        SuiteContainer.install(container)
         state.init()
         EcoModeController.start(scope, settings, state)
+        app.onStart(container)
     }
 }

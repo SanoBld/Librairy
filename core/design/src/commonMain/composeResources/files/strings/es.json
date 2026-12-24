@@ -169,6 +169,8 @@
   "tx_txt_font_def": "Predeterminada (Android)",
   "tx_txt_sec": "Texto",
   "tx_txt_size": "Tamaño del texto",
+  "tx_tray_open": "Abrir",
+  "tx_tray_quit": "Salir",
   "tx_ui_always_on": "Siempre activado",
   "tx_ui_battery_saver": "Ahorro de batería",
   "tx_ui_force_eco_mode_on_rega": "Fuerza el modo ahorro, sea cual sea el nivel de batería.",

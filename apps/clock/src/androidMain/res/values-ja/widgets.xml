@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_digital">デジタル時計</string>
+    <string name="widget_analog">アナログ時計</string>
+    <string name="widget_world">世界時計</string>
+</resources>

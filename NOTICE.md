@@ -36,6 +36,12 @@ The dictaphone writes speech down with [whisper.cpp](https://github.com/ggml-org
 [whisper-jni](https://github.com/GiviMAD/whisper-jni) (Apache License 2.0). Its Whisper models (OpenAI, MIT License)
 are downloaded on demand and are part of neither the repository nor the applications.
 
+### Data
+
+The world clock names its cities with data from [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened and
+reorganised, and names countries, days and months with data from [Unicode CLDR](https://cldr.unicode.org)
+(Unicode License v3).
+
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,

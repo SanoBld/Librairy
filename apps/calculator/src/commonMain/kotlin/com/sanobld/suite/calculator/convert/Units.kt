@@ -27,11 +27,12 @@ private fun u(id: String, symbol: String, factor: String) = MeasureUnit(id, symb
 val Categories: List<UnitCategory> = listOf(
     UnitCategory("length", listOf(
         u("km", "km", "1000"), u("m", "m", "1"), u("cm", "cm", "0.01"), u("mm", "mm", "0.001"), u("um", "µm", "1E-6"), u("nm", "nm", "1E-9"),
-        u("mi", "mi", "1609.344"), u("yd", "yd", "0.9144"), u("ft", "ft", "0.3048"), u("in", "in", "0.0254"), u("nmi", "nmi", "1852"), u("ly", "ly", "9460730472580800"),
+        u("mi", "mi", "1609.344"), u("yd", "yd", "0.9144"), u("ft", "ft", "0.3048"), u("in", "in", "0.0254"), u("nmi", "nmi", "1852"), u("chi", "chi", "1/3"), u("li", "li", "500"), u("ly", "ly", "9460730472580800"),
     ), "km", "mi"),
     UnitCategory("mass", listOf(
         u("t", "t", "1000"), u("kg", "kg", "1"), u("g", "g", "0.001"), u("mg", "mg", "1E-6"),
         u("lb", "lb", "0.45359237"), u("oz", "oz", "0.028349523125"), u("st", "st", "6.35029318"), u("ct", "ct", "0.0002"),
+        u("tonus", "ton (US)", "907.18474"), u("tonuk", "ton (UK)", "1016.0469088"), u("jin", "jin", "0.5"), u("liang", "liang", "0.05"), u("tola", "tola", "0.0116638038"),
     ), "kg", "lb"),
     UnitCategory("temperature", listOf(
         u("c", "°C", "1"), MeasureUnit("f", "°F", { n("5/9") }, n("-160/9")), MeasureUnit("k", "K", { Num.ONE }, n("-273.15")),
@@ -39,12 +40,14 @@ val Categories: List<UnitCategory> = listOf(
     UnitCategory("area", listOf(
         u("km2", "km²", "1000000"), u("ha", "ha", "10000"), u("m2", "m²", "1"), u("cm2", "cm²", "0.0001"),
         u("ac", "ac", "4046.8564224"), u("mi2", "mi²", "2589988.110336"), u("ft2", "ft²", "0.09290304"), u("in2", "in²", "0.00064516"),
+        u("are", "a", "100"), u("mu", "mu", "2000/3"), u("tsubo", "tsubo", "400/121"),
     ), "m2", "ft2"),
     UnitCategory("volume", listOf(
         u("m3", "m³", "1000"), u("l", "L", "1"), u("cl", "cL", "0.01"), u("ml", "mL", "0.001"),
         u("galus", "gal (US)", "3.785411784"), u("galuk", "gal (UK)", "4.54609"), u("ptus", "pt (US)", "0.473176473"),
         u("cup", "cup (US)", "0.2365882365"), u("floz", "fl oz (US)", "0.0295735295625"),
         u("tbsp", "tbsp (US)", "0.01478676478125"), u("tsp", "tsp (US)", "0.00492892159375"), u("ft3", "ft³", "28.316846592"),
+        u("ptuk", "pt (UK)", "0.56826125"), u("flozuk", "fl oz (UK)", "0.0284130625"), u("cupm", "cup", "0.25"),
     ), "l", "galus"),
     UnitCategory("speed", listOf(
         u("kmh", "km/h", "1/3.6"), u("ms", "m/s", "1"), u("mph", "mph", "0.44704"), u("kn", "kn", "1852/3600"),
