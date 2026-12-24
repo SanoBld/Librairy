@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.settings.SettingsSection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -149,8 +150,10 @@ private fun CloudSetup(nav: NavController, explorer: Explorer, cloud: Cloud, onC
                 return@Column
             }
             SelectionContainer { Text(tx(if (drive) "files_cl_google_steps" else "files_cl_ms_steps"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            SettingTextRow(Icons.Rounded.Key, tx("files_cl_id"), tx("files_cl_missing"), id, { id = it.trim(); cloud.clientId = id })
-            if (drive) SettingTextRow(Icons.Rounded.Password, tx("files_cl_secret"), tx("files_cl_missing"), secret, { secret = it.trim(); cloud.secret = secret })
+            SettingsSection(cloud.kind.title) {
+                row { SettingTextRow(Icons.Rounded.Key, tx("files_cl_id"), tx("files_cl_missing"), id, { id = it.trim(); cloud.clientId = id }) }
+                if (drive) row { SettingTextRow(Icons.Rounded.Password, tx("files_cl_secret"), tx("files_cl_missing"), secret, { secret = it.trim(); cloud.secret = secret }) }
+            }
             val asked = code
             if (asked != null) {
                 Text(tx("files_cl_code"), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)

@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.settings.SettingsSection
+import com.sanobld.suite.ui.components.settingsRowContainerColor
+import com.sanobld.suite.ui.components.segmentedGroupShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.sanobld.suite.ui.settings.SettingActionRow
 import com.sanobld.suite.files.data.CloudKind
 import com.sanobld.suite.files.rememberImport
@@ -280,7 +285,10 @@ private fun Home(explorer: Explorer) {
         actions = { ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null) } },
     ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomBarSpace.current + 16.dp)) {
-            items(disks, key = { "v" + it.path }) { v -> VolumeCard(explorer, v) { explorer.open(v.path, v.path) } }
+            // One group of cards, joined like the rows of the settings
+            itemsIndexed(disks, key = { _, v -> "v" + v.path }) { i, v ->
+                VolumeCard(explorer, v, segmentedGroupShape(i == 0, i == disks.lastIndex, false)) { explorer.open(v.path, v.path) }
+            }
             item("categories") {
                 SectionTitle(tx("files_categories"))
                 Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -298,13 +306,15 @@ private fun Home(explorer: Explorer) {
                 }
             }
             item("cloud") {
-                SectionTitle(tx("files_cl_title"))
-                for (kind in CloudKind.entries) {
-                    val cloud = explorer.cloud(kind)
-                    SettingActionRow(
-                        Icons.Rounded.Cloud, kind.title, Modifier.padding(horizontal = 12.dp),
-                        subtitle = tx(if (cloud.connected) "files_cl_connected" else "files_cl_not_connected")
-                    , onClick = { openCloud(nav, kind) })
+                SettingsSection(tx("files_cl_title"), Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                    for (kind in CloudKind.entries) row {
+                        val cloud = explorer.cloud(kind)
+                        SettingActionRow(
+                            Icons.Rounded.Cloud, kind.title,
+                            subtitle = tx(if (cloud.connected) "files_cl_connected" else "files_cl_not_connected"),
+                            onClick = { openCloud(nav, kind) },
+                        )
+                    }
                 }
             }
             if (favorites.isNotEmpty()) {
@@ -328,14 +338,14 @@ private fun Home(explorer: Explorer) {
 }
 
 @Composable
-private fun VolumeCard(explorer: Explorer, v: Volume, onClick: () -> Unit) {
+private fun VolumeCard(explorer: Explorer, v: Volume, shape: Shape, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val dots = nothing
     val used = if (v.total > 0) 1f - v.free.toFloat() / v.total else 0f
     Surface(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).m3Clickable(onClick, shape = MaterialTheme.shapes.large),
-        shape = MaterialTheme.shapes.large,
-        color = scheme.surfaceContainerHigh,
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).m3Clickable(onClick, shape = shape),
+        shape = shape,
+        color = scheme.settingsRowContainerColor(),
         border = if (dots) androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant) else null,
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
