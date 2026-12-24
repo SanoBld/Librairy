@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "عندما يُتوقع المطر خلال ساعتين",
   "tx_weather_notify_note": "يحدد أندرويد وقت التحديث، نحو مرة كل ساعة. لا تعتمد على هذا التطبيق من أجل سلامتك.",
   "tx_weather_notify_denied": "الإشعارات غير مسموح بها في إعدادات أندرويد.",
-  "tx_weather_widget_open": "افتح التطبيق لاختيار مكان"
+  "tx_weather_widget_open": "افتح التطبيق لاختيار مكان",
+  "tx_weather_b_feels": "الإحساس الحراري",
+  "tx_weather_daylight": "{h} س {m} د من النهار"
  }
 }

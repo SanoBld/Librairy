@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.ArrowOutward
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Flood
@@ -102,19 +103,20 @@ internal val WideBlocks = setOf("hourly", "daily", "radar", "pollen")
 /** Card of one block: an icon, a small title, then its content. */
 @Composable
 internal fun BlockCard(
-    title: String, icon: ImageVector, modifier: Modifier = Modifier, flat: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
+    title: String, icon: ImageVector?, modifier: Modifier = Modifier, flat: Boolean = false, onClick: (() -> Unit)? = null, content: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val nothing = LocalDesignStyle.current == DesignStyle.Nothing
-    M3PressCard(modifier, radius = if (nothing) 24.dp else 28.dp, padding = 0.dp, onClick = onClick) {
+    M3PressCard(modifier, radius = if (nothing) 16.dp else 28.dp, padding = 0.dp, onClick = onClick) {
         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!nothing) Icon(icon, null, Modifier.size(18.dp), tint = scheme.primary)
+                if (!nothing && icon != null) Icon(icon, null, Modifier.size(18.dp), tint = scheme.primary)
                 Text(
-                    if (nothing) title.uppercase() else title, Modifier.weight(1f),
-                    style = if (nothing) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
-                    color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    title, Modifier.weight(1f),
+                    style = if (nothing) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                    color = if (nothing) scheme.onSurface else scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
+                if (nothing && onClick != null) Icon(Icons.Rounded.ArrowOutward, null, Modifier.size(20.dp), tint = scheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(10.dp))
             Box(if (flat) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { content() }
@@ -127,7 +129,10 @@ internal fun WideBlock(id: String, d: BlockData) {
     when (id) {
         "hourly" -> {
             val hours = remember(d.forecast, d.now) { d.forecast.nextHours(d.now, 48) }
-            BlockCard(tx("weather_b_hourly"), Icons.Rounded.Schedule, flat = true) { HourStrip(hours, d.units, d.hour) }
+            val nav = currentNav()
+            if (!isNothing()) BlockCard(tx("weather_b_hourly"), Icons.Rounded.Schedule, flat = true) { HourStrip(hours, d.units, d.hour) }
+            // The page behind keeps the choice between temperature, rain and wind
+            else if (hours.isNotEmpty()) NothingHours(hours, d.units, d.hour) { nav.push("detail:hours") { HoursPage(it, hours, d.units) } }
         }
         "daily" -> DailyBlock(d)
         "radar" -> RadarBlock(d.place)
@@ -348,14 +353,10 @@ private fun TempBar(min: Double, max: Double, now: Double?, low: Double, high: D
         val rtl = layoutDirection == LayoutDirection.Rtl
         fun x(v: Float) = if (rtl) size.width - v else v
         if (nothing) {
-            val pitch = 6.dp.toPx()
-            val count = (size.width / pitch).toInt().coerceAtLeast(1)
-            val mark = n?.let { (it / size.width * (count - 1)).toInt() }
-            for (i in 0 until count) {
-                val at = size.width * i / (count - 1).coerceAtLeast(1)
-                val on = at >= a - pitch / 2 && at <= b + pitch / 2
-                drawCircle(if (i == mark) scheme.tertiary else if (on) scheme.onSurface else scheme.onSurface.copy(alpha = 0.13f), 2.dp.toPx(), Offset(x(at), size.height / 2))
-            }
+            val y = size.height / 2
+            drawLine(scheme.onSurface.copy(alpha = 0.2f), Offset(0f, y), Offset(size.width, y), 2.dp.toPx(), StrokeCap.Round)
+            drawLine(scheme.onSurface, Offset(x(a), y), Offset(x(b), y), 2.dp.toPx(), StrokeCap.Round)
+            if (n != null) drawLine(scheme.tertiary, Offset(x(n), 0f), Offset(x(n), size.height), 2.dp.toPx())
         } else {
             val h = 8.dp.toPx()
             val top = (size.height - h) / 2
@@ -386,7 +387,7 @@ internal fun RainSoonCard(rain: List<Pair<Int, Double>>, units: Units) {
         stop < 105 -> tx("weather_rain_until", mapOf("n" to stop.toString()))
         else -> tx("weather_rain_goes_on")
     }
-    M3PressCard(color = if (nothing) scheme.surfaceContainer else scheme.secondaryContainer, radius = if (nothing) 24.dp else 28.dp) {
+    M3PressCard(color = if (nothing) scheme.surfaceContainer else scheme.secondaryContainer, radius = if (nothing) 16.dp else 28.dp) {
         val ink = if (nothing) scheme.onSurface else scheme.onSecondaryContainer
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -458,7 +459,7 @@ internal fun AlertCard(place: Place, forecast: Forecast, a: WeatherAlert) {
     val scheme = MaterialTheme.colorScheme
     val units = com.sanobld.suite.weather.rememberUnits()
     val now = minuteNow()
-    M3PressCard(color = scheme.surfaceContainerHigh, radius = 24.dp, onClick = { nav.push("detail:alert:${a.id}") { AlertPage(it, place, forecast, a) } }) {
+    M3PressCard(color = scheme.surfaceContainerHigh, radius = if (LocalDesignStyle.current == DesignStyle.Nothing) 16.dp else 24.dp, onClick = { nav.push("detail:alert:${a.id}") { AlertPage(it, place, forecast, a) } }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(44.dp).background(alertColor(a.level), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
                 Icon(alertIcon(a.kind), null, tint = if (a.level == 3) Color.White else Color.Black)

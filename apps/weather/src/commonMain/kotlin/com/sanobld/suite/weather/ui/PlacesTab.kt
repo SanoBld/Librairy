@@ -80,6 +80,7 @@ fun PlacesTab() {
     var query by rememberSaveable { mutableStateOf("") }
     var found by remember { mutableStateOf<Found?>(null) }
     var sorting by remember { mutableStateOf(false) }
+    val nothing = isNothing()
     // The field keeps its own text: a new one is made to empty it
     var field by rememberSaveable { mutableIntStateOf(0) }
 
@@ -117,6 +118,7 @@ fun PlacesTab() {
         }
     }
 
+    WeatherSurface {
     TabPage(
         tx("weather_tab_places"),
         actions = {
@@ -130,7 +132,7 @@ fun PlacesTab() {
                 key(field) { M3SearchField(tx("weather_search"), { query = it }, initial = query) }
                 val end = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + LocalBottomBarSpace.current)
                 when (val f = found) {
-                    null -> LazyColumn(Modifier.fillMaxSize(), contentPadding = end, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    null -> LazyColumn(Modifier.fillMaxSize(), contentPadding = end, verticalArrangement = Arrangement.spacedBy(if (nothing) 2.dp else 10.dp)) {
                         if (locate != null && places.none { it.here }) item("locate") {
                             M3LabelButton(tx("weather_use_position"), locate.start, kind = M3ButtonKind.Tonal, icon = Icons.Rounded.MyLocation, loading = locate.busy, expand = true)
                         }
@@ -159,6 +161,7 @@ fun PlacesTab() {
             }
         }
     }
+    }
     if (sorting) PickSortSheet(
         tx("weather_edit_places"),
         places.map { PickItem(it.id, placeName(it), icon = if (it.here) Icons.Rounded.MyLocation else Icons.Rounded.Place) },
@@ -182,8 +185,10 @@ private fun PlaceCard(place: Place, state: PlaceState, selected: Boolean, modifi
     val today = remember(state.forecast, now) { state.forecast?.today(now) }
     val ink = if (selected) scheme.onPrimaryContainer else scheme.onSurface
     val soft = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
-    M3PressCard(modifier, color = if (selected) scheme.primaryContainer else scheme.surfaceContainer, radius = 24.dp, onClick = onClick) {
+    val nothing = isNothing()
+    M3PressCard(modifier, color = if (selected) scheme.primaryContainer else scheme.surfaceContainer, radius = if (nothing) 12.dp else 24.dp, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (nothing && hour != null) WeatherIcon(hour.code, hour.day, size = 24.dp, described = false)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(placeName(place), Modifier.weight(1f, fill = false), style = type.titleLarge, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -195,9 +200,9 @@ private fun PlaceCard(place: Place, state: PlaceState, selected: Boolean, modifi
                 )
             }
             if (hour != null) {
-                WeatherIcon(hour.code, hour.day, size = 36.dp, described = false)
+                if (!nothing) WeatherIcon(hour.code, hour.day, size = 36.dp, described = false)
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(units.temp(hour.temp), style = type.headlineLarge, color = ink, maxLines = 1, softWrap = false)
+                    Text(units.temp(hour.temp), style = if (nothing) type.displaySmall else type.headlineLarge, color = ink, maxLines = 1, softWrap = false)
                     if (today != null) Text("${units.temp(today.max)} / ${units.temp(today.min)}", style = type.bodySmall, color = soft, maxLines = 1, softWrap = false)
                 }
             } else if (state.loading) {

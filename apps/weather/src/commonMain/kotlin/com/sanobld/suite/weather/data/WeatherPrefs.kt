@@ -29,4 +29,4 @@ object WeatherPrefs {
     val notified = ListPref("weather_notified")
 }
 
-val DefaultBlocks = listOf("hourly", "daily", "radar", "air", "wind", "humidity", "uv", "rain", "pressure", "visibility", "sun", "moon", "pollen")
+val DefaultBlocks = listOf("hourly", "daily", "radar", "feels", "uv", "air", "visibility", "wind", "humidity", "pressure", "sun", "rain", "moon", "pollen")

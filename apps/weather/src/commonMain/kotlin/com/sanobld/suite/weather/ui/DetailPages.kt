@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.weather.data.Hour
 import com.sanobld.suite.ui.components.M3ButtonKind
 import com.sanobld.suite.ui.components.M3LabelButton
 import com.sanobld.suite.ui.components.M3Loader
@@ -60,6 +61,7 @@ import kotlin.math.roundToInt
 
 @Composable
 private fun DetailPage(title: String, nav: NavController, content: @Composable ColumnScope.() -> Unit) {
+    WeatherSurface {
     PageScaffold(title, onBack = { nav.pop() }) { pad ->
         Box(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -67,6 +69,7 @@ private fun DetailPage(title: String, nav: NavController, content: @Composable C
                 verticalArrangement = Arrangement.spacedBy(12.dp), content = content,
             )
         }
+    }
     }
 }
 
@@ -117,6 +120,14 @@ internal fun DayPage(nav: NavController, forecast: Forecast, day: Day, units: Un
                 day.sunset?.let { tx("weather_sunset") to units.time(it) },
             ),
         )
+    }
+}
+
+/** The hours with the choice of what to draw, in the Nothing design. */
+@Composable
+internal fun HoursPage(nav: NavController, hours: List<Hour>, units: Units) {
+    DetailPage(tx("weather_b_hourly"), nav) {
+        BlockCard(tx("weather_b_hourly"), Icons.Rounded.Schedule, flat = true) { HourStrip(hours, units) }
     }
 }
 

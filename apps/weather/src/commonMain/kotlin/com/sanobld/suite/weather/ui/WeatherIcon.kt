@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.ui.theme.DesignStyle
 import com.sanobld.suite.ui.theme.LocalDesignStyle
+import com.sanobld.suite.weather.data.DotGlyphs
 import com.sanobld.suite.weather.data.Fall
 import com.sanobld.suite.weather.data.Sky
 import com.sanobld.suite.weather.data.skyName
@@ -48,7 +49,7 @@ fun WeatherIcon(code: Int, day: Boolean, modifier: Modifier = Modifier, size: Dp
     val name = if (described) skyName(code, day) else ""
     val m = modifier.size(size).then(if (described) Modifier.semantics { contentDescription = name } else Modifier)
     Canvas(m) {
-        scale(this.size.minDimension / 24f, Offset.Zero) { sky(Sky.of(code), day, ink) }
+        if (line) dots(DotGlyphs.of(Sky.of(code), day), ink.cloud) else scale(this.size.minDimension / 24f, Offset.Zero) { sky(Sky.of(code), day, ink) }
     }
 }
 

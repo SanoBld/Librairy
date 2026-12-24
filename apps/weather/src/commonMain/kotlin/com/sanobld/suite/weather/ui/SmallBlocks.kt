@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.Compress
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Masks
 import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Umbrella
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WbTwilight
@@ -65,10 +66,11 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-internal val SmallBlocks = setOf("air", "wind", "humidity", "uv", "rain", "pressure", "visibility", "sun", "moon")
+internal val SmallBlocks = setOf("feels", "air", "wind", "humidity", "uv", "rain", "pressure", "visibility", "sun", "moon")
 
 /** A service can leave out a value: no empty card then. */
 internal fun hasBlock(id: String, d: BlockData): Boolean = when (id) {
+    "feels" -> d.hour.feels != null
     "air" -> airIndex(d) != null
     "wind" -> d.hour.wind != null
     "humidity" -> d.hour.humidity != null
@@ -90,7 +92,9 @@ internal fun SmallBlock(id: String, d: BlockData) {
     val nav = currentNav()
     val h = d.hour
     val u = d.units
+    if (isNothing() && NothingTile(id, d, onOpen = if (id == "air") ({ nav.push("detail:air") { AirPage(it, d) } }) else null)) return
     when (id) {
+        "feels" -> Tile(tx("weather_b_feels"), Icons.Rounded.Thermostat, u.temp(h.feels ?: h.temp), "", "") {}
         "air" -> airIndex(d)?.let { (index, level) ->
             Tile(tx("weather_b_air"), Icons.Rounded.Masks, index.toString(), "", tx("weather_air_$level"), onClick = { nav.push("detail:air") { AirPage(it, d) } }) { Meter((level + 0.5f) / 6) }
         }

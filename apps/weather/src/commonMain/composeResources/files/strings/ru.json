@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "Если дождь пойдёт в ближайшие два часа",
   "tx_weather_notify_note": "Время обновления выбирает Android, примерно раз в час. Не полагайтесь на приложение в вопросах безопасности.",
   "tx_weather_notify_denied": "Уведомления запрещены в настройках Android.",
-  "tx_weather_widget_open": "Откройте приложение, чтобы выбрать место"
+  "tx_weather_widget_open": "Откройте приложение, чтобы выбрать место",
+  "tx_weather_b_feels": "Ощущается",
+  "tx_weather_daylight": "Световой день {h} ч {m} мин"
  }
 }

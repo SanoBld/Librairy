@@ -1,5 +1,11 @@
 package com.sanobld.suite.weather.ui
 
+import com.sanobld.suite.ui.navigation.SettingsButton
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material.icons.rounded.NearMe
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -131,18 +137,16 @@ fun ForecastTab() {
     LaunchedEffect(pager) {
         snapshotFlow { pager.settledPage }.drop(1).collect { page -> if (!led) repo.places.value.getOrNull(page)?.let { if (it.id != repo.selected.value) repo.select(it.id) } }
     }
-    TabPage(
-        placeName(place),
-        actions = {
-            val state = states[place.id]
-            AppTooltip(tx("weather_refresh")) {
-                IconButton(enabled = state?.loading != true, onClick = { scope.launch { update(place, asked = true) } }) {
-                    if (state?.loading == true) M3LoadingIndicator(size = 28.dp, color = MaterialTheme.colorScheme.primary)
-                    else Icon(Icons.Rounded.Refresh, contentDescription = tx("weather_refresh"))
-                }
+    val state = states[place.id]
+    val refresh: @Composable () -> Unit = {
+        AppTooltip(tx("weather_refresh")) {
+            IconButton(enabled = state?.loading != true, onClick = { scope.launch { update(place, asked = true) } }) {
+                if (state?.loading == true) M3LoadingIndicator(size = 28.dp, color = MaterialTheme.colorScheme.primary)
+                else Icon(Icons.Rounded.Refresh, contentDescription = tx("weather_refresh"))
             }
-        },
-    ) {
+        }
+    }
+    val pages: @Composable () -> Unit = {
         Column(Modifier.fillMaxSize()) {
             if (places.size > 1) {
                 if (currentNav().wideLayout) M3FilterGroup(places, place, { repo.select(it.id) }, { placeName(it) }, Modifier.padding(vertical = 4.dp))
@@ -151,6 +155,31 @@ fun ForecastTab() {
             HorizontalPager(pager, Modifier.weight(1f), key = { places.getOrNull(it)?.id ?: it }) { page ->
                 places.getOrNull(page)?.let { PlacePage(it, states[it.id] ?: PlaceState(), shown = page == pager.currentPage) }
             }
+        }
+    }
+    if (isNothing()) WeatherSurface {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            NothingHeader(place, refresh)
+            Box(Modifier.weight(1f).fillMaxWidth()) { pages() }
+        }
+    } else TabPage(placeName(place), actions = { refresh() }) { pages() }
+}
+
+/** The places on one side, the name of this one in the middle, as in Nothing Weather. */
+@Composable
+private fun NothingHeader(place: Place, refresh: @Composable () -> Unit) {
+    val nav = currentNav()
+    Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 4.dp)) {
+        if (!nav.wideLayout) AppTooltip(tx("weather_tab_places"), Modifier.align(Alignment.CenterStart)) {
+            IconButton(onClick = { nav.selectTab(TAB_PLACES) }) { Icon(Icons.Rounded.Menu, contentDescription = tx("weather_tab_places")) }
+        }
+        Row(Modifier.align(Alignment.Center).padding(horizontal = 100.dp).semantics { heading() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (place.here) Icon(Icons.Rounded.NearMe, contentDescription = null, Modifier.size(16.dp))
+            Text(placeName(place), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Row(Modifier.align(Alignment.CenterEnd)) {
+            refresh()
+            SettingsButton()
         }
     }
 }
@@ -244,16 +273,19 @@ private fun PlacePage(place: Place, state: PlaceState, shown: Boolean) {
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Blocks(place, forecast, hour, now, if (room >= 1200.dp) 3 else 2)
+                    if (isNothing()) NothingSource()
                 }
             }
         } else M3Refresh(onRefresh = { update(place, asked = true) }) {
+            val nothing = isNothing()
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp + LocalBottomBarSpace.current),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = if (nothing) 12.dp else 16.dp).padding(bottom = 24.dp + LocalBottomBarSpace.current),
+                verticalArrangement = Arrangement.spacedBy(if (nothing) 4.dp else 12.dp),
             ) {
                 Hero(place, forecast, hour, now, Modifier.heightIn(min = 300.dp))
                 Notices(place, forecast, state, now)
                 Blocks(place, forecast, hour, now, if (room >= 600.dp) 3 else 2)
+                if (nothing) NothingSource()
             }
         }
     }
@@ -273,12 +305,10 @@ private fun Hero(place: Place, forecast: Forecast, hour: Hour, now: Long, modifi
     val units = rememberUnits()
     val scheme = MaterialTheme.colorScheme
     val today = remember(forecast, now) { forecast.today(now) }
-    val nothing = LocalDesignStyle.current == DesignStyle.Nothing
-    if (nothing) {
-        Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(scheme.surfaceContainer)) {
-            SkyScene(hour.code, hour.day, hour.wind ?: 0.0, Modifier.fillMaxWidth().height(208.dp).padding(8.dp))
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) { HeroWords(place, hour, today, units, scheme.onSurface, scheme.onSurfaceVariant, 88) }
-        }
+    if (isNothing()) {
+        val temp = units.temp(hour.temp)
+        val feels = hour.feels?.let { tx("weather_feels", mapOf("t" to units.temp(it))) }.orEmpty()
+        NothingHero(temp, if (units.temp == "f") "F" else "C", hour.code, hour.day, hour.wind ?: 0.0, today, hour, units, feels, modifier)
     } else {
         Box(modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(scheme.primaryContainer)) {
             SkyScene(hour.code, hour.day, hour.wind ?: 0.0, Modifier.matchParentSize())
@@ -339,13 +369,15 @@ private fun Notices(place: Place, forecast: Forecast, state: PlaceState, now: Lo
 private fun Blocks(place: Place, forecast: Forecast, hour: Hour, now: Long, columns: Int) {
     val order by SuiteContainer.instance.settings.collectAsState(WeatherPrefs.blocks)
     val data = BlockData(place, forecast, hour, now, rememberUnits())
+    val nothing = isNothing()
     val row = mutableListOf<String>()
 
     @Composable
     fun flush() {
         for (part in row.chunked(columns)) {
-            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(if (nothing) 4.dp else 12.dp)) {
                 for (id in part) Box(Modifier.weight(1f).fillMaxHeight()) { SmallBlock(id, data) }
+                if (nothing) repeat(columns - part.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         row.clear()

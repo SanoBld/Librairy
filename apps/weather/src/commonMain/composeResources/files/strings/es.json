@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "Cuando vaya a llover en dos horas",
   "tx_weather_notify_note": "Android decide cuándo actualizar, más o menos una vez por hora. No dependas de esta aplicación para tu seguridad.",
   "tx_weather_notify_denied": "Notificaciones no permitidas en los ajustes de Android.",
-  "tx_weather_widget_open": "Abre la aplicación para elegir un lugar"
+  "tx_weather_widget_open": "Abre la aplicación para elegir un lugar",
+  "tx_weather_b_feels": "Sensación",
+  "tx_weather_daylight": "{h} h {m} de luz"
  }
 }

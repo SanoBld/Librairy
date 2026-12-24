@@ -11,6 +11,7 @@ import com.sanobld.suite.core.tx
 import com.sanobld.suite.weather.Glance
 import com.sanobld.suite.weather.Weather
 import com.sanobld.suite.weather.currentUnits
+import com.sanobld.suite.weather.data.DotGlyphs
 import com.sanobld.suite.weather.glance
 import com.sanobld.suite.weather.nothingDesign
 import kotlinx.coroutines.launch
@@ -61,13 +62,12 @@ class WeatherWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_place, weather.place)
             views.setTextViewText(R.id.widget_sky, weather.sky)
             views.setTextViewText(R.id.widget_range, weather.range)
-            val icon = skyPicture(weather.kind, weather.day, ink, accent)
             if (nothing) {
-                views.setImageViewBitmap(R.id.widget_icon, dotted(icon, ink, accent))
+                views.setImageViewBitmap(R.id.widget_icon, glyphPicture(DotGlyphs.of(weather.kind, weather.day), ink))
                 views.setImageViewBitmap(R.id.widget_temp_dots, dotted(textPicture(weather.temp, ink), ink, accent))
                 views.setContentDescription(R.id.widget_temp_dots, weather.temp)
             } else {
-                views.setImageViewBitmap(R.id.widget_icon, icon)
+                views.setImageViewBitmap(R.id.widget_icon, skyPicture(weather.kind, weather.day, ink, accent))
                 views.setTextViewText(R.id.widget_temp, weather.temp)
             }
             views.setContentDescription(R.id.widget_icon, weather.sky)

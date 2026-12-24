@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "2時間以内に雨が降るとき",
   "tx_weather_notify_note": "更新のタイミングはAndroidが決めます（約1時間ごと）。安全の判断をこのアプリだけに頼らないでください。",
   "tx_weather_notify_denied": "Androidの設定で通知が許可されていません。",
-  "tx_weather_widget_open": "アプリを開いて場所を選んでください"
+  "tx_weather_widget_open": "アプリを開いて場所を選んでください",
+  "tx_weather_b_feels": "体感温度",
+  "tx_weather_daylight": "日照 {h} 時間 {m} 分"
  }
 }

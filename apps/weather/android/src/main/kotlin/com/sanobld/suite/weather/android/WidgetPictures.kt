@@ -74,6 +74,16 @@ internal fun textPicture(text: String, ink: Int): Bitmap {
 
 private const val PITCH = 8
 
+/** A drawing of the app in big points. */
+internal fun glyphPicture(glyph: List<String>, ink: Int): Bitmap {
+    val cell = SIDE / glyph[0].length
+    val out = createBitmap(glyph[0].length * cell, glyph.size * cell)
+    val c = Canvas(out)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
+    glyph.forEachIndexed { y, row -> row.forEachIndexed { x, p -> if (p == '#') c.drawCircle((x + 0.5f) * cell, (y + 0.5f) * cell, cell * 0.49f, paint) } }
+    return out
+}
+
 /** The picture seen through a grid of points, as in the app: one point wherever something is drawn under it. */
 internal fun dotted(source: Bitmap, ink: Int, accent: Int): Bitmap {
     val out = createBitmap(source.width, source.height)

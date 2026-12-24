@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "两小时内将下雨时",
   "tx_weather_notify_note": "由 Android 决定更新时间，约每小时一次。请勿依赖本应用保障安全。",
   "tx_weather_notify_denied": "Android 设置中未允许通知。",
-  "tx_weather_widget_open": "打开应用以选择地点"
+  "tx_weather_widget_open": "打开应用以选择地点",
+  "tx_weather_b_feels": "体感温度",
+  "tx_weather_daylight": "白昼 {h} 小时 {m} 分"
  }
 }

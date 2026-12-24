@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "When it will rain within two hours",
   "tx_weather_notify_note": "Android decides when to update, about once an hour. Do not rely on this app for your safety.",
   "tx_weather_notify_denied": "Notifications are not allowed in the Android settings.",
-  "tx_weather_widget_open": "Open the app to choose a place"
+  "tx_weather_widget_open": "Open the app to choose a place",
+  "tx_weather_b_feels": "Feels like",
+  "tx_weather_daylight": "{h} h {m} of daylight"
  }
 }

@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "Quando pioverà entro due ore",
   "tx_weather_notify_note": "Android decide quando aggiornare, circa una volta all'ora. Non affidarti a questa app per la tua sicurezza.",
   "tx_weather_notify_denied": "Notifiche non consentite nelle impostazioni di Android.",
-  "tx_weather_widget_open": "Apri l'app per scegliere un luogo"
+  "tx_weather_widget_open": "Apri l'app per scegliere un luogo",
+  "tx_weather_b_feels": "Percepita",
+  "tx_weather_daylight": "{h} h {m} di luce"
  }
 }

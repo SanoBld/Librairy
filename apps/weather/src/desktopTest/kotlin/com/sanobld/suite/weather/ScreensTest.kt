@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -36,7 +37,7 @@ class ScreensTest {
     @Test
     fun forecastInBothDesigns() {
         for (style in DesignStyle.entries) for (dark in listOf(false, true)) weatherTest(source(), listOf(Paris, Tokyo, NewYork), style, dark, height = 3000) {
-            onNodeWithText("10°").assertIsDisplayed()
+            onNodeWithText(if (style == DesignStyle.Nothing) "10°C" else "10°").assertIsDisplayed()
             onNodeWithText("Partiellement nuageux").assertIsDisplayed()
             onNodeWithText("Vent violent").assertIsDisplayed()
             onNodeWithText("Pluie dans 25 min").assertIsDisplayed()
@@ -114,6 +115,11 @@ class ScreensTest {
     @Test
     fun hourModes() {
         for (style in DesignStyle.entries) weatherTest(source(), style = style, height = 3000) {
+            // In the Nothing design the choice is on the page the card opens
+            if (style == DesignStyle.Nothing) {
+                onNodeWithText("Heure par heure").performClick()
+                settle()
+            }
             onNodeWithText("Risque de pluie").performClick()
             settle()
             shot("hours-rain-${style.key}")
@@ -126,7 +132,7 @@ class ScreensTest {
     @Test
     fun searchAddsAPlace() {
         for (style in DesignStyle.entries) weatherTest(source(), listOf(Paris, Tokyo, NewYork), style) { repo ->
-            onNodeWithContentDescription("Lieux").performClick()
+            onAllNodesWithContentDescription("Lieux").onFirst().performClick()
             settle()
             shot("places-${style.key}")
             onNode(hasSetTextAction()).performTextInput("Bordeaux")

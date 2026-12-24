@@ -237,6 +237,8 @@
   "tx_weather_notify_rain_s": "Wenn es in den nächsten zwei Stunden regnet",
   "tx_weather_notify_note": "Android bestimmt den Zeitpunkt, etwa einmal pro Stunde. Verlass dich für deine Sicherheit nicht auf diese App.",
   "tx_weather_notify_denied": "Benachrichtigungen sind in den Android-Einstellungen nicht erlaubt.",
-  "tx_weather_widget_open": "App öffnen, um einen Ort zu wählen"
+  "tx_weather_widget_open": "App öffnen, um einen Ort zu wählen",
+  "tx_weather_b_feels": "Gefühlt",
+  "tx_weather_daylight": "{h} h {m} Tageslicht"
  }
 }
