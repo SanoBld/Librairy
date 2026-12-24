@@ -138,6 +138,16 @@ actual object Archives {
         return count
     }
 
+    actual fun names(fs: FileSystem, archive: String, limit: Int): List<String> =
+        fs.openZip(archive.toPath()).listRecursively("/".toPath()).take(limit).map { it.toString().trimStart('/') }.toList()
+
+    actual fun read(fs: FileSystem, archive: String, entry: String, max: Int): ByteArray? {
+        val zip = fs.openZip(archive.toPath())
+        val at = "/".toPath() / entry
+        val size = zip.metadataOrNull(at)?.size ?: return null
+        return if (size > max) null else zip.read(at) { readByteArray() }
+    }
+
     actual fun contents(fs: FileSystem, archive: String, limit: Int): List<ArchiveItem> {
         val path = archive.toPath()
         val lower = path.name.lowercase()

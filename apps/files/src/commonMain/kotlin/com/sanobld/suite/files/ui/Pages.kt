@@ -1,10 +1,8 @@
 package com.sanobld.suite.files.ui
 
-import androidx.compose.foundation.Image
+import com.sanobld.suite.ui.components.M3LabelButton
+import com.sanobld.suite.ui.components.M3BarAction
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,20 +16,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Unarchive
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,11 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,7 +44,6 @@ import com.sanobld.suite.core.tx
 import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.files.Files
 import com.sanobld.suite.files.FilesPrefs
-import com.sanobld.suite.files.canShare
 import com.sanobld.suite.files.data.ArchiveItem
 import com.sanobld.suite.files.data.Archives
 import com.sanobld.suite.files.data.Entry
@@ -65,7 +52,6 @@ import com.sanobld.suite.files.data.Query
 import com.sanobld.suite.files.data.search
 import com.sanobld.suite.files.data.sortEntries
 import com.sanobld.suite.files.data.SortKey
-import com.sanobld.suite.files.shareFiles
 import com.sanobld.suite.ui.components.EmptyState
 import com.sanobld.suite.ui.components.M3Chip
 import com.sanobld.suite.ui.components.M3Overlay
@@ -80,10 +66,6 @@ import kotlinx.coroutines.withContext
 
 fun openSearch(nav: NavController, kind: Kind?, folder: String? = null) {
     nav.push("files_search_${kind?.name}_$folder") { SearchPage(it, kind, folder) }
-}
-
-fun openViewer(nav: NavController, e: Entry, all: List<Entry>) {
-    nav.push("files_view_${e.path}") { ViewerPage(it, e, all.ifEmpty { listOf(e) }) }
 }
 
 fun openText(nav: NavController, e: Entry) {
@@ -184,67 +166,9 @@ private fun SearchPage(nav: NavController, start: Kind?, folder: String?) {
     if (LocalPageActive.current) WorkHost(explorer)
 }
 
-/** Full screen pictures: swipe for the next one, pinch or double tap to zoom. */
-@Composable
-private fun ViewerPage(nav: NavController, first: Entry, all: List<Entry>) {
-    val explorer = Files.explorer
-    var images by remember { mutableStateOf(all) }
-    val pager = rememberPagerState(all.indexOfFirst { it.path == first.path }.coerceAtLeast(0)) { images.size }
-    val current = images.getOrNull(pager.currentPage) ?: return
-    var zoomed by remember(pager.currentPage) { mutableStateOf(false) }
-    var delete by remember { mutableStateOf(false) }
-    PageScaffold(
-        current.name, onBack = { nav.pop() }, actionCount = if (canShare) 2 else 1,
-        actions = {
-            if (canShare) IconButton({ shareFiles(listOf(current.path)) }) { Icon(Icons.Rounded.Share, tx("files_share")) }
-            IconButton({ delete = true }) { Icon(Icons.Rounded.Delete, tx("files_delete")) }
-        },
-    ) { inner ->
-        Column(Modifier.fillMaxSize().padding(inner)) {
-        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = !zoomed) { index ->
-            val e = images.getOrNull(index) ?: return@HorizontalPager
-            val picture = rememberPicture(e.path, Kind.Image, e.modified, 2048)
-            var scale by remember(e.path) { mutableStateOf(1f) }
-            var shift by remember(e.path) { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-            val transform = rememberTransformableState { zoom, pan, _ ->
-                scale = (scale * zoom).coerceIn(1f, 8f)
-                shift = if (scale == 1f) androidx.compose.ui.geometry.Offset.Zero else shift + pan
-                zoomed = scale > 1f
-            }
-            Box(
-                Modifier.fillMaxSize()
-                    .pointerInput(e.path) {
-                        detectTapGestures(onDoubleTap = {
-                            scale = if (scale > 1f) 1f else 3f
-                            shift = androidx.compose.ui.geometry.Offset.Zero
-                            zoomed = scale > 1f
-                        })
-                    }
-                    .transformable(transform, canPan = { scale > 1f }),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (picture == null) Loading() else Image(
-                    picture, e.name,
-                    Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = shift.x; translationY = shift.y },
-                    contentScale = ContentScale.Fit,
-                )
-            }
-        }
-        UndoBar(explorer, Modifier.navigationBarsPadding())
-        }
-    }
-    if (delete) {
-        ConfirmDialog(tx("files_delete"), tx("files_trash_ask", mapOf("name" to current.name)), tx("files_delete"), onDismiss = { delete = false }) {
-            explorer.trash(listOf(current.path))
-            if (images.size == 1) nav.pop() else images = images - current
-        }
-    }
-    if (LocalPageActive.current) WorkHost(explorer)
-}
-
 /** Reads a text, and writes it back when asked. A file too long to hold whole is only read. */
 @Composable
-private fun TextPage(nav: NavController, e: Entry) {
+fun TextPage(nav: NavController, e: Entry) {
     val explorer = Files.explorer
     val loaded by produceState<Pair<String, Boolean>?>(null, e.path) {
         value = withContext(IoDispatcher) { runCatching { explorer.engine.readText(e.path) }.getOrNull() ?: ("" to true) }
@@ -276,8 +200,8 @@ private fun TextPage(nav: NavController, e: Entry) {
         e.name, onBack = { if (changed) leave = true else nav.pop() }, actionCount = if (writable) 1 else 0,
         actions = {
             if (writable) {
-                if (!editing) IconButton({ editing = true }) { Icon(Icons.Rounded.Edit, tx("files_edit")) }
-                else IconButton({ save() }, enabled = changed) { Icon(Icons.Rounded.Save, tx("files_save")) }
+                if (!editing) M3BarAction(Icons.Rounded.Edit, tx("files_edit"), { editing = true })
+                else M3BarAction(Icons.Rounded.Save, tx("files_save"), { save() }, enabled = changed)
             }
         },
     ) { inner ->
@@ -341,10 +265,10 @@ private fun ArchivePage(nav: NavController, e: Entry) {
                 }
             }
             if (!failed) {
-                Button(
-                    { explorer.extract(e.path); nav.pop() },
-                    Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                ) { Text(tx("files_extract_here")) }
+                M3LabelButton(
+                    tx("files_extract_here"), { explorer.extract(e.path); nav.pop() },
+                    Modifier.navigationBarsPadding().padding(16.dp), icon = Icons.Rounded.Unarchive, expand = true,
+                )
             }
         }
     }

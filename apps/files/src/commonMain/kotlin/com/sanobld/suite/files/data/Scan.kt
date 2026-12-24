@@ -130,3 +130,17 @@ private fun FileEngine.hash(path: String, limit: Long): String? = runCatching {
     }
     hashing.hash.hex()
 }.getOrNull()
+
+/** The newest files of [folders], looked for a few levels deep only so that the home screen stays quick. */
+fun FileEngine.newest(folders: List<String>, limit: Int, depth: Int = 4): List<Entry> {
+    val found = mutableListOf<Entry>()
+    val seen = mutableSetOf<String>()
+    fun look(path: String, left: Int) {
+        for (e in runCatching { list(path) }.getOrDefault(emptyList())) {
+            if (e.hidden || e.link || !seen.add(e.path)) continue
+            if (e.dir) { if (left > 0 && e.name != "Android") look(e.path, left - 1) } else found += e
+        }
+    }
+    folders.forEach { look(it, depth) }
+    return found.sortedByDescending { it.modified }.take(limit)
+}

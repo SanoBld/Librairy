@@ -154,6 +154,26 @@
   "tx_files_days": "{days} 日",
   "tx_files_forever": "手動で空にするまで",
   "tx_files_restore": "復元",
-  "tx_files_merge": "統合"
- }
+  "tx_files_merge": "統合",
+    "tx_files_cannot_show": "このファイルは表示できません",
+    "tx_files_cannot_show_s": "破損、保護、または大きすぎる可能性があります。",
+    "tx_files_rotate": "回転",
+    "tx_files_set_as": "登録…",
+    "tx_files_print": "印刷",
+    "tx_files_page": "{page}ページ",
+    "tx_files_play": "再生",
+    "tx_files_pause": "一時停止",
+    "tx_files_back_10": "10秒戻る",
+    "tx_files_forward_10": "10秒進む",
+    "tx_files_previous": "前へ",
+    "tx_files_next": "次へ",
+    "tx_files_smaller": "文字を小さく",
+    "tx_files_bigger": "文字を大きく",
+    "tx_files_newest": "最近追加した項目",
+    "tx_files_choose": "ファイルを選択",
+    "tx_files_choose_count": "選択（{count}）",
+    "tx_files_default": "デフォルトアプリ",
+    "tx_files_default_row": "このアプリでファイルを開く",
+    "tx_files_default_s": "別のアプリでファイルを開き、このアプリを選んで「常時」を押します。元に戻すにはここからアプリ情報を開きます。Android標準のファイルアプリは残ります。"
+  }
 }

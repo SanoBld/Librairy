@@ -154,6 +154,26 @@
   "tx_files_days": "{days} 天",
   "tx_files_forever": "直到手动清空",
   "tx_files_restore": "恢复",
-  "tx_files_merge": "合并"
- }
+  "tx_files_merge": "合并",
+    "tx_files_cannot_show": "无法显示此文件",
+    "tx_files_cannot_show_s": "它可能已损坏、受保护或过大。",
+    "tx_files_rotate": "旋转",
+    "tx_files_set_as": "设为…",
+    "tx_files_print": "打印",
+    "tx_files_page": "第 {page} 页",
+    "tx_files_play": "播放",
+    "tx_files_pause": "暂停",
+    "tx_files_back_10": "后退 10 秒",
+    "tx_files_forward_10": "前进 10 秒",
+    "tx_files_previous": "上一个",
+    "tx_files_next": "下一个",
+    "tx_files_smaller": "缩小文字",
+    "tx_files_bigger": "放大文字",
+    "tx_files_newest": "最近添加",
+    "tx_files_choose": "选择文件",
+    "tx_files_choose_count": "选择（{count}）",
+    "tx_files_default": "默认应用",
+    "tx_files_default_row": "用本应用打开文件",
+    "tx_files_default_s": "在其他应用中打开文件，选择本应用并点“始终”。点此可打开应用页面以撤销。Android 自带的文件应用仍会保留。"
+  }
 }

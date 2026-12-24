@@ -154,6 +154,26 @@
   "tx_files_days": "{days} дн.",
   "tx_files_forever": "Пока не очищу",
   "tx_files_restore": "Восстановить",
-  "tx_files_merge": "Объединить"
- }
+  "tx_files_merge": "Объединить",
+    "tx_files_cannot_show": "Не удаётся показать файл",
+    "tx_files_cannot_show_s": "Возможно, он повреждён, защищён или слишком велик.",
+    "tx_files_rotate": "Повернуть",
+    "tx_files_set_as": "Установить как…",
+    "tx_files_print": "Печать",
+    "tx_files_page": "Страница {page}",
+    "tx_files_play": "Воспроизвести",
+    "tx_files_pause": "Пауза",
+    "tx_files_back_10": "Назад на 10 с",
+    "tx_files_forward_10": "Вперёд на 10 с",
+    "tx_files_previous": "Предыдущий",
+    "tx_files_next": "Следующий",
+    "tx_files_smaller": "Мельче",
+    "tx_files_bigger": "Крупнее",
+    "tx_files_newest": "Недавно добавленные",
+    "tx_files_choose": "Выберите файл",
+    "tx_files_choose_count": "Выбрать ({count})",
+    "tx_files_default": "Приложение по умолчанию",
+    "tx_files_default_row": "Открывать файлы этим приложением",
+    "tx_files_default_s": "Откройте файл из другого приложения, выберите это и «Всегда». Здесь открывается страница приложения, чтобы отменить выбор. Файлы Android остаются."
+  }
 }

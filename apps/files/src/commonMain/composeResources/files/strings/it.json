@@ -154,6 +154,26 @@
   "tx_files_days": "{days} giorni",
   "tx_files_forever": "Finché non lo svuoto",
   "tx_files_restore": "Ripristina",
-  "tx_files_merge": "Unisci"
- }
+  "tx_files_merge": "Unisci",
+    "tx_files_cannot_show": "Impossibile mostrare il file",
+    "tx_files_cannot_show_s": "Potrebbe essere danneggiato, protetto o troppo grande.",
+    "tx_files_rotate": "Ruota",
+    "tx_files_set_as": "Imposta come…",
+    "tx_files_print": "Stampa",
+    "tx_files_page": "Pagina {page}",
+    "tx_files_play": "Riproduci",
+    "tx_files_pause": "Pausa",
+    "tx_files_back_10": "Indietro di 10 s",
+    "tx_files_forward_10": "Avanti di 10 s",
+    "tx_files_previous": "Precedente",
+    "tx_files_next": "Successivo",
+    "tx_files_smaller": "Testo più piccolo",
+    "tx_files_bigger": "Testo più grande",
+    "tx_files_newest": "Aggiunti di recente",
+    "tx_files_choose": "Scegli un file",
+    "tx_files_choose_count": "Scegli ({count})",
+    "tx_files_default": "App predefinita",
+    "tx_files_default_row": "Apri i file con questa app",
+    "tx_files_default_s": "Apri un file da un’altra app, scegli questa e “Sempre”. Qui si apre la pagina dell’app per annullare. L’app File di Android resta installata."
+  }
 }

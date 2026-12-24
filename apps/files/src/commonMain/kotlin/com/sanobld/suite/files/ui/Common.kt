@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.components.M3BubbleMenu
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -364,5 +369,27 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: @Composabl
             overflow = TextOverflow.Ellipsis,
         )
         action()
+    }
+}
+
+/** One line of a menu. */
+class MenuAction(val label: String, val icon: ImageVector, val checked: Boolean = false, val run: () -> Unit)
+
+/** The menu of the suite, hung from whatever stands beside it in the same box. */
+@Composable
+fun ActionMenu(open: Boolean, onDismiss: () -> Unit, actions: List<MenuAction>) {
+    M3BubbleMenu(
+        open, onDismiss, actions, actions.firstOrNull { it.checked }, { onDismiss(); it.run() },
+        label = { it.label },
+        icon = { Icon(it.icon, null) },
+    )
+}
+
+/** An icon button whose shape answers the press, for the headers and the rows. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ActionIcon(icon: ImageVector, label: String, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color? = null, onClick: () -> Unit) {
+    IconButton(onClick, IconButtonDefaults.shapes(), modifier, enabled) {
+        Icon(icon, label, tint = tint ?: LocalContentColor.current)
     }
 }

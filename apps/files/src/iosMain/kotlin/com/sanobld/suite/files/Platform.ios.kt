@@ -3,6 +3,23 @@
 package com.sanobld.suite.files
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.UIKitViewController
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.readBytes
+import kotlinx.cinterop.reinterpret
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFoundation.AVPlayer
+import platform.AVFoundation.pause
+import platform.AVFoundation.play
+import platform.AVKit.AVPlayerViewController
+import platform.CoreGraphics.CGSizeMake
+import platform.PDFKit.PDFDocument
+import platform.PDFKit.kPDFDisplayBoxMediaBox
+import platform.UIKit.UIImagePNGRepresentation
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.sanobld.suite.files.data.Kind
@@ -88,3 +105,61 @@ actual fun setModified(path: String, millis: Long) {
 }
 
 actual fun filesChanged(paths: List<String>) {}
+
+actual fun openWith(path: String): Boolean = sheet(listOf(path))
+actual val canSetAs: Boolean = false
+actual fun setAs(path: String): Boolean = false
+// The share sheet of the system already prints
+actual val canPrint: Boolean = false
+actual fun printPdf(path: String): Boolean = false
+
+actual fun openPdf(path: String): PdfFile? {
+    val document = PDFDocument(uRL = NSURL.fileURLWithPath(path))
+    if (document.pageCount.toInt() == 0 || document.isLocked()) return null
+    return object : PdfFile {
+        override val count = document.pageCount.toInt()
+
+        private fun size(page: Int): Pair<Double, Double> {
+            val at = document.pageAtIndex(page.toULong()) ?: return 1.0 to 1.4
+            val (w, h) = at.boundsForBox(kPDFDisplayBoxMediaBox).useContents { size.width to size.height }
+            return if (at.rotation.toInt() % 180 == 0) w to h else h to w
+        }
+
+        override fun ratio(page: Int): Float = size(page).let { (it.second / it.first).toFloat() }
+
+        override fun render(page: Int, width: Int): ImageBitmap? = runCatching {
+            val at = document.pageAtIndex(page.toULong()) ?: return null
+            val image = at.thumbnailOfSize(CGSizeMake(width.toDouble(), width * ratio(page).toDouble()), kPDFDisplayBoxMediaBox)
+            val png = UIImagePNGRepresentation(image) ?: return null
+            val bytes = png.bytes?.reinterpret<ByteVar>()?.readBytes(png.length.toInt()) ?: return null
+            Image.makeFromEncoded(bytes).toComposeImageBitmap()
+        }.getOrNull()
+
+        override fun close() {}
+    }
+}
+
+actual val canPlay: Boolean = true
+
+// The player of the system: it has its own buttons, full screen and picture in picture
+@Composable
+actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier) {
+    val player = remember(path) { AVPlayer(uRL = NSURL.fileURLWithPath(path)) }
+    DisposableEffect(player) {
+        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
+        player.play()
+        onDispose { player.pause() }
+    }
+    UIKitViewController(factory = { AVPlayerViewController().also { it.player = player } }, modifier = modifier, update = { it.player = player })
+}
+
+@Composable
+actual fun Immersive(hidden: Boolean) {}
+
+@Composable
+actual fun ReceiveRequests(onRequest: (Request) -> Unit) {}
+
+actual fun leave() {}
+actual fun answerPick(paths: List<String>) {}
+actual val canBeDefault: Boolean = false
+actual fun openAppSettings() {}

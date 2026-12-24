@@ -154,6 +154,26 @@
   "tx_files_days": "{days} days",
   "tx_files_forever": "Until I empty it",
   "tx_files_restore": "Restore",
-  "tx_files_merge": "Merge"
- }
+  "tx_files_merge": "Merge",
+    "tx_files_cannot_show": "Can’t show this file",
+    "tx_files_cannot_show_s": "It may be damaged, protected or too big.",
+    "tx_files_rotate": "Rotate",
+    "tx_files_set_as": "Set as…",
+    "tx_files_print": "Print",
+    "tx_files_page": "Page {page}",
+    "tx_files_play": "Play",
+    "tx_files_pause": "Pause",
+    "tx_files_back_10": "Back 10 s",
+    "tx_files_forward_10": "Forward 10 s",
+    "tx_files_previous": "Previous",
+    "tx_files_next": "Next",
+    "tx_files_smaller": "Smaller text",
+    "tx_files_bigger": "Bigger text",
+    "tx_files_newest": "Recently added",
+    "tx_files_choose": "Choose a file",
+    "tx_files_choose_count": "Choose ({count})",
+    "tx_files_default": "Default app",
+    "tx_files_default_row": "Open files with Files",
+    "tx_files_default_s": "Open a file from another app, choose Files, then “Always”. This row opens the app’s page to undo it. Android’s own file app stays installed."
+  }
 }

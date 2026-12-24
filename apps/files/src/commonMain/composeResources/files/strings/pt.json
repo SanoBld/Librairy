@@ -154,6 +154,26 @@
   "tx_files_days": "{days} dias",
   "tx_files_forever": "Até eu esvaziar",
   "tx_files_restore": "Restaurar",
-  "tx_files_merge": "Mesclar"
- }
+  "tx_files_merge": "Mesclar",
+    "tx_files_cannot_show": "Não é possível mostrar este arquivo",
+    "tx_files_cannot_show_s": "Pode estar danificado, protegido ou ser grande demais.",
+    "tx_files_rotate": "Girar",
+    "tx_files_set_as": "Definir como…",
+    "tx_files_print": "Imprimir",
+    "tx_files_page": "Página {page}",
+    "tx_files_play": "Reproduzir",
+    "tx_files_pause": "Pausar",
+    "tx_files_back_10": "Voltar 10 s",
+    "tx_files_forward_10": "Avançar 10 s",
+    "tx_files_previous": "Anterior",
+    "tx_files_next": "Próximo",
+    "tx_files_smaller": "Texto menor",
+    "tx_files_bigger": "Texto maior",
+    "tx_files_newest": "Adicionados recentemente",
+    "tx_files_choose": "Escolher um arquivo",
+    "tx_files_choose_count": "Escolher ({count})",
+    "tx_files_default": "App padrão",
+    "tx_files_default_row": "Abrir arquivos com este app",
+    "tx_files_default_s": "Abra um arquivo em outro app, escolha este e “Sempre”. Aqui você abre a página do app para desfazer. O app de arquivos do Android continua instalado."
+  }
 }

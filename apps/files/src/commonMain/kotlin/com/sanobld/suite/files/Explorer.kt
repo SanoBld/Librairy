@@ -90,6 +90,9 @@ class Explorer(
     /** 1 when the last move went deeper, -1 when it came back: the screens slide that way. */
     var direction by mutableIntStateOf(1)
         private set
+    /** Set while another app waits for files to be chosen. */
+    var pick by mutableStateOf<Request.Pick?>(null)
+
     var selection by mutableStateOf<Set<String>>(emptySet())
     var clip by mutableStateOf<Clip?>(null)
     var work by mutableStateOf<Work?>(null)

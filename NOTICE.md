@@ -36,6 +36,9 @@ The dictaphone writes speech down with [whisper.cpp](https://github.com/ggml-org
 [whisper-jni](https://github.com/GiviMAD/whisper-jni) (Apache License 2.0). Its Whisper models (OpenAI, MIT License)
 are downloaded on demand and are part of neither the repository nor the applications.
 
+The file explorer plays videos and music on Android with [AndroidX Media3](https://github.com/androidx/media), and
+draws PDF pages on computers with [Apache PDFBox](https://pdfbox.apache.org) (both Apache License 2.0).
+
 ### Data
 
 The world clock names its cities with data from [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened and

@@ -1,8 +1,9 @@
 package com.sanobld.suite.files
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import com.sanobld.suite.files.data.Kind
 import okio.FileSystem
 import org.jetbrains.skia.Image
@@ -75,3 +76,53 @@ actual fun setModified(path: String, millis: Long) {
 }
 
 actual fun filesChanged(paths: List<String>) {}
+
+// A computer already has "Open with" and default apps in its own file manager
+actual fun openWith(path: String): Boolean = openWithSystem(path)
+actual val canSetAs: Boolean = false
+actual fun setAs(path: String): Boolean = false
+actual val canPrint: Boolean = false
+actual fun printPdf(path: String): Boolean = false
+
+actual fun openPdf(path: String): PdfFile? = runCatching {
+    val document = org.apache.pdfbox.Loader.loadPDF(File(path))
+    val renderer = org.apache.pdfbox.rendering.PDFRenderer(document)
+    object : PdfFile {
+        private var closed = false
+        override val count = document.numberOfPages
+        override fun ratio(page: Int): Float = synchronized(this) {
+            if (closed) return 1.4f
+            val at = document.getPage(page)
+            val box = at.cropBox
+            if (at.rotation % 180 == 0) box.height / box.width else box.width / box.height
+        }
+        override fun render(page: Int, width: Int): ImageBitmap? = synchronized(this) {
+            if (closed) return null
+            runCatching {
+                val box = document.getPage(page).cropBox
+                val side = if (document.getPage(page).rotation % 180 == 0) box.width else box.height
+                renderer.renderImage(page, width / side).toComposeImageBitmap()
+            }.getOrNull()
+        }
+        override fun close() = synchronized(this) {
+            closed = true
+            document.close()
+        }
+    }
+}.getOrNull()
+
+actual val canPlay: Boolean = false
+
+@Composable
+actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier) {}
+
+@Composable
+actual fun Immersive(hidden: Boolean) {}
+
+@Composable
+actual fun ReceiveRequests(onRequest: (Request) -> Unit) {}
+
+actual fun leave() {}
+actual fun answerPick(paths: List<String>) {}
+actual val canBeDefault: Boolean = false
+actual fun openAppSettings() {}

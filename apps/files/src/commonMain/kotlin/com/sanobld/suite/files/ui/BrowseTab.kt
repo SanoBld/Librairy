@@ -1,5 +1,23 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.components.M3LabelButton
+import com.sanobld.suite.ui.components.M3ButtonKind
+import com.sanobld.suite.files.answerPick
+import com.sanobld.suite.files.openWith
+import com.sanobld.suite.files.canPlay
+import com.sanobld.suite.files.data.newest
+import com.sanobld.suite.files.data.Documents
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Unarchive
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.DriveFileRenameOutline
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
@@ -64,12 +82,8 @@ import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -139,6 +153,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun BrowseTab() {
     val explorer = Files.explorer
+    IncomingRequests(explorer)
     var access by remember { mutableStateOf(hasFileAccess()) }
     val request = rememberAccessRequest { access = hasFileAccess(); explorer.refresh() }
     val active = LocalPageActive.current
@@ -148,12 +163,15 @@ fun BrowseTab() {
     if (!access) {
         TabPage(tx("files_app")) {
             EmptyState(Icons.Rounded.Lock, tx("files_access"), tx("files_access_s"), Modifier.padding(bottom = LocalBottomBarSpace.current)) {
-                androidx.compose.material3.Button(request) { Text(tx("files_access_allow")) }
+                M3LabelButton(tx("files_access_allow"), request, icon = Icons.Rounded.Lock)
             }
         }
         return
     }
 
+    Column(Modifier.fillMaxSize()) {
+    explorer.pick?.let { PickBanner(explorer, it) }
+    Box(Modifier.weight(1f).fillMaxWidth()) {
     PlatformBackHandler(active && (explorer.selection.isNotEmpty() || explorer.location != null)) {
         if (explorer.selection.isNotEmpty()) explorer.selection = emptySet() else explorer.up()
     }
@@ -185,6 +203,8 @@ fun BrowseTab() {
         label = "folder",
     ) { at ->
         if (at == null) Home(explorer) else Folder(explorer, at)
+    }
+    }
     }
     if (active) WorkHost(explorer)
 }
@@ -244,9 +264,15 @@ private fun Home(explorer: Explorer) {
     val recents by produceState(emptyList<Entry>(), recentsText, explorer.revision) {
         value = withContext(IoDispatcher) { explorer.decodePaths(recentsText).mapNotNull { explorer.engine.entry(it) }.take(8) }
     }
+    val newest by produceState(emptyList<Entry>(), explorer.revision) {
+        value = withContext(IoDispatcher) {
+            // A computer has no camera folder to speak of: its usual folders, not the whole disk
+            explorer.engine.newest(places().map { it.path }, 8)
+        }
+    }
     TabPage(
         tx("files_app"),
-        actions = { IconButton({ openSearch(nav, null) }) { Icon(Icons.Rounded.Search, tx("files_search")) } },
+        actions = { ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null) } },
     ) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomBarSpace.current + 16.dp)) {
             items(disks, key = { "v" + it.path }) { v -> VolumeCard(explorer, v) { explorer.open(v.path, v.path) } }
@@ -273,10 +299,14 @@ private fun Home(explorer: Explorer) {
             if (recents.isNotEmpty()) {
                 item("recents") {
                     SectionTitle(tx("files_recent")) {
-                        androidx.compose.material3.TextButton({ explorer.clearRecents() }) { Text(tx("files_clear")) }
+                        M3LabelButton(tx("files_clear"), { explorer.clearRecents() }, kind = M3ButtonKind.Text, height = 40.dp)
                     }
                 }
                 items(recents, key = { "r" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
+            }
+            if (newest.isNotEmpty()) {
+                item("newest") { SectionTitle(tx("files_newest")) }
+                items(newest, key = { "n" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e, newest) }) }
             }
         }
     }
@@ -343,9 +373,20 @@ fun openEntry(explorer: Explorer, nav: NavController, e: Entry, siblings: List<E
         explorer.open(e.path)
         return
     }
+    val asked = explorer.pick
+    if (asked != null) {
+        if (asked.multiple) explorer.toggle(e.path) else {
+            explorer.pick = null
+            answerPick(listOf(e.path))
+        }
+        return
+    }
     explorer.opened(e.path)
     when {
         e.kind == Kind.Image && e.extension !in setOf("svg", "tif", "tiff", "heic", "heif", "avif") -> openViewer(nav, e, siblings.filter { it.kind == Kind.Image })
+        e.extension == "pdf" -> openPdfViewer(nav, e)
+        (e.kind == Kind.Video || e.kind == Kind.Audio) && canPlay -> openPlayer(nav, e, siblings.filter { it.kind == e.kind })
+        Documents.reads(e.name) -> openDocument(nav, e)
         e.kind == Kind.Text && e.size <= 2_000_000 -> openText(nav, e)
         canExtract(e.name) -> openArchive(nav, e)
         else -> if (!openWithSystem(e.path)) M3Overlay.toast(tx("files_no_app"))
@@ -377,6 +418,7 @@ private fun Folder(explorer: Explorer, at: Location) {
     }
     val selected = entries.filter { it.path in explorer.selection }
     val selecting = selected.isNotEmpty()
+    val pickingOne = explorer.pick?.multiple == false
     val haptic = rememberHaptics()
     val name = at.path.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\').ifEmpty { "/" }
     val root = remember(at.root) { explorer.volumeList().firstOrNull { it.path == at.root } }
@@ -391,6 +433,7 @@ private fun Folder(explorer: Explorer, at: Location) {
         if (selecting) explorer.toggle(e.path) else openEntry(explorer, nav, e, entries)
     }
     fun long(e: Entry) {
+        if (pickingOne) return click(e)
         haptic(M3Haptic.Medium)
         explorer.toggle(e.path)
     }
@@ -423,7 +466,7 @@ private fun Folder(explorer: Explorer, at: Location) {
         title,
         keys,
         actions = {
-            IconButton({ openSearch(nav, null, at.path) }) { Icon(Icons.Rounded.Search, tx("files_search")) }
+            ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null, at.path) }
             SortMenu(explorer)
         },
     ) {
@@ -452,7 +495,7 @@ private fun Folder(explorer: Explorer, at: Location) {
                             items(entries, key = { it.path }) { e ->
                                 Box(Modifier.animateItem()) {
                                     SwipeRow(
-                                        enabled = swipe && !selecting,
+                                        enabled = swipe && !selecting && explorer.pick == null,
                                         deleteLabel = tx("files_delete"),
                                         onDelete = { explorer.trash(listOf(e.path)) },
                                         onSelect = { long(e) },
@@ -464,11 +507,11 @@ private fun Folder(explorer: Explorer, at: Location) {
                         }
                     }
                 }
-                if (!selecting && explorer.clip == null) NewButton(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = LocalBottomBarSpace.current + 16.dp)) { naming = it }
+                if (!selecting && explorer.clip == null && explorer.pick == null) NewButton(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = LocalBottomBarSpace.current + 16.dp)) { naming = it }
             }
             val bars = Modifier.padding(bottom = LocalBottomBarSpace.current)
             UndoBar(explorer, if (selecting || explorer.clip != null) Modifier else bars)
-            AnimatedVisibility(selecting, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            AnimatedVisibility(selecting && explorer.pick == null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 SelectionBar(
                     explorer, selected, entries, favoritesText.let { explorer.decodePaths(it) }, bars,
                     onRename = { naming = "rename" }, onZip = { naming = "zip" }, onDeleteForever = { confirmDelete = true }, onDetails = { details = selected },
@@ -530,7 +573,7 @@ private fun Breadcrumb(explorer: Explorer, at: Location, root: Volume?) {
     val scroll = rememberScrollState()
     LaunchedEffect(at.path, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
     Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton({ explorer.home() }) { Icon(Icons.Rounded.Home, tx("files_home")) }
+        ActionIcon(Icons.Rounded.Home, tx("files_home")) { explorer.home() }
         for (p in parts) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             val last = p == at.path
@@ -618,44 +661,26 @@ private fun SortMenu(explorer: Explorer) {
     val sortId by settings.collectAsState(FilesPrefs.sort)
     val ascending by settings.collectAsState(FilesPrefs.ascending)
     val showHidden by settings.collectAsState(FilesPrefs.showHidden)
+    val grid by settings.collectAsState(FilesPrefs.grid)
+    val names = mapOf(SortKey.Name to tx("files_sort_name"), SortKey.Date to tx("files_sort_date"), SortKey.Size to tx("files_sort_size"), SortKey.Type to tx("files_sort_type"))
     Box {
-        IconButton({ open = true }) { Icon(Icons.Rounded.Sort, tx("files_sort")) }
-        DropdownMenu(open, { open = false }) {
-            val grid by settings.collectAsState(FilesPrefs.grid)
-            DropdownMenuItem(
-                text = { Text(if (grid) tx("files_as_list") else tx("files_as_grid")) },
-                leadingIcon = { Icon(if (grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView, null) },
-                onClick = { settings.put(FilesPrefs.grid, !grid); open = false },
-            )
-            HorizontalDivider()
+        ActionIcon(Icons.Rounded.Sort, tx("files_sort")) { open = true }
+        ActionMenu(open, { open = false }, buildList {
+            add(MenuAction(if (grid) tx("files_as_list") else tx("files_as_grid"), if (grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView) { settings.put(FilesPrefs.grid, !grid) })
             for (key in SortKey.entries) {
-                val label = when (key) {
-                    SortKey.Name -> tx("files_sort_name")
-                    SortKey.Date -> tx("files_sort_date")
-                    SortKey.Size -> tx("files_sort_size")
-                    SortKey.Type -> tx("files_sort_type")
-                }
-                DropdownMenuItem(
-                    text = { Text(label) },
-                    trailingIcon = { if (sortId == key.id) Text(if (ascending) "↑" else "↓") },
-                    onClick = {
-                        // The same line again turns the order round
-                        if (sortId == key.id) settings.put(FilesPrefs.ascending, !ascending) else {
-                            settings.put(FilesPrefs.sort, key.id)
-                            settings.put(FilesPrefs.ascending, key == SortKey.Name || key == SortKey.Type)
-                        }
-                        open = false
-                    },
-                )
+                val on = sortId == key.id
+                val label = names.getValue(key) + if (on) (if (ascending) "  ↑" else "  ↓") else ""
+                add(MenuAction(label, Icons.Rounded.Sort, checked = on) {
+                    // The same line again turns the order round
+                    if (on) settings.put(FilesPrefs.ascending, !ascending) else {
+                        settings.put(FilesPrefs.sort, key.id)
+                        settings.put(FilesPrefs.ascending, key == SortKey.Name || key == SortKey.Type)
+                    }
+                })
             }
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(tx("files_hidden")) },
-                trailingIcon = { androidx.compose.material3.Checkbox(showHidden, null) },
-                onClick = { settings.put(FilesPrefs.showHidden, !showHidden); open = false },
-            )
-            DropdownMenuItem(text = { Text(tx("files_refresh")) }, onClick = { explorer.refresh(); open = false })
-        }
+            add(MenuAction(tx("files_hidden"), if (showHidden) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank) { settings.put(FilesPrefs.showHidden, !showHidden) })
+            add(MenuAction(tx("files_refresh"), Icons.Rounded.Refresh) { explorer.refresh() })
+        })
     }
 }
 
@@ -669,10 +694,10 @@ private fun NewButton(modifier: Modifier, onPick: (String) -> Unit) {
             text = { Text(tx("files_new")) },
             shape = if (nothing) CircleShape else MaterialTheme.shapes.large,
         )
-        DropdownMenu(open, { open = false }) {
-            DropdownMenuItem(text = { Text(tx("files_new_folder")) }, leadingIcon = { Icon(Icons.Rounded.CreateNewFolder, null) }, onClick = { open = false; onPick("folder") })
-            DropdownMenuItem(text = { Text(tx("files_new_file")) }, leadingIcon = { Icon(Icons.Rounded.NoteAdd, null) }, onClick = { open = false; onPick("file") })
-        }
+        ActionMenu(open, { open = false }, listOf(
+            MenuAction(tx("files_new_folder"), Icons.Rounded.CreateNewFolder) { onPick("folder") },
+            MenuAction(tx("files_new_file"), Icons.Rounded.NoteAdd) { onPick("file") },
+        ))
     }
 }
 
@@ -709,9 +734,9 @@ private fun SelectionBar(
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton({ explorer.selection = emptySet() }) { Icon(Icons.Rounded.Close, tx("files_cancel")) }
+                ActionIcon(Icons.Rounded.Close, tx("files_cancel")) { explorer.selection = emptySet() }
                 Text(tx("files_selected", mapOf("count" to "${selected.size}")), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                androidx.compose.material3.TextButton({ explorer.selection = all.map { it.path }.toSet() }) { Text(tx("files_select_all")) }
+                M3LabelButton(tx("files_select_all"), { explorer.selection = all.map { it.path }.toSet() }, kind = M3ButtonKind.Text, height = 40.dp)
             }
             Row {
                 BarButton(Icons.Rounded.ContentCopy, tx("files_copy"), Modifier.weight(1f)) { take(false) }
@@ -725,25 +750,27 @@ private fun SelectionBar(
                 }
                 Box(Modifier.weight(1f)) {
                     BarButton(Icons.Rounded.MoreVert, tx("files_more"), Modifier.fillMaxWidth()) { more = true }
-                    DropdownMenu(more, { more = false }) {
-                        @Composable
-                        fun item(label: String, action: () -> Unit) = DropdownMenuItem(text = { Text(label) }, onClick = { more = false; action() })
-                        val one = selected.singleOrNull()
+                    val one = selected.singleOrNull()
+                    val starred = paths.all { it in favorites }
+                    val words = listOf(tx("files_rename"), tx("files_open_with"), tx("files_extract"), tx("files_copy_path"), tx("files_compress"), tx("files_details"), tx("files_delete_forever"))
+                    val star = tx(if (starred) "files_unfavorite" else "files_favorite")
+                    val copied = tx("files_path_copied")
+                    val noApp = tx("files_no_app")
+                    ActionMenu(more, { more = false }, buildList {
                         if (one != null) {
-                            item(tx("files_rename"), onRename)
-                            if (!one.dir) item(tx("files_open_with")) { if (!openWithSystem(one.path)) M3Overlay.toast(tx("files_no_app")) }
-                            if (!one.dir && canExtract(one.name)) item(tx("files_extract")) { explorer.extract(one.path) }
-                            item(tx("files_copy_path")) { M3Overlay.copy(one.path, tx("files_path_copied")); explorer.selection = emptySet() }
+                            add(MenuAction(words[0], Icons.Rounded.DriveFileRenameOutline) { onRename() })
+                            if (!one.dir) add(MenuAction(words[1], Icons.AutoMirrored.Rounded.OpenInNew) { if (!openWith(one.path)) M3Overlay.toast(noApp) })
+                            if (!one.dir && canExtract(one.name)) add(MenuAction(words[2], Icons.Rounded.Unarchive) { explorer.extract(one.path) })
+                            add(MenuAction(words[3], Icons.Rounded.Link) { M3Overlay.copy(one.path, copied); explorer.selection = emptySet() })
                         }
-                        val starred = paths.all { it in favorites }
-                        item(tx(if (starred) "files_unfavorite" else "files_favorite")) {
+                        add(MenuAction(star, if (starred) Icons.Rounded.StarOutline else Icons.Rounded.Star) {
                             paths.filter { starred || it !in favorites }.forEach(explorer::toggleFavorite)
                             explorer.selection = emptySet()
-                        }
-                        item(tx("files_compress"), onZip)
-                        item(tx("files_details"), onDetails)
-                        item(tx("files_delete_forever"), onDeleteForever)
-                    }
+                        })
+                        add(MenuAction(words[4], Icons.Rounded.FolderZip) { onZip() })
+                        add(MenuAction(words[5], Icons.Rounded.Info) { onDetails() })
+                        add(MenuAction(words[6], Icons.Rounded.DeleteForever) { onDeleteForever() })
+                    })
                 }
             }
         }
@@ -755,18 +782,14 @@ private fun PasteBar(explorer: Explorer, folder: String, modifier: Modifier, onN
     val clip = explorer.clip
     Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ explorer.clip = null }) { Icon(Icons.Rounded.Close, tx("files_cancel")) }
+            ActionIcon(Icons.Rounded.Close, tx("files_cancel")) { explorer.clip = null }
             val count = "${clip?.paths?.size ?: 0}"
             Text(
                 tx(if (clip?.move == true) "files_to_move" else "files_to_copy", mapOf("count" to count)),
                 Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
             )
-            IconButton(onNewFolder) { Icon(Icons.Rounded.CreateNewFolder, tx("files_new_folder")) }
-            androidx.compose.material3.Button({ explorer.paste(folder) }) {
-                Icon(Icons.Rounded.ContentPaste, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(tx("files_paste"))
-            }
+            ActionIcon(Icons.Rounded.CreateNewFolder, tx("files_new_folder"), onClick = onNewFolder)
+            M3LabelButton(tx("files_paste"), { explorer.paste(folder) }, icon = Icons.Rounded.ContentPaste, height = 44.dp)
         }
     }
 }

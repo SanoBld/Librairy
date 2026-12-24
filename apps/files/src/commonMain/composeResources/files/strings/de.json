@@ -154,6 +154,26 @@
   "tx_files_days": "{days} Tage",
   "tx_files_forever": "Bis ich ihn leere",
   "tx_files_restore": "Wiederherstellen",
-  "tx_files_merge": "Zusammenführen"
- }
+  "tx_files_merge": "Zusammenführen",
+    "tx_files_cannot_show": "Datei kann nicht angezeigt werden",
+    "tx_files_cannot_show_s": "Sie ist vielleicht beschädigt, geschützt oder zu groß.",
+    "tx_files_rotate": "Drehen",
+    "tx_files_set_as": "Verwenden als…",
+    "tx_files_print": "Drucken",
+    "tx_files_page": "Seite {page}",
+    "tx_files_play": "Abspielen",
+    "tx_files_pause": "Pause",
+    "tx_files_back_10": "10 s zurück",
+    "tx_files_forward_10": "10 s vor",
+    "tx_files_previous": "Zurück",
+    "tx_files_next": "Weiter",
+    "tx_files_smaller": "Kleinerer Text",
+    "tx_files_bigger": "Größerer Text",
+    "tx_files_newest": "Kürzlich hinzugefügt",
+    "tx_files_choose": "Datei auswählen",
+    "tx_files_choose_count": "Auswählen ({count})",
+    "tx_files_default": "Standard-App",
+    "tx_files_default_row": "Dateien mit dieser App öffnen",
+    "tx_files_default_s": "Öffne eine Datei in einer anderen App, wähle diese und „Immer“. Hier öffnest du die App-Seite, um das rückgängig zu machen. Die Android-Dateien-App bleibt installiert."
+  }
 }

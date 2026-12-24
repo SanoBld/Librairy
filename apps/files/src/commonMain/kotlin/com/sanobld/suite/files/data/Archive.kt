@@ -18,6 +18,12 @@ expect object Archives {
 
     /** What the archive holds. */
     fun contents(fs: FileSystem, archive: String, limit: Int): List<ArchiveItem>
+
+    /** The files of a zip, whatever its own name ends with (office files are zips). */
+    fun names(fs: FileSystem, archive: String, limit: Int): List<String>
+
+    /** One entry of a zip, whole, or null when it is missing or longer than [max]. */
+    fun read(fs: FileSystem, archive: String, entry: String, max: Int): ByteArray?
 }
 
 /** The parts of a name read in an archive, or null when it tries to get out of the target folder. */

@@ -154,6 +154,26 @@
   "tx_files_days": "{days} días",
   "tx_files_forever": "Hasta que la vacíe",
   "tx_files_restore": "Restaurar",
-  "tx_files_merge": "Combinar"
- }
+  "tx_files_merge": "Combinar",
+    "tx_files_cannot_show": "No se puede mostrar este archivo",
+    "tx_files_cannot_show_s": "Puede estar dañado, protegido o ser demasiado grande.",
+    "tx_files_rotate": "Girar",
+    "tx_files_set_as": "Usar como…",
+    "tx_files_print": "Imprimir",
+    "tx_files_page": "Página {page}",
+    "tx_files_play": "Reproducir",
+    "tx_files_pause": "Pausa",
+    "tx_files_back_10": "Retroceder 10 s",
+    "tx_files_forward_10": "Avanzar 10 s",
+    "tx_files_previous": "Anterior",
+    "tx_files_next": "Siguiente",
+    "tx_files_smaller": "Texto más pequeño",
+    "tx_files_bigger": "Texto más grande",
+    "tx_files_newest": "Añadidos recientemente",
+    "tx_files_choose": "Elegir un archivo",
+    "tx_files_choose_count": "Elegir ({count})",
+    "tx_files_default": "Aplicación predeterminada",
+    "tx_files_default_row": "Abrir archivos con Archivos",
+    "tx_files_default_s": "Abre un archivo desde otra app, elige esta y «Siempre». Aquí se abre la página de la app para deshacerlo. El explorador de Android sigue instalado."
+  }
 }

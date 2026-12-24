@@ -154,6 +154,26 @@
   "tx_files_days": "{days} يومًا",
   "tx_files_forever": "حتى أفرغها",
   "tx_files_restore": "استعادة",
-  "tx_files_merge": "دمج"
- }
+  "tx_files_merge": "دمج",
+    "tx_files_cannot_show": "تعذّر عرض هذا الملف",
+    "tx_files_cannot_show_s": "قد يكون تالفًا أو محميًا أو كبيرًا جدًا.",
+    "tx_files_rotate": "تدوير",
+    "tx_files_set_as": "تعيين كـ…",
+    "tx_files_print": "طباعة",
+    "tx_files_page": "الصفحة {page}",
+    "tx_files_play": "تشغيل",
+    "tx_files_pause": "إيقاف مؤقت",
+    "tx_files_back_10": "رجوع 10 ث",
+    "tx_files_forward_10": "تقديم 10 ث",
+    "tx_files_previous": "السابق",
+    "tx_files_next": "التالي",
+    "tx_files_smaller": "نص أصغر",
+    "tx_files_bigger": "نص أكبر",
+    "tx_files_newest": "أضيفت حديثًا",
+    "tx_files_choose": "اختر ملفًا",
+    "tx_files_choose_count": "اختيار ({count})",
+    "tx_files_default": "التطبيق الافتراضي",
+    "tx_files_default_row": "فتح الملفات بهذا التطبيق",
+    "tx_files_default_s": "افتح ملفًا من تطبيق آخر واختر هذا التطبيق ثم «دائمًا». يفتح هذا السطر صفحة التطبيق للتراجع. يبقى تطبيق ملفات أندرويد مثبتًا."
+  }
 }

@@ -154,6 +154,26 @@
   "tx_files_days": "{days} jours",
   "tx_files_forever": "Jusqu’à ce que je la vide",
   "tx_files_restore": "Restaurer",
-  "tx_files_merge": "Fusionner"
- }
+  "tx_files_merge": "Fusionner",
+    "tx_files_cannot_show": "Impossible d’afficher ce fichier",
+    "tx_files_cannot_show_s": "Il est peut-être abîmé, protégé ou trop gros.",
+    "tx_files_rotate": "Pivoter",
+    "tx_files_set_as": "Définir comme…",
+    "tx_files_print": "Imprimer",
+    "tx_files_page": "Page {page}",
+    "tx_files_play": "Lire",
+    "tx_files_pause": "Pause",
+    "tx_files_back_10": "Reculer de 10 s",
+    "tx_files_forward_10": "Avancer de 10 s",
+    "tx_files_previous": "Précédent",
+    "tx_files_next": "Suivant",
+    "tx_files_smaller": "Texte plus petit",
+    "tx_files_bigger": "Texte plus grand",
+    "tx_files_newest": "Ajoutés récemment",
+    "tx_files_choose": "Choisir un fichier",
+    "tx_files_choose_count": "Choisir ({count})",
+    "tx_files_default": "Application par défaut",
+    "tx_files_default_row": "Ouvrir les fichiers avec Fichiers",
+    "tx_files_default_s": "Ouvrez un fichier depuis une autre appli, choisissez Fichiers puis « Toujours ». Ce réglage-ci ouvre la page de l’appli pour revenir en arrière. L’explorateur d’Android reste installé."
+  }
 }

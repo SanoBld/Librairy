@@ -1,5 +1,11 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.settings.SettingActionRow
+import androidx.compose.material.icons.rounded.Apps
+import com.sanobld.suite.files.openAppSettings
+import com.sanobld.suite.files.canBeDefault
+import com.sanobld.suite.ui.components.M3LabelButton
+import com.sanobld.suite.ui.components.M3ButtonKind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,9 +22,7 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestoreFromTrash
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +69,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AnalyzeTab() {
     val explorer = Files.explorer
+    IncomingRequests(explorer)
     val nav = LocalNavController.current
     val active = LocalPageActive.current
     var volume by remember { mutableIntStateOf(0) }
@@ -90,7 +95,7 @@ fun AnalyzeTab() {
 
     TabPage(
         tx("files_tab_space"),
-        actions = { if (result != null && !running) IconButton({ started++ }) { Icon(Icons.Rounded.Refresh, tx("files_refresh")) } },
+        actions = { if (result != null && !running) ActionIcon(Icons.Rounded.Refresh, tx("files_refresh")) { started++ } },
     ) {
         val found = result
         Column(Modifier.fillMaxSize()) {
@@ -118,7 +123,7 @@ fun AnalyzeTab() {
                 found == null -> item("start") {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(tx("files_analyze_s"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Button({ started++ }, enabled = disk != null) { Text(tx("files_analyze")) }
+                        M3LabelButton(tx("files_analyze"), { started++ }, enabled = disk != null)
                     }
                 }
                 else -> {
@@ -150,7 +155,7 @@ fun AnalyzeTab() {
                             onClick = { if (e.dir) { explorer.open(e.path); nav.selectTab(0) } else openEntry(explorer, nav, e) },
                             trailing = {
                                 Text(detail, style = MaterialTheme.typography.labelLarge)
-                                IconButton({ confirm = e }) { Icon(Icons.Rounded.Delete, tx("files_delete")) }
+                                ActionIcon(Icons.Rounded.Delete, tx("files_delete")) { confirm = e }
                             },
                         )
                     }
@@ -202,6 +207,7 @@ fun AnalyzeTab() {
 @Composable
 fun TrashTab() {
     val explorer = Files.explorer
+    IncomingRequests(explorer)
     val active = LocalPageActive.current
     val days by explorer.settings.collectAsState(FilesPrefs.trashDays)
     val items by produceState<List<Trashed>?>(null, explorer.revision, active) {
@@ -215,7 +221,7 @@ fun TrashTab() {
 
     TabPage(
         tx("files_tab_trash"),
-        actions = { if (list.isNotEmpty()) IconButton({ ask = picked.ifEmpty { list } }) { Icon(Icons.Rounded.DeleteForever, tx(if (picked.isEmpty()) "files_empty_trash" else "files_delete_forever")) } },
+        actions = { if (list.isNotEmpty()) ActionIcon(Icons.Rounded.DeleteForever, tx(if (picked.isEmpty()) "files_empty_trash" else "files_delete_forever")) { ask = picked.ifEmpty { list } } },
     ) {
         Column(Modifier.fillMaxSize()) {
             if (list.isEmpty()) {
@@ -236,7 +242,7 @@ fun TrashTab() {
                         }
                         FileRow(
                             explorer, entry, selected = t.id in selection, onClick = ::toggle, onLong = ::toggle,
-                            trailing = { IconButton({ explorer.restore(listOf(t)); selection = selection - t.id }) { Icon(Icons.Rounded.RestoreFromTrash, tx("files_restore")) } },
+                            trailing = { ActionIcon(Icons.Rounded.RestoreFromTrash, tx("files_restore")) { explorer.restore(listOf(t)); selection = selection - t.id } },
                         )
                         Text(
                             explorer.displayPath(t.original), Modifier.padding(start = 84.dp, end = 24.dp), style = MaterialTheme.typography.labelSmall,
@@ -246,8 +252,8 @@ fun TrashTab() {
                 }
                 if (picked.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(16.dp).padding(bottom = LocalBottomBarSpace.current), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button({ explorer.restore(picked); selection = emptySet() }, Modifier.weight(1f)) { Text(tx("files_restore")) }
-                        androidx.compose.material3.OutlinedButton({ selection = emptySet() }) { Text(tx("files_cancel")) }
+                        M3LabelButton(tx("files_restore"), { explorer.restore(picked); selection = emptySet() }, Modifier.weight(1f), height = 48.dp)
+                        M3LabelButton(tx("files_cancel"), { selection = emptySet() }, kind = M3ButtonKind.Outlined, height = 48.dp)
                     }
                 }
             }
@@ -271,6 +277,11 @@ fun FilesSettingsPage(nav: NavController) {
     val swipe by settings.collectAsState(FilesPrefs.swipe)
     val days by settings.collectAsState(FilesPrefs.trashDays)
     SettingsPageFrame(nav, tx("files_settings")) {
+        if (canBeDefault) {
+            SettingsSection(tx("files_default")) {
+                row { SettingActionRow(Icons.Rounded.Apps, tx("files_default_row"), subtitle = tx("files_default_s"), onClick = ::openAppSettings) }
+            }
+        }
         SettingsSection(tx("files_settings")) {
             row { SettingSwitchRow(Icons.Rounded.DonutLarge, tx("files_hidden"), hidden, { settings.put(FilesPrefs.showHidden, it) }) }
             row { SettingSwitchRow(Icons.Rounded.DonutLarge, tx("files_folders_first"), foldersFirst, { settings.put(FilesPrefs.foldersFirst, it) }) }

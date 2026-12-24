@@ -1,5 +1,8 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.components.M3TonalButton
+import com.sanobld.suite.ui.components.M3LabelButton
+import com.sanobld.suite.ui.components.M3ButtonKind
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -129,7 +132,7 @@ fun DetailsDialog(explorer: Explorer, entries: List<Entry>, onDismiss: () -> Uni
                 }
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onDismiss) { Text(tx("files_close")) } },
+        confirmButton = { M3LabelButton(tx("files_close"), onDismiss, kind = M3ButtonKind.Text, height = 40.dp) },
     )
 }
 
@@ -160,10 +163,9 @@ fun UndoBar(explorer: Explorer, modifier: Modifier = Modifier) {
             Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val message = if (last.size == 1) tx("files_trashed_one", mapOf("name" to last[0].name)) else tx("files_trashed", mapOf("count" to "${last.size}"))
                 Text(message, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                androidx.compose.material3.TextButton(
-                    { explorer.undoLast() },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.inversePrimary),
-                ) { Text(tx("files_undo")) }
+                M3TonalButton(onClick = { explorer.undoLast() }, color = MaterialTheme.colorScheme.inversePrimary, height = 40.dp) {
+                    Text(tx("files_undo"), style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
     }
@@ -185,7 +187,7 @@ fun WorkHost(explorer: Explorer) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(tx("files_conflict_s", mapOf("name" to conflict.existing.name)))
                     for ((label, choice) in listOf(tx("files_keep_both") to Resolve.KeepBoth, (if (conflict.existing.dir) tx("files_merge") else tx("files_replace")) to Resolve.Replace, tx("files_skip") to Resolve.Skip)) {
-                        androidx.compose.material3.FilledTonalButton({ answer(choice) }, Modifier.fillMaxWidth()) { Text(label) }
+                        M3LabelButton(label, { answer(choice) }, kind = M3ButtonKind.Tonal, expand = true, height = 48.dp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(all, { all = it })
@@ -193,7 +195,7 @@ fun WorkHost(explorer: Explorer) {
                     }
                 }
             },
-            confirmButton = { androidx.compose.material3.TextButton({ explorer.cancel() }) { Text(tx("files_stop")) } },
+            confirmButton = { M3LabelButton(tx("files_stop"), { explorer.cancel() }, kind = M3ButtonKind.Text, height = 40.dp) },
         )
         return
     }
@@ -220,6 +222,6 @@ fun WorkHost(explorer: Explorer) {
                 }
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton({ explorer.cancel() }) { Text(tx("files_stop")) } },
+        confirmButton = { M3LabelButton(tx("files_stop"), { explorer.cancel() }, kind = M3ButtonKind.Text, height = 40.dp) },
     )
 }

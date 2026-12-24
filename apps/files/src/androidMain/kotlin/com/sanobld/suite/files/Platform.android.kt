@@ -1,6 +1,18 @@
 package com.sanobld.suite.files
 
 import android.Manifest
+import android.content.ComponentName
+import android.graphics.pdf.PdfRenderer
+import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
+import com.sanobld.suite.SuiteActivity
+import java.io.FileOutputStream
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -109,8 +121,88 @@ private fun start(intent: Intent): Boolean = runCatching {
 }.isSuccess
 
 actual fun openWithSystem(path: String): Boolean = runCatching {
-    start(Intent(Intent.ACTION_VIEW).setDataAndType(lend(path), mimeOf(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    val view = viewIntent(path)
+    // When this app is the default for this type, asking the system would come back here
+    val self = AndroidPlatform.app.packageManager.resolveActivity(view, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == AndroidPlatform.app.packageName
+    if (self) openWith(path) else start(view)
 }.getOrDefault(false)
+
+private fun viewIntent(path: String): Intent =
+    Intent(Intent.ACTION_VIEW).setDataAndType(lend(path), mimeOf(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+private fun chooser(intent: Intent): Intent = Intent.createChooser(intent, null)
+    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(AndroidPlatform.app, SuiteActivity::class.java)))
+
+actual fun openWith(path: String): Boolean = runCatching { start(chooser(viewIntent(path))) }.getOrDefault(false)
+
+actual val canSetAs: Boolean = true
+
+actual fun setAs(path: String): Boolean = runCatching {
+    val attach = Intent(Intent.ACTION_ATTACH_DATA).addCategory(Intent.CATEGORY_DEFAULT)
+        .setDataAndType(lend(path), mimeOf(path)).putExtra("mimeType", mimeOf(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    start(chooser(attach))
+}.getOrDefault(false)
+
+actual val canPrint: Boolean = true
+
+actual fun printPdf(path: String): Boolean = runCatching {
+    val activity = AndroidPlatform.activity ?: return false
+    val file = File(path)
+    val adapter = object : PrintDocumentAdapter() {
+        override fun onLayout(old: PrintAttributes?, new: PrintAttributes, signal: CancellationSignal, callback: LayoutResultCallback, extras: Bundle?) {
+            if (signal.isCanceled) return callback.onLayoutCancelled()
+            callback.onLayoutFinished(PrintDocumentInfo.Builder(file.name).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), old != new)
+        }
+
+        override fun onWrite(pages: Array<out PageRange>, to: ParcelFileDescriptor, signal: CancellationSignal, callback: WriteResultCallback) {
+            try {
+                FileOutputStream(to.fileDescriptor).use { out -> file.inputStream().use { it.copyTo(out) } }
+                callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+            } catch (e: Exception) {
+                callback.onWriteFailed(e.message)
+            }
+        }
+    }
+    activity.getSystemService(PrintManager::class.java).print(file.name, adapter, null)
+}.isSuccess
+
+actual fun openPdf(path: String): PdfFile? = runCatching {
+    val renderer = PdfRenderer(ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY))
+    object : PdfFile {
+        private var closed = false
+        override val count = renderer.pageCount
+        private val ratios = HashMap<Int, Float>()
+
+        override fun ratio(page: Int): Float = synchronized(this) {
+            if (closed) return 1.4f
+            ratios.getOrPut(page) { renderer.openPage(page).use { it.height.toFloat() / it.width } }
+        }
+
+        // The renderer of Android reads one page at a time
+        override fun render(page: Int, width: Int): ImageBitmap? = synchronized(this) {
+            if (closed) return null
+            runCatching {
+                renderer.openPage(page).use {
+                    val bitmap = createBitmap(width, (width.toLong() * it.height / it.width).toInt().coerceIn(1, width * 4))
+                    bitmap.eraseColor(android.graphics.Color.WHITE)
+                    it.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap.asImageBitmap()
+                }
+            }.getOrNull()
+        }
+
+        override fun close() = synchronized(this) {
+            if (!closed) renderer.close()
+            closed = true
+        }
+    }
+}.getOrNull()
+
+actual val canBeDefault: Boolean = true
+
+actual fun openAppSettings() {
+    start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + AndroidPlatform.app.packageName)))
+}
 
 actual val canShare: Boolean = true
 
