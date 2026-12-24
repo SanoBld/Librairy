@@ -13,6 +13,11 @@ Chaque application existe dans deux styles, au choix dans ses réglages :
 | Calculatrice | `apps/calculator` | calcul exact, mode scientifique, convertisseur, dates |
 | Météo | `apps/weather` | prévisions, qualité de l'air, alertes, radar |
 | Dictaphone | `apps/recorder` | enregistrement, lecture, coupe et transcription sur l'appareil |
+| Librairy | `apps/library` | l'application principale : installe les autres et les met à jour |
+
+## Mises à jour
+
+Chaque application cherche ses nouvelles versions dans les [releases GitHub](https://github.com/SanoBld/Librairy/releases) (réglages, « Mises à jour ») et peut prévenir par une notification sur Android. Librairy installe aussi les autres. Sur iPhone, et pour les versions portables sur ordinateur, la page de téléchargement s'ouvre.
 
 ## Site de téléchargement
 

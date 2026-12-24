@@ -1,0 +1,21 @@
+package com.sanobld.suite.library
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.rounded.Apps
+import com.sanobld.suite.SuiteApp
+import com.sanobld.suite.SuiteTab
+import com.sanobld.suite.core.SUITE_VERSION
+import com.sanobld.suite.core.tx
+import com.sanobld.suite.library.resources.Res
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+
+/** The main app of the suite: installs the other apps and keeps them up to date. */
+@OptIn(ExperimentalResourceApi::class)
+val LibraryApp = SuiteApp(
+    id = "library",
+    name = { "Librairy" },
+    version = SUITE_VERSION,
+    tabs = listOf(SuiteTab("apps", Icons.Outlined.Apps, Icons.Rounded.Apps, { tx("lib_tab") }) { LibraryPage() }),
+    strings = { code -> Res.readBytes("files/strings/$code.json") },
+)

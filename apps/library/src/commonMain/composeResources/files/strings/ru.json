@@ -1,0 +1,25 @@
+{
+ "a": {},
+ "s": {
+  "tx_lib_tab": "Приложения",
+  "tx_lib_updates": "Доступно обновлений: {n}",
+  "tx_lib_latest": "Последняя версия набора: {v}",
+  "tx_lib_installed": "Установлено, версия {v}",
+  "tx_lib_install": "Установить",
+  "tx_lib_update": "Обновить",
+  "tx_lib_open": "Открыть",
+  "tx_lib_uninstall": "Удалить",
+  "tx_name_calculator": "Калькулятор",
+  "tx_name_clock": "Часы",
+  "tx_name_recorder": "Диктофон",
+  "tx_name_weather": "Погода",
+  "tx_name_files": "Файлы",
+  "tx_app_calculator": "Вычисления, единицы, валюты и даты",
+  "tx_app_clock": "Мировое время, будильники, таймер и секундомер",
+  "tx_app_recorder": "Диктофонные записи и расшифровка",
+  "tx_app_weather": "Прогнозы и качество воздуха",
+  "tx_app_files": "Файловый менеджер, корзина и архивы",
+  "tx_name_maps": "GPS",
+  "tx_app_maps": "Карта, маршруты и навигация"
+ }
+}
