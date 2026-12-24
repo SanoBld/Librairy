@@ -48,6 +48,9 @@ fun calculatorTest(
     before: (SettingsStore) -> Unit = {},
     test: DesktopComposeUiTest.(CalculatorState) -> Unit,
 ) {
+    // The country of the device decides how numbers and dates are written
+    val country = mapOf("fr" to "FR", "en" to "US", "es" to "ES", "de" to "DE", "it" to "IT", "pt" to "PT", "ru" to "RU", "ja" to "JP", "zh" to "CN", "ar" to "EG")
+    java.util.Locale.setDefault(java.util.Locale.forLanguageTag("$language-${country.getValue(language)}"))
     val settings = newSettings()
     settings.put(Prefs.locale, language)
     settings.put(Prefs.accent, "purple")

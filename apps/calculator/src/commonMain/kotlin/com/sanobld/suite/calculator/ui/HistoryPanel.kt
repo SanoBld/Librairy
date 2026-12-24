@@ -58,6 +58,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import com.sanobld.suite.calculator.region.deviceRegion
+import com.sanobld.suite.calculator.region.writeShortDate
 import kotlin.time.Instant
 
 private fun dayOf(time: Long): LocalDate = Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault()).date
@@ -70,15 +72,7 @@ private fun dayName(day: LocalDate): String {
     return writeDate(day)
 }
 
-fun writeDate(day: LocalDate): String {
-    val d = day.day.toString().padStart(2, '0')
-    val m = day.month.number.toString().padStart(2, '0')
-    return when (LocaleManager.code.value) {
-        "zh", "ja" -> "${day.year}/$m/$d"
-        "de", "ru" -> "$d.$m.${day.year}"
-        else -> "$d/$m/${day.year}"
-    }
-}
+fun writeDate(day: LocalDate): String = writeShortDate(deviceRegion().datePattern, day.year, day.month.number, day.day)
 
 /**
  * The old calculations, newest at the bottom next to the keys. A tap on the calculation opens it again, a tap
