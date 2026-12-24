@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-24T09:54:08Z",
+  "updated": "2026-12-24T10:53:55Z",
   "commits": [
+    {
+      "sha": "43f2f5b66a30264818f8fb850a9d4cdf1b98b778",
+      "message": "Fix the site build and list every version of each app (#11)\n\n* Fix the site build: use the dot font of the apps\n\nDoto was removed from the common base. The site now uses librairy_dot.ttf, and a change of the\nfonts or of an app builds the site in pull requests too.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* List every version of an app on its page of the site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-24T10:53:41Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/43f2f5b66a30264818f8fb850a9d4cdf1b98b778",
+      "tags": []
+    },
+    {
+      "sha": "d19a264293d23794d8fa58a5635054e20c9ee6a7",
+      "message": "One clearer dot font for every app, one hour format setting (#9)\n\n- Replace Doto with a dot font of our own (tools/dotfont.py): 5 x 7 grid, the same dots as the clock draws\n- Clean colon and point: drop the two hand-drawn workarounds\n- Small clock figures are no longer drawn as tiny dots\n- Hour format (auto, 24, 12) is the same setting in the clock, weather and recorder apps\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpRMpztkQEKuPqNDSsB\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-24T10:23:12Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d19a264293d23794d8fa58a5635054e20c9ee6a7",
+      "tags": []
+    },
     {
       "sha": "0362713680d4c28ad428b94b0c7460dd9e155aef",
       "message": "Add the download site of the suite (#8)\n\n* Add the download site of the suite\n\nSame style and kinds of pages as the LastStats site: home, one page per app, versions, pushes,\nnews, help, about and legal notice. Downloads read the GitHub releases and open with the first one.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Give the site its own look and plainer texts\n\nOwn layout with a tab bar, two styles to pick (Nothing and Material) without the grid background,\nand the Librairy app, which installs and updates the others, shown first.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Bring back the Material You buttons on the site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
