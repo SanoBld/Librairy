@@ -23,6 +23,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.performTouchInput
 import com.sanobld.suite.clock.model.Alarm
 import com.sanobld.suite.clock.model.Bedtime
 import com.sanobld.suite.clock.model.SavedCity
@@ -189,6 +192,34 @@ class ScreensTest {
             onNodeWithText("Supprimer").performClick()
             waitForIdle()
             assertTrue(ClockEngine.data.value.alarms.none { it.id == "c" })
+        }
+    }
+
+    /** A real finger: slow drag or short flick, both ways. Undo must bring the card back where it can be seen. */
+    @Test
+    fun swipeDeletesAndUndoBringsBack() {
+        for (style in DesignStyle.entries) clockUi(style) {
+            fill()
+            waitForIdle()
+            onNodeWithText("Judo").performTouchInput { swipeLeft() }
+            waitForIdle()
+            assertTrue(ClockEngine.data.value.alarms.none { it.id == "c" }, "slow swipe")
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Annuler")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Annuler").performClick()
+            waitForIdle()
+            onNodeWithText("Judo").assertIsDisplayed()
+            onNodeWithText("Judo").performTouchInput { swipeRight(startX = centerX, endX = centerX + 90f, durationMillis = 40) }
+            waitForIdle()
+            assertTrue(ClockEngine.data.value.alarms.none { it.id == "c" }, "quick flick")
+            open("Horloge")
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Tokyo", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Tokyo").performTouchInput { swipeLeft() }
+            waitForIdle()
+            assertTrue(ClockEngine.data.value.cities.none { it.id == TOKYO }, "city")
+            waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Annuler")).fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Annuler").performClick()
+            waitForIdle()
+            onNodeWithText("Tokyo").assertIsDisplayed()
         }
     }
 

@@ -49,6 +49,7 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -322,6 +323,8 @@ private class DragState(private val list: LazyListState) {
 internal fun Dismissible(onGone: () -> Unit, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     val s = MaterialTheme.colorScheme
+    // The list saves this state under the item's key: without this, Undo would bring the card back still swiped away
+    LaunchedEffect(Unit) { state.snapTo(SwipeToDismissBoxValue.Settled) }
     SwipeToDismissBox(
         state,
         backgroundContent = {
