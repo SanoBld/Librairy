@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "同时提供试用中的版本",
   "tx_upd_releases": "GitHub 上的所有版本",
   "tx_upd_privacy": "检查时会访问 GitHub，它能看到设备的 IP 地址。不发送其他信息。",
-  "tx_upd_notice": "打开 {app} 进行更新"
+  "tx_upd_notice": "打开 {app} 进行更新",
+  "tx_upd_history": "版本",
+  "tx_upd_get": "下载",
+  "tx_upd_here": "已安装",
+  "tx_upd_beta_tag": "测试版",
+  "tx_upd_notes": "更新内容",
+  "tx_upd_downgrade": "要退回旧版本，Android 要求先卸载应用，应用数据会被清除。"
  }
 }

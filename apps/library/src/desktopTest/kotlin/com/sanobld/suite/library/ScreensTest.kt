@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -22,6 +23,7 @@ import com.sanobld.suite.SuiteTab
 import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.update.Release
+import com.sanobld.suite.update.ReleaseAsset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +47,12 @@ class ScreensTest {
         settings.put(Prefs.theme, "light")
         settings.put(Prefs.liteMode, "off")
         val library = Library(
-            releases = { listOf(Release("1.2.0", "https://x", "", false, emptyList())) },
+            releases = {
+                // One file of each system, so the list of versions is filled wherever the test runs
+                val files = listOf("-android.apk", "-Setup.exe", "-linux.deb", "-linux.rpm", "-macos-arm64.dmg", "-macos-x64.dmg")
+                    .map { ReleaseAsset("Horloge$it", "https://x", 1, null) }
+                listOf("1.2.0", "1.1.0", "1.0.0").map { Release(it, "https://x", "", false, files, "2026-12-24") }
+            },
             versionOf = { mapOf("calculator" to "1.2.0", "clock" to "1.1.0")[it.id] },
         )
         // The real app, its page fed with a made up release and device
@@ -60,10 +67,16 @@ class ScreensTest {
             waitForIdle()
             assertEquals(1, onAllNodesWithText("Mettre à jour").fetchSemanticsNodes().size)
             val folder = System.getProperty("suite.shots")
-            if (folder != null) {
+            fun shot(name: String) {
+                if (folder == null) return
                 File(folder).mkdirs()
-                ImageIO.write(onAllNodes(isRoot())[0].captureToImage().toAwtImage(), "png", File(folder, "library.png"))
+                ImageIO.write(onAllNodes(isRoot())[0].captureToImage().toAwtImage(), "png", File(folder, "$name.png"))
             }
+            shot("library")
+            onAllNodesWithText("Versions")[1].performClick()
+            waitForIdle()
+            assertEquals(2, onAllNodesWithText("Télécharger").fetchSemanticsNodes().size)
+            shot("versions")
         }
     }
 }

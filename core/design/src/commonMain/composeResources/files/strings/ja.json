@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "試験中のバージョンも表示",
   "tx_upd_releases": "GitHub の全バージョン",
   "tx_upd_privacy": "確認は GitHub に問い合わせます。GitHub には端末の IP アドレスが伝わります。ほかは送信されません。",
-  "tx_upd_notice": "{app} を開いて更新してください"
+  "tx_upd_notice": "{app} を開いて更新してください",
+  "tx_upd_history": "バージョン",
+  "tx_upd_get": "ダウンロード",
+  "tx_upd_here": "インストール済み",
+  "tx_upd_beta_tag": "ベータ",
+  "tx_upd_notes": "変更点",
+  "tx_upd_downgrade": "古いバージョンに戻すには、先にアプリをアンインストールする必要があります（データは消えます）。"
  }
 }

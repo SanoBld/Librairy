@@ -27,6 +27,14 @@ class LibraryTest {
     }
 
     @Test
+    fun listsTheVersionsThatHaveTheFile() {
+        val releases = Releases.parse(answer)
+        assertEquals(listOf("1.2.0"), Releases.history(releases, "Horloge", "android_arm64", PackageKind.Apk).map { it.version })
+        // Where nothing installs, every release is listed, newest first
+        assertEquals(listOf("1.3.0-beta", "1.2.0"), Releases.history(releases, "Horloge", "ios_arm64", PackageKind.None).map { it.version })
+    }
+
+    @Test
     fun comparesVersions() {
         assertTrue(Releases.compare("1.10.0", "1.9.0") > 0)
         assertTrue(Releases.compare("1.0.0", "1.0.0-beta") > 0)
