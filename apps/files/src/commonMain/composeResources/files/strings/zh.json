@@ -179,6 +179,7 @@
     "tx_files_turn_screen": "旋转屏幕",
     "tx_files_import": "导入（云端硬盘、OneDrive…）",
     "tx_files_imported": "文件已导入",
-    "tx_files_import_failed": "导入失败"
+    "tx_files_import_failed": "导入失败",
+    "tx_files_position": "播放位置"
   }
 }

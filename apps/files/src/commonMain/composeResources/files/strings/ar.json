@@ -87,7 +87,7 @@
   "tx_files_to_copy": "للنسخ: {count}",
   "tx_files_to_move": "للنقل: {count}",
   "tx_files_selected": "المحدد: {count}",
-  "tx_files_select_all": "الكل",
+  "tx_files_select_all": "تحديد الكل",
   "tx_files_open_with": "فتح باستخدام…",
   "tx_files_extract": "استخراج",
   "tx_files_extract_here": "استخراج إلى مجلد",
@@ -179,6 +179,7 @@
     "tx_files_turn_screen": "تدوير الشاشة",
     "tx_files_import": "استيراد (Drive وOneDrive…)",
     "tx_files_imported": "تم استيراد الملفات",
-    "tx_files_import_failed": "فشل الاستيراد"
+    "tx_files_import_failed": "فشل الاستيراد",
+    "tx_files_position": "موضع التشغيل"
   }
 }

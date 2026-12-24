@@ -87,7 +87,7 @@
   "tx_files_to_copy": "{count} à copier",
   "tx_files_to_move": "{count} à déplacer",
   "tx_files_selected": "{count} sélectionné(s)",
-  "tx_files_select_all": "Tout",
+  "tx_files_select_all": "Tout sélectionner",
   "tx_files_open_with": "Ouvrir avec…",
   "tx_files_extract": "Extraire",
   "tx_files_extract_here": "Extraire dans un dossier",
@@ -179,6 +179,7 @@
     "tx_files_turn_screen": "Tourner l’écran",
     "tx_files_import": "Importer (Drive, OneDrive…)",
     "tx_files_imported": "Fichiers importés",
-    "tx_files_import_failed": "L’import a échoué"
+    "tx_files_import_failed": "L’import a échoué",
+    "tx_files_position": "Position de lecture"
   }
 }

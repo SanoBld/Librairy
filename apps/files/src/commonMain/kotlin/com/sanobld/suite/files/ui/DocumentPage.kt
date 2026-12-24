@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -103,13 +104,16 @@ private fun DocumentPage(nav: NavController, e: Entry, from: From) {
             AnimatedVisibility(bar, enter = expandVertically(), exit = shrinkVertically()) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val noApp = tx("files_no_app")
+                    val words = listOf(tx("files_bigger"), tx("files_smaller"), tx("files_open_with"))
                     GluedBar(listOfNotNull(
                         Glued(Icons.AutoMirrored.Rounded.ArrowBack, tx("nav_back"), run = ::close),
-                        Glued(Icons.Rounded.TextDecrease, tx("files_smaller"), scale > 0.8f) { scale -= 0.2f },
-                        Glued(Icons.Rounded.TextIncrease, tx("files_bigger"), scale < 2f) { scale += 0.2f },
-                        if (editable) Glued(Icons.Rounded.Edit, tx("files_edit")) { openText(nav, e) } else null,
                         if (canShare) Glued(Icons.Rounded.Share, tx("files_share")) { shareFiles(listOf(e.path)) } else null,
-                        Glued(Icons.AutoMirrored.Rounded.OpenInNew, tx("files_open_with")) { if (!openWith(e.path)) M3Overlay.toast(noApp) },
+                        if (editable) Glued(Icons.Rounded.Edit, tx("files_edit")) { openText(nav, e) } else null,
+                        Glued(Icons.Rounded.MoreVert, tx("files_more"), menu = listOfNotNull(
+                            if (scale < 2f) MenuAction(words[0], Icons.Rounded.TextIncrease) { scale += 0.2f } else null,
+                            if (scale > 0.8f) MenuAction(words[1], Icons.Rounded.TextDecrease) { scale -= 0.2f } else null,
+                            MenuAction(words[2], Icons.AutoMirrored.Rounded.OpenInNew) { if (!openWith(e.path)) M3Overlay.toast(noApp) },
+                        )),
                     ))
                     Text(e.name, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis)
                 }

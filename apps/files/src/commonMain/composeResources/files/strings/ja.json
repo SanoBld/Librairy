@@ -87,7 +87,7 @@
   "tx_files_to_copy": "コピー対象 {count} 件",
   "tx_files_to_move": "移動対象 {count} 件",
   "tx_files_selected": "{count} 件選択中",
-  "tx_files_select_all": "すべて",
+  "tx_files_select_all": "すべて選択",
   "tx_files_open_with": "別のアプリで開く…",
   "tx_files_extract": "展開",
   "tx_files_extract_here": "フォルダに展開",
@@ -179,6 +179,7 @@
     "tx_files_turn_screen": "画面を回転",
     "tx_files_import": "インポート（ドライブ、OneDriveなど）",
     "tx_files_imported": "インポートしました",
-    "tx_files_import_failed": "インポートできませんでした"
+    "tx_files_import_failed": "インポートできませんでした",
+    "tx_files_position": "再生位置"
   }
 }

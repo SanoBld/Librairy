@@ -87,7 +87,7 @@
   "tx_files_to_copy": "Копировать: {count}",
   "tx_files_to_move": "Переместить: {count}",
   "tx_files_selected": "Выбрано: {count}",
-  "tx_files_select_all": "Все",
+  "tx_files_select_all": "Выбрать все",
   "tx_files_open_with": "Открыть с помощью…",
   "tx_files_extract": "Распаковать",
   "tx_files_extract_here": "Распаковать в папку",
@@ -179,6 +179,7 @@
     "tx_files_turn_screen": "Повернуть экран",
     "tx_files_import": "Импорт (Диск, OneDrive…)",
     "tx_files_imported": "Файлы импортированы",
-    "tx_files_import_failed": "Не удалось импортировать"
+    "tx_files_import_failed": "Не удалось импортировать",
+    "tx_files_position": "Позиция воспроизведения"
   }
 }

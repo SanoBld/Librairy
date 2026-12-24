@@ -179,7 +179,7 @@ private fun ViewerFrame(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 GluedBar(listOf(Glued(Icons.AutoMirrored.Rounded.ArrowBack, tx("nav_back"), run = onClose)) + actions)
-                Text(title, Modifier.padding(horizontal = 4.dp), color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                if (title.isNotEmpty()) Text(title, Modifier.padding(horizontal = 4.dp), color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
             }
         }
     }
@@ -408,7 +408,7 @@ private fun PlayerPage(nav: NavController, first: Entry, all: List<Entry>, from:
             index = index.coerceAtMost(files.lastIndex)
         }
     })
-    ViewerFrame(e.name, chrome || audio, { close(nav, from) }, actions) {
+    ViewerFrame(if (audio) "" else e.name, chrome || audio, { close(nav, from) }, actions) {
         // Covered by another page: the player is let go, and the sound stops
         if (LocalPageActive.current) key(e.path) {
             MediaPlayer(e.path, audio, chrome, { chrome = !chrome }, Modifier.fillMaxSize(), previous.takeIf { files.size > 1 }, next.takeIf { files.size > 1 })

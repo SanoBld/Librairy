@@ -87,7 +87,7 @@
   "tx_files_to_copy": "{count} para copiar",
   "tx_files_to_move": "{count} para mover",
   "tx_files_selected": "{count} selecionado(s)",
-  "tx_files_select_all": "Tudo",
+  "tx_files_select_all": "Selecionar tudo",
   "tx_files_open_with": "Abrir com…",
   "tx_files_extract": "Extrair",
   "tx_files_extract_here": "Extrair para uma pasta",
@@ -179,6 +179,7 @@
     "tx_files_turn_screen": "Girar tela",
     "tx_files_import": "Importar (Drive, OneDrive…)",
     "tx_files_imported": "Arquivos importados",
-    "tx_files_import_failed": "Falha na importação"
+    "tx_files_import_failed": "Falha na importação",
+    "tx_files_position": "Posição de reprodução"
   }
 }
