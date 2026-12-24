@@ -1,0 +1,86 @@
+{
+  "updated": "2026-12-24T09:54:08Z",
+  "commits": [
+    {
+      "sha": "0362713680d4c28ad428b94b0c7460dd9e155aef",
+      "message": "Add the download site of the suite (#8)\n\n* Add the download site of the suite\n\nSame style and kinds of pages as the LastStats site: home, one page per app, versions, pushes,\nnews, help, about and legal notice. Downloads read the GitHub releases and open with the first one.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Give the site its own look and plainer texts\n\nOwn layout with a tab bar, two styles to pick (Nothing and Material) without the grid background,\nand the Librairy app, which installs and updates the others, shown first.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Bring back the Material You buttons on the site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-24T09:53:37Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0362713680d4c28ad428b94b0c7460dd9e155aef",
+      "tags": []
+    },
+    {
+      "sha": "1185fea0d7889fab3b71358de1ca493e15af62f0",
+      "message": "Dictaphone app (#4)\n\nRecord, play, cut and transcribe, in both styles.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpMGiZubQG1LhDm4wfv",
+      "date": "2026-12-24T04:21:02Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1185fea0d7889fab3b71358de1ca493e15af62f0",
+      "tags": []
+    },
+    {
+      "sha": "b1951edff118250ffe7d37707f026645f731dd54",
+      "message": "Clock app (#5)\n\nAlarms, world clock, timers, stopwatch and bedtime, in Material You and Nothing.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNKodyiZNaUanjwGwt",
+      "date": "2026-12-24T00:44:51Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/b1951edff118250ffe7d37707f026645f731dd54",
+      "tags": []
+    },
+    {
+      "sha": "a1518efea3f217d66b465c049cd7f3cf8afaae2e",
+      "message": "Weather app (#2)\n\nForecast, warnings, radar map and places, both designs, Android widget and notifications.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNZjYFRQh8KZuTDd8B",
+      "date": "2026-12-24T00:25:21Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/a1518efea3f217d66b465c049cd7f3cf8afaae2e",
+      "tags": []
+    },
+    {
+      "sha": "71eeccb827b7b9dc0e10b4f934dc89137898a43b",
+      "message": "Calculator: date calculation, units and formats per country (#3)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPbcRNtp5u8cga7eBv",
+      "date": "2026-12-23T23:57:23Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/71eeccb827b7b9dc0e10b4f934dc89137898a43b",
+      "tags": []
+    },
+    {
+      "sha": "24f10a0fd25abe6b20713c057efcc41122ebefb2",
+      "message": "Calculator: complete app (#1)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPbcRNtp5u8cga7eBv",
+      "date": "2026-12-23T23:39:58Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/24f10a0fd25abe6b20713c057efcc41122ebefb2",
+      "tags": []
+    },
+    {
+      "sha": "e20bc692e0caa655403df064d2ba2af7f280c7df",
+      "message": "Redraw the app logos in the style of LastStats\n\nRounded shapes with a soft gradient and a dot on white, one colour per app.\ntools/icons.py now handles gradients and round strokes. Build artifacts are kept 7 days.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQXvwZjvzkJymmXZ4F",
+      "date": "2026-12-23T23:23:16Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e20bc692e0caa655403df064d2ba2af7f280c7df",
+      "tags": []
+    },
+    {
+      "sha": "7286f58ba5d5c8d71d88b2ba930e197acbdd44c7",
+      "message": "Add the common base of the suite\n\nOne repository, one module per app and a shared design module:\n- core/design: Material You and Nothing designs, navigation, transitions, settings\n  and ten languages, taken from LastStats\n- apps: clock, calculator, weather and recorder shells with their icons\n- Android, Windows, Linux, macOS and iPhone, with LastStats' workflows for several apps\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQXvwZjvzkJymmXZ4F",
+      "date": "2026-12-23T18:52:31Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/7286f58ba5d5c8d71d88b2ba930e197acbdd44c7",
+      "tags": []
+    },
+    {
+      "sha": "ca1e6b156415c19277f824258c16b34b24a11cc1",
+      "message": "Initial commit",
+      "date": "2026-12-23T18:11:10Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/ca1e6b156415c19277f824258c16b34b24a11cc1",
+      "tags": []
+    }
+  ]
+}

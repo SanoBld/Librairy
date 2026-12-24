@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Météo · Librairy</title>
+<meta name="description" content="Prévisions, pluie et alertes.">
+<meta name="theme-color" content="#10617D">
+<script>try{document.documentElement.dataset.look=localStorage.getItem("look")||"nothing"}catch(e){document.documentElement.dataset.look="nothing"}</script>
+<script src="assets/js/palette-data.js"></script>
+<script src="assets/js/palette.js"></script>
+<link rel="preload" href="assets/fonts/GoogleSansFlex-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/logos/suite.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/project.css">
+<link rel="stylesheet" href="assets/css/help.css">
+<link rel="stylesheet" href="assets/css/expressive.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <nav class="nav topbar">
+    <a href="index.html" class="brand">Librairy</a>
+    <div class="tabs"><a class="tab is-active" href="index.html" data-i18n="tab.0">Applis</a><a class="tab" href="releases.html" data-i18n="tab.1">Versions</a><a class="tab" href="news.html" data-i18n="tab.2">Actus</a><a class="tab" href="help.html" data-i18n="tab.3">Aide</a></div>
+    <div class="nav-toggles">
+      <button type="button" class="look-toggle md-ripple" id="look-toggle"></button>
+      <button type="button" class="lang-toggle md-ripple" aria-label="Français">FR</button>
+      <button id="theme-toggle" class="theme-toggle md-ripple" aria-label="Changer de thème"><span class="dot"></span></button>
+    </div>
+  </nav>
+
+  <main class="app-page">
+    <header class="app-head">
+      <span class="app-icon big"><img src="assets/logos/weather.svg" alt="" width="96" height="96"></span>
+      <div>
+        <h1 data-i18n="weather.name">Météo</h1>
+        <p data-i18n="weather.short">Prévisions, pluie et alertes.</p>
+      </div>
+    </header>
+    <div class="project-actions">
+      <button type="button" class="md-ripple " data-download="weather"><span class="ms" style="font-size:18px" aria-hidden="true">download</span><span data-i18n="common.download">Télécharger</span></button>
+      <a href="https://github.com/SanoBld/Librairy/tree/main/apps/weather" target="_blank" rel="noopener" class="md-ripple tonal"><span data-i18n="app.code">Code source</span><span class="ms" style="font-size:16px" aria-hidden="true">open_in_new</span></a>
+    </div>
+    
+    <p class="lead" data-i18n="weather.about">Le temps chez vous et ailleurs, avec les données d&#x27;Open-Meteo, MeteoAlarm, NWS et RainViewer.</p>
+    <div class="panels"><div class="panel reveal"><h3 data-i18n="weather.f0.title">Prévisions détaillées</h3><p data-i18n="weather.f0.text">Maintenant, heure par heure et sur 16 jours, avec la pluie des deux prochaines heures.</p></div><div class="panel reveal"><h3 data-i18n="weather.f1.title">Air et pollens</h3><p data-i18n="weather.f1.text">Qualité de l&#x27;air, pollens, UV, vent, humidité, soleil et lune.</p></div><div class="panel reveal"><h3 data-i18n="weather.f2.title">Alertes et radar</h3><p data-i18n="weather.f2.text">Alertes officielles en Europe et aux États-Unis, radar de pluie sur une carte.</p></div><div class="panel reveal"><h3 data-i18n="weather.f3.title">Sur Android</h3><p data-i18n="weather.f3.text">Un widget et des notifications de pluie et d&#x27;alerte, au choix.</p></div></div>
+    <h2 class="section-title" data-i18n="gallery.title">Captures d&#x27;écran</h2><div class="shot-slots reveal"><span class="shot-slot"><span class="ms" style="font-size:32px" aria-hidden="true">smartphone</span></span><span class="shot-slot"><span class="ms" style="font-size:32px" aria-hidden="true">smartphone</span></span><span class="shot-slot"><span class="ms" style="font-size:32px" aria-hidden="true">smartphone</span></span></div><p class="shot-note reveal" data-i18n="gallery.soon">Les captures arriveront quand toutes les applications seront terminées.</p>
+  </main>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-bar" id="lightbox-bar">
+      <button type="button" class="lightbox-btn md-ripple" id="lightbox-zoom" aria-label="Zoomer" data-i18n-aria="lightboxZoomInLabel" aria-pressed="false"><span class="ms" aria-hidden="true">add</span></button>
+      <a class="lightbox-btn md-ripple" id="lightbox-open" href="#" target="_blank" rel="noopener" aria-label="Ouvrir l'original" data-i18n-aria="lightboxOpen"><span class="ms" aria-hidden="true">open_in_new</span></a>
+      <button type="button" class="lightbox-btn is-close md-ripple" id="lightbox-close" aria-label="Fermer" data-i18n-aria="lightboxClose"><span class="ms" aria-hidden="true">close</span></button>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage"><img decoding="async" id="lightbox-img" src="" alt=""></div>
+    <span class="lightbox-hint" id="lightbox-hint" data-i18n="lightboxZoomIn">Cliquez pour zoomer</span>
+  </div>
+
+  <footer class="footer">
+    <p>© 2026 Sano Bld · GPL-3.0</p>
+    <div class="footer-links footer-buttons"><a class="md-ripple" href="commits.html" data-i18n="footer.0">Changements du code</a><a class="md-ripple" href="about.html" data-i18n="footer.1">Le projet</a><a class="md-ripple" href="https://github.com/SanoBld/Librairy" target="_blank" rel="noopener" data-i18n="footer.2">GitHub</a><a class="md-ripple" href="legal.html" data-i18n="footer.3">Mentions légales</a></div>
+  </footer>
+
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/look.js"></script>
+  <script src="assets/js/i18n-load.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/ripple.js"></script>
+  <script src="assets/js/expressive.js"></script>
+  <script src="assets/js/nav-autohide.js"></script>
+  <script src="assets/js/lightbox.js"></script>
+  <script src="assets/js/gh-data.js"></script>
+  <script src="assets/js/apps.js"></script>
+  <script src="assets/js/download-modal.js"></script>
+</body>
+</html>

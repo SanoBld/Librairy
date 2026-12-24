@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Librairy</title>
+<meta name="description" content="Gratuites, sans pub et sans compte. Sur votre téléphone et sur votre ordinateur.">
+<meta name="theme-color" content="#10617D">
+<script>try{document.documentElement.dataset.look=localStorage.getItem("look")||"nothing"}catch(e){document.documentElement.dataset.look="nothing"}</script>
+<script src="assets/js/palette-data.js"></script>
+<script src="assets/js/palette.js"></script>
+<link rel="preload" href="assets/fonts/GoogleSansFlex-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/logos/suite.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/project.css">
+<link rel="stylesheet" href="assets/css/help.css">
+<link rel="stylesheet" href="assets/css/expressive.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <nav class="nav topbar">
+    <a href="index.html" class="brand">Librairy</a>
+    <div class="tabs"><a class="tab is-active" href="index.html" data-i18n="tab.0">Applis</a><a class="tab" href="releases.html" data-i18n="tab.1">Versions</a><a class="tab" href="news.html" data-i18n="tab.2">Actus</a><a class="tab" href="help.html" data-i18n="tab.3">Aide</a></div>
+    <div class="nav-toggles">
+      <button type="button" class="look-toggle md-ripple" id="look-toggle"></button>
+      <button type="button" class="lang-toggle md-ripple" aria-label="Français">FR</button>
+      <button id="theme-toggle" class="theme-toggle md-ripple" aria-label="Changer de thème"><span class="dot"></span></button>
+    </div>
+  </nav>
+
+  <main class="home">
+    <section class="intro">
+      <div class="intro-text">
+        <h1 data-i18n="headline">Les applis de tous les jours.</h1>
+        <p data-i18n="tagline">Gratuites, sans pub et sans compte. Sur votre téléphone et sur votre ordinateur.</p>
+        <div class="project-actions"><button type="button" class="md-ripple " data-download=""><span class="ms" style="font-size:18px" aria-hidden="true">download</span><span data-i18n="home.download">Télécharger</span></button><a class="md-ripple tonal" href="#apps" data-i18n="home.see">Voir les applis</a></div>
+      </div>
+      <div class="launcher" aria-hidden="false"><a href="app-calculator.html" class="tile" aria-label="Calculatrice"><img src="assets/logos/calculator.svg" alt="" width="64" height="64"></a><a href="app-clock.html" class="tile" aria-label="Horloge"><img src="assets/logos/clock.svg" alt="" width="64" height="64"></a><a href="app-weather.html" class="tile" aria-label="Météo"><img src="assets/logos/weather.svg" alt="" width="64" height="64"></a><a href="app-recorder.html" class="tile" aria-label="Dictaphone"><img src="assets/logos/recorder.svg" alt="" width="64" height="64"></a><a href="app-files.html" class="tile" aria-label="Fichiers"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></a><a href="app-maps.html" class="tile" aria-label="GPS"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></a></div>
+    </section>
+
+    <section class="panel hub reveal">
+      <div>
+        <h2><span data-i18n="hub.title">Une appli pour toutes les autres</span><span class="soon" data-i18n="app.soon">bientôt</span></h2>
+        <p data-i18n="hub.about">Installez Librairy, choisissez vos applis, et elle s&#x27;occupe des mises à jour.</p>
+        <a class="more" href="app-library.html" data-i18n="hub.more">En savoir plus</a>
+      </div>
+      <ul><li><strong data-i18n="hub.f0.title">Installer</strong><span data-i18n="hub.f0.text">Toutes les applis au même endroit.</span></li><li><strong data-i18n="hub.f1.title">Mettre à jour</strong><span data-i18n="hub.f1.text">Sans revenir sur ce site.</span></li><li><strong data-i18n="hub.f2.title">Être prévenu</strong><span data-i18n="hub.f2.text">Une notification à chaque nouveauté, si vous la voulez.</span></li></ul>
+    </section>
+
+    <section id="apps">
+      <h2 data-i18n="home.apps">Les applis</h2>
+      <div class="app-list"><article class="app-row reveal">
+        <a class="app-link" href="app-calculator.html">
+          <span class="app-icon"><img src="assets/logos/calculator.svg" alt="" width="56" height="56"></span>
+          <span class="app-text">
+            <span class="app-name"><span data-i18n="calculator.name">Calculatrice</span></span>
+            <span class="app-short" data-i18n="calculator.short">Calculs, conversions et dates.</span>
+          </span>
+        </a>
+        <button type="button" class="get md-ripple" data-download="calculator" aria-label="Télécharger"><span class="ms" style="font-size:20px" aria-hidden="true">download</span></button>
+      </article><article class="app-row reveal">
+        <a class="app-link" href="app-clock.html">
+          <span class="app-icon"><img src="assets/logos/clock.svg" alt="" width="56" height="56"></span>
+          <span class="app-text">
+            <span class="app-name"><span data-i18n="clock.name">Horloge</span></span>
+            <span class="app-short" data-i18n="clock.short">Alarmes, minuteurs et heure du monde.</span>
+          </span>
+        </a>
+        <button type="button" class="get md-ripple" data-download="clock" aria-label="Télécharger"><span class="ms" style="font-size:20px" aria-hidden="true">download</span></button>
+      </article><article class="app-row reveal">
+        <a class="app-link" href="app-weather.html">
+          <span class="app-icon"><img src="assets/logos/weather.svg" alt="" width="56" height="56"></span>
+          <span class="app-text">
+            <span class="app-name"><span data-i18n="weather.name">Météo</span></span>
+            <span class="app-short" data-i18n="weather.short">Prévisions, pluie et alertes.</span>
+          </span>
+        </a>
+        <button type="button" class="get md-ripple" data-download="weather" aria-label="Télécharger"><span class="ms" style="font-size:20px" aria-hidden="true">download</span></button>
+      </article><article class="app-row reveal">
+        <a class="app-link" href="app-recorder.html">
+          <span class="app-icon"><img src="assets/logos/recorder.svg" alt="" width="56" height="56"></span>
+          <span class="app-text">
+            <span class="app-name"><span data-i18n="recorder.name">Dictaphone</span></span>
+            <span class="app-short" data-i18n="recorder.short">Enregistrer, puis lire le texte.</span>
+          </span>
+        </a>
+        <button type="button" class="get md-ripple" data-download="recorder" aria-label="Télécharger"><span class="ms" style="font-size:20px" aria-hidden="true">download</span></button>
+      </article><article class="app-row reveal">
+        <a class="app-link" href="app-files.html">
+          <span class="app-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
+          <span class="app-text">
+            <span class="app-name"><span data-i18n="files.name">Fichiers</span><span class="soon" data-i18n="app.soon">bientôt</span></span>
+            <span class="app-short" data-i18n="files.short">Ranger et faire de la place.</span>
+          </span>
+        </a>
+        
+      </article><article class="app-row reveal">
+        <a class="app-link" href="app-maps.html">
+          <span class="app-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>
+          <span class="app-text">
+            <span class="app-name"><span data-i18n="maps.name">GPS</span><span class="soon" data-i18n="app.soon">bientôt</span></span>
+            <span class="app-short" data-i18n="maps.short">Carte et guidage vocal.</span>
+          </span>
+        </a>
+        
+      </article></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="home.styles">Deux styles, à vous de choisir</h2>
+      <div class="panels"><div class="panel look-material reveal"><h3 data-i18n="style.0.name">Material You</h3><p data-i18n="style.0.text">De la couleur, des formes rondes, des animations souples. Vous réglez presque tout.</p></div><div class="panel look-nothing reveal"><h3 data-i18n="style.1.name">Nothing</h3><p data-i18n="style.1.text">Noir, blanc, un point rouge. Rien de trop.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Sano Bld · GPL-3.0</p>
+    <div class="footer-links footer-buttons"><a class="md-ripple" href="commits.html" data-i18n="footer.0">Changements du code</a><a class="md-ripple" href="about.html" data-i18n="footer.1">Le projet</a><a class="md-ripple" href="https://github.com/SanoBld/Librairy" target="_blank" rel="noopener" data-i18n="footer.2">GitHub</a><a class="md-ripple" href="legal.html" data-i18n="footer.3">Mentions légales</a></div>
+  </footer>
+
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/look.js"></script>
+  <script src="assets/js/i18n-load.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/ripple.js"></script>
+  <script src="assets/js/expressive.js"></script>
+  <script src="assets/js/nav-autohide.js"></script>
+  <script src="assets/js/gh-data.js"></script>
+  <script src="assets/js/apps.js"></script>
+  <script src="assets/js/download-modal.js"></script>
+</body>
+</html>

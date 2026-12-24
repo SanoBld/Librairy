@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mentions légales · Librairy</title>
+<meta name="description" content="Gratuites, sans pub et sans compte. Sur votre téléphone et sur votre ordinateur.">
+<meta name="theme-color" content="#10617D">
+<script>try{document.documentElement.dataset.look=localStorage.getItem("look")||"nothing"}catch(e){document.documentElement.dataset.look="nothing"}</script>
+<script src="assets/js/palette-data.js"></script>
+<script src="assets/js/palette.js"></script>
+<link rel="preload" href="assets/fonts/GoogleSansFlex-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/logos/suite.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/project.css">
+<link rel="stylesheet" href="assets/css/help.css">
+<link rel="stylesheet" href="assets/css/releases.css">
+<link rel="stylesheet" href="assets/css/toc.css">
+<link rel="stylesheet" href="assets/css/expressive.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <nav class="nav topbar">
+    <a href="index.html" class="brand">Librairy</a>
+    <div class="tabs"><a class="tab" href="index.html" data-i18n="tab.0">Applis</a><a class="tab" href="releases.html" data-i18n="tab.1">Versions</a><a class="tab" href="news.html" data-i18n="tab.2">Actus</a><a class="tab" href="help.html" data-i18n="tab.3">Aide</a></div>
+    <div class="nav-toggles">
+      <button type="button" class="look-toggle md-ripple" id="look-toggle"></button>
+      <button type="button" class="lang-toggle md-ripple" aria-label="Français">FR</button>
+      <button id="theme-toggle" class="theme-toggle md-ripple" aria-label="Changer de thème"><span class="dot"></span></button>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <h1 data-i18n="page.legal.title">Mentions légales</h1>
+    <p data-i18n="page.legal.desc">Qui publie ce site, et ce qu&#x27;il fait de vos données.</p>
+  </header>
+  <div class="help-section toc-page">
+    <div class="rel-layout">
+      <aside class="rel-rail" id="toc-rail" aria-label="Sommaire" hidden>
+        <h2 class="rel-rail-title" data-i18n="releases.toc">Sommaire</h2>
+        <input type="search" class="rel-search" id="toc-search" autocomplete="off" spellcheck="false" aria-label="Rechercher">
+        <div class="rel-rail-scroll"><div class="rel-rail-inner" id="toc-inner"><div class="rel-rail-fill" id="toc-fill"></div></div></div>
+      </aside>
+      <div class="rel-main toc-main" id="toc-main">
+        <section class="help-card legal-block reveal" id="publisher" data-toc="h2"><h2 data-i18n="legal.publisher">Éditeur du site</h2><p data-i18n-html="legal.publisher.0">Site personnel et non commercial édité par Sano Bld.</p></section><section class="help-card legal-block reveal" id="hosting" data-toc="h2"><h2 data-i18n="legal.hosting">Hébergement</h2><p data-i18n-html="legal.hosting.0">GitHub Pages, GitHub Inc., 88 Colin P Kelly Jr Street, San Francisco, CA 94107, États-Unis.</p></section><section class="help-card legal-block reveal" id="data" data-toc="h2"><h2 data-i18n="legal.data">Données et cookies</h2><p data-i18n-html="legal.data.0">Ce site ne dépose aucun cookie et ne contient aucune mesure d'audience. Vos préférences (langue, thème, couleur) restent dans votre navigateur.</p><p data-i18n-html="legal.data.1">GitHub, qui héberge le site et les fichiers, reçoit votre adresse IP. Certaines pages interrogent l'API de GitHub. Le bouton « Traduire », quand vous l'utilisez, envoie le texte à Google Traduction. La page de description charge la bibliothèque marked depuis cdnjs.</p></section><section class="help-card legal-block reveal" id="apps" data-toc="h2"><h2 data-i18n="legal.apps">Les applications</h2><p data-i18n-html="legal.apps.0">Les applications n'ont ni publicité ni mesure d'audience. La météo et le GPS envoient la position ou le lieu cherché aux services qui répondent (par exemple Open-Meteo, l'IGN ou FOSSGIS), la calculatrice demande les taux de change à Frankfurter, et le dictaphone télécharge ses modèles de transcription.</p></section><section class="help-card legal-block reveal" id="license" data-toc="h2"><h2 data-i18n="legal.license">Licence et crédits</h2><p data-i18n-html="legal.license.0">Le code est publié sous <a href="https://github.com/SanoBld/Librairy/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> ; les crédits sont dans <a href="https://github.com/SanoBld/Librairy/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>. Ce projet n'est lié ni à Nothing Technology, ni à Google.</p></section><section class="help-card legal-block reveal" id="liability" data-toc="h2"><h2 data-i18n="legal.liability">Responsabilité</h2><p data-i18n-html="legal.liability.0">Les applications sont fournies sans aucune garantie.</p></section>
+        <p class="rel-status" id="toc-empty" hidden data-i18n="releases.no_match">Aucun résultat</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2026 Sano Bld · GPL-3.0</p>
+    <div class="footer-links footer-buttons"><a class="md-ripple" href="commits.html" data-i18n="footer.0">Changements du code</a><a class="md-ripple" href="about.html" data-i18n="footer.1">Le projet</a><a class="md-ripple" href="https://github.com/SanoBld/Librairy" target="_blank" rel="noopener" data-i18n="footer.2">GitHub</a><a class="md-ripple" href="legal.html" data-i18n="footer.3">Mentions légales</a></div>
+  </footer>
+
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/look.js"></script>
+  <script src="assets/js/i18n-load.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/ripple.js"></script>
+  <script src="assets/js/expressive.js"></script>
+  <script src="assets/js/nav-autohide.js"></script>
+  <script src="assets/js/toc.js"></script>
+</body>
+</html>
