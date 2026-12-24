@@ -39,7 +39,7 @@ class Forecast(val saved: SavedWeather) {
             val date = runCatching { kotlinx.datetime.LocalDate.parse(t) }.getOrNull() ?: return@mapIndexedNotNull null
             Day(
                 date, code.getOrNull(i) ?: 0, lo, hi,
-                sunrise.getOrNull(i)?.let(::localTime), sunset.getOrNull(i)?.let(::localTime),
+                sunrise.getOrNull(i)?.takeIf { it != sunset.getOrNull(i) }?.let(::localTime), sunset.getOrNull(i)?.takeIf { it != sunrise.getOrNull(i) }?.let(::localTime),
                 uv.getOrNull(i), rain.getOrNull(i) ?: 0.0, rainChance.getOrNull(i)?.toInt(), wind.getOrNull(i),
             )
         }

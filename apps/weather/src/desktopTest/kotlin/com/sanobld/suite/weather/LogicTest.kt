@@ -217,6 +217,16 @@ class LogicTest {
         assertEquals("10°", glance(Paris, f, NOW, Units())!!.temp)
     }
 
+    /** Answer of the service for Svalbard in December: the same instant twice. */
+    @Test
+    fun polarNightHasNoSunrise() {
+        val d = demoForecast()
+        val dark = d.copy(daily = d.daily.copy(sunrise = d.daily.time.map { "${it}T00:00" }, sunset = d.daily.time.map { "${it}T00:00" }))
+        val today = Forecast(SavedWeather(NOW, dark)).today(NOW)!!
+        assertNull(today.sunrise)
+        assertNull(today.sunset)
+    }
+
     @Test
     fun worldMapIsRight() {
         val map = WorldMap.read(File("src/commonMain/composeResources/files/map.bin").readBytes())

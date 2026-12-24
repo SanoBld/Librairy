@@ -408,7 +408,7 @@ internal fun NothingTile(id: String, d: BlockData, onOpen: (() -> Unit)? = null)
             val rise = day?.sunrise ?: return false
             val set = day.sunset ?: return false
             val at = sunProgress(d.forecast.local(d.now), rise, set)
-            val minutes = ((set.hour * 60 + set.minute) - (rise.hour * 60 + rise.minute)).coerceAtLeast(0)
+            val minutes = ((set.hour * 60 + set.minute) - (rise.hour * 60 + rise.minute) + if (set.date > rise.date) 24 * 60 else 0).coerceIn(0, 24 * 60)
             val length = tx("weather_daylight", mapOf("h" to (minutes / 60).toString(), "m" to (minutes % 60).toString().padStart(2, '0')))
             M3PressCard(Modifier.fillMaxWidth().aspectRatio(1f), radius = 16.dp, padding = 0.dp) {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
