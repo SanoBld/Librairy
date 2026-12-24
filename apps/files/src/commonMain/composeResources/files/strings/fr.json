@@ -180,6 +180,14 @@
     "tx_files_import": "Importer (Drive, OneDrive…)",
     "tx_files_imported": "Fichiers importés",
     "tx_files_import_failed": "L’import a échoué",
-    "tx_files_position": "Position de lecture"
+    "tx_files_position": "Position de lecture",
+    "tx_files_i_dimensions": "Dimensions",
+    "tx_files_i_camera": "Appareil",
+    "tx_files_i_settings": "Réglages de la photo",
+    "tx_files_i_taken": "Prise le",
+    "tx_files_i_position": "Lieu",
+    "tx_files_i_duration": "Durée",
+    "tx_files_i_artist": "Artiste",
+    "tx_files_i_album": "Album"
   }
 }

@@ -379,3 +379,42 @@ private fun copyIn(uris: List<Uri>, folder: String): Int {
     filesChanged(written)
     return written.size
 }
+
+actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = runCatching {
+    val facts = mutableListOf<Pair<String, String>>()
+    if (kind == Kind.Image) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(path, bounds)
+        if (bounds.outWidth > 0) facts += "size" to "${bounds.outWidth} × ${bounds.outHeight}"
+        val exif = ExifInterface(path)
+        exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)?.let { facts += "taken" to it }
+        listOfNotNull(exif.getAttribute(ExifInterface.TAG_MAKE), exif.getAttribute(ExifInterface.TAG_MODEL))
+            .joinToString(" ").takeIf { it.isNotBlank() }?.let { facts += "camera" to it }
+        val shot = listOfNotNull(
+            exif.getAttributeDouble(ExifInterface.TAG_F_NUMBER, 0.0).takeIf { it > 0 }?.let { "f/$it" },
+            exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_TIME, 0.0).takeIf { it > 0 }?.let { if (it < 1) "1/${(1 / it).toInt()} s" else "$it s" },
+            exif.getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS)?.let { "ISO $it" },
+        )
+        if (shot.isNotEmpty()) facts += "settings" to shot.joinToString("  ·  ")
+        val at = FloatArray(2)
+        @Suppress("DEPRECATION")
+        if (exif.getLatLong(at)) facts += "position" to "%.5f, %.5f".format(java.util.Locale.ROOT, at[0], at[1])
+    } else if (kind == Kind.Video || kind == Kind.Audio) {
+        val reader = MediaMetadataRetriever()
+        try {
+            reader.setDataSource(path)
+            fun read(key: Int) = reader.extractMetadata(key)?.takeIf { it.isNotBlank() }
+            read(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.let { ms ->
+                facts += "duration" to "%d:%02d".format(java.util.Locale.ROOT, ms / 60_000, ms / 1000 % 60)
+            }
+            val w = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+            val h = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+            if (w != null && h != null) facts += "size" to "$w × $h"
+            read(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.let { facts += "artist" to it }
+            read(MediaMetadataRetriever.METADATA_KEY_ALBUM)?.let { facts += "album" to it }
+        } finally {
+            reader.release()
+        }
+    }
+    facts
+}.getOrDefault(emptyList())

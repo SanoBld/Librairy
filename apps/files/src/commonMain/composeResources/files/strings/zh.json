@@ -180,6 +180,14 @@
     "tx_files_import": "导入（云端硬盘、OneDrive…）",
     "tx_files_imported": "文件已导入",
     "tx_files_import_failed": "导入失败",
-    "tx_files_position": "播放位置"
+    "tx_files_position": "播放位置",
+    "tx_files_i_dimensions": "尺寸",
+    "tx_files_i_camera": "相机",
+    "tx_files_i_settings": "拍摄参数",
+    "tx_files_i_taken": "拍摄时间",
+    "tx_files_i_position": "位置",
+    "tx_files_i_duration": "时长",
+    "tx_files_i_artist": "艺术家",
+    "tx_files_i_album": "专辑"
   }
 }

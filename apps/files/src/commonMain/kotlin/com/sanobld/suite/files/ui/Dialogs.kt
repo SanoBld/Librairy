@@ -137,7 +137,7 @@ fun DetailsDialog(explorer: Explorer, entries: List<Entry>, onDismiss: () -> Uni
 }
 
 @Composable
-private fun Fact(label: String, value: String) {
+fun Fact(label: String, value: String) {
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)

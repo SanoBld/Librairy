@@ -2,6 +2,10 @@
 
 package com.sanobld.suite.files
 
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -224,4 +228,31 @@ class ViewersTest {
 
     @Test
     fun nothing() = screens(DesignStyle.entries.first { it != DesignStyle.Material }, dark = true)
+}
+
+class GesturesTest {
+    @Test
+    fun aPictureSwipesUpForItsInfoAndDownToClose() = filesTest { root, explorer ->
+        explorer.open(File(root, "Pictures").path, root.path)
+        settle()
+        tap("IMG_1.png")
+        fun open() = onAllNodesWithContentDescription("Pivoter").fetchSemanticsNodes().isNotEmpty()
+        assertTrue(open())
+        onNodeWithContentDescription("IMG_1.png").performTouchInput { swipeUp(startY = bottom * 0.7f, endY = bottom * 0.3f) }
+        settle()
+        await("Dimensions")
+        assertTrue(onAllNodesWithText("320 × 240").fetchSemanticsNodes().isNotEmpty())
+        shot("gesture_info")
+    }
+
+    @Test
+    fun aPictureIsPulledDownToClose() = filesTest { root, explorer ->
+        explorer.open(File(root, "Pictures").path, root.path)
+        settle()
+        tap("IMG_1.png")
+        onNodeWithContentDescription("IMG_1.png").performTouchInput { swipeDown(startY = bottom * 0.3f, endY = bottom * 0.8f) }
+        settle()
+        settle()
+        assertTrue(onAllNodesWithContentDescription("Pivoter").fetchSemanticsNodes().isEmpty())
+    }
 }

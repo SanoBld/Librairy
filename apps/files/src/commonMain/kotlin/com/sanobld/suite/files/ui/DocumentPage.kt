@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.animation.AnimatedVisibility
@@ -131,7 +136,7 @@ private fun DocumentPage(nav: NavController, e: Entry, from: From) {
                             sections.forEachIndexed { i, s -> M3Chip(s.title.ifEmpty { "${i + 1}" }, i == chosen, { chosen = i }) }
                         }
                     }
-                    Blocks(sections.getOrElse(chosen) { sections.first() }.blocks, scale) { bar = it }
+                    Blocks(sections.getOrElse(chosen) { sections.first() }.blocks, scale, { scale = (scale * it).coerceIn(0.8f, 2.4f) }) { bar = it }
                 }
             }
         }
@@ -139,7 +144,8 @@ private fun DocumentPage(nav: NavController, e: Entry, from: From) {
 }
 
 @Composable
-private fun Blocks(blocks: List<Block>, scale: Float, onBar: (Boolean) -> Unit) {
+private fun Blocks(blocks: List<Block>, scale: Float, onZoom: (Float) -> Unit, onBar: (Boolean) -> Unit) {
+    val zoom by rememberUpdatedState(onZoom)
     val list = rememberLazyListState()
     LaunchedEffect(blocks) { list.scrollToItem(0) }
     LaunchedEffect(list) {
@@ -164,7 +170,21 @@ private fun Blocks(blocks: List<Block>, scale: Float, onBar: (Boolean) -> Unit) 
     val scheme = MaterialTheme.colorScheme
     fun androidx.compose.ui.text.TextStyle.sized() = copy(fontSize = fontSize * scale, lineHeight = lineHeight * scale)
     SelectionContainer {
-        LazyColumn(Modifier.fillMaxSize().navigationBarsPadding(), list, contentPadding = PaddingValues(vertical = 12.dp)) {
+        LazyColumn(
+            // Two fingers change the size of the text, as in office readers; one finger scrolls
+            Modifier.fillMaxSize().navigationBarsPadding().pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (event.changes.count { it.pressed } >= 2) {
+                            zoom(event.calculateZoom())
+                            event.changes.forEach { it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            },
+            list, contentPadding = PaddingValues(vertical = 12.dp)) {
             items(rows.size) { i ->
                 when (val b = rows[i]) {
                     is Block.Heading -> Text(

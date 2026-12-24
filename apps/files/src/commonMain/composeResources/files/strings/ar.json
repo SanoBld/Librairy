@@ -180,6 +180,14 @@
     "tx_files_import": "استيراد (Drive وOneDrive…)",
     "tx_files_imported": "تم استيراد الملفات",
     "tx_files_import_failed": "فشل الاستيراد",
-    "tx_files_position": "موضع التشغيل"
+    "tx_files_position": "موضع التشغيل",
+    "tx_files_i_dimensions": "الأبعاد",
+    "tx_files_i_camera": "الكاميرا",
+    "tx_files_i_settings": "إعدادات اللقطة",
+    "tx_files_i_taken": "التُقطت في",
+    "tx_files_i_position": "الموقع",
+    "tx_files_i_duration": "المدة",
+    "tx_files_i_artist": "الفنان",
+    "tx_files_i_album": "الألبوم"
   }
 }

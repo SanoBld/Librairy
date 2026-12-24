@@ -187,10 +187,9 @@ private fun ViewerFrame(
 
 /** Share, delete, and the rest in a menu: the same three on every viewer. The dialogs they open come with them. */
 @Composable
-private fun fileActions(e: Entry, from: From, onDeleted: (() -> Unit)?, extra: List<MenuAction> = emptyList()): List<Glued> {
+private fun fileActions(e: Entry, from: From, onDeleted: (() -> Unit)?, onInfo: () -> Unit, extra: List<MenuAction> = emptyList()): List<Glued> {
     val explorer = Files.explorer
     var delete by remember(e.path) { mutableStateOf(false) }
-    var details by remember(e.path) { mutableStateOf(false) }
     val noApp = tx("files_no_app")
     if (delete) {
         ConfirmDialog(tx("files_delete"), tx("files_trash_ask", mapOf("name" to e.name)), tx("files_delete"), onDismiss = { delete = false }) {
@@ -198,7 +197,6 @@ private fun fileActions(e: Entry, from: From, onDeleted: (() -> Unit)?, extra: L
             onDeleted?.invoke()
         }
     }
-    if (details) DetailsDialog(explorer, listOf(e)) { details = false }
     val words = listOf(tx("files_open_with"), tx("files_details"))
     return listOfNotNull(
         if (canShare) Glued(Icons.Rounded.Share, tx("files_share")) { if (!shareFiles(listOf(e.path))) M3Overlay.toast(noApp) } else null,
@@ -207,7 +205,7 @@ private fun fileActions(e: Entry, from: From, onDeleted: (() -> Unit)?, extra: L
             Icons.Rounded.MoreVert, tx("files_more"),
             menu = extra + listOf(
                 MenuAction(words[0], Icons.AutoMirrored.Rounded.OpenInNew) { if (!openWith(e.path)) M3Overlay.toast(noApp) },
-                MenuAction(words[1], Icons.Rounded.Info) { details = true },
+                MenuAction(words[1], Icons.Rounded.Info) { onInfo() },
             ),
         ),
     )
@@ -226,11 +224,16 @@ private fun ImagePage(nav: NavController, first: Entry, all: List<Entry>, from: 
     var chrome by remember { mutableStateOf(true) }
     // Turned on screen only: the file is left as it is
     var turns by remember(current.path) { mutableStateOf(0) }
+    // As in the photo apps of phones: up for what is known about the picture, down to close it
+    var info by remember { mutableStateOf(false) }
+    var pull by remember(current.path) { mutableStateOf(0f) }
+    val far = with(LocalDensity.current) { 110.dp.toPx() }
     PlatformBackHandler(from.external && LocalPageActive.current) { close(nav, from) }
     val words = listOf(tx("files_rotate"), tx("files_set_as"))
     val actions = listOf(Glued(Icons.Rounded.RotateRight, words[0]) { turns++ }) + fileActions(
         current, from,
         onDeleted = { if (images.size == 1) close(nav, from) else images = images - current },
+        onInfo = { info = true },
         extra = if (canSetAs) listOf(MenuAction(words[1], Icons.Rounded.Wallpaper) { setAs(current.path) }) else emptyList(),
     )
     ViewerFrame(current.name, chrome, { close(nav, from) }, actions) {
@@ -246,6 +249,25 @@ private fun ImagePage(nav: NavController, first: Entry, all: List<Entry>, from: 
             }
             BoxWithConstraints(
                 Modifier.fillMaxSize()
+                    .swipe(
+                        vertical = true, enabled = scale == 1f,
+                        onDrag = { pull = it.coerceAtLeast(0f) },
+                        onEnd = { moved ->
+                            when {
+                                moved > far -> close(nav, from)
+                                moved < -far / 2 -> info = true
+                            }
+                            if (moved <= far) pull = 0f
+                        },
+                    )
+                    // The picture follows the finger and shrinks on its way out
+                    .graphicsLayer {
+                        val part = (pull / size.height).coerceIn(0f, 1f)
+                        translationY = pull
+                        scaleX = 1f - part * 0.4f
+                        scaleY = 1f - part * 0.4f
+                        alpha = 1f - part
+                    }
                     .pointerInput(e.path) {
                         detectTapGestures(
                             onTap = { chrome = !chrome },
@@ -280,6 +302,7 @@ private fun ImagePage(nav: NavController, first: Entry, all: List<Entry>, from: 
         }
         UndoBar(explorer, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
+    if (info) InfoSheet(current) { info = false }
     if (LocalPageActive.current) WorkHost(explorer)
 }
 
@@ -298,15 +321,18 @@ private fun PdfPage(nav: NavController, e: Entry, from: From) {
 
     var chrome by remember { mutableStateOf(true) }
     var zoom by remember { mutableStateOf(1f) }
-    val list = rememberLazyListState()
+    var info by remember { mutableStateOf(false) }
+    // A long file is opened again where it was left, as PDF readers do
+    val list = rememberLazyListState(remember(e.path) { explorer.pageLeftAt(e.path) })
     val across = rememberScrollState()
     val scope = rememberCoroutineScope()
     val count = pdf?.count ?: 0
     val page by remember { derivedStateOf { list.firstVisibleItemIndex } }
+    LaunchedEffect(e.path, page, count) { if (count > 1) explorer.leavePageAt(e.path, page) }
     PlatformBackHandler(from.external && LocalPageActive.current) { close(nav, from) }
     val printWord = tx("files_print")
     val actions = fileActions(
-        e, from, onDeleted = { close(nav, from) },
+        e, from, onDeleted = { close(nav, from) }, onInfo = { info = true },
         extra = if (canPrint && !failed) listOf(MenuAction(printWord, Icons.Rounded.Print) { printPdf(e.path) }) else emptyList(),
     )
     ViewerFrame(e.name, chrome || failed, { close(nav, from) }, actions) {
@@ -381,6 +407,7 @@ private fun PdfPage(nav: NavController, e: Entry, from: From) {
         }
         UndoBar(explorer, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
+    if (info) InfoSheet(e) { info = false }
     if (LocalPageActive.current) WorkHost(explorer)
 }
 
@@ -393,6 +420,7 @@ private fun PlayerPage(nav: NavController, first: Entry, all: List<Entry>, from:
     var index by remember { mutableStateOf(all.indexOfFirst { it.path == first.path }.coerceAtLeast(0)) }
     val e = files.getOrNull(index) ?: return
     var chrome by remember { mutableStateOf(true) }
+    var info by remember { mutableStateOf(false) }
     val audio = e.kind == Kind.Audio
     PlatformBackHandler(from.external && LocalPageActive.current) { close(nav, from) }
     val words = listOf(tx("files_previous"), tx("files_next"))
@@ -402,7 +430,7 @@ private fun PlayerPage(nav: NavController, first: Entry, all: List<Entry>, from:
         Glued(Icons.Rounded.SkipPrevious, words[0], previous != null) { index-- },
         Glued(Icons.Rounded.SkipNext, words[1], next != null) { index++ },
     ) else emptyList()
-    val actions = skip + fileActions(e, from, onDeleted = {
+    val actions = skip + fileActions(e, from, onInfo = { info = true }, onDeleted = {
         if (files.size == 1) close(nav, from) else {
             files = files - e
             index = index.coerceAtMost(files.lastIndex)
@@ -411,9 +439,10 @@ private fun PlayerPage(nav: NavController, first: Entry, all: List<Entry>, from:
     ViewerFrame(if (audio) "" else e.name, chrome || audio, { close(nav, from) }, actions) {
         // Covered by another page: the player is let go, and the sound stops
         if (LocalPageActive.current) key(e.path) {
-            MediaPlayer(e.path, audio, chrome, { chrome = !chrome }, Modifier.fillMaxSize(), previous.takeIf { files.size > 1 }, next.takeIf { files.size > 1 })
+            MediaPlayer(e.path, audio, chrome, { chrome = !chrome }, Modifier.fillMaxSize(), previous.takeIf { files.size > 1 }, next.takeIf { files.size > 1 }, { close(nav, from) })
         }
         UndoBar(explorer, Modifier.align(Alignment.TopCenter).statusBarsPadding())
     }
+    if (info) InfoSheet(e) { info = false }
     if (LocalPageActive.current) WorkHost(explorer)
 }

@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -183,10 +184,20 @@ fun VideoControls(visible: Boolean, playback: Playback, onRotate: (() -> Unit)?,
  * nothing behind them to watch.
  */
 @Composable
-fun MusicControls(cover: ImageBitmap?, name: String, place: String, loved: Boolean, onLove: () -> Unit, playback: Playback, modifier: Modifier = Modifier) {
+fun MusicControls(
+    cover: ImageBitmap?, name: String, place: String, loved: Boolean, onLove: () -> Unit, playback: Playback,
+    modifier: Modifier = Modifier, onClose: () -> Unit = {},
+) {
+    val far = with(LocalDensity.current) { 72.dp.toPx() }
     val scheme = MaterialTheme.colorScheme
     val art: @Composable (Modifier) -> Unit = { place ->
-        Box(place, contentAlignment = Alignment.Center) {
+        // As in music apps: the cover is flicked aside for the next song, or down to leave
+        Box(
+            place
+                .swipe(vertical = false) { if (it < -far) playback.next?.invoke() else if (it > far) playback.previous?.invoke() }
+                .swipe(vertical = true) { if (it > far) onClose() },
+            contentAlignment = Alignment.Center,
+        ) {
             BoxWithConstraints(contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth, maxHeight, 360.dp)
                 Box(Modifier.size(side).clip(MaterialTheme.shapes.extraLarge).background(scheme.primaryContainer), contentAlignment = Alignment.Center) {

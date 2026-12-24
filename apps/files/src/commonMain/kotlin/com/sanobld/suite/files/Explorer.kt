@@ -52,6 +52,7 @@ object FilesPrefs {
     val trashDays = IntPref("files_trash_days", 30)
     val favorites = StringPref("files_favorites", "[]")
     val recents = StringPref("files_recents", "[]")
+    val pages = StringPref("files_pages", "[]")
 }
 
 /** Files waiting to be pasted. */
@@ -155,6 +156,17 @@ class Explorer(
     fun decodePaths(text: String): List<String> = runCatching { json.decodeFromString(ListSerializer(String.serializer()), text) }.getOrDefault(emptyList())
 
     private fun save(pref: StringPref, list: List<String>) = settings.put(pref, json.encodeToString(ListSerializer(String.serializer()), list))
+
+    private fun leftPages() = paths(FilesPrefs.pages)
+
+    /** The page a long document was left at, 0 for a new one. */
+    fun pageLeftAt(path: String): Int = leftPages().firstOrNull { it.substringAfter('|') == path }?.substringBefore('|')?.toIntOrNull() ?: 0
+
+    /** The last fifty documents read, each with its page. */
+    fun leavePageAt(path: String, page: Int) {
+        val others = leftPages().filter { it.substringAfter('|') != path }
+        save(FilesPrefs.pages, (if (page > 0) listOf("$page|$path") + others else others).take(50))
+    }
 
     fun toggleFavorite(path: String) {
         val now = paths(FilesPrefs.favorites)

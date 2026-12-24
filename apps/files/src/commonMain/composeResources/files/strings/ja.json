@@ -180,6 +180,14 @@
     "tx_files_import": "インポート（ドライブ、OneDriveなど）",
     "tx_files_imported": "インポートしました",
     "tx_files_import_failed": "インポートできませんでした",
-    "tx_files_position": "再生位置"
+    "tx_files_position": "再生位置",
+    "tx_files_i_dimensions": "サイズ（ピクセル）",
+    "tx_files_i_camera": "カメラ",
+    "tx_files_i_settings": "撮影設定",
+    "tx_files_i_taken": "撮影日時",
+    "tx_files_i_position": "場所",
+    "tx_files_i_duration": "長さ",
+    "tx_files_i_artist": "アーティスト",
+    "tx_files_i_album": "アルバム"
   }
 }

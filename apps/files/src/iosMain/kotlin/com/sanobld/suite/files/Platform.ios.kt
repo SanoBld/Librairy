@@ -150,7 +150,7 @@ actual fun isAnimated(path: String): Boolean = false
 actual fun AnimatedPicture(path: String, modifier: Modifier) {}
 
 @Composable
-actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {
+actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?, onClose: () -> Unit) {
     val player = remember(path) { AVPlayer(uRL = NSURL.fileURLWithPath(path)) }
     DisposableEffect(player) {
         AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
@@ -184,3 +184,10 @@ actual val canImport: Boolean = false
 
 @Composable
 actual fun rememberImport(folder: String, onDone: (Int) -> Unit): () -> Unit = {}
+
+actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = runCatching {
+    val at = path.toPath()
+    if (kind != Kind.Image || (FileSystem.SYSTEM.metadata(at).size ?: 0) > 40_000_000) return emptyList()
+    val image = Image.makeFromEncoded(FileSystem.SYSTEM.read(at) { readByteArray() })
+    listOf("size" to "${image.width} × ${image.height}")
+}.getOrDefault(emptyList())

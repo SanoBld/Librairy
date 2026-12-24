@@ -1,5 +1,20 @@
 package com.sanobld.suite.files
 
+import androidx.compose.foundation.background
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.gestures.detectDragGestures
+import android.media.AudioManager
 import com.sanobld.suite.files.ui.nextSpeed
 import com.sanobld.suite.files.ui.VideoControls
 import com.sanobld.suite.files.ui.Playback
@@ -68,7 +83,7 @@ private fun subtitles(path: String): List<MediaItem.SubtitleConfiguration> {
 }
 
 @Composable
-actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {
+actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?, onClose: () -> Unit) {
     val context = LocalContext.current
     var failed by remember(path) { mutableStateOf(false) }
     val player = remember(path) {
@@ -133,16 +148,81 @@ actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () 
         },
         previous = onPrevious, next = onNext, hasNeighbours = onPrevious != null || onNext != null,
     )
-    // A tap shows or hides the buttons; a double tap on a side of a video jumps 10 seconds that way
+    // The gestures of the video players of phones: tap for the buttons, double tap a side to jump, hold to go
+    // twice as fast, slide sideways to move in the film, up or down for the light (left) and the sound (right)
     val jump by rememberUpdatedState(playback.seek)
     val now by rememberUpdatedState(position)
-    val gestures = Modifier.pointerInput(audio) {
+    val whole by rememberUpdatedState(length)
+    val chosen by rememberUpdatedState(speed)
+    var hint by remember(path) { mutableStateOf<Pair<ImageVector, String>?>(null) }
+    val sound = remember { context.getSystemService(AudioManager::class.java) }
+    val taps = Modifier.pointerInput(audio) {
+        if (audio) return@pointerInput
+        var fast = false
         detectTapGestures(
             onTap = { tapped() },
-            onDoubleTap = if (audio) null else { at -> jump(now + if (at.x < size.width / 2) -10_000 else 10_000) },
+            onDoubleTap = { at -> jump(now + if (at.x < size.width / 2) -10_000 else 10_000) },
+            onLongPress = {
+                fast = true
+                player.setPlaybackSpeed(2f)
+                hint = Icons.Rounded.FastForward to "×2"
+            },
+            onPress = {
+                tryAwaitRelease()
+                if (fast) {
+                    fast = false
+                    player.setPlaybackSpeed(chosen)
+                    hint = null
+                }
+            },
         )
     }
-    Box(modifier.then(gestures), contentAlignment = Alignment.Center) {
+    val slides = Modifier.pointerInput(audio) {
+        if (audio) return@pointerInput
+        var start = Offset.Zero
+        var moved = Offset.Zero
+        var sideways: Boolean? = null
+        var from = 0f
+        var target = 0L
+        fun left() = start.x < size.width / 2
+        fun level(): Float = if (left()) {
+            screen?.window?.attributes?.screenBrightness?.takeIf { it >= 0 } ?: 0.5f
+        } else {
+            sound.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / sound.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        }
+        detectDragGestures(
+            onDragStart = { start = it; moved = Offset.Zero; sideways = null; from = level(); target = now },
+            onDragEnd = {
+                if (sideways == true) jump(target)
+                hint = null
+            },
+            onDragCancel = { hint = null },
+        ) { change, amount ->
+            change.consume()
+            moved += amount
+            val across = sideways ?: (kotlin.math.abs(moved.x) > kotlin.math.abs(moved.y)).also { sideways = it }
+            if (across) {
+                // The whole width moves a minute and a half
+                target = (now + (moved.x / size.width * 90_000).toLong()).coerceIn(0, whole.coerceAtLeast(0))
+                val shift = (target - now) / 1000
+                hint = (if (shift < 0) Icons.Rounded.FastRewind else Icons.Rounded.FastForward) to "${if (shift < 0) "" else "+"}$shift s"
+            } else {
+                val value = (from - moved.y / size.height * 1.4f).coerceIn(0f, 1f)
+                if (left()) {
+                    screen?.window?.let { window -> window.attributes = window.attributes.apply { screenBrightness = value.coerceAtLeast(0.01f) } }
+                    hint = Icons.Rounded.LightMode to "${(value * 100).toInt()} %"
+                } else {
+                    sound.setStreamVolume(AudioManager.STREAM_MUSIC, (value * sound.getStreamMaxVolume(AudioManager.STREAM_MUSIC)).roundToInt(), 0)
+                    hint = Icons.Rounded.VolumeUp to "${(value * 100).toInt()} %"
+                }
+            }
+        }
+    }
+    // The light of the screen is the system's again once the video is left
+    DisposableEffect(screen) {
+        onDispose { screen?.window?.let { window -> window.attributes = window.attributes.apply { screenBrightness = -1f } } }
+    }
+    Box(modifier.then(taps).then(slides), contentAlignment = Alignment.Center) {
         when {
             failed -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(32.dp)) {
                 Text(tx("files_cannot_show"), color = Color.White, style = MaterialTheme.typography.titleMedium)
@@ -155,7 +235,7 @@ actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () 
                 val file = File(path)
                 MusicControls(
                     cover, file.nameWithoutExtension, file.parentFile?.name.orEmpty(),
-                    loved = path in explorer.decodePaths(favorites), onLove = { explorer.toggleFavorite(path) }, playback,
+                    loved = path in explorer.decodePaths(favorites), onLove = { explorer.toggleFavorite(path) }, playback, onClose = onClose,
                 )
             }
             else -> {
@@ -172,6 +252,15 @@ actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () 
                             else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     }
                 })
+            }
+        }
+        hint?.let { (icon, text) ->
+            Row(
+                Modifier.align(Alignment.TopCenter).padding(top = 120.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(icon, null, tint = Color.White)
+                Text(text, color = Color.White, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

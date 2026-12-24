@@ -180,6 +180,14 @@
     "tx_files_import": "Импорт (Диск, OneDrive…)",
     "tx_files_imported": "Файлы импортированы",
     "tx_files_import_failed": "Не удалось импортировать",
-    "tx_files_position": "Позиция воспроизведения"
+    "tx_files_position": "Позиция воспроизведения",
+    "tx_files_i_dimensions": "Размеры",
+    "tx_files_i_camera": "Камера",
+    "tx_files_i_settings": "Параметры съёмки",
+    "tx_files_i_taken": "Снято",
+    "tx_files_i_position": "Место",
+    "tx_files_i_duration": "Длительность",
+    "tx_files_i_artist": "Исполнитель",
+    "tx_files_i_album": "Альбом"
   }
 }

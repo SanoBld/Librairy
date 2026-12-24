@@ -116,7 +116,7 @@ actual fun openPdf(path: String): PdfFile? = runCatching {
 actual val canPlay: Boolean = false
 
 @Composable
-actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {}
+actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?, onClose: () -> Unit) {}
 
 actual val playerHasSkip: Boolean = false
 actual fun isAnimated(path: String): Boolean = false
@@ -148,3 +148,9 @@ actual val canImport: Boolean = false
 
 @Composable
 actual fun rememberImport(folder: String, onDone: (Int) -> Unit): () -> Unit = {}
+
+actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = runCatching {
+    if (kind != Kind.Image || File(path).length() > 40_000_000) return emptyList()
+    val image = Image.makeFromEncoded(File(path).readBytes())
+    listOf("size" to "${image.width} × ${image.height}")
+}.getOrDefault(emptyList())
