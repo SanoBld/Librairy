@@ -1,0 +1,25 @@
+{
+ "a": {},
+ "s": {
+  "tx_lib_tab": "التطبيقات",
+  "tx_lib_updates": "التحديثات المتاحة: {n}",
+  "tx_lib_latest": "أحدث إصدار للمجموعة: {v}",
+  "tx_lib_installed": "مثبّت، الإصدار {v}",
+  "tx_lib_install": "تثبيت",
+  "tx_lib_update": "تحديث",
+  "tx_lib_open": "فتح",
+  "tx_lib_uninstall": "إلغاء التثبيت",
+  "tx_name_calculator": "الآلة الحاسبة",
+  "tx_name_clock": "الساعة",
+  "tx_name_recorder": "المسجّل",
+  "tx_name_weather": "الطقس",
+  "tx_name_files": "الملفات",
+  "tx_app_calculator": "الحسابات والوحدات والعملات والتواريخ",
+  "tx_app_clock": "التوقيت العالمي والمنبهات والمؤقت وساعة الإيقاف",
+  "tx_app_recorder": "التسجيلات الصوتية وتفريغها",
+  "tx_app_weather": "التوقعات وجودة الهواء",
+  "tx_app_files": "مدير الملفات وسلة المحذوفات والأرشيف",
+  "tx_name_maps": "GPS",
+  "tx_app_maps": "الخريطة والمسارات والتوجيه"
+ }
+}
