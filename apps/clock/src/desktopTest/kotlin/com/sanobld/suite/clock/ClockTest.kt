@@ -24,7 +24,8 @@ import com.sanobld.suite.ui.theme.DesignStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
 import okio.Path.Companion.toOkioPath
@@ -79,7 +80,8 @@ fun clockTest(
         test(platform, settings)
     } finally {
         ClockEngine.stopAll()
-        scope.cancel()
+        // Waits: a job of this test still running would leave its messages in the next one
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
     }
 }
 
