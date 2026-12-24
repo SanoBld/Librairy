@@ -79,7 +79,7 @@
   "tx_maps_units": "Einheiten",
   "tx_maps_buildings": "Gebäude",
   "tx_maps_no_radar": "Gefahrenzonen: Das französische Gesetz verbietet, Blitzer anzuzeigen (R. 413-15). Die App meldet nur Abschnitte (600 m im Ort, 2 km außerorts, 4 km auf Autobahnen) aus der öffentlichen Liste fester Blitzer (Licence Ouverte). Keine mobilen Kontrollen.",
-  "tx_maps_privacy_text": "Start, Ziel und IP-Adresse gehen an die rechnenden Dienste: Valhalla (FOSSGIS) für Routen, IGN für Adressen, Open-Meteo für Städte, OpenFreeMap für die Karte. Kein Konto, keine Statistik, keine Werbung. Favoriten und Verlauf bleiben auf dem Gerät. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Außerdem: MET Norway (Wetter), Mangrove (Bewertungen), Wikipedia (Artikel).",
+  "tx_maps_privacy_text": "Start, Ziel und IP-Adresse gehen an die rechnenden Dienste: Valhalla (FOSSGIS) für Routen, IGN für Adressen, Open-Meteo für Städte, OpenFreeMap für die Karte. Kein Konto, keine Statistik, keine Werbung. Favoriten und Verlauf bleiben auf dem Gerät. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Außerdem: MET Norway (Wetter), Mangrove (Bewertungen), Wikipedia (Artikel). Bison Futé (Baustellen) wird geladen, ohne etwas über die Fahrt mitzuteilen.",
   "tx_maps_history": "Verlauf",
   "tx_maps_history_keep": "Letzte Ziele speichern",
   "tx_maps_erase": "Alles löschen",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "Geneigte Ansicht",
   "tx_maps_view_flat": "Draufsicht",
   "tx_maps_view_north": "Norden oben",
-  "tx_maps_overview": "Ganze Route"
+  "tx_maps_overview": "Ganze Route",
+  "tx_maps_3d": "3D-Ansicht",
+  "tx_maps_flat": "Flache Ansicht",
+  "tx_maps_events": "Baustellen und Unfälle",
+  "tx_maps_speed_alert": "Tempowarnung",
+  "tx_maps_slow_down": "Achtung, Geschwindigkeit.",
+  "tx_maps_event_accident": "Unfall",
+  "tx_maps_event_works": "Baustelle",
+  "tx_maps_event_closure": "Spur oder Straße gesperrt",
+  "tx_maps_event_obstacle": "Hindernis",
+  "tx_maps_event_weather": "Wetterlage",
+  "tx_maps_share_eta": "Ankunft teilen",
+  "tx_maps_eta_message": "Ich komme gegen {t} an: {p}.",
+  "tx_maps_on_the_way": "Auf der Strecke",
+  "tx_maps_next_turns": "Nächste Abbiegungen",
+  "tx_maps_avoid": "Vermeiden",
+  "tx_maps_parking_near": "Parkplätze in der Nähe"
  }
 }

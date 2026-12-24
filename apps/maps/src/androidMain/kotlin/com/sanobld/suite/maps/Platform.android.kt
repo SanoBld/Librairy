@@ -1,5 +1,12 @@
 package com.sanobld.suite.maps
 
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.hardware.display.DisplayManager
+import android.view.Display
+import android.view.Surface
 import android.content.Intent
 import android.Manifest
 import android.annotation.SuppressLint
@@ -121,6 +128,48 @@ private class AndroidSpeaker : Speaker {
 }
 
 actual fun platformPositioner(): Positioner? = AndroidPositioner()
+
+actual fun platformCompass(): Compass? {
+    val sensors = AndroidPlatform.app.getSystemService(SensorManager::class.java) ?: return null
+    val sensor = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: return null
+    return object : Compass {
+        private var listener: SensorEventListener? = null
+        private val matrix = FloatArray(9)
+        private val turned = FloatArray(9)
+        private val angles = FloatArray(3)
+
+        override fun start(onHeading: (Double) -> Unit) {
+            stop()
+            val next = object : SensorEventListener {
+                override fun onSensorChanged(event: SensorEvent) {
+                    SensorManager.getRotationMatrixFromVector(matrix, event.values)
+                    // The screen may be turned, and a phone in a holder stands upright: then its back points ahead
+                    val rotation = AndroidPlatform.app.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.rotation
+                    val upright = kotlin.math.abs(matrix[7]) > 0.75f
+                    val (x, y) = when {
+                        upright -> SensorManager.AXIS_X to SensorManager.AXIS_Z
+                        rotation == Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+                        rotation == Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+                        rotation == Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+                        else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+                    }
+                    SensorManager.remapCoordinateSystem(matrix, x, y, turned)
+                    SensorManager.getOrientation(turned, angles)
+                    onHeading((Math.toDegrees(angles[0].toDouble()) + 360) % 360)
+                }
+
+                override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+            }
+            listener = next
+            sensors.registerListener(next, sensor, SensorManager.SENSOR_DELAY_UI)
+        }
+
+        override fun stop() {
+            listener?.let(sensors::unregisterListener)
+            listener = null
+        }
+    }
+}
 
 actual fun platformSpeaker(): Speaker? = AndroidSpeaker()
 

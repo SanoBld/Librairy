@@ -2,6 +2,13 @@
 
 package com.sanobld.suite.maps
 
+import kotlin.time.Duration.Companion.minutes
+import kotlin.test.assertEquals
+import com.sanobld.suite.maps.data.Travel
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
@@ -39,7 +46,7 @@ import kotlin.test.assertTrue
 import com.sanobld.suite.maps.data.decodeTile
 import com.sanobld.suite.maps.map.readTile
 
-private class Ctx(val nav: Navigator, val backend: FakeBackend, val gps: FakePositioner)
+private class Ctx(val nav: Navigator, val backend: FakeBackend, val gps: FakePositioner, val compass: FakeCompass, val voice: FakeSpeaker)
 
 private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891, language: String = "fr", test: DesktopComposeUiTest.(Ctx) -> Unit) {
     val settings = freshSettings()
@@ -53,16 +60,18 @@ private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891,
     SuiteBootstrap.start(MapsApp, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
     val backend = FakeBackend()
     val gps = FakePositioner()
-    val nav = Navigator(settings, backend, gps, FakeSpeaker(), CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, cameras = {
+    val compass = FakeCompass()
+    val voice = FakeSpeaker()
+    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, cameras = {
         // One camera in the middle of the route of the tests
         lyon().first().points.let { it[it.size / 2] }.let { "${it.lat},${it.lon},50" }
     })
     Maps.install(nav)
-    runDesktopComposeUiTest(width = width, height = height) {
+    runDesktopComposeUiTest(width = width, height = height, testTimeout = 5.minutes) {
         mainClock.autoAdvance = false
         setContent { CompositionLocalProvider(LocalDensity provides Density(1f)) { SuiteRoot() } }
         settle()
-        test(Ctx(nav, backend, gps))
+        test(Ctx(nav, backend, gps, compass, voice))
     }
 }
 
@@ -146,6 +155,15 @@ class ScreensTest {
         onNodeWithContentDescription("Vue inclinée").performClick()
         settle()
         shot("driving-flat")
+    }
+
+    @Test
+    fun northUpAndOverview() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        ui { c.gps.listener!!(Fix(Start.point, speed = 12.0, accuracy = 5f)) }
+        onNodeWithContentDescription("Vue inclinée").performClick()
+        settle()
         onNodeWithContentDescription("Vue de dessus").performClick()
         settle()
         onNodeWithContentDescription("Nord en haut").performClick()
@@ -156,6 +174,101 @@ class ScreensTest {
         shot("driving-overview")
         onNodeWithText("Recentrer").performClick()
         settle()
+    }
+
+    /** Pulled up while guiding: a stop searched by hand, the turns, what is avoided, the works ahead. */
+    @Test
+    fun drivingSheet() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        onNodeWithText("× Travaux", substring = true).assertExists()
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[2], speed = 30.0, accuracy = 5f)) }
+        assertTrue("Attention, vitesse." in c.voice.said, "${c.voice.said}")
+        onNodeWithText("Quitter").performTouchInput { swipe(Offset(-200f, center.y), Offset(-200f, center.y - 400f), 200) }
+        settle()
+        onNodeWithText("Ajouter une étape").assertIsDisplayed()
+        onNodeWithText("Partager l’arrivée").assertIsDisplayed()
+        shot("driving-sheet")
+        onNodeWithText("Ajouter une étape").performClick()
+        settle()
+        onNode(hasSetTextAction()).performTextInput("tour")
+        settle()
+        onNodeWithText("Tour Eiffel").performClick()
+        settle()
+        assertEquals("Tour Eiffel", (c.nav.trip.value as Trip.Driving).via.single().name)
+        shot("driving-with-stop")
+    }
+
+    /** Typing, correcting, clearing; then the route: by bike, on foot, a stop added and removed. */
+    @Test
+    fun searchAndChange() = mapsTest { c ->
+        ui { c.gps.listener!!(Fix(Start.point, accuracy = 20f)) }
+        onNodeWithText("Où allez-vous ?").performClick()
+        settle()
+        onNode(hasSetTextAction()).performTextInput("zzzz")
+        settle()
+        onNodeWithText("Aucun résultat.").assertIsDisplayed()
+        onNodeWithContentDescription("Effacer le texte").performClick()
+        settle()
+        onNode(hasSetTextAction()).performTextInput("tour")
+        settle()
+        onNodeWithText("Tour Eiffel").performClick()
+        settle()
+        onNodeWithText("Itinéraire").performClick()
+        settle()
+        onNodeWithContentDescription("À pied").performClick()
+        settle()
+        assertEquals(Travel.Walk, c.backend.asked.last().travel)
+        onNodeWithText("Ajouter une étape").performClick()
+        settle()
+        onNode(hasSetTextAction()).performTextInput("tour")
+        settle()
+        onNodeWithText("Tour Eiffel").performClick()
+        settle()
+        assertEquals(1, (c.nav.trip.value as Trip.Planning).via.size)
+        onNodeWithContentDescription("Retirer l'étape").performClick()
+        settle()
+        assertEquals(0, (c.nav.trip.value as Trip.Planning).via.size)
+        onNodeWithContentDescription("Fermer").performClick()
+        settle()
+        onNodeWithText("Où allez-vous ?").assertIsDisplayed()
+    }
+
+    /** The fingers on the map: a long press names the point, two fingers going up lean it, then it turns with the phone. */
+    @Test
+    fun touchTheMap() = mapsTest { c ->
+        ui { c.gps.listener!!(Fix(Start.point, accuracy = 20f)) }
+        onNodeWithContentDescription("Carte").performTouchInput {
+            down(0, Offset(130f, 420f))
+            down(1, Offset(280f, 420f))
+            for (i in 1..10) {
+                updatePointerTo(0, Offset(130f, 420f - 12f * i))
+                updatePointerTo(1, Offset(280f, 420f - 12f * i))
+                move()
+            }
+            up(0)
+            up(1)
+        }
+        settle()
+        onNodeWithContentDescription("Vue à plat").assertExists()
+        shot("leaned-by-hand")
+        onNodeWithContentDescription("Carte").performTouchInput { longClick(Offset(200f, 300f)) }
+        settle()
+        onNodeWithText("12 Rue de la République").assertIsDisplayed()
+        onNodeWithContentDescription("Fermer").performClick()
+        settle()
+        onNodeWithContentDescription("Vue à plat").performClick()
+        settle()
+        // Already where one is: the button turns the map with the phone
+        onNodeWithContentDescription("Ma position").performClick()
+        settle()
+        ui { c.compass.listener!!(90.0) }
+        onNodeWithContentDescription("Remettre le nord en haut").assertExists()
+        shot("heading-up")
+        onNodeWithContentDescription("Ma position").performClick()
+        settle()
+        onNodeWithContentDescription("Remettre le nord en haut").assertDoesNotExist()
     }
 
     @Test

@@ -16,6 +16,7 @@ import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
 import platform.AVFAudio.AVSpeechUtterance
+import platform.CoreLocation.CLHeading
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -31,6 +32,12 @@ private fun granted(manager: CLLocationManager) =
 
 private class Listener : NSObject(), CLLocationManagerDelegateProtocol {
     var onFix: ((Fix) -> Unit)? = null
+    var onHeading: ((Double) -> Unit)? = null
+
+    override fun locationManager(manager: CLLocationManager, didUpdateHeading: CLHeading) {
+        val h = didUpdateHeading.trueHeading.takeIf { it >= 0 } ?: didUpdateHeading.magneticHeading
+        onHeading?.invoke(h)
+    }
     var onAnswer: ((Boolean) -> Unit)? = null
 
     override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
@@ -89,6 +96,18 @@ private class IosSpeaker : Speaker {
 }
 
 actual fun platformPositioner(): Positioner? = IosPositioner()
+
+actual fun platformCompass(): Compass? = if (CLLocationManager.headingAvailable()) object : Compass {
+    override fun start(onHeading: (Double) -> Unit) {
+        Location.listener.onHeading = onHeading
+        Location.manager.startUpdatingHeading()
+    }
+
+    override fun stop() {
+        Location.manager.stopUpdatingHeading()
+        Location.listener.onHeading = null
+    }
+} else null
 
 actual fun platformSpeaker(): Speaker? = IosSpeaker()
 

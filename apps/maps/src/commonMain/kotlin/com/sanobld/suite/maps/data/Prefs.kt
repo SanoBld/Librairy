@@ -17,6 +17,8 @@ object MapsPrefs {
     val keepScreen = BoolPref("maps_keep_screen", true)
     val buildings = BoolPref("maps_buildings", true)
     val mode = StringPref("maps_mode", "standard")      // a MapMode
+    val speedAlert = BoolPref("maps_speed_alert", true)
+    val events = BoolPref("maps_events", true)          // works and accidents on the routes
     val dangers = BoolPref("maps_dangers", true)        // zones de danger on the routes
     val view = StringPref("maps_view", "tilted")        // while guiding: tilted | flat | north
     val marks = BoolPref("maps_marks", true)            // shops, stations... on the map

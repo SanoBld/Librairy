@@ -1,0 +1,73 @@
+package com.sanobld.suite.maps.data
+
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+
+/** What happens on a road of the French national network, as told by Bison Futé (Licence Ouverte). */
+enum class EventKind { Accident, Works, Closure, Obstacle, Weather }
+
+data class RoadEvent(val kind: EventKind, val points: List<LatLon>, val road: String, val text: String)
+
+/** An event met on a route, [at] metres from its start. */
+data class RoadAhead(val event: RoadEvent, val at: Double, val point: LatLon)
+
+private val Record = Regex("""situationRecord xsi:type="(?:\w+:)?(\w+)"""")
+private val Latitude = Regex("""latitude>([-\d.]+)<""")
+private val Longitude = Regex("""longitude>([-\d.]+)<""")
+private val Start = Regex("""overallStartTime>([^<]+)<""")
+private val End = Regex("""overallEndTime>([^<]+)<""")
+private val Road = Regex("""roadNumber>([^<]+)<""")
+private val Words = Regex("""value lang="fr">([^<]*)<(?:(?!commentType>).)*commentType>(\w+)<""", RegexOption.DOT_MATCHES_ALL)
+
+/** "N0020" as it is written on the signs: "N20". */
+private fun sign(road: String) = road.take(1) + road.drop(1).trimStart('0')
+
+/** The events going on at [now] in a DATEX II publication. Read by hand: only a few fields of it matter. */
+fun parseEvents(xml: String, now: Instant): List<RoadEvent> {
+    val records = Record.findAll(xml).toList()
+    return records.mapIndexedNotNull { i, record ->
+        val part = xml.substring(record.range.last, records.getOrNull(i + 1)?.range?.first ?: xml.length)
+        val kind = when (record.groupValues[1]) {
+            "Accident" -> EventKind.Accident
+            "MaintenanceWorks", "ConstructionWorks" -> EventKind.Works
+            "RoadOrCarriagewayOrLaneManagement" -> EventKind.Closure
+            "VehicleObstruction", "GeneralObstruction", "AnimalPresenceObstruction", "InfrastructureDamageObstruction" -> EventKind.Obstacle
+            "WeatherRelatedRoadConditions", "EnvironmentalObstruction", "PoorEnvironmentConditions" -> EventKind.Weather
+            else -> return@mapIndexedNotNull null
+        }
+        fun time(r: Regex) = r.find(part)?.groupValues?.get(1)?.let { runCatching { Instant.parse(it) }.getOrNull() }
+        val start = time(Start)
+        val end = time(End)
+        if (start != null && start > now || end != null && end < now) return@mapIndexedNotNull null
+        // Rules of traffic in force for months are part of the road, not news of it
+        if (kind == EventKind.Closure && end == null && start != null && now - start > 90.days) return@mapIndexedNotNull null
+        val lats = Latitude.findAll(part).map { it.groupValues[1].toDoubleOrNull() }.toList()
+        val lons = Longitude.findAll(part).map { it.groupValues[1].toDoubleOrNull() }.toList()
+        val points = lats.zip(lons).mapNotNull { (a, b) -> if (a != null && b != null) LatLon(a, b) else null }.distinct()
+        if (points.isEmpty()) return@mapIndexedNotNull null
+        val text = Words.findAll(part).firstOrNull { it.groupValues[2] == "description" }?.groupValues?.get(1).orEmpty()
+        RoadEvent(kind, points, Road.find(part)?.groupValues?.get(1)?.let(::sign).orEmpty(), text.replace("&apos;", "'").replace("&amp;", "&"))
+    }
+}
+
+/** The events within a few tens of metres of [route], in the order they are met; one of a kind every 500 m. */
+fun eventsOn(route: Route, events: List<RoadEvent>): List<RoadAhead> {
+    if (route.points.size < 2) return emptyList()
+    val south = route.points.minOf { it.lat } - 0.01
+    val north = route.points.maxOf { it.lat } + 0.01
+    val west = route.points.minOf { it.lon } - 0.01
+    val east = route.points.maxOf { it.lon } + 0.01
+    val found = events.mapNotNull { e ->
+        for (p in e.points) {
+            if (p.lat < south || p.lat > north || p.lon < west || p.lon > east) continue
+            for (i in 0 until route.points.lastIndex) {
+                val (off, t) = project(p, route.points[i], route.points[i + 1])
+                if (off < 60) return@mapNotNull RoadAhead(e, route.along[i] + (route.along[i + 1] - route.along[i]) * t, p)
+            }
+        }
+        null
+    }.sortedBy { it.at }
+    val kept = mutableListOf<RoadAhead>()
+    for (a in found) if (kept.none { it.event.kind == a.event.kind && a.at - it.at < 500 }) kept += a
+    return kept
+}

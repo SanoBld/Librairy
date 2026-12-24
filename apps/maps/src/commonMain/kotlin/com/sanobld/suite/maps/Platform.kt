@@ -17,7 +17,15 @@ interface Speaker {
     fun stop()
 }
 
+/** Where the top of the phone points, in degrees from the north. */
+interface Compass {
+    fun start(onHeading: (Double) -> Unit)
+    fun stop()
+}
+
 expect fun platformPositioner(): Positioner?
+/** Null where there is none. */
+expect fun platformCompass(): Compass?
 expect fun platformSpeaker(): Speaker?
 
 /** Keeps the screen on while guiding. */

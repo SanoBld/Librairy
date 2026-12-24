@@ -1,5 +1,10 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.EventKind
+import com.sanobld.suite.maps.data.RoadEvent
+import com.sanobld.suite.maps.data.parseEvents
+import com.sanobld.suite.maps.data.eventsOn
+import kotlin.time.Instant
 import com.sanobld.suite.maps.data.DangerZones
 import com.sanobld.suite.maps.data.Sky
 import com.sanobld.suite.maps.data.Weather
@@ -281,5 +286,22 @@ class LogicTest {
         assertTrue(lens.area.top < 0 && lens.area.width > 400)
         assertEquals("2:05 PM", hourText(14, 5, false))
         assertEquals("12:00 AM", hourText(0, 0, false))
+    }
+
+    /** A publication of Bison Futé: what goes on now is kept, what ended or is a standing rule is not. */
+    @Test
+    fun roadEvents() {
+        fun record(type: String, start: String, end: String, lat: Double) = """<ns2:situationRecord xsi:type="ns2:$type"><ns2:overallStartTime>$start</ns2:overallStartTime>$end<ns2:comment><ns2:values><ns2:value lang="fr">Texte &apos;ici&apos;</ns2:value></ns2:values></ns2:comment><ns2:commentType>description</ns2:commentType><ns2:latitude>$lat</ns2:latitude><ns2:longitude>4.8</ns2:longitude><ns2:roadNumber>N0007</ns2:roadNumber></ns2:situationRecord>"""
+        val xml = record("MaintenanceWorks", "2026-12-24T08:00:00+01:00", "<ns2:overallEndTime>2026-12-24T18:00:00+01:00</ns2:overallEndTime>", 45.1) +
+            record("Accident", "2026-12-20T08:00:00+01:00", "<ns2:overallEndTime>2026-12-21T08:00:00+01:00</ns2:overallEndTime>", 45.2) +
+            record("RoadOrCarriagewayOrLaneManagement", "2023-01-01T00:00:00+01:00", "", 45.3) +
+            record("SpeedManagement", "2026-12-24T08:00:00+01:00", "", 45.4)
+        val event = parseEvents(xml, Instant.parse("2026-12-24T12:00:00Z")).single()
+        assertEquals(EventKind.Works, event.kind)
+        assertEquals("N7", event.road)
+        assertEquals("Texte 'ici'", event.text)
+        val route = lyon().first()
+        val on = RoadEvent(EventKind.Works, listOf(route.points[route.points.size / 2]), "", "")
+        assertEquals(1, eventsOn(route, listOf(on, on, event)).size)
     }
 }

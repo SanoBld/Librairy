@@ -55,6 +55,8 @@ data class Route(
     val legs: List<Leg> = emptyList(),
     /** Zones de danger, in order. */
     val zones: List<Zone> = emptyList(),
+    /** Works, accidents... on the way. */
+    val events: List<RoadAhead> = emptyList(),
 ) {
     /** Metres from the start to each point. */
     val along: DoubleArray = DoubleArray(points.size).also {

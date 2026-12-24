@@ -79,7 +79,7 @@
   "tx_maps_units": "Unidades",
   "tx_maps_buildings": "Edifícios",
   "tx_maps_no_radar": "Zonas de perigo: a lei francesa proíbe mostrar radares (R. 413-15). A app assinala apenas troços (600 m na cidade, 2 km fora, 4 km em autoestrada) a partir da lista pública de radares fixos de França (Licence Ouverte). Sem controlos móveis.",
-  "tx_maps_privacy_text": "A partida, o destino e o endereço IP são enviados aos serviços de cálculo: Valhalla (FOSSGIS) para trajetos, IGN para moradas, Open-Meteo para cidades, OpenFreeMap para o mapa. Sem conta, sem estatísticas, sem publicidade. Favoritos e histórico ficam no aparelho. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Também: MET Norway (meteorologia), Mangrove (avaliações), Wikipédia (artigos).",
+  "tx_maps_privacy_text": "A partida, o destino e o endereço IP são enviados aos serviços de cálculo: Valhalla (FOSSGIS) para trajetos, IGN para moradas, Open-Meteo para cidades, OpenFreeMap para o mapa. Sem conta, sem estatísticas, sem publicidade. Favoritos e histórico ficam no aparelho. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Também: MET Norway (meteorologia), Mangrove (avaliações), Wikipédia (artigos). Bison Futé (obras) é descarregado sem lhe dizer nada sobre o trajeto.",
   "tx_maps_history": "Histórico",
   "tx_maps_history_keep": "Guardar destinos recentes",
   "tx_maps_erase": "Apagar tudo",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "Vista inclinada",
   "tx_maps_view_flat": "Vista de cima",
   "tx_maps_view_north": "Norte em cima",
-  "tx_maps_overview": "Ver o trajeto todo"
+  "tx_maps_overview": "Ver o trajeto todo",
+  "tx_maps_3d": "Vista 3D",
+  "tx_maps_flat": "Vista plana",
+  "tx_maps_events": "Obras e acidentes",
+  "tx_maps_speed_alert": "Aviso de velocidade",
+  "tx_maps_slow_down": "Atenção à velocidade.",
+  "tx_maps_event_accident": "Acidente",
+  "tx_maps_event_works": "Obras",
+  "tx_maps_event_closure": "Via ou estrada fechada",
+  "tx_maps_event_obstacle": "Obstáculo",
+  "tx_maps_event_weather": "Condições meteorológicas",
+  "tx_maps_share_eta": "Partilhar chegada",
+  "tx_maps_eta_message": "Chego por volta das {t}: {p}.",
+  "tx_maps_on_the_way": "No trajeto",
+  "tx_maps_next_turns": "Próximas manobras",
+  "tx_maps_avoid": "Evitar",
+  "tx_maps_parking_near": "Estacionamentos próximos"
  }
 }

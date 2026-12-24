@@ -79,7 +79,7 @@
   "tx_maps_units": "Единицы",
   "tx_maps_buildings": "Здания",
   "tx_maps_no_radar": "Опасные участки: французский закон запрещает показывать камеры (R. 413-15). Приложение отмечает только отрезки дороги (600 м в городе, 2 км за городом, 4 км на автомагистрали) по открытому списку стационарных камер Франции (Licence Ouverte). Передвижные посты не учитываются.",
-  "tx_maps_privacy_text": "Старт, пункт назначения и IP-адрес отправляются вычисляющим службам: Valhalla (FOSSGIS) для маршрутов, IGN для адресов, Open-Meteo для городов, OpenFreeMap для карты. Без учётной записи, статистики и рекламы. Избранное и история остаются на устройстве. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Также: MET Norway (погода), Mangrove (отзывы), Википедия (статьи).",
+  "tx_maps_privacy_text": "Старт, пункт назначения и IP-адрес отправляются вычисляющим службам: Valhalla (FOSSGIS) для маршрутов, IGN для адресов, Open-Meteo для городов, OpenFreeMap для карты. Без учётной записи, статистики и рекламы. Избранное и история остаются на устройстве. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Также: MET Norway (погода), Mangrove (отзывы), Википедия (статьи). Данные Bison Futé (работы) загружаются без сведений о поездке.",
   "tx_maps_history": "История",
   "tx_maps_history_keep": "Сохранять недавние адреса",
   "tx_maps_erase": "Стереть всё",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "Наклонный вид",
   "tx_maps_view_flat": "Вид сверху",
   "tx_maps_view_north": "Север сверху",
-  "tx_maps_overview": "Весь маршрут"
+  "tx_maps_overview": "Весь маршрут",
+  "tx_maps_3d": "3D-вид",
+  "tx_maps_flat": "Плоский вид",
+  "tx_maps_events": "Работы и аварии",
+  "tx_maps_speed_alert": "Предупреждение о скорости",
+  "tx_maps_slow_down": "Следите за скоростью.",
+  "tx_maps_event_accident": "Авария",
+  "tx_maps_event_works": "Дорожные работы",
+  "tx_maps_event_closure": "Закрытие полосы или дороги",
+  "tx_maps_event_obstacle": "Препятствие",
+  "tx_maps_event_weather": "Погодные условия",
+  "tx_maps_share_eta": "Поделиться прибытием",
+  "tx_maps_eta_message": "Буду около {t}: {p}.",
+  "tx_maps_on_the_way": "По пути",
+  "tx_maps_next_turns": "Следующие манёвры",
+  "tx_maps_avoid": "Избегать",
+  "tx_maps_parking_near": "Парковки рядом"
  }
 }

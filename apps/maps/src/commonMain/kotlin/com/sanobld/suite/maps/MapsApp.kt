@@ -38,6 +38,7 @@ val MapsApp = SuiteApp(
         "Transitous" to "https://transitous.org/sources",
         "Prix des carburants, data.economie.gouv.fr (Licence Ouverte)" to "https://data.economie.gouv.fr",
         "Nominatim (OpenStreetMap)" to "https://nominatim.org",
+        "Bison Futé, événements routiers (Licence Ouverte)" to "https://www.bison-fute.gouv.fr",
         "Panoramax" to "https://panoramax.fr",
         "MET Norway (météo)" to "https://api.met.no/doc/License",
         "Mangrove Reviews (avis, CC BY 4.0)" to "https://mangrove.reviews",

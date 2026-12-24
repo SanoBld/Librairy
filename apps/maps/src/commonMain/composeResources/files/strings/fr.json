@@ -79,7 +79,7 @@
   "tx_maps_units": "Unités",
   "tx_maps_buildings": "Bâtiments",
   "tx_maps_no_radar": "Zones de danger : la loi interdit de montrer les radars (R. 413-15). L'application signale seulement des tronçons (600 m en ville, 2 km hors ville, 4 km sur autoroute) construits à partir de la liste publique des radars fixes de la Sécurité routière (Licence Ouverte). Pas de contrôles mobiles.",
-  "tx_maps_privacy_text": "Le point de départ, l’arrivée, la zone regardée et votre adresse IP sont envoyés aux services qui répondent : OpenFreeMap (carte), IGN (adresses, photos aériennes), Open-Meteo (villes), Valhalla FOSSGIS (trajets), Transitous (transports), data.economie.gouv.fr (prix du carburant), Nominatim (horaires), Panoramax (photos de rue). Pas de compte, pas de statistiques, pas de publicité. Favoris et historique restent sur l’appareil. Aussi : MET Norway (météo), Mangrove (avis), Wikipédia (articles).",
+  "tx_maps_privacy_text": "Le point de départ, l’arrivée, la zone regardée et votre adresse IP sont envoyés aux services qui répondent : OpenFreeMap (carte), IGN (adresses, photos aériennes), Open-Meteo (villes), Valhalla FOSSGIS (trajets), Transitous (transports), data.economie.gouv.fr (prix du carburant), Nominatim (horaires), Panoramax (photos de rue). Pas de compte, pas de statistiques, pas de publicité. Favoris et historique restent sur l’appareil. Aussi : MET Norway (météo), Mangrove (avis), Wikipédia (articles). Bison Futé (travaux) est téléchargé sans rien lui dire du trajet.",
   "tx_maps_history": "Historique",
   "tx_maps_history_keep": "Garder les destinations récentes",
   "tx_maps_erase": "Tout effacer",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "Vue inclinée",
   "tx_maps_view_flat": "Vue de dessus",
   "tx_maps_view_north": "Nord en haut",
-  "tx_maps_overview": "Voir tout le trajet"
+  "tx_maps_overview": "Voir tout le trajet",
+  "tx_maps_3d": "Vue 3D",
+  "tx_maps_flat": "Vue à plat",
+  "tx_maps_events": "Travaux et accidents",
+  "tx_maps_speed_alert": "Alerte de vitesse",
+  "tx_maps_slow_down": "Attention, vitesse.",
+  "tx_maps_event_accident": "Accident",
+  "tx_maps_event_works": "Travaux",
+  "tx_maps_event_closure": "Voie ou route fermée",
+  "tx_maps_event_obstacle": "Obstacle",
+  "tx_maps_event_weather": "Conditions météo",
+  "tx_maps_share_eta": "Partager l’arrivée",
+  "tx_maps_eta_message": "J’arrive vers {t} : {p}.",
+  "tx_maps_on_the_way": "Sur le trajet",
+  "tx_maps_next_turns": "Prochaines manœuvres",
+  "tx_maps_avoid": "Éviter",
+  "tx_maps_parking_near": "Parkings à côté"
  }
 }

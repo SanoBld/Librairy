@@ -64,6 +64,10 @@ data class Overlay(
     val legs: List<Pair<List<LatLon>, Color?>> = emptyList(),
     /** The parts of the route in a zone de danger. */
     val zones: List<List<LatLon>> = emptyList(),
+    /** The position is where the camera looks: it stays still while the map glides under it. */
+    val meCentered: Boolean = false,
+    /** Ends of the road events on the way. */
+    val events: List<LatLon> = emptyList(),
 )
 
 /** A mark of the map that can be touched. */
@@ -75,6 +79,18 @@ class MapRenderer(private val measurer: TextMeasurer) {
     private var textColors: MapColors? = null
     private val glyphs = HashMap<PlaceKind, Path>()
     private val hits = ArrayList<Pair<Rect, SpotHit>>()
+
+    /** The wavy circle of Material You, of radius 1. */
+    private val cookiePath = Path().apply {
+        for (i in 0..72) {
+            val a = i * kotlin.math.PI / 36
+            val r = 1.04 + 0.07 * kotlin.math.cos(9 * a)
+            val x = (r * kotlin.math.cos(a)).toFloat()
+            val y = (r * kotlin.math.sin(a)).toFloat()
+            if (i == 0) moveTo(x, y) else lineTo(x, y)
+        }
+        close()
+    }
 
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
@@ -97,7 +113,8 @@ class MapRenderer(private val measurer: TextMeasurer) {
         for (p in overlay.found) dot(camera.toScreen(p, size, density), 7f * density, colors.route, Color.White)
         for (p in overlay.stops) dot(camera.toScreen(p, size, density), 9f * density, colors.routeCasing, Color.White)
         overlay.destination?.let { pin(camera.toScreen(it, size, density), colors) }
-        overlay.me?.let { me(camera, it, overlay, colors) }
+        for (p in overlay.events) event(camera.toScreen(p, size, density))
+        (if (overlay.meCentered) camera.center else overlay.me)?.let { me(camera, it, overlay, colors) }
     }
 
     private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>) {
@@ -428,24 +445,9 @@ class MapRenderer(private val measurer: TextMeasurer) {
         }
         hits.clear()
         val held = drawn.mapNotNull { it.second }.distinctBy { it.first }
-        val all = mutableListOf<Pair<Name, TileId>>()
-        val spots = mutableListOf<Pair<Spot, TileId>>()
-        for ((id, tile) in held) {
-            for (name in tile.names) {
-                val from = when (name.kind) {
-                    NameKind.Street -> if (name.rank == 3) 16.0 else 14.0
-                    NameKind.Place -> 11.0
-                    NameKind.Shield -> if (name.rank == 0) 9.0 else 12.0
-                    NameKind.Number -> 17.6
-                    NameKind.Peak -> 11.0
-                    else -> 0.0
-                }
-                if (camera.zoom >= from) all += name to id
-            }
-            if (marks) for (spot in tile.spots) if (camera.zoom >= zoomFor(spot.kind, c.mode)) spots += spot to id
-        }
-        all.sortWith(compareBy({ it.first.kind }, { it.first.rank }))
-        spots.sortWith(compareBy({ !(c.mode == MapMode.Transit && it.first.kind == PlaceKind.Train) }, { it.first.kind.importance > 1 }, { it.first.rank }, { it.first.kind.importance }))
+        // Gathering and ordering is the same from one frame to the next: kept while nothing changes
+        val key = listOf(held.map { it.first }, (camera.zoom * 5).toInt(), c.mode, marks)
+        val (all, spots) = ordered?.takeIf { it.first == key }?.second ?: order(held, camera.zoom, c.mode, marks).also { ordered = key to it }
         val taken = mutableListOf<Rect>()
         val written = mutableSetOf<String>()
         // Nothing is written under the position nor under the destination
@@ -525,14 +527,26 @@ class MapRenderer(private val measurer: TextMeasurer) {
                 }
             }
             taken += whole
-            drawCircle(Color(0x30000000), r + 1.5f * density, at + Offset(0f, density))
-            drawCircle(Color.White, r + 1.2f * density, at)
-            drawCircle(spot.kind.color(), r, at)
+            // Material You: a soft shape in the tone of the kind, warmed by the colour of the phone, its icon on it
+            val tone = lerp(spot.kind.color(), c.route, 0.2f)
+            val container = lerp(tone, if (c.dark) Color(0xFF1B1B1F) else Color.White, if (c.dark) 0.45f else 0.74f)
+            val ink = lerp(tone, if (c.dark) Color.White else Color.Black, if (c.dark) 0.7f else 0.38f)
+            val cookie = spot.kind.importance <= 1
+            fun shape(radius: Float, color: Color, dy: Float = 0f) {
+                if (cookie) withTransform({
+                    translate(at.x, at.y + dy)
+                    scale(radius, radius, Offset.Zero)
+                }) { drawPath(cookiePath, color) }
+                else drawRoundRect(color, Offset(at.x - radius, at.y - radius + dy), Size(radius * 2, radius * 2), CornerRadius(radius * 0.72f))
+            }
+            shape(r + 1.6f * density, Color(0x33000000), density)
+            shape(r + 1.4f * density, c.halo)
+            shape(r, container)
             val glyph = glyphs.getOrPut(spot.kind) { spot.kind.icon().outline() }
             withTransform({
                 translate(at.x - r * 0.68f, at.y - r * 0.68f)
                 scale(r * 1.36f / 24f, r * 1.36f / 24f, Offset.Zero)
-            }) { drawPath(glyph, Color.White) }
+            }) { drawPath(glyph, ink) }
             corner?.let { write(value, style, it, c) }
             val n = (1 shl id.z).toDouble()
             val touch = whole.inflate(6f * density)
@@ -552,6 +566,38 @@ class MapRenderer(private val measurer: TextMeasurer) {
             if (taken.size - start >= 70) break
             if (n.kind > NameKind.Place) name(n, id)
         }
+    }
+
+    private var ordered: Pair<List<Any>, Pair<List<Pair<Name, TileId>>, List<Pair<Spot, TileId>>>>? = null
+
+    private fun order(held: List<Pair<TileId, TileData>>, zoom: Double, mode: MapMode, marks: Boolean): Pair<List<Pair<Name, TileId>>, List<Pair<Spot, TileId>>> {
+        val all = mutableListOf<Pair<Name, TileId>>()
+        val spots = mutableListOf<Pair<Spot, TileId>>()
+        for ((id, tile) in held) {
+            for (name in tile.names) {
+                val from = when (name.kind) {
+                    NameKind.Street -> if (name.rank == 3) 16.0 else 14.0
+                    NameKind.Place -> 11.0
+                    NameKind.Shield -> if (name.rank == 0) 9.0 else 12.0
+                    NameKind.Number -> 17.6
+                    NameKind.Peak -> 11.0
+                    else -> 0.0
+                }
+                if (zoom >= from) all += name to id
+            }
+            if (marks) for (spot in tile.spots) if (zoom >= zoomFor(spot.kind, mode)) spots += spot to id
+        }
+        all.sortWith(compareBy({ it.first.kind }, { it.first.rank }))
+        spots.sortWith(compareBy({ !(mode == MapMode.Transit && it.first.kind == PlaceKind.Train) }, { it.first.kind.importance > 1 }, { it.first.rank }, { it.first.kind.importance }))
+        return all to spots
+    }
+
+    private fun DrawScope.event(at: Offset) {
+        val r = 11f * density
+        drawCircle(Color.White, r + 2f * density, at)
+        drawCircle(Color(0xFFD9480F), r, at)
+        drawLine(Color.White, at - Offset(0f, r * 0.5f), at + Offset(0f, r * 0.12f), 3f * density, StrokeCap.Round)
+        drawCircle(Color.White, 1.8f * density, at + Offset(0f, r * 0.52f))
     }
 
     private fun DrawScope.parked(at: Offset, c: MapColors) {

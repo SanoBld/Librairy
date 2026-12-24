@@ -79,7 +79,7 @@
   "tx_maps_units": "単位",
   "tx_maps_buildings": "建物",
   "tx_maps_no_radar": "危険区間:フランスの法律は速度取締装置の位置表示を禁じています(R. 413-15)。本アプリは公開されている固定式の一覧(Licence Ouverte)から、区間(市街地600 m、郊外2 km、高速4 km)のみを知らせます。移動式の取締りは含みません。",
-  "tx_maps_privacy_text": "出発地、目的地、IPアドレスは計算サービスに送信されます。経路はValhalla（FOSSGIS）、住所はIGN、都市はOpen-Meteo、地図はOpenFreeMapです。アカウント、統計、広告はありません。お気に入りと履歴は端末に残ります。 Transitous, data.economie.gouv.fr, Nominatim, Panoramax. ほかに MET Norway(天気)、Mangrove(レビュー)、Wikipedia(記事)。",
+  "tx_maps_privacy_text": "出発地、目的地、IPアドレスは計算サービスに送信されます。経路はValhalla（FOSSGIS）、住所はIGN、都市はOpen-Meteo、地図はOpenFreeMapです。アカウント、統計、広告はありません。お気に入りと履歴は端末に残ります。 Transitous, data.economie.gouv.fr, Nominatim, Panoramax. ほかに MET Norway(天気)、Mangrove(レビュー)、Wikipedia(記事)。 Bison Futé(工事情報)は経路を送らずに取得します。",
   "tx_maps_history": "履歴",
   "tx_maps_history_keep": "最近の目的地を保存",
   "tx_maps_erase": "すべて消去",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "3D表示",
   "tx_maps_view_flat": "真上から",
   "tx_maps_view_north": "北が上",
-  "tx_maps_overview": "ルート全体"
+  "tx_maps_overview": "ルート全体",
+  "tx_maps_3d": "3D表示",
+  "tx_maps_flat": "平面表示",
+  "tx_maps_events": "工事と事故",
+  "tx_maps_speed_alert": "速度超過の警告",
+  "tx_maps_slow_down": "スピードに注意してください。",
+  "tx_maps_event_accident": "事故",
+  "tx_maps_event_works": "工事",
+  "tx_maps_event_closure": "通行規制",
+  "tx_maps_event_obstacle": "障害物",
+  "tx_maps_event_weather": "気象状況",
+  "tx_maps_share_eta": "到着を共有",
+  "tx_maps_eta_message": "{t}ごろ到着します:{p}",
+  "tx_maps_on_the_way": "ルート上",
+  "tx_maps_next_turns": "この先の案内",
+  "tx_maps_avoid": "回避",
+  "tx_maps_parking_near": "近くの駐車場"
  }
 }

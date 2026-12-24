@@ -16,6 +16,7 @@ object Maps {
         get() = made ?: Navigator(
             SuiteContainer.instance.settings, OnlineBackend(), platformPositioner(), platformSpeaker(),
             CoroutineScope(SupervisorJob() + Dispatchers.Main),
+            compass = platformCompass(),
         ).also { made = it }
 
     /** The tests put their own. */

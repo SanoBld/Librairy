@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.Construction
+import androidx.compose.material.icons.rounded.NotificationImportant
 import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AltRoute
@@ -59,6 +61,8 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.VolumeUp, "maps_voice", MapsPrefs.voice) }
             row { Switch(Icons.Rounded.Speed, "maps_speed_limit", MapsPrefs.speedLimit) }
             row { Switch(Icons.Rounded.Warning, "maps_dangers", MapsPrefs.dangers, changes = true) }
+            row { Switch(Icons.Rounded.Construction, "maps_events", MapsPrefs.events, changes = true) }
+            row { Switch(Icons.Rounded.NotificationImportant, "maps_speed_alert", MapsPrefs.speedAlert) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
         }
         SettingsSection(tx("maps_map")) {

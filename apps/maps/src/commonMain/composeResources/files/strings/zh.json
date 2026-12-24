@@ -79,7 +79,7 @@
   "tx_maps_units": "单位",
   "tx_maps_buildings": "建筑物",
   "tx_maps_no_radar": "危险路段:法国法律禁止显示测速摄像头(R. 413-15)。本应用仅根据公开的固定摄像头清单(Licence Ouverte)提示路段(市区600米、郊外2公里、高速4公里),不含流动检查。",
-  "tx_maps_privacy_text": "起点、终点和 IP 地址会发送给计算服务：路线用 Valhalla（FOSSGIS），地址用 IGN，城市用 Open-Meteo，地图用 OpenFreeMap。无账号、无统计、无广告。收藏和历史只保存在设备上。 Transitous, data.economie.gouv.fr, Nominatim, Panoramax.另有:MET Norway(天气)、Mangrove(评价)、维基百科(条目)。",
+  "tx_maps_privacy_text": "起点、终点和 IP 地址会发送给计算服务：路线用 Valhalla（FOSSGIS），地址用 IGN，城市用 Open-Meteo，地图用 OpenFreeMap。无账号、无统计、无广告。收藏和历史只保存在设备上。 Transitous, data.economie.gouv.fr, Nominatim, Panoramax.另有:MET Norway(天气)、Mangrove(评价)、维基百科(条目)。Bison Futé(施工信息)下载时不发送行程信息。",
   "tx_maps_history": "历史记录",
   "tx_maps_history_keep": "保存最近的目的地",
   "tx_maps_erase": "全部清除",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "倾斜视图",
   "tx_maps_view_flat": "俯视图",
   "tx_maps_view_north": "北向上",
-  "tx_maps_overview": "路线总览"
+  "tx_maps_overview": "路线总览",
+  "tx_maps_3d": "3D 视图",
+  "tx_maps_flat": "平面视图",
+  "tx_maps_events": "施工与事故",
+  "tx_maps_speed_alert": "超速提醒",
+  "tx_maps_slow_down": "请注意车速。",
+  "tx_maps_event_accident": "事故",
+  "tx_maps_event_works": "施工",
+  "tx_maps_event_closure": "车道或道路封闭",
+  "tx_maps_event_obstacle": "障碍物",
+  "tx_maps_event_weather": "天气状况",
+  "tx_maps_share_eta": "分享到达时间",
+  "tx_maps_eta_message": "我大约 {t} 到达:{p}",
+  "tx_maps_on_the_way": "沿途",
+  "tx_maps_next_turns": "接下来的转向",
+  "tx_maps_avoid": "避开",
+  "tx_maps_parking_near": "附近停车场"
  }
 }

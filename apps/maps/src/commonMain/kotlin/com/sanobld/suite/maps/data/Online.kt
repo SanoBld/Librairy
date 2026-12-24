@@ -76,12 +76,14 @@ fun parseDetails(json: String): Details {
     )
 }
 
-/** The first picture of an answer of Panoramax: address of its small image, date, author and page. */
-fun parsePhoto(json: String): List<String>? {
-    val f = parseJson(json).path("features").asArray()?.firstOrNull() ?: return null
+/** The pictures of an answer of Panoramax: address of each small image, date, author and page. */
+fun parsePhotos(json: String): List<List<String>> = parseJson(json).path("features").asArray().orEmpty().mapNotNull { f ->
     val image = f.path("assets", "thumb", "href").text().ifEmpty { f.path("assets", "sd", "href").text() }
-    if (!image.startsWith("https://")) return null
+    if (!image.startsWith("https://")) return@mapNotNull null
     val author = f["providers"].asArray()?.firstOrNull()?.get("name").text()
     val id = f["id"].text()
-    return listOf(image, f.path("properties", "datetime").text().take(10), author, "https://api.panoramax.xyz/?focus=pic&pic=$id")
+    listOf(image, f.path("properties", "datetime").text().take(10), author, "https://api.panoramax.xyz/?focus=pic&pic=$id")
 }
+
+/** The first picture of an answer of Panoramax. */
+fun parsePhoto(json: String): List<String>? = parsePhotos(json).firstOrNull()

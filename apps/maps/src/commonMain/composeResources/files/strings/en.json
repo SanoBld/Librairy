@@ -79,7 +79,7 @@
   "tx_maps_units": "Units",
   "tx_maps_buildings": "Buildings",
   "tx_maps_no_radar": "Danger zones: French law forbids showing speed cameras (R. 413-15). The app only flags stretches of road (600 m in town, 2 km outside, 4 km on motorways) built from the public list of fixed cameras of the French road safety agency (Licence Ouverte). No mobile checks.",
-  "tx_maps_privacy_text": "Your start, destination, the area looked at and your IP address are sent to the services that answer: OpenFreeMap (map), IGN (addresses, aerial pictures), Open-Meteo (towns), Valhalla FOSSGIS (routes), Transitous (public transport), data.economie.gouv.fr (fuel prices), Nominatim (opening hours), Panoramax (street pictures). No account, no statistics, no ads. Favorites and history stay on the device. Also: MET Norway (weather), Mangrove (reviews), Wikipedia (articles).",
+  "tx_maps_privacy_text": "Your start, destination, the area looked at and your IP address are sent to the services that answer: OpenFreeMap (map), IGN (addresses, aerial pictures), Open-Meteo (towns), Valhalla FOSSGIS (routes), Transitous (public transport), data.economie.gouv.fr (fuel prices), Nominatim (opening hours), Panoramax (street pictures). No account, no statistics, no ads. Favorites and history stay on the device. Also: MET Norway (weather), Mangrove (reviews), Wikipedia (articles). Bison Futé (roadworks) is downloaded without telling it anything about your trip.",
   "tx_maps_history": "History",
   "tx_maps_history_keep": "Keep recent destinations",
   "tx_maps_erase": "Erase everything",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "Tilted view",
   "tx_maps_view_flat": "Top view",
   "tx_maps_view_north": "North up",
-  "tx_maps_overview": "Route overview"
+  "tx_maps_overview": "Route overview",
+  "tx_maps_3d": "3D view",
+  "tx_maps_flat": "Flat view",
+  "tx_maps_events": "Roadworks and accidents",
+  "tx_maps_speed_alert": "Speed warning",
+  "tx_maps_slow_down": "Watch your speed.",
+  "tx_maps_event_accident": "Accident",
+  "tx_maps_event_works": "Roadworks",
+  "tx_maps_event_closure": "Lane or road closed",
+  "tx_maps_event_obstacle": "Obstacle",
+  "tx_maps_event_weather": "Weather conditions",
+  "tx_maps_share_eta": "Share arrival",
+  "tx_maps_eta_message": "I should arrive around {t}: {p}.",
+  "tx_maps_on_the_way": "On the way",
+  "tx_maps_next_turns": "Next turns",
+  "tx_maps_avoid": "Avoid",
+  "tx_maps_parking_near": "Parking nearby"
  }
 }

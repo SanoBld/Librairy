@@ -6,8 +6,10 @@ import com.sanobld.suite.core.appDataDirectory
 import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.maps.Positioner
 import com.sanobld.suite.maps.Speaker
+import com.sanobld.suite.maps.Compass
 import com.sanobld.suite.maps.data.Backend
 import com.sanobld.suite.maps.data.DangerZones
+import com.sanobld.suite.maps.data.eventsOn
 import com.sanobld.suite.maps.resources.Res
 import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.maps.data.MapsPrefs
@@ -79,6 +81,7 @@ class Navigator(
     screen: CoroutineContext = scope.coroutineContext,
     /** The public list of fixed cameras, to build the zones de danger. */
     private val cameras: suspend () -> String = { Res.readBytes("files/dangers.csv").decodeToString() },
+    val compass: Compass? = null,
 ) {
     private var zones: DangerZones? = null
 
@@ -173,17 +176,21 @@ class Navigator(
     /** A stop asked while driving: the route is computed again, through it first. */
     fun stopOnTheWay(stop: Poi) {
         val t = _trip.value as? Trip.Driving ?: return
+        through(t, listOf(stop) + t.via)
+    }
+
+    private fun through(t: Trip.Driving, via: List<Poi>) {
         val from = _position.value?.point ?: t.progress.on
         rerouting?.cancel()
         _trip.value = t.copy(rerouting = true)
         rerouting = scope.launch {
-            val via = listOf(stop) + t.via
             try {
                 val route = withZones(backend.routes(request(listOf(from) + via.map { it.point } + t.to.point, _position.value?.heading)).first(), t.travel)
                 val now = _trip.value as? Trip.Driving ?: return@launch
                 told = mutableSetOf()
                 _trip.value = now.copy(via = via, route = route, progress = progress(route, from), rerouting = false)
                 loadSpeeds(route)
+                loadEvents()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -240,6 +247,7 @@ class Navigator(
             } catch (e: Exception) {
                 t.copy(routes = emptyList(), busy = false, problem = if (e is NoRouteException) Problem.NoRoute else Problem.Offline)
             }
+            loadEvents()
         }
     }
 
@@ -266,6 +274,28 @@ class Navigator(
         say(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
         if (fake) simulate() else restart()
+    }
+
+    /** Adds the works and accidents to the routes shown or driven, when they arrive. */
+    private fun loadEvents() {
+        if (travel != Travel.Car || !settings.get(MapsPrefs.events)) return
+        scope.launch {
+            val news = backend.events()
+            if (news.isEmpty()) return@launch
+            _trip.update { t ->
+                when (t) {
+                    is Trip.Planning -> t.copy(routes = t.routes.map { it.copy(events = eventsOn(it, news)) })
+                    is Trip.Driving -> t.copy(route = t.route.copy(events = eventsOn(t.route, news)))
+                    else -> t
+                }
+            }
+        }
+    }
+
+    /** The route while driving, computed again: after a change of what is avoided. */
+    fun redo() {
+        val t = _trip.value as? Trip.Driving ?: return
+        through(t, t.via)
     }
 
     fun simulate() {
@@ -350,12 +380,22 @@ class Navigator(
             return
         }
         _trip.value = t.copy(progress = p, rerouting = false)
-        warn(t.route, p)
+        warn(t.route, p, fix.speed * 3.6)
         announce(t, p, fix.speed)
     }
 
-    /** The zone de danger one is in, said once when entering it. */
-    private fun warn(route: Route, p: Progress) {
+    private var speeding = false
+
+    /** Said once each time: too fast, an event coming, the zone de danger one enters. */
+    private fun warn(route: Route, p: Progress, kmh: Double) {
+        val limit = route.speedAt(p.index)
+        if (limit != null && kmh > limit + 5) {
+            if (!speeding && settings.get(MapsPrefs.speedAlert)) say(tx("maps_slow_down"))
+            speeding = true
+        } else if (limit == null || kmh <= limit) speeding = false
+        route.events.firstOrNull { it.at - p.done in 0.0..1_000.0 }?.let {
+            if (told.add("event-${(it.at / 100).toInt()}")) say(tx("maps_event_${it.event.kind.name.lowercase()}"))
+        }
         val zone = route.zones.firstOrNull { p.done >= it.from && p.done < it.to } ?: return
         if (told.add("zone-${(zone.from / 100).toInt()}")) say(tx("maps_danger_zone"))
     }
@@ -394,6 +434,7 @@ class Navigator(
                 val current = _trip.value as? Trip.Driving ?: return@launch
                 _trip.value = current.copy(route = route, via = left, progress = progress(route, fix.point), rerouting = false)
                 loadSpeeds(route)
+                loadEvents()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

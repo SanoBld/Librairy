@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.height
 import com.sanobld.suite.ui.components.M3MorphSurface
 import com.sanobld.suite.ui.components.M3Corners
@@ -49,8 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.maps.data.Weather
 import com.sanobld.suite.ui.components.M3PressRow
-import com.sanobld.suite.ui.components.M3TabSwitch
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material3.LoadingIndicator
 import com.sanobld.suite.maps.arrivalText
@@ -80,11 +80,26 @@ internal fun clock(iso: String, h24: Boolean): String = runCatching {
 /** The way to travel, above the routes: connected buttons, the chosen one grows and says its name. */
 @Composable
 internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
-    M3TabSwitch(
-        Travel.entries.map { tx("maps_by_${it.key}") }, travel.ordinal,
-        { i -> if (i != travel.ordinal) onTravel(Travel.entries[i]) },
-        Modifier.fillMaxWidth(), Travel.entries.map { it.icon() }, PaddingValues(top = 8.dp),
-    )
+    val scheme = MaterialTheme.colorScheme
+    M3PressRow(Modifier.fillMaxWidth().padding(top = 8.dp), spacing = 4.dp) {
+        Travel.entries.forEachIndexed { i, t ->
+            val on = t == travel
+            val name = tx("maps_by_${t.key}")
+            val weight by animateFloatAsState(if (on) 2.2f else 1f, spring(dampingRatio = 0.7f, stiffness = 500f))
+            val end = if (i == 0 || i == Travel.entries.lastIndex) 24.dp else 8.dp
+            M3MorphSurface(
+                rest = if (on) M3Corners.all(24.dp) else M3Corners.horizontal(if (i == 0) end else 8.dp, if (i == 0) 8.dp else end),
+                pressed = M3Corners.all(12.dp), color = if (on) scheme.primary else scheme.secondaryContainer,
+                modifier = Modifier.weight(weight).height(48.dp), onClick = { if (!on) onTravel(t) },
+            ) {
+                val ink = if (on) scheme.onPrimary else scheme.onSecondaryContainer
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(t.icon(), name, Modifier.size(22.dp), tint = ink)
+                    if (on) Text(name, Modifier.padding(start = 8.dp), color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
 }
 
 /** Under the routes, always in sight: go, or watch the trip without moving. */
@@ -146,6 +161,7 @@ internal fun RoutesContent(
             if (travel == Travel.Transit) Text(tx("maps_transit_credit"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             else if (best != null) {
                 if (weather != null) Group(Modifier.padding(top = 8.dp)) { WeatherRow(weather, tx("maps_weather_arrival")) }
+                if (best.events.isNotEmpty()) Group(Modifier.padding(top = 8.dp)) { for (e in best.events.take(5)) EventRow(e, e.at, units) }
                 Steps(best, units)
             }
         }
@@ -174,6 +190,10 @@ private fun RoadRoute(r: Route, travel: Travel, units: String) {
             co2Text(r.metres / 1000 * travel.co2).takeIf { travel.co2 > 0 },
         )
         if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        if (r.events.isNotEmpty()) Text(
+            r.events.groupBy { it.event.kind }.entries.joinToString(" · ") { "${it.value.size} × " + tx("maps_event_${it.key.name.lowercase()}") },
+            Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, color = scheme.tertiary,
+        )
         if (r.zones.isNotEmpty()) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Warning, null, Modifier.size(16.dp), tint = DangerColor)
             Text(

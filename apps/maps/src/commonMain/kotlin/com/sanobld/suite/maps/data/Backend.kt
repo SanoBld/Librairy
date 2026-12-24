@@ -11,6 +11,10 @@ import com.sanobld.suite.core.parseJson
 import com.sanobld.suite.core.path
 import com.sanobld.suite.core.text
 import com.sanobld.suite.core.tx
+import kotlin.time.Clock
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import io.ktor.http.encodeURLPathPart
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -51,6 +55,10 @@ interface Backend {
     /** The article told by the tag "fr:Title". */
     suspend fun article(tag: String): Article? = null
     suspend fun bytes(url: String): ByteArray? = null
+    /** Works and accidents now on the national roads of France. */
+    suspend fun events(): List<RoadEvent> = emptyList()
+    /** Small pictures of the street around a place. */
+    suspend fun streetPhotos(point: LatLon): List<StreetPhoto> = listOfNotNull(streetPhoto(point))
     /** The best route first. Never empty: throws when there is none. */
     suspend fun routes(request: RouteRequest): List<Route>
     suspend fun speeds(route: Route, travel: Travel): List<SpeedSpan>
@@ -218,6 +226,23 @@ class OnlineBackend : Backend {
             ),
         )
     }
+
+    private var roadNews: Pair<TimeSource.Monotonic.ValueTimeMark, List<RoadEvent>>? = null
+
+    override suspend fun events(): List<RoadEvent> {
+        roadNews?.let { if (it.first.elapsedNow().inWholeMinutes < 6) return it.second }
+        return quietly {
+            parseEvents(get("https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml"), Clock.System.now())
+        }?.also { roadNews = TimeSource.Monotonic.markNow() to it } ?: roadNews?.second.orEmpty()
+    }
+
+    override suspend fun streetPhotos(point: LatLon): List<StreetPhoto> = quietly {
+        val d = 0.0005
+        val found = parsePhotos(get("https://api.panoramax.xyz/api/search", "bbox" to "${point.lon - d},${point.lat - d},${point.lon + d},${point.lat + d}", "limit" to 5))
+        coroutineScope {
+            found.map { f -> async { bytes(f[0])?.let { StreetPhoto(it, f[1], f[2], f[3]) } } }.awaitAll().filterNotNull()
+        }
+    }.orEmpty()
 
     override suspend fun streetPhoto(point: LatLon): StreetPhoto? = quietly {
         val d = 0.0004

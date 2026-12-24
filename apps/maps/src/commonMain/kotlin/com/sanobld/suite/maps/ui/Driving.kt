@@ -1,5 +1,26 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.ui.settings.SettingSwitchRow
+import com.sanobld.suite.ui.components.M3PressRow
+import com.sanobld.suite.maps.shareText
+import com.sanobld.suite.maps.data.Travel
+import com.sanobld.suite.maps.data.RoadAhead
+import com.sanobld.suite.maps.data.MapsPrefs
+import com.sanobld.suite.maps.data.EventKind
+import com.sanobld.suite.data.collectAsState
+import com.sanobld.suite.data.SettingsStore
+import com.sanobld.suite.data.BoolPref
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.rounded.Toll
+import androidx.compose.material.icons.rounded.Thunderstorm
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ReportProblem
+import androidx.compose.material.icons.rounded.Construction
+import androidx.compose.material.icons.rounded.CarCrash
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -141,13 +162,97 @@ internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) 
     }
 }
 
-/** Pulled up while driving: a stop on the way, for fuel, a break, a car park. */
+/**
+ * Pulled up while driving: add a stop, tell when one arrives, what is ahead on the road, the turns to come
+ * and what the route avoids.
+ */
 @Composable
-internal fun DrivingContent(onAround: (PlaceKind) -> Unit) {
+internal fun DrivingContent(trip: Trip.Driving, units: String, settings: SettingsStore, onAround: (PlaceKind) -> Unit, onSearch: () -> Unit, onRedo: () -> Unit) {
+    val h24 = rememberIs24Hours()
+    M3PressRow(Modifier.fillMaxWidth()) {
+        M3LabelButton(tx("maps_add_stop"), onSearch, Modifier.weight(1f), icon = Icons.Rounded.Search, kind = M3ButtonKind.Tonal, height = 52.dp)
+        M3LabelButton(tx("maps_share_eta"), {
+            shareText(tx("maps_eta_message", mapOf("t" to arrivalText(trip.progress.secondsLeft, h24 = h24), "p" to trip.to.name)))
+        }, Modifier.weight(1f), icon = Icons.Rounded.Share, kind = M3ButtonKind.Tonal, height = 52.dp)
+    }
     Heading(tx("maps_stop_on_way"))
-    Row(Modifier.fillMaxWidth()) {
-        for (kind in listOf(PlaceKind.Fuel, PlaceKind.Charging, PlaceKind.Parking, PlaceKind.Restaurant)) {
-            MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
+    for (row in AroundKinds.take(8).chunked(4)) Row(Modifier.fillMaxWidth()) {
+        for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
+    }
+    val done = trip.progress.done
+    val ahead = trip.route.events.filter { it.at > done }
+    if (ahead.isNotEmpty()) {
+        Heading(tx("maps_on_the_way"))
+        Group { for (e in ahead.take(6)) EventRow(e, e.at - done, units) }
+    }
+    val steps = trip.route.steps.filter { trip.route.along[it.at] > done }
+    if (steps.isNotEmpty()) {
+        Heading(tx("maps_next_turns"))
+        Group {
+            for (step in steps.take(12)) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(step.turn.icon(), null, Modifier.size(24.dp))
+                Column(Modifier.padding(start = 12.dp)) {
+                    Text(step.text, style = MaterialTheme.typography.bodyMedium)
+                    Text(distanceText(trip.route.along[step.at] - done, units), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    if (trip.travel == Travel.Car) {
+        Heading(tx("maps_avoid"))
+        Group {
+            @Composable
+            fun toggle(icon: ImageVector, key: String, pref: BoolPref) {
+                val on by settings.collectAsState(pref)
+                SettingSwitchRow(icon, tx(key), on, {
+                    settings.put(pref, it)
+                    onRedo()
+                })
+            }
+            toggle(Icons.Rounded.Toll, "maps_avoid_tolls", MapsPrefs.avoidTolls)
+            toggle(Icons.Rounded.AltRoute, "maps_avoid_highways", MapsPrefs.avoidHighways)
+        }
+    }
+}
+
+private fun EventKind.icon() = when (this) {
+    EventKind.Accident -> Icons.Rounded.CarCrash
+    EventKind.Works -> Icons.Rounded.Construction
+    EventKind.Closure -> Icons.Rounded.Block
+    EventKind.Obstacle -> Icons.Rounded.ReportProblem
+    EventKind.Weather -> Icons.Rounded.Thunderstorm
+}
+
+/** One event of the road: what, where, how far. */
+@Composable
+internal fun EventRow(ahead: RoadAhead, metres: Double, units: String) {
+    val event = ahead.event
+    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Mark(event.kind.icon(), DangerColor, 36)
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(listOf(tx("maps_event_${event.kind.name.lowercase()}"), event.road).filter { it.isNotEmpty() }.joinToString(" · "), fontWeight = FontWeight.Medium)
+            Text(
+                listOf(distanceText(metres, units), event.text).filter { it.isNotEmpty() }.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The next event of the road, when it is near. */
+@Composable
+internal fun EventSign(trip: Trip.Driving, units: String) {
+    val next = trip.route.events.firstOrNull { it.at - trip.progress.done in 0.0..2_000.0 } ?: return
+    Surface(
+        Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(20.dp), shadowElevation = 4.dp,
+        color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(next.event.kind.icon(), null)
+            Column(Modifier.padding(start = 10.dp)) {
+                Text(tx("maps_event_${next.event.kind.name.lowercase()}"), fontWeight = FontWeight.Bold)
+                Text(tx("maps_danger_in", mapOf("d" to distanceText(next.at - trip.progress.done, units))), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

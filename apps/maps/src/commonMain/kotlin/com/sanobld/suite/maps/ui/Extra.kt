@@ -135,10 +135,9 @@ internal fun Reviews(reviews: List<Review>) {
 }
 
 @Composable
-internal fun ArticleCard(article: Article, image: ImageBitmap?) {
+internal fun ArticleCard(article: Article) {
     Group(Modifier.padding(top = 10.dp)) {
         Column(Modifier.m3Clickable({ M3Overlay.openUrl(article.page) }, shape = RoundedCornerShape(18.dp), bounce = false)) {
-            if (image != null) Image(image, article.title, Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
             Text(article.text, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 6, overflow = TextOverflow.Ellipsis)
             Text(
                 "Wikipédia · CC BY-SA", Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),

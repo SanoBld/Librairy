@@ -68,6 +68,18 @@ data class Camera(val center: LatLon, val zoom: Double = 15.0, val bearing: Doub
         return next.panned(around - next.toScreen(held, size, density), size, density)
     }
 
+    /** Part of the way from this view to [to], turning by the shorter side. */
+    fun towards(to: Camera, t: Float): Camera {
+        if (t >= 1f) return to
+        fun mix(a: Double, b: Double) = a + (b - a) * t
+        val turn = (to.bearing - bearing + 540) % 360 - 180
+        return Camera(
+            LatLon(mix(center.lat, to.center.lat), mix(center.lon, to.center.lon)),
+            mix(zoom, to.zoom), (bearing + turn * t + 360) % 360,
+            anchorY + (to.anchorY - anchorY) * t, anchorX + (to.anchorX - anchorX) * t,
+        )
+    }
+
     companion object {
         /** Shows all of [points], with [margin] pixels around and [bottom] pixels hidden at the bottom. */
         fun fit(points: List<LatLon>, size: Size, density: Float, margin: Float = 48f * density, bottom: Float = 0f, top: Float = 0f): Camera? {

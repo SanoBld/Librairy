@@ -79,7 +79,7 @@
   "tx_maps_units": "الوحدات",
   "tx_maps_buildings": "المباني",
   "tx_maps_no_radar": "مناطق الخطر: يمنع القانون الفرنسي إظهار الرادارات (R. 413-15). يشير التطبيق فقط إلى مقاطع (600 م داخل المدن، 2 كم خارجها، 4 كم على الطرق السريعة) استناداً إلى القائمة العامة للرادارات الثابتة (Licence Ouverte). لا يشمل الرقابة المتنقلة.",
-  "tx_maps_privacy_text": "تُرسل نقطة الانطلاق والوجهة وعنوان IP إلى خدمات الحساب: Valhalla (FOSSGIS) للمسارات وIGN للعناوين وOpen-Meteo للمدن وOpenFreeMap للخريطة. لا حساب ولا إحصاءات ولا إعلانات. تبقى المفضلة والسجل على الجهاز. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. وأيضاً: MET Norway (الطقس)، Mangrove (التقييمات)، ويكيبيديا (المقالات).",
+  "tx_maps_privacy_text": "تُرسل نقطة الانطلاق والوجهة وعنوان IP إلى خدمات الحساب: Valhalla (FOSSGIS) للمسارات وIGN للعناوين وOpen-Meteo للمدن وOpenFreeMap للخريطة. لا حساب ولا إحصاءات ولا إعلانات. تبقى المفضلة والسجل على الجهاز. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. وأيضاً: MET Norway (الطقس)، Mangrove (التقييمات)، ويكيبيديا (المقالات). تُنزَّل بيانات Bison Futé (الأشغال) دون إرسال أي شيء عن رحلتك.",
   "tx_maps_history": "السجل",
   "tx_maps_history_keep": "حفظ الوجهات الأخيرة",
   "tx_maps_erase": "مسح كل شيء",
@@ -200,6 +200,22 @@
   "tx_maps_view_tilted": "عرض مائل",
   "tx_maps_view_flat": "عرض علوي",
   "tx_maps_view_north": "الشمال للأعلى",
-  "tx_maps_overview": "عرض المسار كاملاً"
+  "tx_maps_overview": "عرض المسار كاملاً",
+  "tx_maps_3d": "عرض ثلاثي الأبعاد",
+  "tx_maps_flat": "عرض مسطح",
+  "tx_maps_events": "الأشغال والحوادث",
+  "tx_maps_speed_alert": "تنبيه السرعة",
+  "tx_maps_slow_down": "انتبه للسرعة.",
+  "tx_maps_event_accident": "حادث",
+  "tx_maps_event_works": "أشغال",
+  "tx_maps_event_closure": "مسار أو طريق مغلق",
+  "tx_maps_event_obstacle": "عائق",
+  "tx_maps_event_weather": "أحوال جوية",
+  "tx_maps_share_eta": "مشاركة الوصول",
+  "tx_maps_eta_message": "سأصل حوالي {t}: {p}.",
+  "tx_maps_on_the_way": "على الطريق",
+  "tx_maps_next_turns": "المناورات التالية",
+  "tx_maps_avoid": "تجنّب",
+  "tx_maps_parking_near": "مواقف قريبة"
  }
 }
