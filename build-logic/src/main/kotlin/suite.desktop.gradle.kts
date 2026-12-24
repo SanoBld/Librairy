@@ -34,6 +34,8 @@ compose.desktop {
     application {
         mainClass = "${info.packageName}.desktop.MainKt"
         // Lower idle memory: G1 hands unused heap back to the system
+        // The name of this app in the files of a release, for its updates
+        jvmArgs += "-Dsuite.fileName=${info.name}"
         jvmArgs += listOf(
             "-XX:+UseG1GC",
             "-XX:MinHeapFreeRatio=10",

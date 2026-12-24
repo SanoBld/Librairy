@@ -44,4 +44,13 @@ object Prefs {
     val animLevel = IntPref("suite_anim_level", 0)
     /** Mode for less powerful devices: "auto" (from the hardware), "on" or "off". See LiteMode. */
     val liteMode = StringPref("suite_lite_mode", "auto")
+
+    /** Updates (update/Updater.kt): look by itself, notify while closed, take pre-releases too. */
+    val updateAuto = BoolPref("suite_update_auto", true)
+    val updateNotify = BoolPref("suite_update_notify", false)
+    val updateBeta = BoolPref("suite_update_beta", false)
+    val updateLastCheck = LongPref("suite_update_last_check")
+    /** Newest version found (empty: up to date), and the last one a notification was sent for. */
+    val updateSeen = StringPref("suite_update_seen")
+    val updateNotified = StringPref("suite_update_notified")
 }

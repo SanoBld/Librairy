@@ -1,0 +1,25 @@
+{
+ "a": {},
+ "s": {
+  "tx_lib_tab": "アプリ",
+  "tx_lib_updates": "利用できるアップデート: {n}",
+  "tx_lib_latest": "スイートの最新バージョン: {v}",
+  "tx_lib_installed": "インストール済み、バージョン {v}",
+  "tx_lib_install": "インストール",
+  "tx_lib_update": "更新",
+  "tx_lib_open": "開く",
+  "tx_lib_uninstall": "アンインストール",
+  "tx_name_calculator": "電卓",
+  "tx_name_clock": "時計",
+  "tx_name_recorder": "レコーダー",
+  "tx_name_weather": "天気",
+  "tx_name_files": "ファイル",
+  "tx_app_calculator": "計算、単位、通貨、日付",
+  "tx_app_clock": "世界時計、アラーム、タイマー、ストップウォッチ",
+  "tx_app_recorder": "音声録音と文字起こし",
+  "tx_app_weather": "予報と空気の質",
+  "tx_app_files": "ファイル管理、ごみ箱、アーカイブ",
+  "tx_name_maps": "GPS",
+  "tx_app_maps": "地図、ルート、ナビ"
+ }
+}

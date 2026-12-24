@@ -9,6 +9,7 @@ import com.sanobld.suite.data.CustomFontStore
 import com.sanobld.suite.data.NothingFontStore
 import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.SettingsStore
+import com.sanobld.suite.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -68,5 +69,6 @@ object SuiteBootstrap {
         state.init()
         EcoModeController.start(scope, settings, state)
         app.onStart(container)
+        Updater.start(container)
     }
 }

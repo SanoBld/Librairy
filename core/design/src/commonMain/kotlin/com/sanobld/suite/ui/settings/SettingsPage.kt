@@ -22,11 +22,13 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -48,6 +50,8 @@ import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.ui.components.segmentedGroupShape
 import com.sanobld.suite.ui.navigation.NavController
+import com.sanobld.suite.update.UpdatesPage
+import com.sanobld.suite.update.Updater
 
 /** The settings home: the pages of the app first, then the ones every app of the suite has. */
 @Composable
@@ -83,7 +87,16 @@ fun SettingsPage(nav: NavController) {
             ) { nav.push("settings_battery") { BatterySaverPage(it) } }
         }
         SettingsGroup(tx("set_grp_about")) {
-            PageRow(Icons.Rounded.Info, L.settingsAbout, "${app.name()} ${app.version}", first = true, last = true) {
+            val updates = Updater.supported
+            if (updates) {
+                val found = Updater.state.collectAsState().value.release
+                PageRow(
+                    Icons.Rounded.SystemUpdate, tx("upd_title"),
+                    if (found == null) tx("upd_row") else tx("upd_available", mapOf("v" to found.version)),
+                    first = true, last = false,
+                ) { nav.push("settings_updates") { UpdatesPage(it) } }
+            }
+            PageRow(Icons.Rounded.Info, L.settingsAbout, "${app.name()} ${app.version}", first = !updates, last = true) {
                 nav.push("settings_about") { AboutPage(it) }
             }
         }

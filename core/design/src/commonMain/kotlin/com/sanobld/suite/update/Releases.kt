@@ -1,0 +1,80 @@
+package com.sanobld.suite.update
+
+import com.sanobld.suite.core.asArray
+import com.sanobld.suite.core.asItems
+import com.sanobld.suite.core.asObject
+import com.sanobld.suite.core.bool
+import com.sanobld.suite.core.get
+import com.sanobld.suite.core.long
+import com.sanobld.suite.core.parseJson
+import com.sanobld.suite.core.text
+
+/** One file of a release. [sha256] is the checksum GitHub computed for it, when it gives one. */
+data class ReleaseAsset(val name: String, val url: String, val size: Long, val sha256: String?)
+
+/** One GitHub release. The whole suite is released together, with one version number. */
+data class Release(val version: String, val pageUrl: String, val notes: String, val beta: Boolean, val assets: List<ReleaseAsset>) {
+    fun asset(name: String?): ReleaseAsset? = assets.firstOrNull { it.name == name }
+}
+
+/** The kind of file a system installs. [None]: nothing is installed here, the release page is opened. */
+enum class PackageKind { Apk, WindowsSetup, Dmg, Deb, Rpm, None }
+
+object Releases {
+    /** Reads the answer of GitHub's "list releases". Drafts are left out. Throws when it is not that list. */
+    fun parse(json: String): List<Release> {
+        val list = requireNotNull(parseJson(json).asArray()) { "not a list of releases" }
+        return list.mapNotNull { it.asObject() }.filter { !it["draft"].bool() }.map { r ->
+            Release(
+                version = r["tag_name"].text().removePrefix("v"),
+                pageUrl = r["html_url"].text(),
+                notes = r["body"].text(),
+                beta = r["prerelease"].bool(),
+                assets = r["assets"].asItems().map { a ->
+                    ReleaseAsset(
+                        name = a["name"].text(),
+                        url = a["browser_download_url"].text(),
+                        size = a["size"].long(),
+                        sha256 = a["digest"].text().takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
+                    )
+                },
+            )
+        }
+    }
+
+    /** The highest version, pre-releases included only with [beta]. */
+    fun latest(releases: List<Release>, beta: Boolean): Release? =
+        releases.filter { beta || !it.beta }.maxWithOrNull { a, b -> compare(a.version, b.version) }
+
+    /** Compares "1.2.3" versions. A pre-release ("1.2.3-beta") is lower than its release. */
+    fun compare(a: String, b: String): Int {
+        fun numbers(v: String) = v.removePrefix("v").substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val x = numbers(a)
+        val y = numbers(b)
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val d = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
+            if (d != 0) return d
+        }
+        val pa = a.substringAfter('-', "")
+        val pb = b.substringAfter('-', "")
+        return when {
+            pa == pb -> 0
+            pa.isEmpty() -> 1
+            pb.isEmpty() -> -1
+            else -> pa.compareTo(pb)
+        }
+    }
+
+    /** Name of the file of an app for a system, as .github/workflows write them. */
+    fun assetName(app: String, platform: String, kind: PackageKind): String? {
+        val arm = platform.endsWith("_arm64")
+        return when (kind) {
+            PackageKind.Apk -> "$app-android.apk"
+            PackageKind.WindowsSetup -> if (arm) "$app-Setup-arm64.exe" else "$app-Setup.exe"
+            PackageKind.Dmg -> if (arm) "$app-macos-arm64.dmg" else "$app-macos-x64.dmg"
+            PackageKind.Deb -> if (arm) "$app-linux-arm64.deb" else "$app-linux.deb"
+            PackageKind.Rpm -> if (arm) "$app-linux-arm64.rpm" else "$app-linux.rpm"
+            PackageKind.None -> null
+        }
+    }
+}

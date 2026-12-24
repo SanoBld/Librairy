@@ -1,0 +1,25 @@
+{
+ "a": {},
+ "s": {
+  "tx_lib_tab": "应用",
+  "tx_lib_updates": "可用更新：{n}",
+  "tx_lib_latest": "套件最新版本：{v}",
+  "tx_lib_installed": "已安装，版本 {v}",
+  "tx_lib_install": "安装",
+  "tx_lib_update": "更新",
+  "tx_lib_open": "打开",
+  "tx_lib_uninstall": "卸载",
+  "tx_name_calculator": "计算器",
+  "tx_name_clock": "时钟",
+  "tx_name_recorder": "录音机",
+  "tx_name_weather": "天气",
+  "tx_name_files": "文件",
+  "tx_app_calculator": "计算、单位、货币和日期",
+  "tx_app_clock": "世界时钟、闹钟、计时器和秒表",
+  "tx_app_recorder": "录音与转写",
+  "tx_app_weather": "天气预报和空气质量",
+  "tx_app_files": "文件管理、回收站和压缩包",
+  "tx_name_maps": "GPS",
+  "tx_app_maps": "地图、路线和导航"
+ }
+}

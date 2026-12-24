@@ -20,6 +20,7 @@ import com.sanobld.suite.ui.theme.LocalIsDarkTheme
 import com.sanobld.suite.ui.theme.LocalPageActive
 import com.sanobld.suite.ui.theme.SuiteTheme
 import com.sanobld.suite.ui.theme.SystemBarsStyle
+import com.sanobld.suite.update.UpdatePrompt
 
 /** The whole screen of an app of the suite. Call [SuiteBootstrap.start] before. [frame] adds a window frame inside the theme. */
 @Composable
@@ -40,6 +41,7 @@ fun SuiteRoot(frame: @Composable (@Composable () -> Unit) -> Unit = { it() }) {
                         }
                         overlay?.content?.invoke()
                         M3OverlayHost()
+                        UpdatePrompt(nav)
                     }
                 }
             }

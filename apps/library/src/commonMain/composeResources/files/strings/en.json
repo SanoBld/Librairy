@@ -1,0 +1,25 @@
+{
+ "a": {},
+ "s": {
+  "tx_lib_tab": "Apps",
+  "tx_lib_updates": "Updates available: {n}",
+  "tx_lib_latest": "Latest version of the suite: {v}",
+  "tx_lib_installed": "Installed, version {v}",
+  "tx_lib_install": "Install",
+  "tx_lib_update": "Update",
+  "tx_lib_open": "Open",
+  "tx_lib_uninstall": "Uninstall",
+  "tx_name_calculator": "Calculator",
+  "tx_name_clock": "Clock",
+  "tx_name_recorder": "Recorder",
+  "tx_name_weather": "Weather",
+  "tx_name_files": "Files",
+  "tx_app_calculator": "Calculations, units, currencies and dates",
+  "tx_app_clock": "World clock, alarms, timer and stopwatch",
+  "tx_app_recorder": "Voice recordings and transcription",
+  "tx_app_weather": "Forecasts and air quality",
+  "tx_app_files": "File explorer, trash and archives",
+  "tx_name_maps": "GPS",
+  "tx_app_maps": "Map, routes and guidance"
+ }
+}

@@ -37,9 +37,15 @@ kotlin {
                 api(libs.okio)
                 // Material 3 Expressive shapes (RoundedPolygon, Morph), the same engine as MaterialShapes.
                 api(libs.androidx.graphics.shapes)
+                // Updates: asks GitHub for the releases and downloads their files
+                implementation(libs.ktor.client.core)
             }
         }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+        }
         androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
             api(libs.androidx.appcompat)
             api(libs.androidx.core.ktx)
             api(libs.androidx.activity.compose)
@@ -51,6 +57,7 @@ kotlin {
                 api(libs.kotlinx.coroutines.swing)
                 // Windows: colours the native title bar with the app theme and names the app for its notifications
                 implementation(libs.jna)
+                implementation(libs.ktor.client.okhttp)
             }
         }
         val desktopTest by getting {
