@@ -75,6 +75,8 @@ fun filesTest(
     width: Int = 411,
     height: Int = 891,
     before: (SettingsStore) -> Unit = {},
+    /** An online account already signed in, answered by this client. */
+    online: io.ktor.client.HttpClient? = null,
     test: DesktopComposeUiTest.(File, Explorer) -> Unit,
 ) {
     val temp = java.nio.file.Files.createTempDirectory("files-ui").toFile().canonicalFile
@@ -94,7 +96,11 @@ fun filesTest(
         FileEngine(FileSystem.SYSTEM) { p, t -> File(p).setLastModified(t) }, settings, scope,
         volumeList = { listOf(Volume(root.path, VolumeKind.Internal, "", 128_000_000_000, 41_300_000_000)) },
         trashFallback = File(temp, "trash").path,
+        dataDir = File(temp, "data").path,
+        cloudHttp = { online ?: cloudHttpClient() },
     )
+    if (online != null) com.sanobld.suite.files.data.CloudStore(FileSystem.SYSTEM, File(temp, "data/cloud.json").path)
+        .put(com.sanobld.suite.files.data.CloudKind.Drive, mapOf("client" to "me", "secret" to "s", "refresh" to "r"))
     Files.install(explorer)
     try {
         runDesktopComposeUiTest(width = width, height = height) {

@@ -16,7 +16,15 @@ kotlin {
                 implementation("org.tukaani:xz:1.10")
             }
         }
+        // Google Drive and OneDrive are reached over their web interfaces
+        commonMain.dependencies {
+            implementation(libs.ktor.client.core)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+        }
         androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
             // The player of videos and music
             implementation("androidx.media3:media3-exoplayer:1.11.1")
             implementation("androidx.media3:media3-ui:1.11.1")
@@ -28,11 +36,13 @@ kotlin {
             dependencies {
                 // Draws PDF pages on computers (Apache License 2.0)
                 implementation("org.apache.pdfbox:pdfbox:3.0.8")
+                implementation(libs.ktor.client.okhttp)
             }
         }
         val desktopTest by getting {
             dependencies {
                 implementation(libs.compose.ui.test)
+                implementation("io.ktor:ktor-client-mock:3.0.3")
             }
         }
     }

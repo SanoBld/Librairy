@@ -1,5 +1,9 @@
 package com.sanobld.suite.files
 
+import io.ktor.client.HttpClient
+import com.sanobld.suite.files.data.CloudStore
+import com.sanobld.suite.files.data.CloudKind
+import com.sanobld.suite.files.data.Cloud
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +81,20 @@ class Explorer(
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     /** False in tests: files are then handled on the calling thread. */
     private val background: Boolean = true,
+    /** The private folder of the app: the online accounts and the copies of online files. */
+    val dataDir: String = appDataDirectory(),
+    private val cloudHttp: () -> HttpClient = ::cloudHttpClient,
 ) {
+    private val cloudStore by lazy { CloudStore(engine.fs, "$dataDir/cloud.json") }
+    private val http by lazy { cloudHttp() }
+    private val clouds = HashMap<CloudKind, Cloud>()
+
+    fun cloud(kind: CloudKind): Cloud = clouds.getOrPut(kind) { Cloud(kind, cloudStore, http, clock) }
+
+    /** A long task of another part of the app, with its card of progress. */
+    fun task(title: String, block: suspend CoroutineScope.(progress: (String, Long, Long) -> Unit) -> Unit) =
+        run(title) { block { name, done, total -> work = Work(title, name, done, total) } }
+
     val trash = Trash(
         engine,
         // The system drive of a computer keeps its trash with the data of the app, not at its top
@@ -367,6 +384,7 @@ object Files {
             Explorer(FileEngine(systemFs, ::setModified), c.settings, c.appScope).also {
                 current = it
                 it.purgeOld()
+                it.clearCloudCache()
             }
         }
 

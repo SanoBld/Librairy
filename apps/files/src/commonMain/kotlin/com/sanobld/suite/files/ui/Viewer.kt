@@ -142,7 +142,7 @@ fun openShown(explorer: com.sanobld.suite.files.Explorer, nav: NavController, e:
         e.extension == "pdf" -> openPdfViewer(nav, e, from)
         (e.kind == Kind.Video || e.kind == Kind.Audio) && canPlay -> openPlayer(nav, e, listOf(e), from)
         Documents.reads(e.name) -> openDocument(nav, e, from)
-        e.kind == Kind.Text && e.size <= 2_000_000 -> openText(nav, e)
+        e.kind == Kind.Text && e.size <= 2_000_000 -> openText(nav, e, from.copy)
         canExtract(e.name) -> openArchive(nav, e)
         else -> {
             explorer.open(explorer.engine.parent(e.path) ?: return)

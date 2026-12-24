@@ -1,5 +1,6 @@
 package com.sanobld.suite.files
 
+import io.ktor.client.HttpClient
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -130,3 +131,6 @@ expect fun rememberImport(folder: String, onDone: (Int) -> Unit): () -> Unit
  * position, duration, artist, album.
  */
 expect fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>>
+
+/** The connection to Google Drive and OneDrive. */
+expect fun cloudHttpClient(): HttpClient

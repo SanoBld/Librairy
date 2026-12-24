@@ -1,5 +1,7 @@
 package com.sanobld.suite.files
 
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.launch
 import com.sanobld.suite.files.data.freeName
 import androidx.compose.runtime.rememberCoroutineScope
@@ -418,3 +420,5 @@ actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = ru
     }
     facts
 }.getOrDefault(emptyList())
+
+actual fun cloudHttpClient(): HttpClient = HttpClient(OkHttp)

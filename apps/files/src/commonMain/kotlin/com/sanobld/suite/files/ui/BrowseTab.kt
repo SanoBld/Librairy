@@ -1,5 +1,7 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.settings.SettingActionRow
+import com.sanobld.suite.files.data.CloudKind
 import com.sanobld.suite.files.rememberImport
 import com.sanobld.suite.files.canImport
 import androidx.compose.material.icons.rounded.Cloud
@@ -293,6 +295,16 @@ private fun Home(explorer: Explorer) {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (p in shortcuts) Tile(iconOf(Kind.Folder, !nothing), placeName(p.id), Modifier.width(112.dp)) { explorer.open(p.path) }
                     }
+                }
+            }
+            item("cloud") {
+                SectionTitle(tx("files_cl_title"))
+                for (kind in CloudKind.entries) {
+                    val cloud = explorer.cloud(kind)
+                    SettingActionRow(
+                        Icons.Rounded.Cloud, kind.title, Modifier.padding(horizontal = 12.dp),
+                        subtitle = tx(if (cloud.connected) "files_cl_connected" else "files_cl_not_connected")
+                    , onClick = { openCloud(nav, kind) })
                 }
             }
             if (favorites.isNotEmpty()) {

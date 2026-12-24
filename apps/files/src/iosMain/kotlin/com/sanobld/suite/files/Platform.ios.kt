@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.files
 
+import io.ktor.client.engine.darwin.Darwin
+import io.ktor.client.HttpClient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -191,3 +193,5 @@ actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = ru
     val image = Image.makeFromEncoded(FileSystem.SYSTEM.read(at) { readByteArray() })
     listOf("size" to "${image.width} × ${image.height}")
 }.getOrDefault(emptyList())
+
+actual fun cloudHttpClient(): HttpClient = HttpClient(Darwin)

@@ -68,8 +68,8 @@ fun openSearch(nav: NavController, kind: Kind?, folder: String? = null) {
     nav.push("files_search_${kind?.name}_$folder") { SearchPage(it, kind, folder) }
 }
 
-fun openText(nav: NavController, e: Entry) {
-    nav.push("files_text_${e.path}") { TextPage(it, e) }
+fun openText(nav: NavController, e: Entry, copy: Boolean = false) {
+    nav.push("files_text_${e.path}") { TextPage(it, e, copy) }
 }
 
 fun openArchive(nav: NavController, e: Entry) {
@@ -168,7 +168,7 @@ private fun SearchPage(nav: NavController, start: Kind?, folder: String?) {
 
 /** Reads a text, and writes it back when asked. A file too long to hold whole is only read. */
 @Composable
-fun TextPage(nav: NavController, e: Entry) {
+fun TextPage(nav: NavController, e: Entry, copy: Boolean = false) {
     val explorer = Files.explorer
     val loaded by produceState<Pair<String, Boolean>?>(null, e.path) {
         value = withContext(IoDispatcher) { runCatching { explorer.engine.readText(e.path) }.getOrNull() ?: ("" to true) }
@@ -182,7 +182,8 @@ fun TextPage(nav: NavController, e: Entry) {
         saved = loaded?.first
     }
     // A cut file, or one that is not UTF-8 text, would be damaged by saving it
-    val writable = loaded?.let { !it.second && '\uFFFD' !in it.first } == true
+    // Nor is a copy written: what is typed in it would never reach the original
+    val writable = !copy && loaded?.let { !it.second && '\uFFFD' !in it.first } == true
     val changed = text != saved
     fun save() {
         val value = text ?: return

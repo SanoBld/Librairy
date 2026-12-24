@@ -1,5 +1,7 @@
 package com.sanobld.suite.files
 
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.HttpClient
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -154,3 +156,5 @@ actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = ru
     val image = Image.makeFromEncoded(File(path).readBytes())
     listOf("size" to "${image.width} × ${image.height}")
 }.getOrDefault(emptyList())
+
+actual fun cloudHttpClient(): HttpClient = HttpClient(OkHttp)
