@@ -24,7 +24,7 @@
   const rdFlag = (st) => { try { const v = st.getItem(RKEY); return v === '1' ? true : v === '0' ? false : null; } catch (e) { return null; } };
   let randomOn = rdFlag(localStorage);
   if (randomOn === null) randomOn = rdFlag(sessionStorage);
-  if (randomOn === null) randomOn = savedHue === null; // new visitor: random
+  if (randomOn === null) randomOn = false;
   let navType = 'navigate';
   try { navType = performance.getEntriesByType('navigation')[0].type; } catch (e) {}
   const sess = read(sessionStorage, SKEY);
@@ -33,7 +33,7 @@
     if (sess !== null && navType !== 'reload') hue = sess;
     else { hue = rnd(); try { sessionStorage.setItem(SKEY, hue); } catch (e) {} }
   } else {
-    hue = savedHue !== null ? savedHue : (sess !== null ? sess : rnd());
+    hue = savedHue !== null ? savedHue : (sess !== null ? sess : 230);
   }
   const st = document.createElement('style');
   document.head.appendChild(st);

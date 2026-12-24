@@ -24,7 +24,7 @@ Those parts keep their original copyright notices in addition to the one above.
 
 ### Download site
 
-The site shows Google Sans Flex (SIL Open Font License, `licenses/OFL-googlesansflex.txt`) and a subset of
+The site shows Google Sans Flex, Geist and Doto (SIL Open Font License, see `licenses/`) and a subset of
 Material Symbols (Apache License 2.0). Its description page loads marked (MIT License) from cdnjs.
 
 ### Libraries

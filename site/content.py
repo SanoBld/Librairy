@@ -7,56 +7,48 @@ exists in apps/; from then on it can be downloaded as soon as a release is publi
 REPO = "SanoBld/Librairy"
 AUTHOR = "Sano Bld"
 
+HEADLINE = ("Les applis de tous les jours.", "Your everyday apps.")
+
 TAGLINE = (
-    "Les applications de tous les jours, sans publicité et sans compte, sur téléphone comme sur ordinateur. "
-    "Chacune existe en Material You et en Nothing.",
-    "Everyday apps with no ads and no account, on your phone and on your computer. "
-    "Each one comes in Material You and in Nothing.",
+    "Gratuites, sans pub et sans compte. Sur votre téléphone et sur votre ordinateur.",
+    "Free, with no ads and no account. On your phone and on your computer.",
 )
-
-CHIPS = [
-    ("Android, Windows, Linux, macOS et iPhone", "Android, Windows, Linux, macOS and iPhone"),
-    ("Libre et gratuit", "Free and open source"),
-    ("Sans publicité", "No ads"),
-    ("Sans compte", "No account"),
-    ("Material You et Nothing", "Material You and Nothing"),
-]
-
-INTRO = [
-    (
-        "Librairy réunit les outils que l'on ouvre tous les jours. Ils partagent le même socle, les mêmes "
-        "réglages et la même façon de se personnaliser.",
-        "Librairy gathers the tools you open every day. They share the same base, the same settings and the "
-        "same way of being made yours.",
-    ),
-    (
-        "Vos données restent sur votre appareil. Internet n'est utilisé que quand une application en a besoin, "
-        "par exemple pour la météo ou les cartes.",
-        "Your data stays on your device. The network is only used when an app needs it, for example for the "
-        "weather or the maps.",
-    ),
-]
 
 STYLES = [
     (
         "palette",
         ("Material You", "Material You"),
         (
-            "Les couleurs, les formes et les animations de Material 3 Expressive, avec les options de "
-            "personnalisation de LastStats : accent, style de couleurs, thème clair, sombre ou noir total.",
-            "The colours, shapes and motion of Material 3 Expressive, with the customisation options of "
-            "LastStats: accent, colour style, light, dark or pure black theme.",
+            "De la couleur, des formes rondes, des animations souples. Vous réglez presque tout.",
+            "Colour, round shapes, smooth motion. You can set almost everything.",
         ),
     ),
     (
         "grid_on",
         ("Nothing", "Nothing"),
-        (
-            "Noir, blanc, une touche de rouge et des points, avec des animations courtes et nettes.",
-            "Black, white, a touch of red and dots, with short and crisp animations.",
-        ),
+        ("Noir, blanc, un point rouge. Rien de trop.", "Black, white, one red dot. Nothing more."),
     ),
 ]
+
+# the app that installs and updates the others
+HUB = {
+    "id": "library",
+    "name": ("Librairy", "Librairy"),
+    "title": ("Une appli pour toutes les autres", "One app for all the others"),
+    "short": ("Installe et met à jour les applis de la suite.", "Installs and updates the apps of the suite."),
+    "about": (
+        "Installez Librairy, choisissez vos applis, et elle s'occupe des mises à jour.",
+        "Install Librairy, pick your apps, and it takes care of the updates.",
+    ),
+    "features": [
+        (("Installer", "Install"), ("Toutes les applis au même endroit.", "Every app in one place.")),
+        (("Mettre à jour", "Update"), ("Sans revenir sur ce site.", "Without coming back to this site.")),
+        (
+            ("Être prévenu", "Get told"),
+            ("Une notification à chaque nouveauté, si vous la voulez.", "A notification for new versions, if you want it."),
+        ),
+    ],
+}
 
 # order of the cards on the home page
 APPS = [
@@ -64,14 +56,12 @@ APPS = [
         "id": "calculator",
         "name": ("Calculatrice", "Calculator"),
         "short": (
-            "Calcul exact, mode scientifique, convertisseur et calcul de dates.",
-            "Exact arithmetic, scientific mode, converter and date calculation.",
+            "Calculs, conversions et dates.",
+            "Sums, conversions and dates.",
         ),
         "about": (
-            "Une calculatrice qui ne fait pas d'erreurs d'arrondi, avec un historique, un convertisseur "
-            "d'unités et de devises, et les habitudes de votre pays pour les nombres et les dates.",
-            "A calculator with no rounding surprises, with a history, a unit and currency converter, and the "
-            "number and date habits of your country.",
+            "Des résultats justes, un historique, et les unités et devises à portée de main.",
+            "Exact results, a history, and units and currencies at hand.",
         ),
         "features": [
             (
@@ -108,13 +98,12 @@ APPS = [
         "id": "clock",
         "name": ("Horloge", "Clock"),
         "short": (
-            "Alarmes, horloge mondiale, minuteurs, chronomètre et coucher.",
-            "Alarms, world clock, timers, stopwatch and bedtime.",
+            "Alarmes, minuteurs et heure du monde.",
+            "Alarms, timers and world time.",
         ),
         "about": (
-            "Tout ce qui donne l'heure : les alarmes, les fuseaux horaires, les minuteurs, le chronomètre et "
-            "le rappel du coucher.",
-            "Everything about time: alarms, time zones, timers, stopwatch and bedtime reminder.",
+            "Pour se réveiller, chronométrer, et savoir l'heure qu'il est ailleurs.",
+            "To wake up, to time things, and to know what time it is elsewhere.",
         ),
         "features": [
             (
@@ -148,14 +137,12 @@ APPS = [
         "id": "weather",
         "name": ("Météo", "Weather"),
         "short": (
-            "Prévisions, pluie, qualité de l'air, alertes officielles et radar.",
-            "Forecast, rain, air quality, official warnings and radar.",
+            "Prévisions, pluie et alertes.",
+            "Forecast, rain and warnings.",
         ),
         "about": (
-            "La météo de vos lieux avec des services gratuits et sans clé : Open-Meteo, MeteoAlarm, NWS et "
-            "RainViewer.",
-            "The weather of your places from free services with no key: Open-Meteo, MeteoAlarm, NWS and "
-            "RainViewer.",
+            "Le temps chez vous et ailleurs, avec les données d'Open-Meteo, MeteoAlarm, NWS et RainViewer.",
+            "The weather at home and elsewhere, with data from Open-Meteo, MeteoAlarm, NWS and RainViewer.",
         ),
         "features": [
             (
@@ -192,12 +179,12 @@ APPS = [
         "id": "recorder",
         "name": ("Dictaphone", "Recorder"),
         "short": (
-            "Enregistrement, lecture, coupe et transcription sur l'appareil.",
-            "Recording, playback, cutting and on-device transcription.",
+            "Enregistrer, puis lire le texte.",
+            "Record, then read it as text.",
         ),
         "about": (
-            "Un dictaphone qui transcrit vos enregistrements sans les envoyer nulle part.",
-            "A recorder that turns your recordings into text without sending them anywhere.",
+            "La transcription se fait sur votre appareil : rien n'est envoyé.",
+            "Transcription happens on your device: nothing is sent.",
         ),
         "features": [
             (
@@ -234,12 +221,12 @@ APPS = [
         "id": "files",
         "name": ("Fichiers", "Files"),
         "short": (
-            "Explorateur de fichiers avec corbeille, archives et analyse de l'espace.",
-            "File manager with trash, archives and space analysis.",
+            "Ranger et faire de la place.",
+            "Tidy up and free space.",
         ),
         "about": (
-            "Parcourir, ranger et nettoyer vos fichiers sans risque d'en perdre.",
-            "Browse, tidy and clean your files without the risk of losing any.",
+            "Vos fichiers, avec une corbeille pour rattraper les erreurs.",
+            "Your files, with a trash to undo mistakes.",
         ),
         "features": [
             (
@@ -269,14 +256,12 @@ APPS = [
         "id": "maps",
         "name": ("GPS", "GPS"),
         "short": (
-            "Carte, itinéraires et guidage vocal. Material You seulement.",
-            "Map, routes and voice guidance. Material You only.",
+            "Carte et guidage vocal.",
+            "Map and voice guidance.",
         ),
         "about": (
-            "Une carte et un guidage sans compte, avec Android Auto. Pas d'alerte radar : la loi française "
-            "l'interdit.",
-            "A map and guidance with no account, with Android Auto. No speed camera alerts: French law forbids "
-            "them.",
+            "Disponible en Material You seulement. Pas d'alerte radar : la loi française l'interdit.",
+            "Material You only. No speed camera alerts: French law forbids them.",
         ),
         "features": [
             (
