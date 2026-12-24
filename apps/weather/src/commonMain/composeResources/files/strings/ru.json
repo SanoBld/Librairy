@@ -205,8 +205,6 @@
   "tx_weather_units": "Единицы",
   "tx_weather_units_s": "Температура, ветер, дождь, давление, время",
   "tx_weather_distance": "Расстояние",
-  "tx_weather_hour12": "12-часовой формат",
-  "tx_weather_hour12_s": "2:05 PM вместо 14:05",
   "tx_weather_u_c": "Цельсий (°C)",
   "tx_weather_u_f": "Фаренгейт (°F)",
   "tx_weather_u_kmh": "км/ч",

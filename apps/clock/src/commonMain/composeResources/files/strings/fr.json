@@ -196,8 +196,6 @@
   "tx_clock_digital": "Numérique",
   "tx_clock_analog": "À aiguilles",
   "tx_clock_set_seconds": "Afficher les secondes",
-  "tx_clock_set_hours": "Format de l'heure",
-  "tx_clock_set_device": "Comme l'appareil",
   "tx_clock_set_week": "Premier jour de la semaine",
   "tx_clock_set_travel": "En voyage",
   "tx_clock_set_home": "Afficher l'heure du domicile",

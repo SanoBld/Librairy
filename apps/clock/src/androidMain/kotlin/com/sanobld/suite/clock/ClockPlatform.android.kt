@@ -1,5 +1,6 @@
 package com.sanobld.suite.clock
 
+import com.sanobld.suite.core.platformUses24Hours
 import android.Manifest
 import android.app.Activity
 import android.app.AlarmManager
@@ -17,7 +18,6 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.Settings
-import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -92,7 +92,7 @@ private object AndroidClock : ClockPlatform {
         }
     }.getOrDefault(emptyList())
 
-    override fun uses24Hours() = DateFormat.is24HourFormat(context)
+    override fun uses24Hours() = platformUses24Hours()
 
     // Calendar counts from Sunday = 1
     override fun firstDayOfWeek(): Int = (Calendar.getInstance().firstDayOfWeek + 5) % 7 + 1

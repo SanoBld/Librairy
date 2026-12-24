@@ -13,7 +13,7 @@ This project is not affiliated with, or endorsed by, Nothing Technology Ltd. or 
 ### Code and design (GPL-3.0)
 
 - [LastStats](https://github.com/SanoBld/LastStats) — Copyright (C) 2026 Sano Bld. The theme, the components,
-  the navigation, the settings, the desktop shell and the workflows come from it.
+  the navigation, the settings, the desktop shell, the workflows and the style and scripts of the site come from it.
 - [Metrolist](https://github.com/MetrolistGroup/Metrolist) — Copyright (C) 2026 Metrolist Project. Through LastStats:
   the bubble selection menu, the extra colour styles, the page transitions, the list scrollbar, the settings home
   and the filter groups are adapted or copied from it.
@@ -21,6 +21,11 @@ This project is not affiliated with, or endorsed by, Nothing Technology Ltd. or 
   tab bar, the segmented settings rows and the expressive title font settings follow it.
 
 Those parts keep their original copyright notices in addition to the one above.
+
+### Download site
+
+The site shows Google Sans Flex, Geist and Doto (SIL Open Font License, see `licenses/`) and a subset of
+Material Symbols (Apache License 2.0). Its description page loads marked (MIT License) from cdnjs.
 
 ### Libraries
 
@@ -51,7 +56,7 @@ reorganised, and names countries, days and months with data from [Unicode CLDR](
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,
-Single Day, Spirax, Betania Patmos GDL, Geist, Geist Mono and Doto. They are under the SIL Open Font License 1.1
+Single Day, Spirax, Betania Patmos GDL, Geist and Geist Mono. They are under the SIL Open Font License 1.1
 (Roboto Slab: Apache License 2.0). The texts are in `licenses/`.
 
 The fonts of Nothing (Ndot, NType 82) are **not** part of this repository: their licence reserves them to the Nothing

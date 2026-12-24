@@ -93,3 +93,5 @@ actual fun systemDotFont(): FontFamily? = try {
 } catch (_: Throwable) {
     null
 }
+
+actual fun platformUses24Hours(): Boolean = android.text.format.DateFormat.is24HourFormat(AndroidPlatform.app)

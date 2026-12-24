@@ -60,7 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,6 +98,7 @@ import com.sanobld.suite.ui.components.M3ShapeMorph
 import com.sanobld.suite.ui.components.animateM3Shape
 import com.sanobld.suite.ui.navigation.LocalBottomBarSpace
 import com.sanobld.suite.ui.navigation.currentNav
+import com.sanobld.suite.ui.theme.LocalNothingFonts
 import com.sanobld.suite.ui.theme.DesignStyle
 import com.sanobld.suite.ui.theme.LocalDesignStyle
 import com.sanobld.suite.ui.theme.LocalPageActive
@@ -174,8 +174,8 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val cell = remember(style, density) { with(density) { "0123456789".maxOf { measurer.measure(it.toString(), style).size.width }.toDp() } }
-    val dots = nothing
-    val matrix = dots && !ownDotFont()
+    // Drawn dots only where the style asks for the dot font: small figures stay in the plain one, easier to read
+    val matrix = nothing && style.fontFamily == LocalNothingFonts.current.dots && !ownDotFont()
     val plain = LocalStyleMotion.current.plain
     val still = !animate || LocalReducedMotion.current
     // Times read from left to right in every language
@@ -184,9 +184,7 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
             text.forEachIndexed { i, ch ->
                 // Counted from the end: when "9:59" becomes "10:00" each digit keeps its place
                 key(text.length - i) {
-                    // The colon of the dot font reads like a cross: two plain dots instead
-                    if (ch == ':' && dots) DotColon(style, color)
-                    else if (!ch.isDigit()) Text(ch.toString(), style = style, color = color, maxLines = 1, softWrap = false)
+                    if (!ch.isDigit()) Text(ch.toString(), style = style, color = color, maxLines = 1, softWrap = false)
                     else Box(Modifier.width(cell), contentAlignment = Alignment.Center) {
                         if (matrix) DotDigit(ch, style, color)
                         else if (still) Digit(ch, style, color)
@@ -210,19 +208,6 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
             }
         }
     }
-}
-
-@Composable
-private fun DotColon(style: TextStyle, color: Color) {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val size = remember(style, density) { measurer.measure(":", style).size }
-    Box(
-        Modifier.size(with(density) { size.width.toDp() * 0.7f }, with(density) { size.height.toDp() }).drawBehind {
-            val radius = style.fontSize.toPx() * 0.055f
-            for (y in floatArrayOf(0.4f, 0.66f)) drawCircle(color, radius, Offset(center.x, this.size.height * y))
-        },
-    )
 }
 
 @Composable

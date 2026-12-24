@@ -11,6 +11,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# no app has to be built for a change of these
+SITE_ONLY = ("docs/", "site/", "tools/site.py", ".github/workflows/deploy-site.yml")
 
 
 def properties(app_id):
@@ -34,7 +36,7 @@ def changed_ids(ref):
         return ids
     touched = set()
     for path in diff.stdout.splitlines():
-        if path.startswith("docs/") or path.endswith(".md"):
+        if path.startswith(SITE_ONLY) or path.endswith(".md"):
             continue
         app = re.match(r"apps/([^/]+)/", path)
         if not app:

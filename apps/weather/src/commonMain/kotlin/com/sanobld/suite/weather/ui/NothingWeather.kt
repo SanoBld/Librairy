@@ -129,7 +129,7 @@ internal fun DrawScope.dots(glyph: List<String>, ink: Color, grow: Float = 1f, f
         if (mine <= 0f) continue
         val at = Offset(left + x * pitch, top + y * pitch)
         val near = if (finger != null && press > 0f) (1f - (at - finger).getDistance() / (pitch * 3)).coerceAtLeast(0f) * press else 0f
-        drawCircle(ink, pitch * 0.49f * mine * (1f - 0.45f * near), at)
+        drawCircle(ink, pitch * 0.42f * mine * (1f - 0.45f * near), at)
     }
 }
 
