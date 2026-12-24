@@ -205,8 +205,6 @@
   "tx_weather_units": "Unités",
   "tx_weather_units_s": "Température, vent, pluie, pression, heure",
   "tx_weather_distance": "Distance",
-  "tx_weather_hour12": "Horloge sur 12 heures",
-  "tx_weather_hour12_s": "2:05 PM au lieu de 14:05",
   "tx_weather_u_c": "Celsius (°C)",
   "tx_weather_u_f": "Fahrenheit (°F)",
   "tx_weather_u_kmh": "km/h",

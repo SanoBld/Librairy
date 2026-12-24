@@ -1,5 +1,6 @@
 package com.sanobld.suite.clock
 
+import com.sanobld.suite.core.platformUses24Hours
 import androidx.compose.runtime.Composable
 import com.sanobld.suite.clock.model.ClockData
 import com.sanobld.suite.clock.model.Ringing
@@ -9,9 +10,6 @@ import com.sanobld.suite.desktop.DesktopPresence
 import com.sanobld.suite.ui.components.M3Overlay
 import java.io.ByteArrayInputStream
 import java.io.File
-import java.time.chrono.IsoChronology
-import java.time.format.DateTimeFormatterBuilder
-import java.time.format.FormatStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
 import java.util.TimeZone
@@ -39,10 +37,7 @@ private object DesktopClock : ClockPlatform {
     }
     override fun sleeping(on: Boolean) {}
     override fun systemSounds(): List<SoundChoice> = emptyList()
-    override fun uses24Hours(): Boolean {
-        val pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(null, FormatStyle.SHORT, IsoChronology.INSTANCE, Locale.getDefault(Locale.Category.FORMAT))
-        return pattern.none { it == 'a' || it == 'h' || it == 'B' }
-    }
+    override fun uses24Hours() = platformUses24Hours()
     override fun firstDayOfWeek(): Int = WeekFields.of(Locale.getDefault(Locale.Category.FORMAT)).firstDayOfWeek.value
     // Java reads the zone of the system once: null makes it read it again
     override fun refreshZone() = TimeZone.setDefault(null)

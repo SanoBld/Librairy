@@ -45,3 +45,6 @@ expect fun platformInstallCrashHandler(onCrash: (Throwable) -> Unit)
 
 /** The dot font of the system (Nothing phones carry it), or null. It is read from the device, never shipped. */
 expect fun systemDotFont(): FontFamily?
+
+/** True when the device writes times on 24 hours. */
+expect fun platformUses24Hours(): Boolean

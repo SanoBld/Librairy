@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "استيراد خط منقط",
   "tx_nothing_red_s": "عند الإيقاف: يؤخذ اللون من نظامك",
   "tx_nothing_red_t": "لون أحمر مميز",
+  "tx_hours_title": "تنسيق الساعة",
   "tx_rail_collapse": "طي الشريط الجانبي",
   "tx_rail_expand": "توسيع الشريط الجانبي",
   "tx_set_grp_about": "التطبيق وحول",

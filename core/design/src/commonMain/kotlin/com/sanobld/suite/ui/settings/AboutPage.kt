@@ -45,7 +45,6 @@ private val Credits = listOf(
     Triple("Compose Multiplatform, Material 3", "Apache-2.0", "https://github.com/JetBrains/compose-multiplatform"),
     Triple("MaterialKolor", "MIT", "https://github.com/jordond/MaterialKolor"),
     Triple("Google Sans Flex", "SIL OFL 1.1", "https://fonts.google.com/specimen/Google+Sans+Flex"),
-    Triple("Doto", "SIL OFL 1.1", "https://github.com/oliverlalan/Doto"),
     Triple("Geist, Geist Mono", "SIL OFL 1.1", "https://github.com/vercel/geist-font"),
 )
 

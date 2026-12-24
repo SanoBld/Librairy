@@ -196,8 +196,6 @@
   "tx_clock_digital": "デジタル",
   "tx_clock_analog": "アナログ",
   "tx_clock_set_seconds": "秒を表示",
-  "tx_clock_set_hours": "時刻の形式",
-  "tx_clock_set_device": "端末と同じ",
   "tx_clock_set_week": "週の始まり",
   "tx_clock_set_travel": "旅行中",
   "tx_clock_set_home": "自宅の時刻を表示",

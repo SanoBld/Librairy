@@ -196,8 +196,6 @@
   "tx_clock_digital": "رقمية",
   "tx_clock_analog": "بعقارب",
   "tx_clock_set_seconds": "عرض الثواني",
-  "tx_clock_set_hours": "تنسيق الساعة",
-  "tx_clock_set_device": "مثل الجهاز",
   "tx_clock_set_week": "أول أيام الأسبوع",
   "tx_clock_set_travel": "أثناء السفر",
   "tx_clock_set_home": "عرض وقت المنزل",

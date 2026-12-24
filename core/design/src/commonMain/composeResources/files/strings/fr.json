@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "Importer une police à points",
   "tx_nothing_red_s": "Désactivé : la couleur vient de votre système",
   "tx_nothing_red_t": "Accent rouge",
+  "tx_hours_title": "Format de l'heure",
   "tx_rail_collapse": "Réduire la barre latérale",
   "tx_rail_expand": "Agrandir la barre latérale",
   "tx_set_grp_about": "Application et à propos",

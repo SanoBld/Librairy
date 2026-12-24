@@ -14,7 +14,6 @@ object WeatherPrefs {
     val rain = StringPref("weather_unit_rain", "mm")      // mm | in
     val pressure = StringPref("weather_unit_pressure", "hpa") // hpa | inhg | mmhg
     val distance = StringPref("weather_unit_distance", "km")  // km | mi
-    val hour12 = BoolPref("weather_hour_12", false)
 
     /** Blocks of the forecast, in order. A block that is not listed is hidden. */
     val blocks = ListPref("weather_blocks", DefaultBlocks)

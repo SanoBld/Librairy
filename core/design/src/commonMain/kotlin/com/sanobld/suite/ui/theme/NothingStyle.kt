@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.sp
 import com.sanobld.suite.core.systemDotFont
 import com.sanobld.suite.data.NothingFontStore
 import com.sanobld.suite.resources.Res
-import com.sanobld.suite.resources.doto
 import com.sanobld.suite.resources.geist
 import com.sanobld.suite.resources.geist_mono
+import com.sanobld.suite.resources.librairy_dot
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.FontResource
 
@@ -160,17 +160,16 @@ private fun variableFamily(font: FontResource, axes: (Int) -> FontVariation.Sett
 }
 
 /**
- * Doto, Geist and Geist Mono (SIL Open Font License). Nothing's own dot font may not be shared, so it is never
- * in the app: the dots come from the file the person imported, else from the system of a Nothing phone, else
- * from Doto. This is the only place that picks them. Doto has no root, pi, power or arrow signs: write sums with [NothingFonts.mono].
+ * Geist and Geist Mono (SIL Open Font License), and the dot font of the suite (tools/dotfont.py). Nothing's own dot
+ * font may not be shared, so it is never in the app: the dots come from the file the person imported, else from the
+ * system of a Nothing phone, else from ours. This is the only place that picks them.
  */
 @Composable
 fun rememberNothingFonts(): NothingFonts {
     val imported by NothingFontStore.family.collectAsState()
     val system = remember { systemDotFont() }
-    val dots = imported ?: system ?: variableFamily(Res.font.doto) {
-        FontVariation.Settings(FontVariation.weight(700), FontVariation.Setting("ROND", 100f))
-    }
+    val own = Font(Res.font.librairy_dot)
+    val dots = imported ?: system ?: remember(own) { FontFamily(own) }
     // The design only has two weights: regular, and medium for anything heavier
     val text = variableFamily(Res.font.geist) { FontVariation.Settings(FontVariation.weight(if (it > 400) 500 else 400)) }
     val mono = variableFamily(Res.font.geist_mono) { FontVariation.Settings(FontVariation.weight(if (it > 400) 500 else 400)) }

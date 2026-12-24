@@ -1,5 +1,6 @@
 package com.sanobld.suite.recorder.ui
 
+import com.sanobld.suite.ui.settings.is24Hours
 import com.sanobld.suite.core.tx
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -25,7 +26,9 @@ fun dateText(ms: Long): String {
     val month = tx("yr_months_full").split(',').getOrElse(d.month.number - 1) { d.month.number.toString() }
     val day = tx("recorder_date", mapOf("day" to d.day.toString(), "month" to month))
     val year = if (d.year == Clock.System.now().toLocalDateTime(zone).year) "" else " ${d.year}"
-    return "$day$year · ${two(d.hour.toLong())}:${two(d.minute.toLong())}"
+    val time = if (is24Hours()) "${two(d.hour.toLong())}:${two(d.minute.toLong())}"
+    else "${(d.hour + 11) % 12 + 1}:${two(d.minute.toLong())} ${if (d.hour < 12) "AM" else "PM"}"
+    return "$day$year · $time"
 }
 
 /** "60" for 59 707 625 bytes. */

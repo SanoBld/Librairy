@@ -196,7 +196,7 @@ class ScreensTest {
     }
 
     @Test
-    fun unitsChangeTheScreen() = weatherTest(source(), before = { it.put(WeatherPrefs.temp, "f"); it.put(WeatherPrefs.wind, "mph"); it.put(WeatherPrefs.hour12, true) }, height = 3000) {
+    fun unitsChangeTheScreen() = weatherTest(source(), before = { it.put(WeatherPrefs.temp, "f"); it.put(WeatherPrefs.wind, "mph"); it.put(Prefs.hourFormat, "12") }, height = 3000) {
         onAllNodesWithText("51°").onFirst().assertIsDisplayed()
         shot("units")
     }
@@ -220,6 +220,6 @@ class ScreensTest {
         onNodeWithText("Unités").performClick()
         settle()
         shot("settings-units")
-        onNodeWithText("Horloge sur 12 heures").assertExists()
+        onNodeWithText("Format de l'heure").assertExists()
     }
 }

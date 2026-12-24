@@ -3,7 +3,6 @@ package com.sanobld.suite.clock.ui
 import androidx.compose.animation.fadeIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Home
@@ -25,6 +24,7 @@ import androidx.compose.runtime.setValue
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.clock.ClockEngine
 import com.sanobld.suite.clock.ClockPrefs
+import com.sanobld.suite.core.L
 import com.sanobld.suite.core.LocaleManager
 import com.sanobld.suite.core.PlatformCaps
 import com.sanobld.suite.core.StringTable
@@ -36,6 +36,7 @@ import com.sanobld.suite.ui.settings.ChoiceOption
 import com.sanobld.suite.ui.settings.SettingActionRow
 import com.sanobld.suite.ui.settings.SettingChoiceRow
 import com.sanobld.suite.ui.settings.SettingSliderRow
+import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import com.sanobld.suite.ui.settings.SettingSwitchRow
 import com.sanobld.suite.ui.settings.SettingsPageFrame
 import com.sanobld.suite.ui.settings.SettingsSection
@@ -44,7 +45,6 @@ import kotlin.math.roundToInt
 @Composable
 fun ClockSettingsPage(nav: NavController) {
     val settings = SuiteContainer.instance.settings
-    val hours by settings.collectAsState(ClockPrefs.hours)
     val face by settings.collectAsState(ClockPrefs.face)
     val seconds by settings.collectAsState(ClockPrefs.seconds)
     val week by settings.collectAsState(ClockPrefs.weekStart)
@@ -57,10 +57,10 @@ fun ClockSettingsPage(nav: NavController) {
         SettingsSection(tx("clock_set_show")) {
             row { SettingChoiceRow(Icons.Rounded.Schedule, tx("clock_set_face"), listOf(ChoiceOption("digital", tx("clock_digital")), ChoiceOption("analog", tx("clock_analog"))), face, { settings.put(ClockPrefs.face, it) }) }
             row { SettingSwitchRow(Icons.Rounded.AvTimer, tx("clock_set_seconds"), seconds, { settings.put(ClockPrefs.seconds, it) }) }
-            row { SettingChoiceRow(Icons.Rounded.AccessTime, tx("clock_set_hours"), listOf(ChoiceOption("auto", tx("clock_set_device")), ChoiceOption("24", "24 h"), ChoiceOption("12", "12 h")), hours, { settings.put(ClockPrefs.hours, it) }) }
+            row { SettingHourFormatRow() }
             row {
                 val names = StringTable.array("clock_days_long")
-                SettingChoiceRow(Icons.Rounded.CalendarToday, tx("clock_set_week"), listOf(ChoiceOption("0", tx("clock_set_device"))) + listOf(1, 6, 7).map { ChoiceOption(it.toString(), names.getOrElse(it - 1) { "" }) }, week.toString(), { settings.put(ClockPrefs.weekStart, it.toInt()) })
+                SettingChoiceRow(Icons.Rounded.CalendarToday, tx("clock_set_week"), listOf(ChoiceOption("0", L.settingsThemeAuto)) + listOf(1, 6, 7).map { ChoiceOption(it.toString(), names.getOrElse(it - 1) { "" }) }, week.toString(), { settings.put(ClockPrefs.weekStart, it.toInt()) })
             }
         }
         SettingsSection(tx("clock_set_travel"), footer = tx("clock_set_home_note")) {
