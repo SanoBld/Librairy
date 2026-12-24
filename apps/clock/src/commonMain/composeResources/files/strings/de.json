@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Lautstärke ändern",
   "tx_clock_set_computer": "Computer",
   "tx_clock_set_autostart": "Beim Start öffnen",
-  "tx_clock_set_autostart_text": "Ohne Fenster, damit Wecker nach einem Neustart klingeln"
+  "tx_clock_set_autostart_text": "Ohne Fenster, damit Wecker nach einem Neustart klingeln",
+  "tx_clock_more": "Weitere Optionen",
+  "tx_clock_expand": "Aufklappen",
+  "tx_clock_collapse": "Zuklappen"
  }
 }

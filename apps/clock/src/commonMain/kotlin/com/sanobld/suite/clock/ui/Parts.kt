@@ -175,6 +175,7 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
     val density = LocalDensity.current
     val cell = remember(style, density) { with(density) { "0123456789".maxOf { measurer.measure(it.toString(), style).size.width }.toDp() } }
     val dots = nothing
+    val matrix = dots && !ownDotFont()
     val plain = LocalStyleMotion.current.plain
     val still = !animate || LocalReducedMotion.current
     // Times read from left to right in every language
@@ -187,7 +188,8 @@ private fun DigitRow(text: String, style: TextStyle, modifier: Modifier, color: 
                     if (ch == ':' && dots) DotColon(style, color)
                     else if (!ch.isDigit()) Text(ch.toString(), style = style, color = color, maxLines = 1, softWrap = false)
                     else Box(Modifier.width(cell), contentAlignment = Alignment.Center) {
-                        if (still) Digit(ch, style, color)
+                        if (matrix) DotDigit(ch, style, color)
+                        else if (still) Digit(ch, style, color)
                         else AnimatedContent(
                             ch,
                             Modifier.width(cell).clipToBounds(),
@@ -296,7 +298,7 @@ fun RoundAction(
 
 /** Seven round buttons, one per day. */
 @Composable
-fun DayPicker(days: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun DayPicker(days: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier, off: Color = MaterialTheme.colorScheme.surfaceContainerHighest) {
     val s = MaterialTheme.colorScheme
     val names = StringTable.array("clock_days_narrow")
     val full = StringTable.array("clock_days_long")
@@ -305,7 +307,7 @@ fun DayPicker(days: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier)
         for (d in useWeekOrder()) {
             val on = days shr d and 1 == 1
             val shape = animateM3Shape(M3Corners.all(if (on || nothing) 20.dp else 12.dp))
-            val bg by animateColorAsState(if (on) s.primary else s.surfaceContainerHighest, M3Motion.effectsDefault(), label = "day")
+            val bg by animateColorAsState(if (on) s.primary else off, M3Motion.effectsDefault(), label = "day")
             Box(
                 Modifier.size(40.dp)
                     .semantics { contentDescription = full.getOrElse(d) { "" }; toggleableState = ToggleableState(on) }

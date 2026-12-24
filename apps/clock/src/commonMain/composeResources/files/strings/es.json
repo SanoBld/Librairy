@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Ajustar el volumen",
   "tx_clock_set_computer": "Ordenador",
   "tx_clock_set_autostart": "Abrir al iniciar",
-  "tx_clock_set_autostart_text": "Sin ventana, para que las alarmas suenen tras reiniciar"
+  "tx_clock_set_autostart_text": "Sin ventana, para que las alarmas suenen tras reiniciar",
+  "tx_clock_more": "Más opciones",
+  "tx_clock_expand": "Desplegar",
+  "tx_clock_collapse": "Contraer"
  }
 }

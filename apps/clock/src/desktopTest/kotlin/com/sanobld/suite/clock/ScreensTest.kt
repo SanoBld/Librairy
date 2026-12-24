@@ -4,6 +4,7 @@ package com.sanobld.suite.clock
 
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -140,7 +141,10 @@ class ScreensTest {
             val a = ClockEngine.data.value.alarms.single()
             assertEquals(11 to 0, a.hour to a.minute)
             onNodeWithText("Sonnera dans 52 min").assertIsDisplayed()
-            onNode(hasClickAction() and hasText("Aujourd'hui")).performClick()
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            shot("card-${style.key}-open")
+            onNodeWithText("Plus d'options").performClick()
             waitForIdle()
             onNodeWithContentDescription("lundi").performClick()
             waitForIdle()
@@ -167,6 +171,36 @@ class ScreensTest {
             waitForIdle()
             assertEquals("tone:crystal", ClockEngine.data.value.alarms.single().sound, "undo brings it back")
         }
+    }
+
+    @Test
+    fun alarmCardOpensInPlace() {
+        for (style in DesignStyle.entries) clockUi(style, style == DesignStyle.Nothing) {
+            fill()
+            waitForIdle()
+            onNodeWithText("Judo").performClick()
+            waitForIdle()
+            onNodeWithContentDescription("lundi").performClick()
+            waitForIdle()
+            assertEquals(1, ClockEngine.data.value.alarms.first { it.id == "c" }.days)
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            shot("card-${style.key}-expanded")
+            onNodeWithText("Supprimer").performClick()
+            waitForIdle()
+            assertTrue(ClockEngine.data.value.alarms.none { it.id == "c" })
+        }
+    }
+
+    @Test
+    fun stopwatchOnTheKeyboard() = clockUi {
+        open("Chrono")
+        onAllNodes(androidx.compose.ui.test.isFocused()).onFirst().performKeyInput { pressKey(Key.Spacebar) }
+        testNow += 2_000
+        onAllNodes(androidx.compose.ui.test.isFocused()).onFirst().performKeyInput { pressKey(Key.L); pressKey(Key.Spacebar) }
+        waitForIdle()
+        assertEquals(listOf(2_000L), ClockEngine.data.value.stopwatch.laps)
+        assertFalse(ClockEngine.data.value.stopwatch.running)
     }
 
     @Test

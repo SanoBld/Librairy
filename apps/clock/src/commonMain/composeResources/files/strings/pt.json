@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Ajustar o volume",
   "tx_clock_set_computer": "Computador",
   "tx_clock_set_autostart": "Abrir ao iniciar",
-  "tx_clock_set_autostart_text": "Sem janela, para que os alarmes toquem após reiniciar"
+  "tx_clock_set_autostart_text": "Sem janela, para que os alarmes toquem após reiniciar",
+  "tx_clock_more": "Mais opções",
+  "tx_clock_expand": "Expandir",
+  "tx_clock_collapse": "Recolher"
  }
 }

@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Régler le volume",
   "tx_clock_set_computer": "Ordinateur",
   "tx_clock_set_autostart": "Ouvrir au démarrage",
-  "tx_clock_set_autostart_text": "Sans fenêtre, pour que les alarmes sonnent après un redémarrage"
+  "tx_clock_set_autostart_text": "Sans fenêtre, pour que les alarmes sonnent après un redémarrage",
+  "tx_clock_more": "Plus d'options",
+  "tx_clock_expand": "Développer",
+  "tx_clock_collapse": "Réduire"
  }
 }

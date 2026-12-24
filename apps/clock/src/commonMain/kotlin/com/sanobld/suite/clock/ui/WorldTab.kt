@@ -1,5 +1,6 @@
 package com.sanobld.suite.clock.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -92,7 +93,6 @@ import com.sanobld.suite.ui.components.TabPage
 import com.sanobld.suite.ui.navigation.LocalBottomBarSpace
 import com.sanobld.suite.ui.navigation.currentNav
 import com.sanobld.suite.ui.theme.AppTooltip
-import com.sanobld.suite.ui.theme.LocalNothingFonts
 import com.sanobld.suite.ui.theme.m3Clickable
 import kotlin.math.roundToInt
 import kotlin.time.Instant
@@ -236,7 +236,7 @@ private fun CityList(modifier: Modifier, header: (@Composable () -> Unit)?) {
     drag.onMove = { from, to -> order = (order ?: ClockEngine.data.value.cities).toMutableList().apply { val f = indexOfFirst { it.id == from }; val t = indexOfFirst { it.id == to }; if (f >= 0 && t >= 0) add(t, removeAt(f)) } }
     drag.onDone = { order?.let { ClockEngine.setCities(it) }; order = null }
 
-    LazyColumn(modifier, list, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, LocalBottomBarSpace.current + 116.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(modifier, list, contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, LocalBottomBarSpace.current + 116.dp), verticalArrangement = Arrangement.spacedBy(if (nothing) 4.dp else 8.dp)) {
         if (header != null) item(key = "clock") { header() }
         if (home != null) item(key = "home") { CityCard(home, now, ahead, here, Modifier.animateItem()) }
         items(cities, key = { it.id }) { c ->
@@ -319,13 +319,14 @@ private class DragState(private val list: LazyListState) {
 }
 
 @Composable
-private fun Dismissible(onGone: () -> Unit, content: @Composable () -> Unit) {
+internal fun Dismissible(onGone: () -> Unit, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     val s = MaterialTheme.colorScheme
     SwipeToDismissBox(
         state,
         backgroundContent = {
-            Box(Modifier.fillMaxSize().clip(MaterialTheme.shapes.large).background(s.errorContainer).padding(horizontal = 24.dp)) {
+            // Nothing behind a card at rest: its red would show around the rounded corners
+            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) Box(Modifier.fillMaxSize().clip(MaterialTheme.shapes.large).background(s.errorContainer).padding(horizontal = 24.dp)) {
                 val start = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
                 Icon(Icons.Rounded.Delete, null, Modifier.align(if (start) Alignment.CenterStart else Alignment.CenterEnd), tint = s.onErrorContainer)
             }
@@ -347,7 +348,7 @@ private fun CityCard(p: Place, now: Long, ahead: Int, here: TimeZone, modifier: 
     }
     val difference = offsetMinutes(at, p.zone) - offsetMinutes(at, here)
     Row(
-        modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(if (p.home && !nothing) s.secondaryContainer else s.surfaceContainer).padding(start = 18.dp, top = 14.dp, end = if (handle == null) 18.dp else 6.dp, bottom = 14.dp),
+        modifier.fillMaxWidth().clip(if (nothing) RoundedCornerShape(16.dp) else MaterialTheme.shapes.large).background(if (p.home && !nothing) s.secondaryContainer else s.surfaceContainer).padding(start = 18.dp, top = 14.dp, end = if (handle == null) 18.dp else 6.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val night = t.hour < 6 || t.hour >= 20
@@ -357,7 +358,7 @@ private fun CityCard(p: Place, now: Long, ahead: Int, here: TimeZone, modifier: 
             Text(listOf(day, differenceText(difference)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = s.onSurfaceVariant, maxLines = 2)
         }
         val base = MaterialTheme.typography.headlineLarge
-        TimeLabel(t.hour, t.minute, if (nothing) base.copy(fontFamily = LocalNothingFonts.current.mono, letterSpacing = 0.sp) else base)
+        TimeLabel(t.hour, t.minute, if (nothing) MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 40.sp) else base)
         if (handle != null) Box(handle.size(44.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragIndicator, tx("clock_reorder"), tint = s.onSurfaceVariant) }
     }
 }

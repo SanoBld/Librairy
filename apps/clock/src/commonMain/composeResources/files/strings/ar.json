@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "تغيير مستوى الصوت",
   "tx_clock_set_computer": "الكمبيوتر",
   "tx_clock_set_autostart": "الفتح عند بدء التشغيل",
-  "tx_clock_set_autostart_text": "بدون نافذة، لترن المنبهات بعد إعادة التشغيل"
+  "tx_clock_set_autostart_text": "بدون نافذة، لترن المنبهات بعد إعادة التشغيل",
+  "tx_clock_more": "خيارات أكثر",
+  "tx_clock_expand": "توسيع",
+  "tx_clock_collapse": "طي"
  }
 }

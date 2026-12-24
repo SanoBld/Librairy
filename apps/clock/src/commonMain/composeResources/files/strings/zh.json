@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "调节音量",
   "tx_clock_set_computer": "电脑",
   "tx_clock_set_autostart": "开机启动",
-  "tx_clock_set_autostart_text": "不显示窗口，重启后闹钟仍会响"
+  "tx_clock_set_autostart_text": "不显示窗口，重启后闹钟仍会响",
+  "tx_clock_more": "更多选项",
+  "tx_clock_expand": "展开",
+  "tx_clock_collapse": "收起"
  }
 }

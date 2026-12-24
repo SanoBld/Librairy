@@ -1,5 +1,17 @@
 package com.sanobld.suite.clock.ui
 
+import com.sanobld.suite.ui.theme.m3Clickable
+import com.sanobld.suite.ui.theme.LocalPageActive
+import com.sanobld.suite.core.PlatformCaps
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.focusable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,7 +74,22 @@ fun StopwatchTab() {
             }
         },
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Computers: space starts and pauses, L takes a lap, R resets
+        val focus = remember { FocusRequester() }
+        val active = LocalPageActive.current
+        LaunchedEffect(active) { if (active && PlatformCaps.name == "desktop") runCatching { focus.requestFocus() } }
+        BoxWithConstraints(
+            Modifier.fillMaxSize().focusRequester(focus).focusable().onKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (e.key) {
+                    Key.Spacebar -> ClockEngine.toggleStopwatch()
+                    Key.L -> ClockEngine.lap()
+                    Key.R -> ClockEngine.resetStopwatch()
+                    else -> return@onKeyEvent false
+                }
+                true
+            },
+        ) {
             val wide = maxWidth > maxHeight && maxWidth >= 640.dp
             val laps = remember(w.laps) { w.lapList() }
             // The dial gives up room to the laps
@@ -80,13 +107,13 @@ fun StopwatchTab() {
             }
             if (wide) Row(Modifier.fillMaxSize().padding(24.dp), Arrangement.spacedBy(24.dp), Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
-                    StopwatchDial(w, Modifier.size(dial.coerceAtLeast(120.dp)))
+                    StopwatchDial(w, Modifier.size(dial.coerceAtLeast(120.dp)).m3Clickable({ ClockEngine.toggleStopwatch() }, shape = CircleShape))
                     controls(Modifier)
                 }
                 if (laps.isNotEmpty()) LapList(laps, Modifier.weight(1f))
             } else Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 // With laps the dial takes its own height and the list takes the rest
-                Box(if (laps.isEmpty()) Modifier.weight(1f) else Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { StopwatchDial(w, Modifier.size(dial.coerceAtLeast(120.dp))) }
+                Box(if (laps.isEmpty()) Modifier.weight(1f) else Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) { StopwatchDial(w, Modifier.size(dial.coerceAtLeast(120.dp)).m3Clickable({ ClockEngine.toggleStopwatch() }, shape = CircleShape)) }
                 if (laps.isNotEmpty()) LapList(laps, Modifier.weight(1f))
                 controls(Modifier.padding(top = 12.dp, bottom = LocalBottomBarSpace.current + 20.dp))
             }

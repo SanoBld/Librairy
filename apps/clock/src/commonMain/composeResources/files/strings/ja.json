@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "音量を調整",
   "tx_clock_set_computer": "パソコン",
   "tx_clock_set_autostart": "起動時に開く",
-  "tx_clock_set_autostart_text": "再起動後もアラームが鳴るよう、ウィンドウなしで起動"
+  "tx_clock_set_autostart_text": "再起動後もアラームが鳴るよう、ウィンドウなしで起動",
+  "tx_clock_more": "その他の設定",
+  "tx_clock_expand": "展開",
+  "tx_clock_collapse": "閉じる"
  }
 }

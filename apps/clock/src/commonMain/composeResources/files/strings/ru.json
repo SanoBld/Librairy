@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Менять громкость",
   "tx_clock_set_computer": "Компьютер",
   "tx_clock_set_autostart": "Открывать при запуске",
-  "tx_clock_set_autostart_text": "Без окна, чтобы будильники звонили после перезагрузки"
+  "tx_clock_set_autostart_text": "Без окна, чтобы будильники звонили после перезагрузки",
+  "tx_clock_more": "Другие параметры",
+  "tx_clock_expand": "Развернуть",
+  "tx_clock_collapse": "Свернуть"
  }
 }

@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Regola il volume",
   "tx_clock_set_computer": "Computer",
   "tx_clock_set_autostart": "Apri all'avvio",
-  "tx_clock_set_autostart_text": "Senza finestra, così le sveglie suonano dopo un riavvio"
+  "tx_clock_set_autostart_text": "Senza finestra, così le sveglie suonano dopo un riavvio",
+  "tx_clock_more": "Altre opzioni",
+  "tx_clock_expand": "Espandi",
+  "tx_clock_collapse": "Comprimi"
  }
 }

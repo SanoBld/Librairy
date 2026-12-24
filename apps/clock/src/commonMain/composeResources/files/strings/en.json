@@ -214,6 +214,9 @@
   "tx_clock_set_buttons_volume": "Change the volume",
   "tx_clock_set_computer": "Computer",
   "tx_clock_set_autostart": "Open at startup",
-  "tx_clock_set_autostart_text": "Without a window, so alarms ring after a restart"
+  "tx_clock_set_autostart_text": "Without a window, so alarms ring after a restart",
+  "tx_clock_more": "More options",
+  "tx_clock_expand": "Expand",
+  "tx_clock_collapse": "Collapse"
  }
 }

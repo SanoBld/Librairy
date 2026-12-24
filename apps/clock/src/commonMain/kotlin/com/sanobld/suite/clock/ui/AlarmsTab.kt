@@ -1,5 +1,37 @@
 package com.sanobld.suite.clock.ui
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.layout.size
+import com.sanobld.suite.ui.theme.m3Clickable
+import com.sanobld.suite.ui.theme.LocalReducedMotion
+import com.sanobld.suite.ui.theme.LocalNoAnimations
+import com.sanobld.suite.ui.components.M3ShapeMorph
+import com.sanobld.suite.core.PlatformCaps
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,29 +87,52 @@ import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 
+/** Lines of the grid above the first alarm. */
+private const val HEADERS = 2
+
 @Composable
 fun AlarmsTab() {
     FollowTabRequests()
     val nav = currentNav()
     val data by ClockEngine.data.collectAsState()
     var picking by rememberSaveable { mutableStateOf(false) }
+    // One card open at a time, with what is changed most often; a new alarm opens by itself
+    var open by rememberSaveable { mutableStateOf("") }
     TabPage(tx("clock_tab_alarms")) {
         Box(Modifier.fillMaxSize()) {
             val list = data.alarms.sortedWith(compareBy({ it.hour * 60 + it.minute }, { it.id }))
             if (list.isEmpty()) {
                 EmptyState(Icons.Rounded.Alarm, tx("clock_no_alarm"), tx("clock_no_alarm_text"), Modifier.padding(bottom = 80.dp))
             } else {
+                val grid = rememberLazyGridState()
+                // The card that opens comes to the top: its last rows would be under the bar
+                LaunchedEffect(open) {
+                    val index = list.indexOfFirst { it.id == open }
+                    if (index >= 0) {
+                        delay(220)
+                        grid.animateScrollToItem(index + HEADERS)
+                    }
+                }
                 LazyVerticalGrid(
                     GridCells.Adaptive(330.dp),
                     Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, LocalBottomBarSpace.current + 116.dp),
+                    grid,
+                    contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, LocalBottomBarSpace.current + if (open.isEmpty()) 116.dp else 400.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(key = "next", span = { GridItemSpan(maxLineSpan) }) { NextAlarmLine() }
                     item(key = "access", span = { GridItemSpan(maxLineSpan) }) { AlarmNotices() }
                     items(list, key = { it.id }) { a ->
-                        AlarmCard(a, Modifier.animateItem()) { nav.push("alarm:${a.id}") { AlarmPage(it, a.id) } }
+                        Box(Modifier.animateItem()) {
+                            Dismissible({ remove(a) }) {
+                                AlarmCard(
+                                    a, open == a.id,
+                                    onToggle = { open = if (open == a.id) "" else a.id },
+                                    onMore = { nav.push("alarm:${a.id}") { AlarmPage(it, a.id) } },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -88,7 +143,9 @@ fun AlarmsTab() {
         val soon = remember { Instant.fromEpochMilliseconds(ClockTime.now() + 3_600_000).toLocalDateTime(ClockTime.zone()) }
         ClockTimeDialog(tx("clock_add_alarm"), soon.hour, 0, { picking = false }) { h, m ->
             picking = false
-            announce(ClockEngine.newAlarm(h, m))
+            val added = ClockEngine.newAlarm(h, m)
+            open = added.id
+            announce(added)
         }
     }
 }
@@ -117,37 +174,94 @@ internal fun AlarmNotices() {
     }
 }
 
+/** Deletes with a way back: the wake-up alarm also belongs to the Bedtime tab. */
+internal fun remove(alarm: Alarm) {
+    val bed = ClockEngine.data.value.bedtime
+    ClockEngine.deleteAlarm(alarm.id)
+    undo(tx("clock_alarm_deleted")) { if (alarm.id == WAKE_ALARM_ID) ClockEngine.saveBedtime(bed, alarm) else ClockEngine.saveAlarm(alarm) }
+}
+
 @Composable
-private fun AlarmCard(alarm: Alarm, modifier: Modifier, onOpen: () -> Unit) {
+private fun AlarmCard(alarm: Alarm, expanded: Boolean, onToggle: () -> Unit, onMore: () -> Unit) {
     val s = MaterialTheme.colorScheme
     val dots = nothing
+    val nav = currentNav()
     val on = alarm.enabled || alarm.snoozedUntil > 0
     val color by animateColorAsState(if (on && !dots) s.primaryContainer else s.surfaceContainer, M3Motion.effectsDefault(), label = "card")
     val ink by animateColorAsState(if (!on) s.onSurfaceVariant else if (dots) s.onSurface else s.onPrimaryContainer, M3Motion.effectsDefault(), label = "ink")
-    M3MorphSurface(
+    var dialog by rememberSaveable { mutableStateOf("") }
+    val still = LocalReducedMotion.current || LocalNoAnimations.current
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, if (still) snap() else MaterialTheme.motionScheme.defaultSpatialSpec(), label = "chevron")
+    val name = if (alarm.id == WAKE_ALARM_ID) alarm.label.ifEmpty { tx("clock_wake") } else alarm.label
+    M3ShapeMorph(
         // On: rounder, as if it stood out
-        rest = M3Corners.all(if (dots) 24.dp else if (on) 36.dp else 20.dp),
-        pressed = M3Corners.all(if (dots) 24.dp else 16.dp),
-        color = color,
-        pressedScale = 0.98f,
-        padding = PaddingValues(start = 22.dp, top = 16.dp, end = 18.dp, bottom = 16.dp),
-        contentAlignment = Alignment.CenterStart,
-        modifier = modifier.fillMaxWidth().heightIn(min = 124.dp),
-        onClick = onOpen,
+        M3Corners.all(if (dots) 16.dp else if (on) 36.dp else 20.dp),
+        color,
+        Modifier.fillMaxWidth(),
+        PaddingValues(0.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val name = if (alarm.id == WAKE_ALARM_ID) alarm.label.ifEmpty { tx("clock_wake") } else alarm.label
-                if (name.isNotEmpty()) Text(name, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TimeLabel(alarm.hour, alarm.minute, MaterialTheme.typography.displayMedium.copy(fontWeight = if (on || dots) MaterialTheme.typography.displayMedium.fontWeight else FontWeight.Normal), color = ink)
-                Text(alarmDays(alarm), style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = if (on) 0.85f else 1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.fillMaxWidth().m3Clickable(onToggle, shape = MaterialTheme.shapes.large).padding(start = 22.dp, top = 12.dp, end = 14.dp, bottom = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(
+                    Icons.Rounded.ExpandMore, tx(if (expanded) "clock_collapse" else "clock_expand"),
+                    Modifier.padding(6.dp).graphicsLayer { rotationZ = turn }, tint = ink,
+                )
             }
-            ExpressiveSwitch(
-                checked = on,
-                onCheckedChange = { v -> ClockEngine.toggleAlarm(alarm.id, v)?.let { if (v) announce(it) } },
-                modifier = Modifier.semantics { contentDescription = timeText(alarm.hour, alarm.minute) },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    // A tap on the hour changes it, without opening anything first
+                    Box(Modifier.m3Clickable({ dialog = "time" }, shape = MaterialTheme.shapes.medium)) {
+                        TimeLabel(alarm.hour, alarm.minute, MaterialTheme.typography.displayMedium.copy(fontWeight = if (on || dots) MaterialTheme.typography.displayMedium.fontWeight else FontWeight.Normal), color = ink)
+                    }
+                }
+                ExpressiveSwitch(
+                    checked = on,
+                    onCheckedChange = { v -> ClockEngine.toggleAlarm(alarm.id, v)?.let { if (v) announce(it) } },
+                    modifier = Modifier.semantics { contentDescription = timeText(alarm.hour, alarm.minute) },
+                )
+            }
+            Text(alarmDays(alarm), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = if (on) 0.85f else 1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            AnimatedVisibility(
+                expanded,
+                enter = if (still) fadeIn(snap()) else expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(tween(220, delayMillis = 60)),
+                exit = if (still) fadeOut(snap()) else shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(tween(120)),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    DayPicker(alarm.days, { ClockEngine.saveAlarm(alarm.copy(days = it, date = null, pauseFrom = null, pauseTo = null, skipUntil = 0)) }, Modifier.padding(end = 8.dp, bottom = 6.dp), off = if (dots) s.surfaceContainerHighest else s.surface)
+                    CardRow(Icons.AutoMirrored.Rounded.Label, alarm.label.ifEmpty { tx("clock_name") }, ink) { dialog = "name" }
+                    CardRow(Icons.Rounded.MusicNote, soundTitle(alarm.sound), ink) {
+                        nav.push("sound") { n -> SoundPage(n, alarm.sound, allowDefault = true) { picked -> ClockEngine.data.value.alarms.firstOrNull { it.id == alarm.id }?.let { ClockEngine.saveAlarm(it.copy(sound = picked)) } } }
+                    }
+                    if (PlatformCaps.name != "desktop") CardRow(Icons.Rounded.Vibration, tx("clock_vibrate"), ink, checked = alarm.vibrate) { ClockEngine.saveAlarm(alarm.copy(vibrate = !alarm.vibrate)) }
+                    CardRow(Icons.Rounded.Tune, tx("clock_more"), ink, onClick = onMore)
+                    CardRow(Icons.Rounded.Delete, tx("clock_delete"), ink) { remove(alarm) }
+                }
+            }
         }
+    }
+    when (dialog) {
+        "time" -> ClockTimeDialog(tx("clock_alarm_time"), alarm.hour, alarm.minute, { dialog = "" }) { h, m ->
+            dialog = ""
+            announce(ClockEngine.saveAlarm(alarm.copy(hour = h, minute = m, enabled = true, skipUntil = 0)))
+        }
+        "name" -> NameDialog(tx("clock_name"), alarm.label, { dialog = "" }) { dialog = ""; ClockEngine.saveAlarm(alarm.copy(label = it)) }
+    }
+}
+
+/** One setting inside an open card, as tall as a finger. */
+@Composable
+private fun CardRow(icon: ImageVector, text: String, ink: Color, checked: Boolean? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .m3Clickable(onClick, shape = MaterialTheme.shapes.small, role = if (checked == null) Role.Button else Role.Checkbox)
+            .semantics(mergeDescendants = true) { if (checked != null) toggleableState = ToggleableState(checked) }
+            .padding(horizontal = 4.dp),
+        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = ink)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (checked != null) Icon(if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, Modifier.padding(end = 8.dp).size(22.dp), tint = ink)
     }
 }
 
