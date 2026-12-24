@@ -174,6 +174,11 @@
     "tx_files_choose_count": "Choisir ({count})",
     "tx_files_default": "Application par défaut",
     "tx_files_default_row": "Ouvrir les fichiers avec Fichiers",
-    "tx_files_default_s": "Ouvrez un fichier depuis une autre appli, choisissez Fichiers puis « Toujours ». Ce réglage-ci ouvre la page de l’appli pour revenir en arrière. L’explorateur d’Android reste installé."
+    "tx_files_default_s": "Ouvrez un fichier depuis une autre appli, choisissez Fichiers puis « Toujours ». Ce réglage-ci ouvre la page de l’appli pour revenir en arrière. L’explorateur d’Android reste installé.",
+    "tx_files_speed": "Vitesse",
+    "tx_files_turn_screen": "Tourner l’écran",
+    "tx_files_import": "Importer (Drive, OneDrive…)",
+    "tx_files_imported": "Fichiers importés",
+    "tx_files_import_failed": "L’import a échoué"
   }
 }

@@ -1,5 +1,18 @@
 package com.sanobld.suite.files
 
+import kotlinx.coroutines.launch
+import com.sanobld.suite.files.data.freeName
+import androidx.compose.runtime.rememberCoroutineScope
+import android.provider.OpenableColumns
+import kotlinx.coroutines.withContext
+import com.sanobld.suite.core.IoDispatcher
+import com.caverock.androidsvg.SVG
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.produceState
+import android.widget.ImageView
+import android.graphics.drawable.AnimatedImageDrawable
+import android.graphics.ImageDecoder
 import android.Manifest
 import android.content.ComponentName
 import android.graphics.pdf.PdfRenderer
@@ -236,6 +249,22 @@ private fun decodeImage(path: String, px: Int): Bitmap? {
     return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(turn) }, true)
 }
 
+/** AndroidSVG fetches nothing from outside the file. */
+private fun drawSvg(path: String, px: Int): Bitmap? {
+    if (File(path).length() > 5_000_000) return null
+    val svg = File(path).inputStream().use { SVG.getFromInputStream(it) }
+    val box = svg.documentViewBox
+    val w = box?.width() ?: svg.documentWidth.takeIf { it > 0 } ?: 1f
+    val h = box?.height() ?: svg.documentHeight.takeIf { it > 0 } ?: 1f
+    if (box == null) svg.setDocumentViewBox(0f, 0f, w, h)
+    val scale = px / maxOf(w, h)
+    val bitmap = createBitmap((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+    svg.setDocumentWidth("100%")
+    svg.setDocumentHeight("100%")
+    svg.renderToCanvas(android.graphics.Canvas(bitmap))
+    return bitmap
+}
+
 private fun draw(drawable: Drawable, px: Int): Bitmap =
     (drawable as? BitmapDrawable)?.bitmap ?: createBitmap(px, px).also {
         drawable.setBounds(0, 0, px, px)
@@ -244,7 +273,7 @@ private fun draw(drawable: Drawable, px: Int): Bitmap =
 
 actual fun loadPicture(path: String, kind: Kind, px: Int): ImageBitmap? = runCatching {
     when (kind) {
-        Kind.Image -> decodeImage(path, px)
+        Kind.Image -> if (path.endsWith(".svg", ignoreCase = true)) drawSvg(path, px) else decodeImage(path, px)
         Kind.Video, Kind.Audio -> {
             val reader = MediaMetadataRetriever()
             try {
@@ -278,4 +307,75 @@ actual fun setModified(path: String, millis: Long) {
 
 actual fun filesChanged(paths: List<String>) {
     if (paths.isNotEmpty()) MediaScannerConnection.scanFile(AndroidPlatform.app, paths.take(500).toTypedArray(), null, null)
+}
+
+actual fun isAnimated(path: String): Boolean {
+    if (Build.VERSION.SDK_INT < 28) return false
+    val extension = extensionOf(File(path).name)
+    if (extension != "gif" && extension != "webp") return false
+    return runCatching {
+        var moving = false
+        ImageDecoder.decodeDrawable(ImageDecoder.createSource(File(path))) { decoder, info, _ ->
+            moving = info.isAnimated
+            // Only the answer is wanted: decoded as small as can be
+            decoder.setTargetSize(1, 1)
+        }
+        moving
+    }.getOrDefault(false)
+}
+
+@Composable
+actual fun AnimatedPicture(path: String, modifier: Modifier) {
+    val drawable by produceState<Drawable?>(null, path) {
+        value = withContext(IoDispatcher) {
+            if (Build.VERSION.SDK_INT < 28) null else runCatching { ImageDecoder.decodeDrawable(ImageDecoder.createSource(File(path))) }.getOrNull()
+        }
+    }
+    AndroidView(
+        factory = { ImageView(it).apply { scaleType = ImageView.ScaleType.FIT_CENTER; isClickable = false } },
+        modifier = modifier,
+        update = { view ->
+            view.setImageDrawable(drawable)
+            if (Build.VERSION.SDK_INT >= 28) (drawable as? AnimatedImageDrawable)?.start()
+        },
+    )
+}
+
+actual val canImport: Boolean = true
+
+// The chooser of Android lists Drive, OneDrive and every cloud app installed: no account is asked here
+@Composable
+actual fun rememberImport(folder: String, onDone: (Int) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(onDone)
+    val into by rememberUpdatedState(folder)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) scope.launch {
+            val target = into
+            val count = withContext(IoDispatcher) { runCatching { copyIn(uris, target) }.getOrDefault(-1) }
+            latest(count)
+        }
+    }
+    return { runCatching { picker.launch(arrayOf("*/*")) } }
+}
+
+private fun copyIn(uris: List<Uri>, folder: String): Int {
+    val app = AndroidPlatform.app
+    val written = mutableListOf<String>()
+    for (uri in uris) {
+        val given = app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        // The name comes from the other app: only its last part is kept
+        val safe = (given ?: "file").substringAfterLast('/').substringAfterLast('\\').trim('.').ifBlank { "file" }.takeLast(120)
+        val file = File(folder, freeName(safe, false) { File(folder, it).exists() })
+        val part = File(folder, file.name + ".part")
+        try {
+            app.contentResolver.openInputStream(uri)!!.use { input -> part.outputStream().use { input.copyTo(it) } }
+            check(part.renameTo(file))
+        } finally {
+            part.delete()
+        }
+        written += file.absolutePath
+    }
+    filesChanged(written)
+    return written.size
 }

@@ -1,5 +1,8 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.rememberImport
+import com.sanobld.suite.files.canImport
+import androidx.compose.material.icons.rounded.Cloud
 import com.sanobld.suite.ui.components.M3LabelButton
 import com.sanobld.suite.ui.components.M3ButtonKind
 import com.sanobld.suite.files.answerPick
@@ -383,7 +386,7 @@ fun openEntry(explorer: Explorer, nav: NavController, e: Entry, siblings: List<E
     }
     explorer.opened(e.path)
     when {
-        e.kind == Kind.Image && e.extension !in setOf("svg", "tif", "tiff", "heic", "heif", "avif") -> openViewer(nav, e, siblings.filter { it.kind == Kind.Image })
+        e.kind == Kind.Image && e.extension !in setOf("tif", "tiff") -> openViewer(nav, e, siblings.filter { it.kind == Kind.Image })
         e.extension == "pdf" -> openPdfViewer(nav, e)
         (e.kind == Kind.Video || e.kind == Kind.Audio) && canPlay -> openPlayer(nav, e, siblings.filter { it.kind == e.kind })
         Documents.reads(e.name) -> openDocument(nav, e)
@@ -429,6 +432,12 @@ private fun Folder(explorer: Explorer, at: Location) {
     var confirmDelete by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<List<Entry>?>(null) }
 
+    val failed = tx("files_import_failed")
+    val done = tx("files_imported")
+    val import = rememberImport(at.path) { count ->
+        M3Overlay.toast(if (count < 0) failed else done)
+        explorer.refresh()
+    }
     fun click(e: Entry) {
         if (selecting) explorer.toggle(e.path) else openEntry(explorer, nav, e, entries)
     }
@@ -507,7 +516,7 @@ private fun Folder(explorer: Explorer, at: Location) {
                         }
                     }
                 }
-                if (!selecting && explorer.clip == null && explorer.pick == null) NewButton(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = LocalBottomBarSpace.current + 16.dp)) { naming = it }
+                if (!selecting && explorer.clip == null && explorer.pick == null) NewButton(import, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = LocalBottomBarSpace.current + 16.dp)) { naming = it }
             }
             val bars = Modifier.padding(bottom = LocalBottomBarSpace.current)
             UndoBar(explorer, if (selecting || explorer.clip != null) Modifier else bars)
@@ -685,7 +694,7 @@ private fun SortMenu(explorer: Explorer) {
 }
 
 @Composable
-private fun NewButton(modifier: Modifier, onPick: (String) -> Unit) {
+private fun NewButton(onImport: () -> Unit, modifier: Modifier, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         ExtendedFloatingActionButton(
@@ -694,9 +703,11 @@ private fun NewButton(modifier: Modifier, onPick: (String) -> Unit) {
             text = { Text(tx("files_new")) },
             shape = if (nothing) CircleShape else MaterialTheme.shapes.large,
         )
-        ActionMenu(open, { open = false }, listOf(
-            MenuAction(tx("files_new_folder"), Icons.Rounded.CreateNewFolder) { onPick("folder") },
-            MenuAction(tx("files_new_file"), Icons.Rounded.NoteAdd) { onPick("file") },
+        val words = listOf(tx("files_new_folder"), tx("files_new_file"), tx("files_import"))
+        ActionMenu(open, { open = false }, listOfNotNull(
+            MenuAction(words[0], Icons.Rounded.CreateNewFolder) { onPick("folder") },
+            MenuAction(words[1], Icons.Rounded.NoteAdd) { onPick("file") },
+            if (canImport) MenuAction(words[2], Icons.Rounded.Cloud) { onImport() } else null,
         ))
     }
 }

@@ -174,6 +174,11 @@
     "tx_files_choose_count": "选择（{count}）",
     "tx_files_default": "默认应用",
     "tx_files_default_row": "用本应用打开文件",
-    "tx_files_default_s": "在其他应用中打开文件，选择本应用并点“始终”。点此可打开应用页面以撤销。Android 自带的文件应用仍会保留。"
+    "tx_files_default_s": "在其他应用中打开文件，选择本应用并点“始终”。点此可打开应用页面以撤销。Android 自带的文件应用仍会保留。",
+    "tx_files_speed": "速度",
+    "tx_files_turn_screen": "旋转屏幕",
+    "tx_files_import": "导入（云端硬盘、OneDrive…）",
+    "tx_files_imported": "文件已导入",
+    "tx_files_import_failed": "导入失败"
   }
 }

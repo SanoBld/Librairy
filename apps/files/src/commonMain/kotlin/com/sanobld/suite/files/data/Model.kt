@@ -26,9 +26,9 @@ private val kinds: Map<String, Kind> = buildMap {
     put(Kind.Image, "jpg jpeg png gif webp bmp heic heif avif svg tif tiff ico")
     put(Kind.Video, "mp4 mkv webm avi mov 3gp m4v ts flv wmv mpg mpeg")
     put(Kind.Audio, "mp3 m4a aac ogg opus flac wav mid midi amr wma")
-    put(Kind.Document, "pdf doc docx odt xls xlsx ods ppt pptx odp epub rtf pages numbers key")
+    put(Kind.Document, "pdf doc docx odt fb2 xls xlsx ods ppt pptx odp epub rtf pages numbers key")
     put(Kind.Text, "txt md log csv tsv json xml yaml yml toml ini cfg conf properties html htm css js kt kts java py c h cpp hpp cs go rs rb php sh bat ps1 sql swift dart gradle srt vtt")
-    put(Kind.Archive, "zip jar 7z rar tar gz tgz bz2 xz")
+    put(Kind.Archive, "zip jar 7z rar tar gz tgz bz2 xz tbz2 txz")
     put(Kind.Apk, "apk apks apkm xapk")
 }
 
@@ -37,13 +37,13 @@ fun kindOf(name: String): Kind = kinds[extensionOf(name)] ?: Kind.Other
 /** Archives this app can read and unpack. The others are handed to another app. */
 fun canExtract(name: String): Boolean {
     val n = name.lowercase()
-    return n.endsWith(".zip") || n.endsWith(".jar") || n.endsWith(".tar") || n.endsWith(".tar.gz") || n.endsWith(".tgz") || n.endsWith(".gz")
+    return ExtraArchives.supports(n) || n.endsWith(".zip") || n.endsWith(".jar") || n.endsWith(".tar") || n.endsWith(".tar.gz") || n.endsWith(".tgz") || n.endsWith(".gz")
 }
 
 /** Name without the extension a folder made from this archive would carry. */
 fun archiveBaseName(name: String): String {
     val n = name.lowercase()
-    for (end in listOf(".tar.gz", ".tgz", ".tar", ".zip", ".jar", ".gz")) {
+    for (end in listOf(".tar.gz", ".tar.bz2", ".tar.xz", ".tbz2", ".txz", ".tgz", ".tar", ".zip", ".jar", ".7z", ".bz2", ".xz", ".gz")) {
         if (n.endsWith(end) && name.length > end.length) return name.dropLast(end.length)
     }
     return name

@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -63,7 +64,6 @@ import com.sanobld.suite.files.data.extensionOf
 import com.sanobld.suite.files.openWith
 import com.sanobld.suite.files.shareFiles
 import com.sanobld.suite.ui.components.EmptyState
-import com.sanobld.suite.ui.components.M3BackButton
 import com.sanobld.suite.ui.components.M3Chip
 import com.sanobld.suite.ui.components.M3LabelButton
 import com.sanobld.suite.ui.components.M3Overlay
@@ -101,15 +101,17 @@ private fun DocumentPage(nav: NavController, e: Entry, from: From) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.statusBarsPadding()) {
             AnimatedVisibility(bar, enter = expandVertically(), exit = shrinkVertically()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    M3BackButton(::close)
-                    Text(e.name, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis)
-                    ActionIcon(Icons.Rounded.TextDecrease, tx("files_smaller"), enabled = scale > 0.8f) { scale -= 0.2f }
-                    ActionIcon(Icons.Rounded.TextIncrease, tx("files_bigger"), enabled = scale < 2f) { scale += 0.2f }
-                    if (editable) ActionIcon(Icons.Rounded.Edit, tx("files_edit")) { openText(nav, e) }
-                    if (canShare) ActionIcon(Icons.Rounded.Share, tx("files_share")) { shareFiles(listOf(e.path)) }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val noApp = tx("files_no_app")
-                    ActionIcon(Icons.AutoMirrored.Rounded.OpenInNew, tx("files_open_with")) { if (!openWith(e.path)) M3Overlay.toast(noApp) }
+                    GluedBar(listOfNotNull(
+                        Glued(Icons.AutoMirrored.Rounded.ArrowBack, tx("nav_back"), run = ::close),
+                        Glued(Icons.Rounded.TextDecrease, tx("files_smaller"), scale > 0.8f) { scale -= 0.2f },
+                        Glued(Icons.Rounded.TextIncrease, tx("files_bigger"), scale < 2f) { scale += 0.2f },
+                        if (editable) Glued(Icons.Rounded.Edit, tx("files_edit")) { openText(nav, e) } else null,
+                        if (canShare) Glued(Icons.Rounded.Share, tx("files_share")) { shareFiles(listOf(e.path)) } else null,
+                        Glued(Icons.AutoMirrored.Rounded.OpenInNew, tx("files_open_with")) { if (!openWith(e.path)) M3Overlay.toast(noApp) },
+                    ))
+                    Text(e.name, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis)
                 }
             }
             val sections = loaded?.sections

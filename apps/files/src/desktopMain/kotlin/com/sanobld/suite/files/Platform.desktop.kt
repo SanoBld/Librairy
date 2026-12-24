@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import com.sanobld.suite.files.data.Kind
 import okio.FileSystem
+import okio.Path.Companion.toPath
 import org.jetbrains.skia.Image
 import java.awt.Desktop
 import java.io.File
@@ -59,6 +60,7 @@ actual val canShare: Boolean = false
 actual fun shareFiles(paths: List<String>): Boolean = false
 
 actual fun loadPicture(path: String, kind: Kind, px: Int): ImageBitmap? = runCatching {
+    if (kind == Kind.Image && path.endsWith(".svg", ignoreCase = true)) return drawSvg(FileSystem.SYSTEM.read(path.toPath()) { readByteArray() }, px)
     val file = File(path)
     if (kind != Kind.Image || file.length() > 40_000_000) return null
     val image = Image.makeFromEncoded(file.readBytes())
@@ -114,7 +116,13 @@ actual fun openPdf(path: String): PdfFile? = runCatching {
 actual val canPlay: Boolean = false
 
 @Composable
-actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier) {}
+actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {}
+
+actual val playerHasSkip: Boolean = false
+actual fun isAnimated(path: String): Boolean = false
+
+@Composable
+actual fun AnimatedPicture(path: String, modifier: Modifier) {}
 
 @Composable
 actual fun Immersive(hidden: Boolean) {}
@@ -126,3 +134,17 @@ actual fun leave() {}
 actual fun answerPick(paths: List<String>) {}
 actual val canBeDefault: Boolean = false
 actual fun openAppSettings() {}
+
+private fun drawSvg(bytes: ByteArray, px: Int): ImageBitmap? {
+    if (bytes.size > 5_000_000) return null
+    val svg = org.jetbrains.skia.svg.SVGDOM(org.jetbrains.skia.Data.makeFromBytes(bytes))
+    val surface = org.jetbrains.skia.Surface.makeRasterN32Premul(px, px)
+    svg.setContainerSize(px.toFloat(), px.toFloat())
+    svg.render(surface.canvas)
+    return surface.makeImageSnapshot().toComposeImageBitmap()
+}
+
+actual val canImport: Boolean = false
+
+@Composable
+actual fun rememberImport(folder: String, onDone: (Int) -> Unit): () -> Unit = {}

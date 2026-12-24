@@ -8,10 +8,20 @@ kotlin {
         listOf("androidMain", "desktopMain", "iosMain").forEach { name ->
             maybeCreate(name).kotlin.srcDir("src/zlibMain/kotlin")
         }
+        // 7z, bzip2 and xz: Java libraries, so not on iPhone
+        listOf("androidMain", "desktopMain").forEach { name ->
+            maybeCreate(name).kotlin.srcDir("src/jvmArchives/kotlin")
+            maybeCreate(name).dependencies {
+                implementation("org.apache.commons:commons-compress:1.28.0")
+                implementation("org.tukaani:xz:1.10")
+            }
+        }
         androidMain.dependencies {
             // The player of videos and music
             implementation("androidx.media3:media3-exoplayer:1.11.1")
             implementation("androidx.media3:media3-ui:1.11.1")
+            // SVG pictures, which Android cannot draw by itself (Apache License 2.0)
+            implementation("com.caverock:androidsvg-aar:1.4")
             implementation(libs.androidx.activity.compose)
         }
         val desktopMain by getting {

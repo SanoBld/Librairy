@@ -37,7 +37,10 @@ The dictaphone writes speech down with [whisper.cpp](https://github.com/ggml-org
 are downloaded on demand and are part of neither the repository nor the applications.
 
 The file explorer plays videos and music on Android with [AndroidX Media3](https://github.com/androidx/media), and
-draws PDF pages on computers with [Apache PDFBox](https://pdfbox.apache.org) (both Apache License 2.0).
+draws PDF pages on computers with [Apache PDFBox](https://pdfbox.apache.org), reads 7z, bzip2 and xz with
+[Apache Commons Compress](https://commons.apache.org/compress/) and [XZ for Java](https://tukaani.org/xz/java.html)
+(0BSD), and draws SVG on Android with [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (the others are under
+the Apache License 2.0).
 
 ### Data
 

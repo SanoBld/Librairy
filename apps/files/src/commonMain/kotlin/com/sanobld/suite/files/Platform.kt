@@ -77,7 +77,7 @@ expect val canPlay: Boolean
 
 /** Plays one video or music file, with its buttons. [chrome] shows or hides them, [onTap] asks to switch. */
 @Composable
-expect fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier)
+expect fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () -> Unit, modifier: Modifier, onPrevious: (() -> Unit)?, onNext: (() -> Unit)?)
 
 /** Hides the bars of the system while something is read or watched full screen. Restored on leaving. */
 @Composable
@@ -108,3 +108,19 @@ expect val canBeDefault: Boolean
 
 /** The page of this app in the settings of the system. */
 expect fun openAppSettings()
+
+/** True when [MediaPlayer] draws its own previous and next buttons. */
+expect val playerHasSkip: Boolean
+
+/** True for a GIF or WebP that moves and can be shown moving here. */
+expect fun isAnimated(path: String): Boolean
+
+@Composable
+expect fun AnimatedPicture(path: String, modifier: Modifier)
+
+/** True where the system can lend files of other apps, cloud storages included (Android). */
+expect val canImport: Boolean
+
+/** Opens the chooser of the system, copies what is picked into [folder], then says how many. -1 on failure. */
+@Composable
+expect fun rememberImport(folder: String, onDone: (Int) -> Unit): () -> Unit

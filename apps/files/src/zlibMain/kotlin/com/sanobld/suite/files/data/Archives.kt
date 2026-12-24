@@ -130,6 +130,12 @@ actual object Archives {
                     }
                 }
             }
+            ExtraArchives.supports(lower) -> ExtraArchives.forEach(archive) { name, dir, size, read ->
+                stop(isCancelled)
+                val parts = safeParts(name) ?: return@forEach
+                if (dir) fs.createDirectories(parts.fold(out) { p, s -> p / s })
+                else write(parts) { sink -> copy(read().buffer(), sink, size) }
+            }
             lower.endsWith(".gz") -> GzipSource(fs.source(path)).buffer().use { source ->
                 write(listOf(path.name.dropLast(3).ifEmpty { "file" })) { copy(source, it, -1) }
             }
@@ -152,6 +158,16 @@ actual object Archives {
         val path = archive.toPath()
         val lower = path.name.lowercase()
         val out = mutableListOf<ArchiveItem>()
+        if (ExtraArchives.supports(lower)) {
+            try {
+                ExtraArchives.forEach(archive) { name, dir, size, _ ->
+                    out += ArchiveItem(name.trimEnd('/'), dir, size.coerceAtLeast(0))
+                    if (out.size >= limit) throw CancellationException("enough")
+                }
+            } catch (_: CancellationException) {
+            }
+            return out
+        }
         if (lower.endsWith(".zip") || lower.endsWith(".jar")) {
             val zip = fs.openZip(path)
             for (item in zip.listRecursively("/".toPath())) {

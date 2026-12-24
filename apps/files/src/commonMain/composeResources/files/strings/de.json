@@ -174,6 +174,11 @@
     "tx_files_choose_count": "Auswählen ({count})",
     "tx_files_default": "Standard-App",
     "tx_files_default_row": "Dateien mit dieser App öffnen",
-    "tx_files_default_s": "Öffne eine Datei in einer anderen App, wähle diese und „Immer“. Hier öffnest du die App-Seite, um das rückgängig zu machen. Die Android-Dateien-App bleibt installiert."
+    "tx_files_default_s": "Öffne eine Datei in einer anderen App, wähle diese und „Immer“. Hier öffnest du die App-Seite, um das rückgängig zu machen. Die Android-Dateien-App bleibt installiert.",
+    "tx_files_speed": "Geschwindigkeit",
+    "tx_files_turn_screen": "Bildschirm drehen",
+    "tx_files_import": "Importieren (Drive, OneDrive…)",
+    "tx_files_imported": "Dateien importiert",
+    "tx_files_import_failed": "Import fehlgeschlagen"
   }
 }

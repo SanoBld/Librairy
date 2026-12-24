@@ -8,6 +8,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import com.sanobld.suite.files.data.Block
 import com.sanobld.suite.files.data.Documents
+import com.sanobld.suite.files.data.Archives
+import com.sanobld.suite.files.data.Kind
+import com.sanobld.suite.files.data.canExtract
 import com.sanobld.suite.ui.theme.DesignStyle
 import okio.FileSystem
 import okio.Path.Companion.toPath
@@ -117,6 +120,60 @@ class DocumentsTest {
         assertTrue((md[2] as Block.Paragraph).bullet)
         assertEquals(2, (md[3] as Block.Table).rows.size)
         assertTrue((md[4] as Block.Paragraph).code)
+    }
+
+    @Test
+    fun booksFollowTheirOwnOrder() {
+        val path = zip(
+            File(folder, "a.epub"),
+            "META-INF/container.xml" to """<container><rootfiles><rootfile full-path="O/book.opf"/></rootfiles></container>""",
+            "O/book.opf" to """<package><manifest><item id="a" href="a.xhtml"/><item id="b" href="b.xhtml"/></manifest><spine><itemref idref="b"/><itemref idref="a"/></spine></package>""",
+            "O/a.xhtml" to "<html><body><p>Fin</p></body></html>",
+            "O/b.xhtml" to "<html><head><style>p { }</style></head><body><h1>D&eacute;but</h1><p>Un <b>mot</b></p></body></html>",
+        )
+        val book = read(path)
+        assertEquals(Block.Heading(1, "Début"), book[0].blocks[0])
+        assertEquals("Fin", (book[1].blocks.single() as Block.Paragraph).runs.single().text)
+    }
+
+    @Test
+    fun webPagesRunNothing() {
+        val blocks = Documents.markup("<html><script>if (a < b) alert(1)</script><ul><li>Un</li></ul></html>")
+        assertEquals("Un", (blocks.single() as Block.Paragraph).runs.joinToString("") { it.text })
+    }
+
+    @Test
+    fun richText() {
+        val blocks = Documents.rtf("{\\rtf1\\ansi{\\fonttbl{\\f0 Arial;}}\\f0 Caf\\'e9\\par Deux\\par}")
+        assertEquals(listOf("Café", "Deux"), blocks.map { (it as Block.Paragraph).runs.single().text })
+    }
+
+    @Test
+    fun sevenZipAndXzAreUnpacked() {
+        val seven = File(folder, "a.7z")
+        org.apache.commons.compress.archivers.sevenz.SevenZOutputFile(seven).use { out ->
+            for (name in listOf("dossier/a.txt", "../dehors.txt")) {
+                val entry = org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry().apply { this.name = name }
+                out.putArchiveEntry(entry)
+                out.write("bonjour".encodeToByteArray())
+                out.closeArchiveEntry()
+            }
+        }
+        assertTrue(canExtract(seven.name))
+        val target = File(folder, "out")
+        assertEquals(1, Archives.extract(FileSystem.SYSTEM, seven.path, target.path, { false }) {})
+        assertEquals("bonjour", File(target, "dossier/a.txt").readText())
+        assertTrue(!File(folder, "dehors.txt").exists())
+        val xz = File(folder, "note.txt.xz")
+        org.apache.commons.compress.compressors.xz.XZCompressorOutputStream(xz.outputStream()).use { it.write("x".encodeToByteArray()) }
+        Archives.extract(FileSystem.SYSTEM, xz.path, File(folder, "xz").path, { false }) {}
+        assertEquals("x", File(folder, "xz/note.txt").readText())
+    }
+
+    @Test
+    fun svgIsDrawn() {
+        val svg = File(folder, "a.svg").apply { writeText("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="red"/></svg>""") }
+        assertNotNull(loadPicture(svg.path, Kind.Image, 64))
     }
 
     @Test

@@ -26,7 +26,7 @@ object Documents {
     private const val MAX_ROWS = 2000
     private const val MAX_COLUMNS = 60
 
-    private val extensions = setOf("docx", "xlsx", "pptx", "odt", "ods", "odp", "csv", "tsv", "md", "markdown")
+    private val extensions = setOf("docx", "xlsx", "pptx", "odt", "ods", "odp", "csv", "tsv", "md", "markdown", "epub", "rtf", "html", "htm", "fb2")
 
     fun reads(name: String): Boolean = extensionOf(name) in extensions
 
@@ -42,6 +42,9 @@ object Documents {
         return when (extension) {
             "csv", "tsv" -> listOf(Section("", listOf(Block.Table(csv(text(), extension == "tsv")))))
             "md", "markdown" -> listOf(Section("", markdown(text())))
+            "rtf" -> listOf(Section("", rtf(text())))
+            "html", "htm", "fb2" -> listOf(Section("", markup(text())))
+            "epub" -> epub(::part, ::required)
             "docx" -> listOf(Section("", word(required("word/document.xml"))))
             "pptx" -> {
                 val slides = Archives.names(fs, path, 5000)
@@ -323,6 +326,133 @@ object Documents {
         }
         flush()
         return sections.ifEmpty { listOf(Section("", emptyList())) }
+    }
+
+    // ── Books, web pages, rich text ──
+
+    /** The chapters in the order the book gives them. */
+    private fun epub(part: (String) -> String?, required: (String) -> String): List<Section> {
+        val container = xml(required("META-INF/container.xml")).filterIsInstance<Xml.Open>().first { it.name == "rootfile" }
+        val opf = container.attributes.getValue("full-path")
+        val base = opf.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
+        val files = mutableMapOf<String, String>()
+        val order = mutableListOf<String>()
+        for (t in xml(required(opf))) if (t is Xml.Open) when (t.name.substringAfter(':')) {
+            "item" -> files[t.attributes["id"].orEmpty()] = t.attributes["href"].orEmpty()
+            "itemref" -> order += t.attributes["idref"].orEmpty()
+        }
+        var left = MAX_BLOCKS
+        val sections = mutableListOf<Section>()
+        for (id in order) {
+            val href = files[id] ?: continue
+            val source = part(base + href.substringBefore('#').replace("%20", " ")) ?: continue
+            val blocks = markup(source).take(left)
+            if (blocks.isEmpty()) continue
+            left -= blocks.size
+            sections += Section("${sections.size + 1}", blocks)
+            if (left <= 0 || sections.size >= 200) break
+        }
+        require(sections.isNotEmpty()) { "empty book" }
+        return sections
+    }
+
+    private val entities = Regex("&(nbsp|eacute|egrave|agrave|ccedil|ecirc|rsquo|hellip|mdash|ndash|laquo|raquo|copy);")
+    private val entity = mapOf("nbsp" to "\u00A0", "eacute" to "é", "egrave" to "è", "agrave" to "à", "ccedil" to "ç", "ecirc" to "ê", "rsquo" to "’", "hellip" to "…", "mdash" to "—", "ndash" to "–", "laquo" to "«", "raquo" to "»", "copy" to "©")
+
+    /** The text of a web page or book chapter: headings, paragraphs and lists. Nothing is run or fetched. */
+    internal fun markup(source: String): List<Block> {
+        val blocks = mutableListOf<Block>()
+        val runs = mutableListOf<Run>()
+        var bold = 0
+        var italic = 0
+        var hidden = 0
+        var level = 0
+        var bullet = false
+        var pre = 0
+        fun flush() {
+            val all = runs.joinToString("") { it.text }.trim()
+            if (all.isNotEmpty() && blocks.size < MAX_BLOCKS) {
+                blocks += if (level > 0) Block.Heading(level, all) else Block.Paragraph(runs.toList(), bullet, pre > 0)
+            }
+            runs.clear()
+        }
+        // Scripts hold "<" signs that are not tags: they are cut out before reading
+        val clean = source.replace(Regex("(?is)<(script|style)\\b.*?</\\1\\s*>"), "")
+        for (t in xml(clean)) {
+            if (blocks.size >= MAX_BLOCKS) break
+            when (t) {
+                is Xml.Open -> when (val name = t.name.lowercase()) {
+                    "head", "binary" -> hidden++
+                    "p", "div", "tr", "section", "blockquote" -> flush()
+                    "br" -> runs += Run("\n")
+                    "li" -> { flush(); bullet = true }
+                    "b", "strong" -> bold++
+                    "i", "em", "emphasis" -> italic++
+                    "pre" -> { flush(); pre++ }
+                    "td", "th" -> if (runs.isNotEmpty()) runs += Run("  ")
+                    "h1", "h2", "h3", "h4", "h5", "h6" -> { flush(); level = name[1].digitToInt() }
+                    "title" -> if (hidden == 0) { flush(); level = 2 }
+                }
+                is Xml.Chars -> if (hidden == 0) {
+                    var text = entities.replace(t.text) { entity.getValue(it.groupValues[1]) }
+                    if (pre == 0) text = text.replace(Regex("[ \\t\\r\\n]+"), " ")
+                    if (text.isNotBlank() || runs.isNotEmpty()) runs += Run(text, bold > 0, italic > 0, pre > 0)
+                }
+                is Xml.Close -> when (t.name.lowercase()) {
+                    "head", "binary" -> hidden--
+                    "p", "div", "tr", "section", "blockquote", "title" -> { flush(); level = 0 }
+                    "li" -> { flush(); bullet = false }
+                    "b", "strong" -> bold--
+                    "i", "em", "emphasis" -> italic--
+                    "pre" -> { flush(); pre-- }
+                    "h1", "h2", "h3", "h4", "h5", "h6" -> { flush(); level = 0 }
+                }
+            }
+        }
+        flush()
+        return blocks
+    }
+
+    /** Rich text: the words and the paragraphs; fonts, pictures and colours are left out. */
+    internal fun rtf(source: String): List<Block> {
+        require(source.startsWith("{\\rtf")) { "not rtf" }
+        val blocks = mutableListOf<Block>()
+        val line = StringBuilder()
+        val token = Regex("""\\'([0-9a-fA-F]{2})|\\([a-zA-Z]+)(-?\d+)? ?|\\(.)|([{}])|([^\\{}\r\n]+)""")
+        // Groups that hold tables of fonts, pictures and the like, not text
+        val skipped = setOf("fonttbl", "colortbl", "stylesheet", "info", "pict", "object", "header", "footer", "themedata", "datastore", "listtable", "listoverridetable", "generator")
+        val groups = mutableListOf<Boolean>()
+        var skip = false
+        fun flush() {
+            if (line.isNotBlank() && blocks.size < MAX_BLOCKS) blocks += Block.Paragraph(listOf(Run(line.toString())))
+            line.clear()
+        }
+        var fallback = 0
+        for (m in token.findAll(source)) {
+            val (hex, word, number, symbol, brace, plain) = m.destructured
+            when {
+                brace == "{" -> groups += skip
+                brace == "}" -> skip = groups.removeLastOrNull() ?: false
+                symbol == "*" -> skip = true
+                word in skipped -> skip = true
+                skip -> {}
+                word == "par" || word == "row" -> flush()
+                word == "line" -> line.append('\n')
+                word == "tab" || word == "cell" -> line.append('\t')
+                word == "u" -> {
+                    number.toIntOrNull()?.let { line.append((if (it < 0) it + 65536 else it).toChar()) }
+                    fallback = 1
+                }
+                hex.isNotEmpty() -> if (fallback > 0) fallback-- else line.append(hex.toInt(16).toChar())
+                symbol in listOf("\\", "{", "}") -> line.append(symbol)
+                plain.isNotEmpty() -> {
+                    line.append(plain.drop(fallback))
+                    fallback = 0
+                }
+            }
+        }
+        flush()
+        return blocks
     }
 
     // ── CSV and Markdown ──
