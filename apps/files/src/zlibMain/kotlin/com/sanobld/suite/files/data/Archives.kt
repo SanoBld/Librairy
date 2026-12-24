@@ -8,11 +8,12 @@ import okio.BufferedSource
 import okio.Deflater
 import okio.DeflaterSink
 import okio.FileSystem
-import okio.ForwardingSink
 import okio.GzipSource
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
+import okio.Sink
+import okio.Timeout
 import okio.buffer
 import okio.openZip
 import okio.use
@@ -215,13 +216,15 @@ private class ZipWriter(private val out: BufferedSink) {
         var crc = -1
         var size = 0L
         var packed = 0L
-        val counting = object : ForwardingSink(out) {
+        // Counts what comes out of the deflater, and keeps the zip open when the deflater closes
+        val counting = object : Sink {
             override fun write(source: okio.Buffer, byteCount: Long) {
-                super.write(source, byteCount)
+                out.write(source, byteCount)
                 packed += byteCount
             }
-            // Closing the deflater must not close the zip
-            override fun close() = flush()
+            override fun flush() = out.flush()
+            override fun timeout(): Timeout = out.timeout()
+            override fun close() = out.flush()
         }
         val deflater = DeflaterSink(counting, Deflater(6, true))
         val chunk = okio.Buffer()
