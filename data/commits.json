@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-24T10:53:55Z",
+  "updated": "2026-12-24T11:21:52Z",
   "commits": [
+    {
+      "sha": "f8dc26d2277cb3fe0095f9ccae6e1d8938343cb2",
+      "message": "Add the Librairy app and built-in updates (#10)\n\n* Add the Librairy app and built-in updates for every app\n\nEvery app asks the GitHub releases for a newer version (settings, Updates), downloads its file,\nchecks its size and SHA-256 and opens the installer. On Android a daily job can notify.\napps/library lists the other apps and installs, updates, opens and removes them.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\n* Clock tests: wait for a test's jobs before the next one\n\nA timer job left by one test could add its \"missed\" message to the notes of the next\n(nobodyAnswers failed now and then).\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-24T11:21:35Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f8dc26d2277cb3fe0095f9ccae6e1d8938343cb2",
+      "tags": []
+    },
     {
       "sha": "43f2f5b66a30264818f8fb850a9d4cdf1b98b778",
       "message": "Fix the site build and list every version of each app (#11)\n\n* Fix the site build: use the dot font of the apps\n\nDoto was removed from the common base. The site now uses librairy_dot.ttf, and a change of the\nfonts or of an app builds the site in pull requests too.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* List every version of an app on its page of the site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
