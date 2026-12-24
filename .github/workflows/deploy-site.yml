@@ -5,9 +5,9 @@ name: Deploy site
 on:
   push:
     branches: [ main ]
-    paths: [ 'site/**', 'tools/site.py', 'apps/**', 'README.md', '.github/workflows/deploy-site.yml' ]
+    paths: [ 'site/**', 'tools/site.py', 'apps/**', 'core/design/src/commonMain/composeResources/font/**', 'README.md', '.github/workflows/deploy-site.yml' ]
   pull_request:
-    paths: [ 'site/**', 'tools/site.py', '.github/workflows/deploy-site.yml' ]
+    paths: [ 'site/**', 'tools/site.py', 'apps/**', 'core/design/src/commonMain/composeResources/font/**', '.github/workflows/deploy-site.yml' ]
   # releases made with GITHUB_TOKEN fire no release event: also run when that workflow ends
   workflow_run:
     workflows: [ 'Release suite' ]

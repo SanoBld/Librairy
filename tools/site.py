@@ -508,7 +508,7 @@ def main():
     shutil.copy(SITE / "news.json", OUT / "data" / "news.json")
     shutil.copy(SITE / "suite.svg", OUT / "assets" / "logos" / "suite.svg")
     fonts = ROOT / "core" / "design" / "src" / "commonMain" / "composeResources" / "font"
-    for font in ("doto.ttf", "geist.ttf"):
+    for font in ("librairy_dot.ttf", "geist.ttf"):
         shutil.copy(fonts / font, OUT / "assets" / "fonts" / font)
     everything = [C.HUB, *C.APPS]
     for app in everything:

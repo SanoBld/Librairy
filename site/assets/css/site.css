@@ -1,6 +1,7 @@
 /* The look of Librairy: its own layout, in two styles like the apps (html[data-look]).
    Material takes its colours from palette.js; Nothing replaces them with black, white and one red. */
-@font-face { font-family: 'Doto'; src: url(../fonts/doto.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
+/* the dot font of the apps (tools/dotfont.py): one weight only */
+@font-face { font-family: 'Librairy Dot'; src: url(../fonts/librairy_dot.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: 'Geist'; src: url(../fonts/geist.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
 
 html[data-look="nothing"]:root {
@@ -13,7 +14,7 @@ html[data-look="nothing"]:root {
   --md-surface-container-high: #eaeaea; --md-surface-container-highest: #e0e0e0;
   --accent: #d71921;
   --font-body: 'Geist', system-ui, sans-serif; --font-display: 'Geist', system-ui, sans-serif;
-  --title-font: 'Doto', 'Geist', monospace; --radius: 20px;
+  --title-font: 'Librairy Dot', 'Geist', monospace; --radius: 20px;
 }
 html[data-look="nothing"][data-theme="dark"]:root {
   --md-primary: #fff; --md-on-primary: #000; --md-primary-container: #2a2a2a; --md-on-primary-container: #fff;
@@ -33,7 +34,8 @@ main, .page-head, .releases-section, .toc-page, .about-content { width: 100%; ma
 main, .page-head { padding-inline: 1.25rem; }
 main section { padding: 0; margin: 0 0 4rem; }
 h1, h2 { font-family: var(--title-font); letter-spacing: -.02em; line-height: 1.05; }
-html[data-look="nothing"] :is(h1, h2) { font-weight: 800; letter-spacing: 0; font-variation-settings: 'ROND' 100; }
+html[data-look="nothing"] :is(h1, h2, .brand) { font-weight: 400; letter-spacing: 0; font-synthesis: none; }
+html[data-look="nothing"] :is(h1, h2) { word-spacing: .15em; }
 h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: 1.25rem; }
 
 /* top bar: name, tabs, settings */
