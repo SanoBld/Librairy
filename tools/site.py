@@ -334,10 +334,12 @@ def app_page(app):
     {tr(f"{app['id']}.about", app['about'], 'p', 'lead')}
     <div class="panels">{features}</div>
     {gallery(app, app['id']) if app is not C.HUB else ''}
+    {tr('versions.title', ('Toutes les versions', 'All versions'), 'h2', 'section-title')}
+    <div id="versions" class="versions" data-app="{app['id']}"></div>
   </main>
 {LIGHTBOX}"""
     page(f"app-{app['id']}.html", f"{title[0]} · Librairy", body, css=("help",),
-         scripts=("lightbox.js", "gh-data.js", "apps.js", "download-modal.js"), description=app["short"][0])
+         scripts=("lightbox.js", "gh-data.js", "apps.js", "download-modal.js", "versions.js"), description=app["short"][0])
 
 
 def releases():
@@ -508,7 +510,7 @@ def main():
     shutil.copy(SITE / "news.json", OUT / "data" / "news.json")
     shutil.copy(SITE / "suite.svg", OUT / "assets" / "logos" / "suite.svg")
     fonts = ROOT / "core" / "design" / "src" / "commonMain" / "composeResources" / "font"
-    for font in ("doto.ttf", "geist.ttf"):
+    for font in ("librairy_dot.ttf", "geist.ttf"):
         shutil.copy(fonts / font, OUT / "assets" / "fonts" / font)
     everything = [C.HUB, *C.APPS]
     for app in everything:
