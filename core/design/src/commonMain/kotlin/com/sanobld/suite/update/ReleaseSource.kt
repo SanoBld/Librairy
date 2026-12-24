@@ -2,6 +2,8 @@ package com.sanobld.suite.update
 
 import com.sanobld.suite.core.AppConstants
 import com.sanobld.suite.core.IoDispatcher
+import com.sanobld.suite.core.asArray
+import com.sanobld.suite.core.parseJson
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
@@ -34,13 +36,28 @@ object ReleaseSource {
         }
     }
 
-    suspend fun releases(): List<Release> = withContext(IoDispatcher) {
-        client.prepareGet("${AppConstants.RELEASES_API}?per_page=20") {
+    /** Every release, betas included. GitHub gives 100 per page at most: read until a page is short. */
+    suspend fun releases(): List<Release> {
+        val all = ArrayList<Release>()
+        for (page in 1..10) {
+            val (part, full) = page(page)
+            all += part
+            if (!full) break
+        }
+        return all
+    }
+
+    private suspend fun page(number: Int): Pair<List<Release>, Boolean> = withContext(IoDispatcher) {
+        client.prepareGet("${AppConstants.RELEASES_API}?per_page=100&page=$number") {
             header("Accept", "application/vnd.github+json")
             header("User-Agent", "Librairy")
         }.execute { res ->
             when (res.status.value) {
-                200 -> Releases.parse(res.bodyAsText())
+                200 -> {
+                    val body = res.bodyAsText()
+                    // Drafts are left out of the list, so the page is counted before
+                    Releases.parse(body) to (parseJson(body).asArray()?.size == 100)
+                }
                 403, 429 -> throw RateLimited()
                 else -> error("http ${res.status.value}")
             }
