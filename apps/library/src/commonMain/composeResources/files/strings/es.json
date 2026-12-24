@@ -1,0 +1,25 @@
+{
+ "a": {},
+ "s": {
+  "tx_lib_tab": "Aplicaciones",
+  "tx_lib_updates": "Actualizaciones disponibles: {n}",
+  "tx_lib_latest": "Última versión de la suite: {v}",
+  "tx_lib_installed": "Instalada, versión {v}",
+  "tx_lib_install": "Instalar",
+  "tx_lib_update": "Actualizar",
+  "tx_lib_open": "Abrir",
+  "tx_lib_uninstall": "Desinstalar",
+  "tx_name_calculator": "Calculadora",
+  "tx_name_clock": "Reloj",
+  "tx_name_recorder": "Grabadora",
+  "tx_name_weather": "El tiempo",
+  "tx_name_files": "Archivos",
+  "tx_app_calculator": "Cálculos, unidades, divisas y fechas",
+  "tx_app_clock": "Hora mundial, alarmas, temporizador y cronómetro",
+  "tx_app_recorder": "Grabaciones de voz y transcripción",
+  "tx_app_weather": "Previsiones y calidad del aire",
+  "tx_app_files": "Explorador de archivos, papelera y comprimidos",
+  "tx_name_maps": "GPS",
+  "tx_app_maps": "Mapa, rutas y navegación"
+ }
+}
