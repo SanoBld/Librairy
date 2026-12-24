@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-24T11:21:52Z",
+  "updated": "2026-12-24T13:01:59Z",
   "commits": [
+    {
+      "sha": "f312fb10fab4da823518cc96c466cd9c6a0aa462",
+      "message": "Older versions of every app (#12)\n\nLibrairy lists all the versions of each app, and each app's updates page lists its own.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-24T13:01:45Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f312fb10fab4da823518cc96c466cd9c6a0aa462",
+      "tags": []
+    },
     {
       "sha": "f8dc26d2277cb3fe0095f9ccae6e1d8938343cb2",
       "message": "Add the Librairy app and built-in updates (#10)\n\n* Add the Librairy app and built-in updates for every app\n\nEvery app asks the GitHub releases for a newer version (settings, Updates), downloads its file,\nchecks its size and SHA-256 and opens the installer. On Android a daily job can notify.\napps/library lists the other apps and installs, updates, opens and removes them.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\n* Clock tests: wait for a test's jobs before the next one\n\nA timer job left by one test could add its \"missed\" message to the notes of the next\n(nobodyAnswers failed now and then).\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
