@@ -49,7 +49,9 @@ html[data-look="nothing"] .brand::after { content: ""; display: inline-block; wi
 .tab:hover { color: var(--md-on-surface); }
 .tab.is-active { background: var(--md-on-surface); color: var(--md-background); }
 html[data-look="material"] .tab.is-active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-.look-toggle { height: 44px; padding: 0 1rem; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: none; color: inherit; font: 600 .85rem var(--font-body); cursor: pointer; }
+.look-toggle { height: 48px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--md-surface-container-high); color: inherit; font: 600 .85rem var(--font-body); cursor: pointer; transition: border-radius .35s var(--m3-standard), transform .2s var(--m3-standard); }
+.look-toggle:hover, .get:hover { border-radius: 16px; }
+.look-toggle:active, .get:active { border-radius: 12px; transform: scale(.94); }
 @media (max-width: 760px) {
   .nav.topbar { flex-wrap: wrap; gap: .5rem; padding: .6rem 1rem; justify-content: space-between; }
   .nav.topbar .tabs { order: 3; flex-basis: 100%; justify-content: space-between; }
@@ -69,13 +71,9 @@ html[data-look="nothing"] .tile:nth-child(odd) { border-radius: 50%; }
 html[data-look="nothing"] :is(.tile, .app-icon) img { filter: grayscale(1) contrast(1.15); }
 @media (max-width: 760px) { .intro { grid-template-columns: 1fr; padding-top: 2rem; } }
 
-.buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
-.button {
-  display: inline-flex; align-items: center; gap: .5rem; min-height: 52px; padding: 0 1.6rem; border: 1px solid transparent;
-  border-radius: 999px; background: var(--md-primary); color: var(--md-on-primary); font: 600 1rem var(--font-body); cursor: pointer;
-}
-.button.quiet { background: none; color: var(--md-on-surface); border-color: var(--md-outline-variant); }
-
+/* buttons: the Material You ones of expressive.css, here aligned with the text */
+.project-actions { justify-content: flex-start; margin: 0; }
+.project-actions button { cursor: pointer; }
 .panel { background: var(--md-surface-container); border-radius: var(--radius); padding: 1.5rem; }
 .panel h3 { font-size: 1.15rem; margin-bottom: .4rem; }
 .panel p { color: var(--md-on-surface-variant); }
@@ -99,7 +97,7 @@ main section.hub { padding: 2rem; }
 .app-name { font-weight: 600; font-size: 1.1rem; }
 .app-short { color: var(--md-on-surface-variant); font-size: .93rem; }
 .soon { display: inline-block; vertical-align: middle; margin-left: .6rem; padding: .15rem .55rem; border: 1px solid var(--md-outline-variant); border-radius: 999px; font: 500 .72rem var(--font-body); color: var(--md-on-surface-variant); }
-.get { flex: 0 0 auto; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--md-surface-container-high); color: var(--md-on-surface); cursor: pointer; }
+.get { flex: 0 0 auto; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--md-secondary-container); color: var(--md-on-secondary-container); cursor: pointer; transition: border-radius .35s var(--m3-standard), transform .2s var(--m3-standard); }
 
 /* app page and page titles */
 .app-head { display: flex; align-items: center; gap: 1.25rem; padding: 3rem 0 1.5rem; }
@@ -112,7 +110,6 @@ main section.hub { padding: 2rem; }
 .page-head h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); margin-bottom: .5rem; }
 .releases-section, .toc-page { padding-top: 2rem; }
 
-.project-actions button[data-download] { cursor: pointer; }
 .dl-app-logo { border-radius: 30%; }
 .section-title { margin-bottom: 1.25rem; }
 .shots, .shot-slots { display: flex; gap: 1rem; margin-bottom: 1rem; }
@@ -122,5 +119,4 @@ main section.hub { padding: 2rem; }
 .shot-slot { width: min(11rem, 28vw); aspect-ratio: 9 / 18; display: grid; place-items: center; border: 2px dashed var(--md-outline-variant); border-radius: var(--radius); color: var(--md-on-surface-variant); }
 .shot-note { color: var(--md-on-surface-variant); margin: 1rem 0 4rem; }
 
-.site-footer { margin-top: auto; border-top: 1px solid var(--md-outline-variant); padding: 2rem 1.25rem; text-align: center; font-size: .9rem; color: var(--md-on-surface-variant); }
-.site-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; margin-bottom: .75rem; }
+.footer { margin-top: auto; }

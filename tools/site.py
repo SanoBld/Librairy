@@ -120,10 +120,10 @@ def footer():
     links = []
     for i, (href, label) in enumerate(FOOTER):
         ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
-        links.append(tr(f"footer.{i}", label, "a", "", f' href="{href}"{ext}'))
-    return f"""  <footer class="site-footer">
-    <div class="site-footer-links">{''.join(links)}</div>
+        links.append(tr(f"footer.{i}", label, "a", "md-ripple", f' href="{href}"{ext}'))
+    return f"""  <footer class="footer">
     <p>© 2026 {C.AUTHOR} · GPL-3.0</p>
+    <div class="footer-links footer-buttons">{''.join(links)}</div>
   </footer>
 """
 
@@ -250,11 +250,11 @@ def home():
     hub = C.HUB
     has_hub = app_name(hub) is not None
     if has_hub:
-        main_button = download_button(hub["id"], ("Télécharger Librairy", "Get Librairy"), "home.get", "button")
-        other = download_button(None, ("Une seule appli", "A single app"), "home.one", "button quiet")
+        main_button = download_button(hub["id"], ("Télécharger Librairy", "Get Librairy"), "home.get")
+        other = download_button(None, ("Une seule appli", "A single app"), "home.one", "tonal")
     else:
-        main_button = download_button(None, ("Télécharger", "Download"), "home.download", "button")
-        other = tr("home.see", ("Voir les applis", "See the apps"), "a", "button quiet", ' href="#apps"')
+        main_button = download_button(None, ("Télécharger", "Download"), "home.download")
+        other = tr("home.see", ("Voir les applis", "See the apps"), "a", "md-ripple tonal", ' href="#apps"')
     tiles = "".join(
         f'<a href="app-{a["id"]}.html" class="tile" aria-label="{esc(title_of(a)[0])}">{app_visual(a, 64)}</a>'
         for a in C.APPS
@@ -273,7 +273,7 @@ def home():
       <div class="intro-text">
         {tr('headline', C.HEADLINE, 'h1')}
         {tr('tagline', C.TAGLINE, 'p')}
-        <div class="buttons">{main_button}{other}</div>
+        <div class="project-actions">{main_button}{other}</div>
       </div>
       <div class="launcher" aria-hidden="false">{tiles}</div>
     </section>
@@ -305,7 +305,7 @@ def app_page(app):
     title = title_of(app)
     name = app_name(app)
     if name:
-        actions = download_button(app["id"], cls="button")
+        actions = download_button(app["id"])
         state = ""
     else:
         actions = ""
@@ -326,9 +326,9 @@ def app_page(app):
         {tr(f"{app['id']}.short", app['short'], 'p')}
       </div>
     </header>
-    <div class="buttons">
+    <div class="project-actions">
       {actions}
-      <a href="{code}" target="_blank" rel="noopener" class="button quiet">{tr('app.code', ('Code source', 'Source code'))}{icon('open_in_new', 16)}</a>
+      <a href="{code}" target="_blank" rel="noopener" class="md-ripple tonal">{tr('app.code', ('Code source', 'Source code'))}{icon('open_in_new', 16)}</a>
     </div>
     {state}
     {tr(f"{app['id']}.about", app['about'], 'p', 'lead')}
