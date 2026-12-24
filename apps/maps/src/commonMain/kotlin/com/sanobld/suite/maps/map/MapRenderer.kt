@@ -300,7 +300,8 @@ class MapRenderer(private val measurer: TextMeasurer) {
             val halo = text(name.text, style.copy(color = c.halo, drawStyle = Stroke(3f * density, join = StrokeJoin.Round)))
             rotate(angle, at) {
                 drawText(halo, topLeft = corner)
-                drawText(layout, topLeft = corner)
+                // Fill is explicit: Android keeps the stroke of the halo on the shared text paint otherwise
+                drawText(layout, topLeft = corner, drawStyle = Fill)
             }
         }
     }
