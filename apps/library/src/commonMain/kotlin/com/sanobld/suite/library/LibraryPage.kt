@@ -47,10 +47,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.AppVisibility
 import com.sanobld.suite.core.StringTable
+import com.sanobld.suite.core.platformKey
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.library.resources.Res
 import com.sanobld.suite.ui.components.TabPage
 import com.sanobld.suite.ui.navigation.LocalBottomBarSpace
+import com.sanobld.suite.ui.navigation.NavController
+import com.sanobld.suite.ui.navigation.currentNav
+import com.sanobld.suite.ui.settings.SettingsPageFrame
+import com.sanobld.suite.update.Releases
+import com.sanobld.suite.update.VersionList
 import com.sanobld.suite.update.PackageKind
 import com.sanobld.suite.update.UpdatePlatform
 import kotlinx.coroutines.launch
@@ -111,6 +117,7 @@ private fun AppCard(app: CatalogApp, data: LibraryData, state: Library) {
     val icon by produceState<ImageBitmap?>(null, app.id) {
         value = runCatching { Res.readBytes("files/icons/${app.id}.png").decodeToImageBitmap() }.getOrNull()
     }
+    val nav = currentNav()
     val mine = data.installed[app.id]
     val update = data.hasUpdate(app)
     Card(
@@ -148,6 +155,7 @@ private fun AppCard(app: CatalogApp, data: LibraryData, state: Library) {
             } else {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     val latest = data.latest
+                    if (data.history.isNotEmpty()) TextButton(onClick = { nav.push("versions_${app.id}") { AppVersions(it, app, state) } }) { Text(tx("upd_history")) }
                     if (mine != null && Installed.canUninstall) TextButton(onClick = { Installed.uninstall(app) }) { Text(tx("lib_uninstall")) }
                     if (mine != null) OutlinedButton(onClick = { Installed.open(app) }) { Text(tx("lib_open")) }
                     if (latest != null && (mine == null || update)) {
@@ -161,5 +169,17 @@ private fun AppCard(app: CatalogApp, data: LibraryData, state: Library) {
                 }
             }
         }
+    }
+}
+
+/** Every version of one app that can still be downloaded. */
+@Composable
+internal fun AppVersions(nav: NavController, app: CatalogApp, state: Library) {
+    val data by state.data.collectAsState()
+    val name = StringTable.getOrNull("tx_name_${app.id}") ?: app.fileName
+    SettingsPageFrame(nav, name) {
+        val versions = Releases.history(data.history, app.fileName, platformKey(), UpdatePlatform.systemKind())
+        if (versions.isEmpty()) Text(tx("upd_nothing"))
+        VersionList(versions, data.installed[app.id], data.progress[app.id], data.appProblems[app.id]) { state.install(app, it) }
     }
 }

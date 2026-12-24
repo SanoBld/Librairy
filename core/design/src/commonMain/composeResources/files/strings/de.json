@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "Auch Testversionen anbieten",
   "tx_upd_releases": "Alle Versionen auf GitHub",
   "tx_upd_privacy": "Die Prüfung fragt GitHub, das die IP-Adresse des Geräts sieht. Sonst wird nichts gesendet.",
-  "tx_upd_notice": "Öffne {app} zum Aktualisieren"
+  "tx_upd_notice": "Öffne {app} zum Aktualisieren",
+  "tx_upd_history": "Versionen",
+  "tx_upd_get": "Laden",
+  "tx_upd_here": "installiert",
+  "tx_upd_beta_tag": "Beta",
+  "tx_upd_notes": "Neuerungen",
+  "tx_upd_downgrade": "Für eine ältere Version verlangt Android, die App zuerst zu deinstallieren. Ihre Daten gehen verloren."
  }
 }

@@ -13,7 +13,7 @@ import com.sanobld.suite.core.text
 data class ReleaseAsset(val name: String, val url: String, val size: Long, val sha256: String?)
 
 /** One GitHub release. The whole suite is released together, with one version number. */
-data class Release(val version: String, val pageUrl: String, val notes: String, val beta: Boolean, val assets: List<ReleaseAsset>) {
+data class Release(val version: String, val pageUrl: String, val notes: String, val beta: Boolean, val assets: List<ReleaseAsset>, val date: String = "") {
     fun asset(name: String?): ReleaseAsset? = assets.firstOrNull { it.name == name }
 }
 
@@ -30,6 +30,7 @@ object Releases {
                 pageUrl = r["html_url"].text(),
                 notes = r["body"].text(),
                 beta = r["prerelease"].bool(),
+                date = r["published_at"].text().take(10),
                 assets = r["assets"].asItems().map { a ->
                     ReleaseAsset(
                         name = a["name"].text(),
@@ -45,6 +46,12 @@ object Releases {
     /** The highest version, pre-releases included only with [beta]. */
     fun latest(releases: List<Release>, beta: Boolean): Release? =
         releases.filter { beta || !it.beta }.maxWithOrNull { a, b -> compare(a.version, b.version) }
+
+    /** Every release that has [app]'s file for this system (all of them where nothing installs), newest first. */
+    fun history(releases: List<Release>, app: String, platform: String, kind: PackageKind): List<Release> {
+        val name = assetName(app, platform, kind)
+        return releases.filter { name == null || it.asset(name) != null }.sortedWith { a, b -> compare(b.version, a.version) }
+    }
 
     /** Compares "1.2.3" versions. A pre-release ("1.2.3-beta") is lower than its release. */
     fun compare(a: String, b: String): Int {

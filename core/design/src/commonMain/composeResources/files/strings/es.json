@@ -204,6 +204,12 @@
   "tx_upd_beta_s": "Ofrecer también las versiones en pruebas",
   "tx_upd_releases": "Todas las versiones en GitHub",
   "tx_upd_privacy": "La comprobación consulta GitHub, que ve la dirección IP del dispositivo. No se envía nada más.",
-  "tx_upd_notice": "Abre {app} para actualizar"
+  "tx_upd_notice": "Abre {app} para actualizar",
+  "tx_upd_history": "Versiones",
+  "tx_upd_get": "Descargar",
+  "tx_upd_here": "instalada",
+  "tx_upd_beta_tag": "beta",
+  "tx_upd_notes": "Novedades",
+  "tx_upd_downgrade": "Para volver a una versión anterior, Android exige desinstalar antes la aplicación, lo que borra sus datos."
  }
 }

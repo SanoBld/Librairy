@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Science
@@ -19,6 +20,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.core.AppConstants
+import com.sanobld.suite.core.platformKey
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.collectAsState
@@ -121,10 +124,33 @@ fun UpdatesPage(nav: NavController) {
             }
             row {
                 SettingActionRow(
+                    Icons.Rounded.History, tx("upd_history"),
+                    onClick = { nav.push("settings_versions") { VersionsPage(it) } },
+                )
+            }
+            row {
+                SettingActionRow(
                     Icons.AutoMirrored.Rounded.OpenInNew, tx("upd_releases"),
                     onClick = { M3Overlay.openUrl("${AppConstants.REPO_URL}/releases") },
                 )
             }
+        }
+    }
+}
+
+/** Every version of this app that can still be downloaded. */
+@Composable
+internal fun VersionsPage(nav: NavController) {
+    val container = SuiteContainer.instance
+    val state by Updater.state.collectAsState()
+    LaunchedEffect(Unit) { if (state.history.isEmpty()) Updater.check() }
+    SettingsPageFrame(nav, tx("upd_history")) {
+        val versions = Releases.history(state.history, UpdatePlatform.fileName().orEmpty(), platformKey(), UpdatePlatform.selfKind())
+        when {
+            versions.isNotEmpty() -> VersionList(versions, container.app.version, state.progress, state.problem) { Updater.install(it) }
+            state.checking -> Text(tx("upd_checking"))
+            state.problem != null -> Text(tx(state.problem!!))
+            else -> Text(tx("upd_nothing"))
         }
     }
 }
