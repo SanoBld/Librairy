@@ -1,5 +1,15 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.DangerZones
+import com.sanobld.suite.maps.data.Sky
+import com.sanobld.suite.maps.data.Weather
+import com.sanobld.suite.maps.data.parseArticle
+import com.sanobld.suite.maps.data.parseReviews
+import com.sanobld.suite.maps.data.parseWeather
+import com.sanobld.suite.maps.data.slice
+import com.sanobld.suite.maps.map.Lens
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import com.sanobld.suite.maps.data.PlaceKind
 import com.sanobld.suite.maps.data.placesIn
 import com.sanobld.suite.maps.data.TileId
@@ -232,5 +242,44 @@ class LogicTest {
         val photo = parsePhoto("""{"features":[{"id":"a","assets":{"thumb":{"href":"https://x/t.jpg"}},"properties":{"datetime":"2025-05-01T10:00:00Z"},"providers":[{"name":"Ann"}]}]}""")
         assertEquals(listOf("https://x/t.jpg", "2025-05-01", "Ann", "https://api.panoramax.xyz/?focus=pic&pic=a"), photo)
         assertNull(parsePhoto("""{"features":[]}"""))
+    }
+
+    /** The law: a zone says nothing of where its camera is, and is never shorter than agreed. */
+    @Test
+    fun dangerZones() {
+        val route = lyon().first()
+        val camera = route.points[route.points.size / 2]
+        val zones = DangerZones("${camera.lat},${camera.lon},50\n${camera.lat},${camera.lon},50\n48.0,2.0,130").on(route)
+        val zone = zones.single()
+        val at = route.along[route.points.size / 2]
+        assertTrue(at > zone.from && at < zone.to)
+        assertTrue(zone.to - zone.from >= 300 || zone.to == route.length || zone.from == 0.0)
+        assertEquals(2_000.0, DangerZones.lengthFor(80))
+        assertEquals(4_000.0, DangerZones.lengthFor(130))
+        assertTrue(route.copy(zones = zones).slice(zone).size >= 2)
+    }
+
+    @Test
+    fun weatherAndReviews() {
+        val sky = parseWeather("""{"properties":{"timeseries":[{"time":"2026-12-24T10:00:00Z","data":{"instant":{"details":{"air_temperature":6.9,"wind_speed":2.0}},"next_1_hours":{"summary":{"symbol_code":"lightrain_day"},"details":{"precipitation_amount":0.4}}}}]}}""").single()
+        assertEquals(Weather(7, Sky.Rain, 7, 0.4, "2026-12-24T10:00:00Z"), sky)
+        val json = """{"reviews":[{"payload":{"sub":"geo:45.7,4.8?q=Caf%C3%A9%20Bleu&u=30","rating":80,"opinion":"Bien","iat":10,"metadata":{"nickname":"A"}}},{"payload":{"sub":"geo:45.7,4.8?q=Autre&u=30","rating":20}}]}"""
+        val review = parseReviews(json, "Le Café Bleu").single()
+        assertEquals(4.0, review.rating)
+        assertEquals("Bien", review.text)
+        assertNull(parseArticle("{}"))
+    }
+
+    /** What is touched on the leaned map is what is seen there. */
+    @Test
+    fun leanedMap() {
+        val lens = Lens(48f, Size(400f, 800f), 0.66f)
+        for (p in listOf(Offset(0f, 0f), Offset(200f, 528f), Offset(399f, 799f), Offset(30f, 300f))) {
+            val back = lens.project(lens.unproject(p))
+            assertTrue((back - p).getDistance() < 0.1f, "$p $back")
+        }
+        assertTrue(lens.area.top < 0 && lens.area.width > 400)
+        assertEquals("2:05 PM", hourText(14, 5, false))
+        assertEquals("12:00 AM", hourText(0, 0, false))
     }
 }

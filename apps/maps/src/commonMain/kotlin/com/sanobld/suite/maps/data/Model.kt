@@ -53,6 +53,8 @@ data class Route(
     val speeds: List<SpeedSpan> = emptyList(),
     /** The parts of a trip by public transport. */
     val legs: List<Leg> = emptyList(),
+    /** Zones de danger, in order. */
+    val zones: List<Zone> = emptyList(),
 ) {
     /** Metres from the start to each point. */
     val along: DoubleArray = DoubleArray(points.size).also {
@@ -97,7 +99,29 @@ data class Leg(
 }
 
 /** What is known of a place beyond its name. */
-data class Details(val hours: String = "", val phone: String = "", val website: String = "")
+data class Details(
+    val hours: String = "",
+    val phone: String = "",
+    val website: String = "",
+    val cuisine: String = "",
+    /** "yes", "limited", "no" or empty when unknown. */
+    val wheelchair: String = "",
+    /** "fr:Title" of the article about this place. */
+    val wikipedia: String = "",
+)
+
+/** A stretch of a route where to take care, in metres from its start. */
+data class Zone(val from: Double, val to: Double)
 
 /** A picture taken in the street, from Panoramax. */
 class StreetPhoto(val bytes: ByteArray, val date: String, val author: String, val page: String)
+
+/** The points of the part of a route covered by [zone]. */
+fun Route.slice(zone: Zone): List<LatLon> {
+    fun at(metres: Double): LatLon {
+        val i = along.indexOfLast { it <= metres }.coerceIn(0, points.size - 2)
+        val length = along[i + 1] - along[i]
+        return between(points[i], points[i + 1], if (length > 0) ((metres - along[i]) / length).coerceIn(0.0, 1.0) else 0.0)
+    }
+    return listOf(at(zone.from)) + points.filterIndexed { i, _ -> along[i] > zone.from && along[i] < zone.to } + at(zone.to)
+}

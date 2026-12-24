@@ -1,6 +1,12 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.inset
+import com.sanobld.suite.maps.map.Lens
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -77,7 +83,10 @@ fun MapView(
     pictures: TileStore<ImageBitmap>? = null,
     marks: Boolean = true,
     onSpot: (SpotHit) -> Unit = {},
+    /** Degrees the map leans back, as seen from behind the car. */
+    tilt: Float = 0f,
 ) {
+    val lean by animateFloatAsState(tilt, spring(dampingRatio = 0.9f, stiffness = 120f))
     val measurer = rememberTextMeasurer()
     val renderer = remember(measurer) { MapRenderer(measurer) }
     val version by tiles.version.collectAsState()
@@ -99,7 +108,7 @@ fun MapView(
                     onDoubleTap = { state.zoom(2f, density, it) },
                     onLongPress = { hold(state.camera.toPoint(it, state.size, density)) },
                     onTap = { at ->
-                        val hit = renderer.spotAt(at)
+                        val hit = if (lean == 0f) renderer.spotAt(at) else null
                         if (hit != null) spot(hit) else tap(state.camera.toPoint(at, state.size, density))
                     },
                 )
@@ -165,7 +174,22 @@ fun MapView(
         arrived
         again // and while some pictures are being refreshed
         if (size.width > 0) {
-            with(renderer) { draw(state.camera, tiles, colors, overlay, buildings, pictures, marks) }
+            if (lean < 0.5f) with(renderer) { draw(state.camera, tiles, colors, overlay, buildings, pictures, marks) }
+            else {
+                val lens = Lens(lean, size, state.camera.anchorY)
+                val area = lens.area
+                drawIntoCanvas { it.save(); it.concat(lens.matrix) }
+                // A larger flat map than the screen, then leaned back: the far side of it fills the top
+                inset(area.left, area.top, size.width - area.right, size.height - area.bottom) {
+                    val camera = state.camera.copy(anchorY = (lens.pivot.y - area.top) / area.height, anchorX = (lens.pivot.x - area.left) / area.width)
+                    with(renderer) { draw(camera, tiles, colors, overlay, buildings, pictures, marks) }
+                }
+                drawIntoCanvas { it.restore() }
+                drawRect(
+                    Brush.verticalGradient(listOf(colors.land, colors.land.copy(alpha = 0f)), 0f, size.height * 0.2f),
+                    size = Size(size.width, size.height * 0.2f),
+                )
+            }
             if (renderer.pending) again++
         }
     }

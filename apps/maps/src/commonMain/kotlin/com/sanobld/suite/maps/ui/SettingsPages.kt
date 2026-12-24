@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.Apartment
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Toll
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,6 +58,7 @@ fun GuidancePage(nav: NavController) {
         SettingsSection(tx("maps_guidance")) {
             row { Switch(Icons.Rounded.VolumeUp, "maps_voice", MapsPrefs.voice) }
             row { Switch(Icons.Rounded.Speed, "maps_speed_limit", MapsPrefs.speedLimit) }
+            row { Switch(Icons.Rounded.Warning, "maps_dangers", MapsPrefs.dangers, changes = true) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
         }
         SettingsSection(tx("maps_map")) {
@@ -67,6 +70,7 @@ fun GuidancePage(nav: NavController) {
                 val value by settings.collectAsState(MapsPrefs.units)
                 SettingChoiceRow(Icons.Rounded.Straighten, tx("maps_units"), listOf(ChoiceOption("km", "km"), ChoiceOption("mi", "mi")), value, { settings.put(MapsPrefs.units, it) })
             }
+            row { SettingHourFormatRow() }
             row { Switch(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings) }
             row { Switch(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks) }
             row {

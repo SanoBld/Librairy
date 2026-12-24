@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.sanobld.suite.maps.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +21,7 @@ import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Work
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -203,7 +205,7 @@ internal fun SearchResults(query: String, navigator: Navigator, saved: List<Pair
                 }
             }
         }
-        Found.Busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
+        Found.Busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { LoadingIndicator(Modifier.size(48.dp)) }
         Found.Offline -> Note(tx("maps_offline"))
         is Found.Places -> if (f.list.isEmpty()) Note(tx("maps_nothing"))
         else Group { for (p in f.list) PlaceRow(p, metres = from?.let { distance(it, p.point) }, units = units) { onPick(p) } }

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.sanobld.suite.maps.ui
 
 import androidx.compose.foundation.horizontalScroll
@@ -22,7 +24,7 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +50,29 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.maps.data.Weather
+import com.sanobld.suite.maps.data.slice
+import com.sanobld.suite.ui.components.M3Corners
+import com.sanobld.suite.ui.components.M3MorphSurface
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.ViewInAr
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.ZoomOutMap
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Clock
+import kotlin.time.Instant
 import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.maps.Maps
 import com.sanobld.suite.maps.data.Fuel
@@ -104,6 +129,7 @@ fun MapsScreen() {
     val buildings by settings.collectAsState(MapsPrefs.buildings)
     val marks by settings.collectAsState(MapsPrefs.marks)
     val voice by settings.collectAsState(MapsPrefs.voice)
+    val view by settings.collectAsState(MapsPrefs.view)
     val showSpeed by settings.collectAsState(MapsPrefs.speedLimit)
     val keep by settings.collectAsState(MapsPrefs.keepScreen)
     val travelKey by settings.collectAsState(MapsPrefs.travel)
@@ -303,7 +329,7 @@ fun MapsScreen() {
             ?.let { map.moveByHand(it) }
     }
     LaunchedEffect(driving != null) { if (driving != null) map.follow = true }
-    LaunchedEffect(fix, driving?.progress, map.follow) {
+    LaunchedEffect(fix, driving?.progress, map.follow, view) {
         if (!map.follow) return@LaunchedEffect
         if (driving != null) {
             val p = driving.progress
@@ -311,14 +337,29 @@ fun MapsScreen() {
             // Closer as the next turn comes, farther at high speed
             val speed = fix?.speed ?: 0.0
             val zoom = if (!car) 17.5 else if (p.toNext < 150) 17.2 else if (speed > 22) 15.2 else 16.4
-            val heading = bearing(driving.route.points[p.index], driving.route.points[p.index + 1])
-            map.camera = Camera(p.on, zoom, heading, anchorY = 0.66f)
+            val heading = if (view == "north") 0.0 else bearing(driving.route.points[p.index], driving.route.points[p.index + 1])
+            map.camera = Camera(p.on, zoom, heading, anchorY = if (view == "north") 0.5f else 0.66f)
         } else {
             val at = fix?.point ?: return@LaunchedEffect
             if (trip is Trip.None && selected == null && around == null) {
                 map.camera = Camera(at, if (map.camera.zoom < 10) 15.5 else map.camera.zoom, map.camera.bearing, anchorY = 0.4f)
             }
         }
+    }
+
+    // The sky here, and at the destination when arriving
+    var here by remember { mutableStateOf<Weather?>(null) }
+    var there by remember { mutableStateOf<Weather?>(null) }
+    val from = fix?.point ?: navigator.lastKnown()
+    LaunchedEffect(from?.let { (it.lat * 20).toInt() to (it.lon * 20).toInt() }) {
+        here = from?.let { navigator.backend.weather(it).firstOrNull() }
+    }
+    val arriving = planning?.routes?.getOrNull(planning.chosen)
+    LaunchedEffect(planning?.to?.point, arriving?.seconds) {
+        there = null
+        val to = planning?.to?.point ?: return@LaunchedEffect
+        val at = Clock.System.now() + (arriving?.seconds ?: return@LaunchedEffect).toInt().seconds
+        there = navigator.backend.weather(to).minByOrNull { w -> runCatching { (Instant.parse(w.time) - at).absoluteValue }.getOrDefault(Duration.INFINITE) }
     }
 
     PlatformBackHandler(panel != Panel.Home && panel != Panel.Driving) {
@@ -350,6 +391,7 @@ fun MapsScreen() {
         } ?: fix?.heading,
         accuracy = fix?.accuracy ?: 0f,
         arrow = driving != null,
+        zones = (driving?.route ?: chosenRoute)?.let { r -> r.zones.map(r::slice) }.orEmpty(),
     )
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -365,6 +407,7 @@ fun MapsScreen() {
             modifier = Modifier.fillMaxSize(),
             pictures = navigator.pictures,
             marks = marks && driving == null,
+            tilt = if (driving != null && view == "tilted" && map.follow) 48f else 0f,
             onSpot = { hit ->
                 if (driving == null) {
                     val kind = tx("maps_kind_${hit.kind.key}")
@@ -380,44 +423,106 @@ fun MapsScreen() {
             Banner(driving, units)
         }
 
-        // Right side: the faces of the map, the position, the compass
+        // Right side: the faces of the map, the view, the position, the compass
         Column(
-            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = if (driving != null) 150.dp else 12.dp, end = 12.dp),
+            Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End))
+                .padding(top = if (driving != null) 150.dp else 12.dp, end = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (panel != Panel.Search || wide) {
-                Controls {
-                    Control(Icons.Rounded.Layers, tx("maps_layers")) { layers = !layers }
-                    if (navigator.canLocate || driving != null) Control(Icons.Rounded.MyLocation, tx(if (driving != null) "maps_recenter" else "maps_my_position")) {
-                        if (driving == null && !navigator.located) ask() else {
+                Control(Icons.Rounded.Layers, tx("maps_layers")) { layers = !layers }
+                if (driving != null) {
+                    // Tilted like from behind the car, flat, north on top: one after the other
+                    val icon = when (view) { "tilted" -> Icons.Rounded.ViewInAr; "flat" -> Icons.Rounded.Navigation; else -> Icons.Rounded.Explore }
+                    Control(icon, tx("maps_view_$view")) {
+                        settings.put(MapsPrefs.view, when (view) { "tilted" -> "flat"; "flat" -> "north"; else -> "tilted" })
+                        map.follow = true
+                    }
+                    Control(Icons.Rounded.ZoomOutMap, tx("maps_overview")) {
+                        val ahead = driving.route.points.drop(driving.progress.index)
+                        Camera.fit(ahead, map.size, density, bottom = if (wide) 0f else map.size.height * 0.22f, top = if (wide) 0f else 160f * density)?.let { map.moveByHand(it) }
+                    }
+                    Control(if (voice) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, tx(if (voice) "maps_mute" else "maps_unmute")) {
+                        settings.put(MapsPrefs.voice, !voice)
+                    }
+                } else if (navigator.canLocate) {
+                    Control(Icons.Rounded.MyLocation, tx("maps_my_position"), strong = true) {
+                        if (!navigator.located) ask() else {
                             map.follow = true
-                            if (driving == null) fix?.let { map.camera = Camera(it.point, 16.5, anchorY = 0.4f) }
+                            fix?.let { map.camera = Camera(it.point, 16.5, anchorY = 0.4f) }
                         }
                     }
                 }
-                if (driving == null && map.camera.bearing != 0.0) Controls {
-                    Box(Modifier.size(44.dp).m3Clickable({ map.camera = map.camera.copy(bearing = 0.0) }, shape = CircleShape), Alignment.Center) {
+                AnimatedVisibility(driving == null && map.camera.bearing != 0.0, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                    M3MorphSurface(
+                        rest = M3Corners.all(26.dp), pressed = M3Corners.all(14.dp), color = scheme.surfaceContainerHigh,
+                        modifier = Modifier.size(52.dp), onClick = { map.camera = map.camera.copy(bearing = 0.0) },
+                    ) {
                         Icon(Icons.Rounded.Navigation, tx("maps_north"), Modifier.rotate(-map.camera.bearing.toFloat()), tint = Color(0xFFE8453C))
                     }
                 }
-                if (PlatformHasButtons) Controls {
+                if (PlatformHasButtons) {
                     Control(Icons.Rounded.Add, tx("maps_zoom_in")) { map.zoom(2f, density) }
                     Control(Icons.Rounded.Remove, tx("maps_zoom_out")) { map.zoom(0.5f, density) }
                 }
             }
         }
 
+        // The sky here, in a corner of the map
+        val sky = here
+        if (sky != null && panel == Panel.Home) WeatherChip(
+            sky,
+            Modifier.align(if (wide) Alignment.BottomEnd else Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
+        )
+
         // The panel: at the bottom, or at the side of a wide window
         Column(
             if (wide) Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp).width(390.dp)
             else Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
         ) {
-            if (driving != null && showSpeed && !wide) Box(Modifier.padding(start = 12.dp)) {
-                SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+            if (driving != null) Column(Modifier.padding(start = 12.dp)) {
+                AnimatedVisibility(!map.follow, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                    M3LabelButton(tx("maps_recenter"), { map.follow = true }, Modifier.padding(bottom = 8.dp), icon = Icons.Rounded.Navigation, height = 48.dp)
+                }
+                DangerSign(driving, units)
+                if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
             }
             MapSheet(
                 detent, { detent = it }, screen, wide,
                 peek = if (panel == Panel.Home) 92.dp else 0.dp,
+                shown = panel,
+                footer = when {
+                    panel == Panel.Routes && planning?.routes?.getOrNull(planning.chosen)?.legs?.isEmpty() == true -> {
+                        { StartBar { simulated -> if (reminded) navigator.start(simulated) else pendingStart = simulated } }
+                    }
+                    panel == Panel.Place && selected != null -> {
+                        {
+                            selected?.let { p ->
+                                PlaceBar(
+                                    p,
+                                    isKept = favorites.any { it.point == p.point },
+                                    isParked = parked?.point == p.point,
+                                    onKeep = {
+                                        if (favorites.any { it.point == p.point }) {
+                                            settings.put(MapsPrefs.favorites, favorites.filter { it.point != p.point }.map(::writePoi))
+                                        } else keepFavorite(p)
+                                    },
+                                    onForgetCar = {
+                                        settings.remove(MapsPrefs.parked)
+                                        selected = null
+                                    },
+                                    onGo = {
+                                        if (navigator.trip.value is Trip.Driving) {
+                                            selected = null
+                                            navigator.stopOnTheWay(p)
+                                        } else go(p)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    else -> null
+                },
                 head = {
                     when (panel) {
                         Panel.Home -> SearchBar {
@@ -442,7 +547,7 @@ fun MapsScreen() {
                             SheetTitle(t.to.name, "", navigator::stop)
                             TravelChoice(Travel.of(travelKey), navigator::travelBy)
                         }
-                        Panel.Driving -> driving?.let { DrivingHead(it, units, voice, { settings.put(MapsPrefs.voice, !voice) }, navigator::stop) }
+                        Panel.Driving -> driving?.let { DrivingHead(it, units, navigator::stop) }
                         Panel.Arrived -> (trip as? Trip.Arrived)?.let { SheetTitle(tx("maps_arrived"), it.to.name, navigator::stop) }
                     }
                 },
@@ -463,32 +568,7 @@ fun MapsScreen() {
                         SearchResults(query, navigator, kept, units, ::chose, ::lookAround)
                     }
                     Panel.Around -> AroundContent(around, results, byPrice, { byPrice = it }, fuelKey, { settings.put(MapsPrefs.fuel, it) }, fix?.point ?: map.camera.center, units, ::choseAround)
-                    Panel.Place -> selected?.let { here ->
-                        PlaceContent(
-                            here, navigator,
-                            isKept = favorites.any { it.point == here.point },
-                            isParked = parked?.point == here.point,
-                            onKeep = {
-                                if (favorites.any { it.point == here.point }) {
-                                    settings.put(MapsPrefs.favorites, favorites.filter { it.point != here.point }.map(::writePoi))
-                                } else keepFavorite(here)
-                            },
-                            onForgetCar = {
-                                settings.remove(MapsPrefs.parked)
-                                selected = null
-                            },
-                            onGo = {
-                                val t = navigator.trip.value
-                                when {
-                                    t is Trip.Driving -> {
-                                        selected = null
-                                        navigator.stopOnTheWay(here)
-                                    }
-                                    else -> go(here)
-                                }
-                            },
-                        )
-                    }
+                    Panel.Place -> selected?.let { PlaceContent(it, navigator) }
                     Panel.Layers -> LayersContent(settings)
                     Panel.Routes -> planning?.let { t ->
                         RoutesContent(
@@ -504,7 +584,7 @@ fun MapsScreen() {
                             onSwap = { t.from?.let { navigator.plan(it, t.to, t.via.reversed()) } },
                             onRemoveStop = navigator::removeStop,
                             onRetry = navigator::replan,
-                            onStart = { simulated -> if (reminded) navigator.start(simulated) else pendingStart = simulated },
+                            weather = there,
                         )
                     }
                     Panel.Driving -> DrivingContent(::lookAround)
@@ -558,7 +638,7 @@ private fun AroundContent(
         }
     }
     when {
-        results == null -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
+        results == null -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { LoadingIndicator(Modifier.size(48.dp)) }
         results.isEmpty() -> Note(tx("maps_nothing"))
         else -> {
             // "1,940 €" sorts as text: same length, same place of the comma
@@ -576,16 +656,14 @@ private fun ChipRow(content: @Composable () -> Unit) {
 /** Zoom buttons for those without two fingers. */
 private val PlatformHasButtons get() = com.sanobld.suite.core.PlatformCaps.name == "desktop"
 
+/** A button floating over the map: it turns squarer under the finger. */
 @Composable
-private fun Controls(content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.97f), shadowElevation = 4.dp) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
-    }
-}
-
-@Composable
-private fun Control(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(46.dp).m3Clickable(onClick, shape = RoundedCornerShape(14.dp)), Alignment.Center) {
-        Icon(icon, label, tint = MaterialTheme.colorScheme.primary)
+private fun Control(icon: ImageVector, label: String, strong: Boolean = false, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(18.dp), color = Color.Transparent, shadowElevation = 4.dp) {
+        M3MorphSurface(
+            rest = M3Corners.all(18.dp), pressed = M3Corners.all(26.dp), color = if (strong) scheme.primaryContainer else scheme.surfaceContainerHigh,
+            modifier = Modifier.size(52.dp), pressedScale = 0.9f, onClick = onClick,
+        ) { Icon(icon, label, tint = if (strong) scheme.onPrimaryContainer else scheme.primary) }
     }
 }

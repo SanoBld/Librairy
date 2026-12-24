@@ -5,6 +5,9 @@ import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.maps.data.Backend
 import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.maps.data.PlaceKind
+import com.sanobld.suite.maps.data.Weather
+import com.sanobld.suite.maps.data.Sky
+import com.sanobld.suite.maps.data.Review
 import com.sanobld.suite.maps.data.Fuel
 import com.sanobld.suite.maps.data.parseFuel
 import com.sanobld.suite.maps.data.parseTransit
@@ -54,6 +57,8 @@ class FakeBackend : Backend {
         return lyon().ifEmpty { throw NoRouteException() }
     }
     override suspend fun speeds(route: Route, travel: Travel) = parseSpeeds(resource("speeds-lyon.json"), route.points.size)
+    override suspend fun weather(point: LatLon) = listOf(Weather(7, Sky.PartCloudy, 12, 0.0, "2026-12-24T12:00:00Z"))
+    override suspend fun reviews(place: Poi) = listOf(Review(4.5, "Très belle vue, à faire au coucher du soleil.", "Renard", 1_790_000_000))
     override suspend fun tileTemplate() = "{z}-{x}-{y}"
     override suspend fun tile(url: String): ByteArray? = folder?.let { File(it, "$url.pbf") }?.takeIf { it.exists() }?.readBytes()
 }

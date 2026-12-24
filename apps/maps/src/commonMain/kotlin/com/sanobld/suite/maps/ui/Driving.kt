@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.maps.arrivalText
+import com.sanobld.suite.ui.settings.rememberIs24Hours
 import com.sanobld.suite.maps.data.PlaceKind
 import com.sanobld.suite.maps.data.Turn
 import com.sanobld.suite.maps.distanceText
@@ -72,6 +74,29 @@ internal fun Banner(trip: Trip.Driving, units: String) {
     }
 }
 
+internal val DangerColor = Color(0xFFF08A00)
+
+/** In a zone de danger, or about to enter one. Nothing says where in it, and nothing may. */
+@Composable
+internal fun DangerSign(trip: Trip.Driving, units: String) {
+    val done = trip.progress.done
+    val zone = trip.route.zones.firstOrNull { done < it.to && done > it.from - 400 } ?: return
+    val inside = done >= zone.from
+    Surface(Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(20.dp), color = DangerColor, contentColor = Color.Black, shadowElevation = 4.dp) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Warning, null)
+            Column(Modifier.padding(start = 10.dp)) {
+                Text(tx("maps_danger_zone"), fontWeight = FontWeight.Bold)
+                Text(
+                    if (inside) tx("maps_danger_left", mapOf("d" to distanceText(zone.to - done, units)))
+                    else tx("maps_danger_in", mapOf("d" to distanceText(zone.from - done, units))),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
 /** The limit of the road, and the speed of the person, red when above. */
 @Composable
 internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
@@ -101,18 +126,17 @@ internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
 }
 
 @Composable
-internal fun DrivingHead(trip: Trip.Driving, units: String, voice: Boolean, onVoice: () -> Unit, onStop: () -> Unit) {
+internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(arrivalText(trip.progress.secondsLeft), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = scheme.primary)
+            Text(arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = scheme.primary)
             Text(
                 durationText(trip.progress.secondsLeft) + " · " + distanceText(trip.progress.remaining, units) +
                     if (trip.simulated) " · " + tx("maps_simulation") else "",
                 color = scheme.onSurfaceVariant, maxLines = 2,
             )
         }
-        RoundButton(if (voice) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, tx(if (voice) "maps_mute" else "maps_unmute"), onClick = onVoice)
         M3LabelButton(tx("maps_stop"), onStop, Modifier.padding(start = 8.dp), icon = Icons.Rounded.Close, kind = M3ButtonKind.Tonal, height = 52.dp)
     }
 }

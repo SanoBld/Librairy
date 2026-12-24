@@ -53,7 +53,10 @@ contributors (ODbL), also in the test tile of `apps/maps`; addresses and routes 
 [IGN Géoplateforme](https://geoservices.ign.fr) (Licence Ouverte 2.0), from Valhalla servers run by FOSSGIS and from
 [Open-Meteo](https://open-meteo.com) (towns, CC BY 4.0). Aerial pictures come from the IGN, public transport from
 [Transitous](https://transitous.org/sources), fuel prices from data.economie.gouv.fr (Licence Ouverte), opening hours
-from Nominatim (OpenStreetMap) and street pictures from [Panoramax](https://panoramax.fr).
+from Nominatim (OpenStreetMap) and street pictures from [Panoramax](https://panoramax.fr). Weather from
+[MET Norway](https://api.met.no) (CC BY 4.0), reviews from [Mangrove Reviews](https://mangrove.reviews) (CC BY 4.0),
+articles from Wikipedia (CC BY-SA). Danger zones are built from the list of fixed speed cameras of the French road
+safety agency (data.gouv.fr, Licence Ouverte 2.0).
 
 ### Fonts
 

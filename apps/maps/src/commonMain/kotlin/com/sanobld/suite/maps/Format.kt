@@ -1,6 +1,7 @@
 package com.sanobld.suite.maps
 
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.ui.settings.is24Hours
 import com.sanobld.suite.maps.data.Step
 import com.sanobld.suite.maps.data.Turn
 import kotlinx.datetime.TimeZone
@@ -40,10 +41,16 @@ fun durationText(seconds: Double): String {
     else tx("maps_h_min", mapOf("h" to "${minutes / 60}", "m" to (minutes % 60).toString().padStart(2, '0')))
 }
 
-/** Time of arrival, "14:05". */
-fun arrivalText(secondsLeft: Double, now: kotlin.time.Instant = Clock.System.now()): String {
+/** "14:05", or "2:05 PM" for those who read the hours that way. */
+fun hourText(hour: Int, minute: Int, h24: Boolean): String {
+    val m = minute.toString().padStart(2, '0')
+    return if (h24) "${hour.toString().padStart(2, '0')}:$m" else "${(hour + 11) % 12 + 1}:$m ${if (hour < 12) "AM" else "PM"}"
+}
+
+/** Time of arrival. */
+fun arrivalText(secondsLeft: Double, now: kotlin.time.Instant = Clock.System.now(), h24: Boolean = is24Hours()): String {
     val t = (now + secondsLeft.toLong().seconds).toLocalDateTime(TimeZone.currentSystemDefault())
-    return "${t.hour.toString().padStart(2, '0')}:${t.minute.toString().padStart(2, '0')}"
+    return hourText(t.hour, t.minute, h24)
 }
 
 /** A speed in the unit of the person. */

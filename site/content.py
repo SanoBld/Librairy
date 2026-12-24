@@ -260,8 +260,8 @@ APPS = [
             "Map, places and voice guidance.",
         ),
         "about": (
-            "Disponible en Material You seulement. Pas d'alerte radar : la loi française l'interdit.",
-            "Material You only. No speed camera alerts: French law forbids them.",
+            "Disponible en Material You seulement. Zones de danger en France, sans jamais montrer les radars (la loi l'interdit).",
+            "Material You only. Danger zones in France, never showing speed cameras (the law forbids it).",
         ),
         "features": [
             (

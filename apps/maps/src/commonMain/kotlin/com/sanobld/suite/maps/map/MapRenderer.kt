@@ -62,6 +62,8 @@ data class Overlay(
     val found: List<LatLon> = emptyList(),
     /** A trip by public transport: each part with the colour of its line, null on foot. */
     val legs: List<Pair<List<LatLon>, Color?>> = emptyList(),
+    /** The parts of the route in a zone de danger. */
+    val zones: List<List<LatLon>> = emptyList(),
 )
 
 /** A mark of the map that can be touched. */
@@ -387,6 +389,7 @@ class MapRenderer(private val measurer: TextMeasurer) {
             drawPath(path(points, 0, points.lastIndex), c.routeOther, style = stroke(6f * density))
         }
         val points = overlay.routes.getOrNull(overlay.chosen)?.takeIf { it.size > 1 } ?: return
+        for (zone in overlay.zones) if (zone.size > 1) drawPath(path(zone, 0, zone.lastIndex), Color(0xCCF08A00), style = stroke(22f * density))
         val from = overlay.passed.coerceIn(0, points.lastIndex)
         if (from > 0) drawPath(path(points, 0, from), c.routeOther, style = stroke(6f * density))
         if (from < points.lastIndex) {
@@ -419,7 +422,7 @@ class MapRenderer(private val measurer: TextMeasurer) {
     }
 
     private fun DrawScope.names(camera: Camera, drawn: List<Pair<TileId, Pair<TileId, TileData>?>>, c: MapColors, marks: Boolean, overlay: Overlay) {
-        if (textColors != c || texts.size > 900) {
+        if (textColors != c || texts.size > 2500) {
             texts.clear()
             textColors = c
         }

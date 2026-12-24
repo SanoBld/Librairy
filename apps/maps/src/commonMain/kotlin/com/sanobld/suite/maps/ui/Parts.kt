@@ -23,7 +23,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import com.sanobld.suite.ui.components.M3Corners
+import com.sanobld.suite.ui.components.M3MorphSurface
+import com.sanobld.suite.ui.theme.CookieShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,11 +44,13 @@ import com.sanobld.suite.maps.map.color
 import com.sanobld.suite.maps.map.icon
 import com.sanobld.suite.ui.theme.m3Clickable
 
-/** A round coloured mark with its icon. */
+/** A mark in the colour of its kind, toned to the theme of the phone like the rest of Material You. */
 @Composable
-fun Mark(icon: ImageVector, color: Color, size: Int = 36) {
-    Box(Modifier.size(size.dp).clip(CircleShape).background(color), Alignment.Center) {
-        Icon(icon, null, Modifier.size((size * 0.56f).dp), tint = Color.White)
+fun Mark(icon: ImageVector, color: Color, size: Int = 36, shape: Shape = CircleShape) {
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.surface.luminance() < 0.5f
+    Box(Modifier.size(size.dp).clip(shape).background(lerp(color, scheme.surface, if (dark) 0.62f else 0.78f)), Alignment.Center) {
+        Icon(icon, null, Modifier.size((size * 0.54f).dp), tint = lerp(color, scheme.onSurface, if (dark) 0.6f else 0.3f))
     }
 }
 
@@ -53,17 +62,17 @@ fun MarkTile(icon: ImageVector, color: Color, label: String, modifier: Modifier 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Mark(icon, color, 48)
+        Mark(icon, color, 52, remember { CookieShape(lobes = 9, amplitude = 0.06f) })
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
-/** A round button of the head of a sheet. */
+/** A round button of the head of a sheet: it turns squarer under the finger. */
 @Composable
 fun RoundButton(icon: ImageVector, label: String, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant, onClick: () -> Unit) {
-    Box(
-        Modifier.size(36.dp).m3Clickable(onClick, shape = CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        Alignment.Center,
+    M3MorphSurface(
+        rest = M3Corners.all(20.dp), pressed = M3Corners.all(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.size(40.dp), pressedScale = 0.9f, onClick = onClick,
     ) { Icon(icon, label, Modifier.size(20.dp), tint = tint) }
 }
 

@@ -70,7 +70,10 @@ fun parseTransit(json: String): List<Route> = parseJson(json).path("itineraries"
 fun parseDetails(json: String): Details {
     val tags = parseJson(json).asArray()?.firstOrNull()?.get("extratags")
     fun tag(vararg keys: String) = keys.firstNotNullOfOrNull { tags?.get(it).text().ifEmpty { null } }.orEmpty()
-    return Details(tag("opening_hours"), tag("phone", "contact:phone"), tag("website", "contact:website", "url"))
+    return Details(
+        tag("opening_hours"), tag("phone", "contact:phone"), tag("website", "contact:website", "url"),
+        tag("cuisine").replace(';', ',').replace('_', ' '), tag("wheelchair"), tag("wikipedia"),
+    )
 }
 
 /** The first picture of an answer of Panoramax: address of its small image, date, author and page. */

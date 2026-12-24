@@ -1,5 +1,10 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.foundation.layout.height
+import com.sanobld.suite.ui.components.M3MorphSurface
+import com.sanobld.suite.ui.components.M3Corners
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +47,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.maps.data.Weather
+import com.sanobld.suite.ui.components.M3PressRow
+import com.sanobld.suite.ui.components.M3TabSwitch
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material3.LoadingIndicator
 import com.sanobld.suite.maps.arrivalText
+import com.sanobld.suite.maps.hourText
+import com.sanobld.suite.ui.settings.rememberIs24Hours
 import com.sanobld.suite.maps.co2Text
 import com.sanobld.suite.maps.data.Leg
 import com.sanobld.suite.maps.data.Route
@@ -59,29 +72,30 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /** "14:05" from an instant written in ISO 8601. */
-internal fun clock(iso: String): String = runCatching {
+internal fun clock(iso: String, h24: Boolean): String = runCatching {
     val t = Instant.parse(iso).toLocalDateTime(TimeZone.currentSystemDefault())
-    "${t.hour.toString().padStart(2, '0')}:${t.minute.toString().padStart(2, '0')}"
+    hourText(t.hour, t.minute, h24)
 }.getOrDefault("")
 
-/** The way to travel, above the routes: four equal buttons, all in sight. */
+/** The way to travel, above the routes: connected buttons, the chosen one grows and says its name. */
 @Composable
 internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(6.dp)) {
-        for (t in Travel.entries) {
-            val on = t == travel
-            Surface(
-                Modifier.weight(1f).m3Clickable({ if (!on) onTravel(t) }, shape = RoundedCornerShape(14.dp)),
-                shape = RoundedCornerShape(14.dp), color = if (on) scheme.primary else scheme.surfaceContainerHigh,
-                contentColor = if (on) scheme.onPrimary else scheme.onSurface,
-            ) {
-                Column(Modifier.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(t.icon(), null, Modifier.size(20.dp))
-                    Text(tx("maps_by_${t.key}"), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
+    M3TabSwitch(
+        Travel.entries.map { tx("maps_by_${it.key}") }, travel.ordinal,
+        { i -> if (i != travel.ordinal) onTravel(Travel.entries[i]) },
+        Modifier.fillMaxWidth(), Travel.entries.map { it.icon() }, PaddingValues(top = 8.dp),
+    )
+}
+
+/** Under the routes, always in sight: go, or watch the trip without moving. */
+@Composable
+internal fun StartBar(onStart: (Boolean) -> Unit) {
+    M3PressRow(Modifier.fillMaxWidth()) {
+        M3LabelButton(tx("maps_start"), { onStart(false) }, Modifier.weight(1f), icon = Icons.Rounded.Navigation, height = 60.dp)
+        M3MorphSurface(
+            rest = M3Corners.all(30.dp), pressed = M3Corners.all(16.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.ownWidth().width(72.dp).height(60.dp), onClick = { onStart(true) },
+        ) { Icon(Icons.Rounded.PlayArrow, tx("maps_simulate"), tint = MaterialTheme.colorScheme.onSecondaryContainer) }
     }
 }
 
@@ -96,7 +110,8 @@ internal fun RoutesContent(
     onSwap: () -> Unit,
     onRemoveStop: (Int) -> Unit,
     onRetry: () -> Unit,
-    onStart: (Boolean) -> Unit,
+    /** The sky at the destination when arriving. */
+    weather: Weather? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Group {
@@ -109,7 +124,7 @@ internal fun RoutesContent(
         if (travel != Travel.Transit) PointRow(Icons.Rounded.Add, tx("maps_add_stop"), onStop) {}
     }
     when {
-        trip.busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { CircularProgressIndicator(Modifier.size(32.dp)) }
+        trip.busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { LoadingIndicator(Modifier.size(48.dp)) }
         trip.problem != null -> {
             Note(tx(when (trip.problem) { Problem.NoPosition -> "maps_no_position"; Problem.NoRoute -> "maps_no_route"; Problem.Offline -> "maps_offline" }))
             if (trip.problem == Problem.NoPosition) M3LabelButton(tx("maps_choose_start"), onFrom, expand = true)
@@ -123,14 +138,14 @@ internal fun RoutesContent(
                     shape = RoundedCornerShape(18.dp), color = if (on) scheme.surfaceContainerHighest else scheme.surfaceContainerHigh,
                     border = if (on) BorderStroke(2.dp, scheme.primary) else null,
                 ) {
-                    if (r.legs.isNotEmpty()) TransitRoute(r, on) else RoadRoute(r, travel, units, on) { onStart(false) }
+                    if (r.legs.isNotEmpty()) TransitRoute(r, on) else RoadRoute(r, travel, units)
                 }
             }
             val best = trip.routes.getOrNull(trip.chosen)
             if (travel == Travel.Car && best != null && best.metres < 1500) Text(tx("maps_walk_instead"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = scheme.tertiary)
             if (travel == Travel.Transit) Text(tx("maps_transit_credit"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             else if (best != null) {
-                M3LabelButton(tx("maps_simulate"), { onStart(true) }, Modifier.padding(top = 8.dp), icon = Icons.Rounded.PlayArrow, kind = M3ButtonKind.Tonal, expand = true)
+                if (weather != null) Group(Modifier.padding(top = 8.dp)) { WeatherRow(weather, tx("maps_weather_arrival")) }
                 Steps(best, units)
             }
         }
@@ -147,23 +162,24 @@ private fun PointRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 }
 
 @Composable
-private fun RoadRoute(r: Route, travel: Travel, units: String, chosen: Boolean, onStart: () -> Unit) {
+private fun RoadRoute(r: Route, travel: Travel, units: String) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(durationText(r.seconds), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(tx("maps_arrival_at", mapOf("t" to arrivalText(r.seconds))) + " · " + distanceText(r.metres, units), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-            val marks = listOfNotNull(
-                tx("maps_tolls").takeIf { r.tolls },
-                tx("maps_highway").takeIf { r.highways },
-                tx("maps_ferry").takeIf { r.ferry },
-                co2Text(r.metres / 1000 * travel.co2).takeIf { travel.co2 > 0 },
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Text(durationText(r.seconds), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(tx("maps_arrival_at", mapOf("t" to arrivalText(r.seconds, h24 = rememberIs24Hours()))) + " · " + distanceText(r.metres, units), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+        val marks = listOfNotNull(
+            tx("maps_tolls").takeIf { r.tolls },
+            tx("maps_highway").takeIf { r.highways },
+            tx("maps_ferry").takeIf { r.ferry },
+            co2Text(r.metres / 1000 * travel.co2).takeIf { travel.co2 > 0 },
+        )
+        if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        if (r.zones.isNotEmpty()) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Warning, null, Modifier.size(16.dp), tint = DangerColor)
+            Text(
+                tx("maps_danger_count", mapOf("n" to "${r.zones.size}", "d" to distanceText(r.zones.sumOf { it.to - it.from }, units))),
+                Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
             )
-            if (marks.isNotEmpty()) Text(marks.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-        }
-        // The green button of the chosen route starts it
-        if (chosen) Surface(Modifier.m3Clickable(onStart, shape = RoundedCornerShape(18.dp)), shape = RoundedCornerShape(18.dp), color = Color(0xFF1E9E4A), contentColor = Color.White) {
-            Text(tx("maps_start"), Modifier.padding(horizontal = 18.dp, vertical = 16.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -180,10 +196,11 @@ private fun LineBadge(leg: Leg) {
 @Composable
 private fun TransitRoute(r: Route, chosen: Boolean) {
     val scheme = MaterialTheme.colorScheme
+    val h24 = rememberIs24Hours()
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(durationText(r.seconds), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("${clock(r.legs.first().start)} → ${clock(r.legs.last().end)}", color = scheme.onSurfaceVariant)
+            Text("${clock(r.legs.first().start, h24)} → ${clock(r.legs.last().end, h24)}", color = scheme.onSurfaceVariant)
         }
         Row(Modifier.padding(top = 4.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
             for (leg in r.legs) if (leg.walk) Icon(Icons.Rounded.DirectionsWalk, tx("maps_by_walk"), Modifier.size(18.dp), tint = scheme.onSurfaceVariant) else LineBadge(leg)
@@ -191,7 +208,7 @@ private fun TransitRoute(r: Route, chosen: Boolean) {
         if (!chosen) return@Column
         for (leg in r.legs) {
             Row(Modifier.padding(top = 10.dp)) {
-                Text(clock(leg.start), Modifier.width(48.dp), style = MaterialTheme.typography.labelLarge)
+                Text(clock(leg.start, h24), Modifier.width(48.dp), style = MaterialTheme.typography.labelLarge)
                 Column(Modifier.weight(1f)) {
                     if (leg.walk) Text(tx("maps_walk_to", mapOf("p" to leg.to.ifEmpty { tx("maps_arrival_point") })))
                     else {

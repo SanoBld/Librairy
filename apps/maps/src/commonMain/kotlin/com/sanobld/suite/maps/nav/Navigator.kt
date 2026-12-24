@@ -1,11 +1,14 @@
 package com.sanobld.suite.maps.nav
 
 import com.sanobld.suite.core.LocaleManager
+import com.sanobld.suite.core.tx
 import com.sanobld.suite.core.appDataDirectory
 import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.maps.Positioner
 import com.sanobld.suite.maps.Speaker
 import com.sanobld.suite.maps.data.Backend
+import com.sanobld.suite.maps.data.DangerZones
+import com.sanobld.suite.maps.resources.Res
 import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.maps.data.MapsPrefs
 import com.sanobld.suite.maps.data.NoRouteException
@@ -74,7 +77,24 @@ class Navigator(
     private val scope: CoroutineScope,
     folder: String? = runCatching { appDataDirectory() + "/tiles" }.getOrNull(),
     screen: CoroutineContext = scope.coroutineContext,
+    /** The public list of fixed cameras, to build the zones de danger. */
+    private val cameras: suspend () -> String = { Res.readBytes("files/dangers.csv").decodeToString() },
 ) {
+    private var zones: DangerZones? = null
+
+    /** The route with its zones de danger, for those who drive. */
+    private suspend fun withZones(route: Route, travel: Travel): Route {
+        if (travel != Travel.Car || !settings.get(MapsPrefs.dangers)) return route.copy(zones = emptyList())
+        val all = zones ?: try {
+            DangerZones(cameras()).also { zones = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return route
+        }
+        return route.copy(zones = all.on(route))
+    }
+
     val tiles = TileStore<TileData>(backend, folder, ::readTile, scope, screen)
     /** Aerial pictures of the IGN, for the satellite face of the map. */
     val pictures = TileStore<ImageBitmap>(
@@ -159,7 +179,7 @@ class Navigator(
         rerouting = scope.launch {
             val via = listOf(stop) + t.via
             try {
-                val route = backend.routes(request(listOf(from) + via.map { it.point } + t.to.point, _position.value?.heading)).first()
+                val route = withZones(backend.routes(request(listOf(from) + via.map { it.point } + t.to.point, _position.value?.heading)).first(), t.travel)
                 val now = _trip.value as? Trip.Driving ?: return@launch
                 told = mutableSetOf()
                 _trip.value = now.copy(via = via, route = route, progress = progress(route, from), rerouting = false)
@@ -214,7 +234,7 @@ class Navigator(
             }
             val request = request(listOf(start) + t.via.map { it.point } + t.to.point)
             _trip.value = try {
-                t.copy(routes = backend.routes(request), chosen = 0, busy = false, problem = null)
+                t.copy(routes = backend.routes(request).map { withZones(it, request.travel) }, chosen = 0, busy = false, problem = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -300,6 +320,8 @@ class Navigator(
         scope.launch {
             val speeds = backend.speeds(route, travel)
             if (speeds.isEmpty()) return@launch
+            // With the limits of the road known, the zones of motorways are as long as they must be
+            val faster = withZones(route.copy(speeds = speeds), travel)
             _trip.update { t ->
                 if (t is Trip.Driving && t.route.points === route.points) t.copy(route = t.route.copy(speeds = speeds)) else t
             }
@@ -328,7 +350,14 @@ class Navigator(
             return
         }
         _trip.value = t.copy(progress = p, rerouting = false)
+        warn(t.route, p)
         announce(t, p, fix.speed)
+    }
+
+    /** The zone de danger one is in, said once when entering it. */
+    private fun warn(route: Route, p: Progress) {
+        val zone = route.zones.firstOrNull { p.done >= it.from && p.done < it.to } ?: return
+        if (told.add("zone-${(zone.from / 100).toInt()}")) say(tx("maps_danger_zone"))
     }
 
     /** Each instruction is said far ahead, then close, then on the spot; faster means earlier. */
@@ -359,7 +388,7 @@ class Navigator(
                 at > t.progress.index
             }
             try {
-                val route = backend.routes(request(listOf(fix.point) + left.map { it.point } + t.to.point, fix.heading.takeIf { fix.speed > 3 })).first()
+                val route = withZones(backend.routes(request(listOf(fix.point) + left.map { it.point } + t.to.point, fix.heading.takeIf { fix.speed > 3 })).first(), t.travel)
                 told = mutableSetOf()
                 strayed = 0
                 val current = _trip.value as? Trip.Driving ?: return@launch

@@ -24,6 +24,7 @@ import com.sanobld.suite.maps.Maps
 import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.maps.data.MapsPrefs
 import com.sanobld.suite.maps.data.bearing
+import com.sanobld.suite.maps.data.slice
 import com.sanobld.suite.maps.map.Camera
 import com.sanobld.suite.maps.map.MapRenderer
 import com.sanobld.suite.maps.map.Overlay
@@ -143,6 +144,7 @@ class CarMap(private val car: CarContext, lifecycle: Lifecycle) : SurfaceCallbac
             me = driving?.progress?.takeIf { it.off < 40 }?.on ?: fix?.point,
             heading = driving?.let { next.bearing } ?: fix?.heading,
             arrow = driving != null,
+            zones = (driving?.route ?: planning?.routes?.getOrNull(planning.chosen))?.let { r -> r.zones.map(r::slice) }.orEmpty(),
         )
         val theme = navigator.settings.get(MapsPrefs.mapTheme)
         val dark = if (theme == "auto") car.isDarkMode else theme == "dark"

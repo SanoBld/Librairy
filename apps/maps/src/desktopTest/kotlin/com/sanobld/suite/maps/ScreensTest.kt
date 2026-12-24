@@ -53,7 +53,10 @@ private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891,
     SuiteBootstrap.start(MapsApp, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
     val backend = FakeBackend()
     val gps = FakePositioner()
-    val nav = Navigator(settings, backend, gps, FakeSpeaker(), CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null)
+    val nav = Navigator(settings, backend, gps, FakeSpeaker(), CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, cameras = {
+        // One camera in the middle of the route of the tests
+        lyon().first().points.let { it[it.size / 2] }.let { "${it.lat},${it.lon},50" }
+    })
     Maps.install(nav)
     runDesktopComposeUiTest(width = width, height = height) {
         mainClock.autoAdvance = false
@@ -133,6 +136,28 @@ class ScreensTest {
         }
     }
 
+    /** Leaned, flat, north up, the whole route, and back. */
+    @Test
+    fun viewsWhileGuiding() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[route.points.size / 3], speed = 12.0, accuracy = 5f)) }
+        onNodeWithContentDescription("Vue inclinée").performClick()
+        settle()
+        shot("driving-flat")
+        onNodeWithContentDescription("Vue de dessus").performClick()
+        settle()
+        onNodeWithContentDescription("Nord en haut").performClick()
+        settle()
+        onNodeWithContentDescription("Voir tout le trajet").performClick()
+        settle()
+        onNodeWithText("Recentrer").assertIsDisplayed()
+        shot("driving-overview")
+        onNodeWithText("Recentrer").performClick()
+        settle()
+    }
+
     @Test
     fun wideWindowAndArabic() {
         mapsTest(width = 1280, height = 800) { c ->
@@ -200,7 +225,7 @@ class ScreensTest {
         settle()
         onNodeWithText("Tour Eiffel").performClick()
         settle()
-        onNodeWithText("Partager").assertIsDisplayed()
+        onNodeWithContentDescription("Partager").assertIsDisplayed()
         shot("place-new-dark")
     }
 }

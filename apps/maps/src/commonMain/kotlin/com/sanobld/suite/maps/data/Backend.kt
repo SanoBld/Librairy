@@ -11,6 +11,7 @@ import com.sanobld.suite.core.parseJson
 import com.sanobld.suite.core.path
 import com.sanobld.suite.core.text
 import com.sanobld.suite.core.tx
+import io.ktor.http.encodeURLPathPart
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
@@ -44,6 +45,12 @@ interface Backend {
     suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: Fuel = Fuel.Gazole): List<Poi>
     suspend fun details(place: Poi): Details? = null
     suspend fun streetPhoto(point: LatLon): StreetPhoto? = null
+    /** The hours ahead at a place, empty when unknown. */
+    suspend fun weather(point: LatLon): List<Weather> = emptyList()
+    suspend fun reviews(place: Poi): List<Review> = emptyList()
+    /** The article told by the tag "fr:Title". */
+    suspend fun article(tag: String): Article? = null
+    suspend fun bytes(url: String): ByteArray? = null
     /** The best route first. Never empty: throws when there is none. */
     suspend fun routes(request: RouteRequest): List<Route>
     suspend fun speeds(route: Route, travel: Travel): List<SpeedSpan>
@@ -219,6 +226,42 @@ class OnlineBackend : Backend {
         val bytes = client.get(found[0]) { header(HttpHeaders.UserAgent, agent()) }.takeIf { it.status.isSuccess() }?.readRawBytes()
             ?: return@quietly null
         StreetPhoto(bytes, found[1], found[2], found[3])
+    }
+
+    private val skies = HashMap<String, Pair<TimeSource.Monotonic.ValueTimeMark, List<Weather>>>()
+
+    override suspend fun weather(point: LatLon): List<Weather> {
+        // About a kilometre is precise enough for the sky, and tells less of where the person is
+        fun round(v: Double) = kotlin.math.floor(v * 100 + 0.5) / 100
+        val key = "${round(point.lat)},${round(point.lon)}"
+        skies[key]?.let { if (it.first.elapsedNow().inWholeMinutes < 30) return it.second }
+        return quietly {
+            parseWeather(get("https://api.met.no/weatherapi/locationforecast/2.0/compact", "lat" to round(point.lat), "lon" to round(point.lon)))
+        }.orEmpty().also { if (it.isNotEmpty()) skies[key] = TimeSource.Monotonic.markNow() to it }
+    }
+
+    override suspend fun reviews(place: Poi): List<Review> = quietly {
+        val d = 0.0008
+        parseReviews(
+            get(
+                "https://api.mangrove.reviews/geo", "xmin" to place.point.lon - d, "ymin" to place.point.lat - d,
+                "xmax" to place.point.lon + d, "ymax" to place.point.lat + d,
+            ),
+            place.name,
+        )
+    }.orEmpty()
+
+    override suspend fun article(tag: String): Article? {
+        val language = tag.substringBefore(':', "")
+        val title = tag.substringAfter(':', "")
+        if (language.length !in 2..3 || !language.all { it.isLetter() } || title.isEmpty()) return null
+        return quietly {
+            parseArticle(get("https://$language.wikipedia.org/api/rest_v1/page/summary/" + title.replace(' ', '_').encodeURLPathPart()))
+        }
+    }
+
+    override suspend fun bytes(url: String): ByteArray? = quietly {
+        client.get(url) { header(HttpHeaders.UserAgent, agent()) }.takeIf { it.status.isSuccess() }?.readRawBytes()
     }
 
     private suspend fun transit(r: RouteRequest): List<Route> {

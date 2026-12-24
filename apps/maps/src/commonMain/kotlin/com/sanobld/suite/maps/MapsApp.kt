@@ -39,5 +39,9 @@ val MapsApp = SuiteApp(
         "Prix des carburants, data.economie.gouv.fr (Licence Ouverte)" to "https://data.economie.gouv.fr",
         "Nominatim (OpenStreetMap)" to "https://nominatim.org",
         "Panoramax" to "https://panoramax.fr",
+        "MET Norway (météo)" to "https://api.met.no/doc/License",
+        "Mangrove Reviews (avis, CC BY 4.0)" to "https://mangrove.reviews",
+        "Wikipédia (CC BY-SA)" to "https://www.wikipedia.org",
+        "Sécurité routière, radars fixes (Licence Ouverte)" to "https://www.data.gouv.fr/datasets/liste-des-radars-fixes-en-france",
     ),
 )

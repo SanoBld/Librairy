@@ -38,6 +38,18 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.maps.data.Article
+import com.sanobld.suite.maps.data.Review
+import com.sanobld.suite.maps.data.Weather
+import com.sanobld.suite.ui.components.M3ButtonKind
+import com.sanobld.suite.ui.components.M3Corners
+import com.sanobld.suite.ui.components.M3MorphSurface
+import com.sanobld.suite.ui.components.M3PressRow
+import com.sanobld.suite.ui.components.M3PressRowScope
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.Accessible
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Restaurant
 import com.sanobld.suite.maps.data.Details
 import com.sanobld.suite.maps.data.Poi
 import com.sanobld.suite.maps.data.StreetPhoto
@@ -48,31 +60,41 @@ import com.sanobld.suite.ui.components.M3Overlay
 import com.sanobld.suite.ui.theme.m3Clickable
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
-/** The card of a place: go there, keep it, share it, call it; its hours and a picture of the street. */
+/** The card of a place: its hours, a picture of the street, the sky, what people say of it. */
 @Composable
-internal fun PlaceContent(place: Poi, navigator: Navigator, isKept: Boolean, isParked: Boolean, onKeep: () -> Unit, onForgetCar: () -> Unit, onGo: () -> Unit) {
+internal fun PlaceContent(place: Poi, navigator: Navigator) {
     var details by remember(place.point) { mutableStateOf<Details?>(null) }
     var photo by remember(place.point) { mutableStateOf<Pair<StreetPhoto, ImageBitmap>?>(null) }
+    var weather by remember(place.point) { mutableStateOf<Weather?>(null) }
+    var reviews by remember(place.point) { mutableStateOf<List<Review>>(emptyList()) }
+    var article by remember(place.point) { mutableStateOf<Pair<Article, ImageBitmap?>?>(null) }
+    // Only a named shop, monument... has opening hours, reviews or an article to look for
+    val named = place.kind.isNotEmpty() && place.name.isNotEmpty()
     LaunchedEffect(place.point, place.name) {
-        // Only a named shop, monument... has opening hours to look for
-        if (place.kind.isNotEmpty() && place.name.isNotEmpty()) details = navigator.backend.details(place)
+        if (!named) return@LaunchedEffect
+        val found = navigator.backend.details(place)
+        details = found
+        val tag = found?.wikipedia.orEmpty()
+        if (tag.isNotEmpty()) navigator.backend.article(tag)?.let { a ->
+            val image = a.image.takeIf { it.isNotEmpty() }?.let { navigator.backend.bytes(it) }?.let { runCatching { it.decodeToImageBitmap() }.getOrNull() }
+            article = a to image
+        }
     }
+    LaunchedEffect(place.point, place.name) { if (named) reviews = navigator.backend.reviews(place) }
+    LaunchedEffect(place.point) { weather = navigator.backend.weather(place.point).firstOrNull() }
     LaunchedEffect(place.point) {
         photo = navigator.backend.streetPhoto(place.point)?.let { p -> runCatching { p to p.bytes.decodeToImageBitmap() }.getOrNull() }
     }
-    M3LabelButton(tx("maps_route"), onGo, icon = Icons.Rounded.Directions, expand = true)
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
-        Action(if (isKept) Icons.Rounded.Star else Icons.Rounded.StarBorder, tx(if (isKept) "maps_forget_short" else "maps_keep_short"), Modifier.weight(1f), onKeep)
-        Action(Icons.Rounded.Share, tx("maps_share"), Modifier.weight(1f)) {
-            val link = "https://www.openstreetmap.org/?mlat=${place.point.lat}&mlon=${place.point.lon}#map=17/${place.point.lat}/${place.point.lon}"
-            shareText(listOf(place.name, link).filter { it.isNotEmpty() }.joinToString("\n"))
-        }
-        val phone = details?.phone.orEmpty()
-        if (phone.isNotEmpty()) Action(Icons.Rounded.Call, tx("maps_call"), Modifier.weight(1f)) { M3Overlay.openUrl("tel:" + phone.substringBefore(';').filter { it.isDigit() || it == '+' }) }
-        val site = details?.website.orEmpty()
-        if (site.startsWith("http")) Action(Icons.Rounded.Language, tx("maps_website"), Modifier.weight(1f)) { M3Overlay.openUrl(site) }
-        if (isParked) Action(Icons.Rounded.LocalParking, tx("maps_forget_car"), Modifier.weight(1f), onForgetCar)
+    val phone = details?.phone.orEmpty()
+    val site = details?.website.orEmpty()
+    if (phone.isNotEmpty() || site.startsWith("http")) M3PressRow(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        if (phone.isNotEmpty()) M3LabelButton(
+            tx("maps_call"), { M3Overlay.openUrl("tel:" + phone.substringBefore(';').filter { it.isDigit() || it == '+' }) },
+            Modifier.weight(1f), icon = Icons.Rounded.Call, kind = M3ButtonKind.Tonal, height = 48.dp,
+        )
+        if (site.startsWith("http")) M3LabelButton(tx("maps_website"), { M3Overlay.openUrl(site) }, Modifier.weight(1f), icon = Icons.Rounded.Language, kind = M3ButtonKind.Tonal, height = 48.dp)
     }
+    article?.let { (a, image) -> ArticleCard(a, image) }
     photo?.let { (p, image) ->
         Column(Modifier.padding(top = 10.dp).m3Clickable({ M3Overlay.openUrl(p.page) }, shape = RoundedCornerShape(18.dp), bounce = false)) {
             Image(image, tx("maps_street_photo"), Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Crop)
@@ -87,22 +109,40 @@ internal fun PlaceContent(place: Poi, navigator: Navigator, isKept: Boolean, isP
         if (hours.isNotEmpty()) Info(Icons.Rounded.Schedule, tx("maps_hours"), hours.replace("; ", "\n"))
         val phone = details?.phone.orEmpty()
         if (phone.isNotEmpty()) Info(Icons.Rounded.Call, tx("maps_call"), phone)
+        val cuisine = details?.cuisine.orEmpty()
+        if (cuisine.isNotEmpty()) Info(Icons.Rounded.Restaurant, tx("maps_cuisine"), cuisine.replaceFirstChar { it.uppercase() })
+        val wheelchair = details?.wheelchair.orEmpty()
+        if (wheelchair in listOf("yes", "limited", "no")) Info(Icons.Rounded.Accessible, tx("maps_wheelchair"), tx("maps_wheelchair_$wheelchair"))
         Info(
             Icons.Rounded.Place, tx("maps_coordinates"),
             listOf(place.detail, "${(place.point.lat * 1e5).toInt() / 1e5}, ${(place.point.lon * 1e5).toInt() / 1e5}").filter { it.isNotEmpty() }.joinToString("\n"),
         )
     }
+    weather?.let { w -> Group(Modifier.padding(top = 10.dp)) { WeatherRow(w, tx("maps_weather_there")) } }
+    Reviews(reviews)
     Spacer(Modifier.height(4.dp))
 }
 
+/** Under the card, always in sight: go there, keep it, send it to someone. */
 @Composable
-private fun Action(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
-    Surface(modifier.m3Clickable(onClick, shape = RoundedCornerShape(16.dp)), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-        Column(Modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+internal fun PlaceBar(place: Poi, isKept: Boolean, isParked: Boolean, onKeep: () -> Unit, onForgetCar: () -> Unit, onGo: () -> Unit) {
+    M3PressRow(Modifier.fillMaxWidth()) {
+        M3LabelButton(tx("maps_route"), onGo, Modifier.weight(1f), icon = Icons.Rounded.Directions, height = 56.dp)
+        SquareButton(if (isKept) Icons.Rounded.Star else Icons.Rounded.StarBorder, tx(if (isKept) "maps_forget_short" else "maps_keep_short"), onKeep)
+        SquareButton(Icons.Rounded.Share, tx("maps_share")) {
+            val link = "https://www.openstreetmap.org/?mlat=${place.point.lat}&mlon=${place.point.lon}#map=17/${place.point.lat}/${place.point.lon}"
+            shareText(listOf(place.name, link).filter { it.isNotEmpty() }.joinToString("\n"))
         }
+        if (isParked) SquareButton(Icons.Rounded.DeleteSweep, tx("maps_forget_car"), onForgetCar)
     }
+}
+
+@Composable
+private fun M3PressRowScope.SquareButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    M3MorphSurface(
+        rest = M3Corners.all(28.dp), pressed = M3Corners.all(14.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.ownWidth().width(56.dp).height(56.dp), onClick = onClick,
+    ) { Icon(icon, label, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
 }
 
 @Composable

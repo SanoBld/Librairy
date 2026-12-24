@@ -70,17 +70,17 @@ data class Camera(val center: LatLon, val zoom: Double = 15.0, val bearing: Doub
 
     companion object {
         /** Shows all of [points], with [margin] pixels around and [bottom] pixels hidden at the bottom. */
-        fun fit(points: List<LatLon>, size: Size, density: Float, margin: Float = 48f * density, bottom: Float = 0f): Camera? {
+        fun fit(points: List<LatLon>, size: Size, density: Float, margin: Float = 48f * density, bottom: Float = 0f, top: Float = 0f): Camera? {
             if (points.isEmpty() || size.width <= 0 || size.height <= 0) return null
             val xs = points.map { worldX(it.lon) }
             val ys = points.map { worldY(it.lat) }
             val w = max(xs.max() - xs.min(), 1e-7)
             val h = max(ys.max() - ys.min(), 1e-7)
-            val height = max(size.height - bottom, size.height * 0.3f)
+            val height = max(size.height - bottom - top, size.height * 0.3f)
             val scale = min((size.width - 2 * margin) / w, (height - 2 * margin) / h).coerceAtLeast(1.0)
             val zoom = (ln(scale / (256 * density)) / ln(2.0)).coerceIn(3.0, 17.0)
             val center = LatLon(latAt((ys.max() + ys.min()) / 2), lonAt((xs.max() + xs.min()) / 2))
-            return Camera(center, zoom, anchorY = height / 2 / size.height)
+            return Camera(center, zoom, anchorY = (top + height / 2) / size.height)
         }
     }
 }
