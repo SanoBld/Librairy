@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import com.sanobld.suite.ui.settings.SettingActionRow
 import androidx.compose.material.icons.rounded.Apps
 import com.sanobld.suite.files.openAppSettings
@@ -283,6 +284,7 @@ fun FilesSettingsPage(nav: NavController) {
             }
         }
         SettingsSection(tx("files_settings")) {
+            row { SettingHourFormatRow { explorer.refresh() } }
             row { SettingSwitchRow(Icons.Rounded.DonutLarge, tx("files_hidden"), hidden, { settings.put(FilesPrefs.showHidden, it) }) }
             row { SettingSwitchRow(Icons.Rounded.DonutLarge, tx("files_folders_first"), foldersFirst, { settings.put(FilesPrefs.foldersFirst, it) }) }
             row { SettingSwitchRow(Icons.Rounded.Delete, tx("files_swipe"), swipe, { settings.put(FilesPrefs.swipe, it) }, subtitle = tx("files_swipe_s")) }

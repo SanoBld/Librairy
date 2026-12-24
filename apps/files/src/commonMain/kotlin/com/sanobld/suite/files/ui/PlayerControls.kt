@@ -1,5 +1,7 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -90,17 +92,18 @@ private fun clock(ms: Long): String {
 
 /** The one and only progress bar of a player: it shows where the file is and moves it. */
 @Composable
-private fun SeekBar(playback: Playback, color: Color) {
+private fun SeekBar(playback: Playback, color: Color, onDrag: (Boolean) -> Unit = {}) {
     var dragged by remember { mutableStateOf<Float?>(null) }
     val length = playback.length
     val at = dragged ?: if (length > 0) (playback.position.toFloat() / length).coerceIn(0f, 1f) else 0f
     Column {
         Slider(
             value = at,
-            onValueChange = { dragged = it },
+            onValueChange = { dragged = it; onDrag(true) },
             onValueChangeFinished = {
                 dragged?.let { playback.seek((it * length).toLong()) }
                 dragged = null
+                onDrag(false)
             },
             modifier = Modifier.semantics { contentDescription = tx("files_position") },
         )
@@ -125,10 +128,22 @@ private fun RoundButton(icon: ImageVector, label: String, size: Dp, color: Color
 
 /**
  * A video: play and the two jumps in the middle of the picture, where the thumbs are; the bar and the settings at
- * the bottom. Everything leaves together with the header.
+ * the bottom. Everything leaves together with the header, by itself after a moment without a touch while the
+ * video plays ([onHide]).
  */
 @Composable
-fun VideoControls(visible: Boolean, playback: Playback, onRotate: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun VideoControls(visible: Boolean, playback: Playback, onRotate: (() -> Unit)?, modifier: Modifier = Modifier, onHide: () -> Unit = {}) {
+    var dragging by remember { mutableStateOf(false) }
+    var touches by remember { mutableStateOf(0) }
+    val hide by rememberUpdatedState(onHide)
+    // Every button starts the wait again, and a finger on the bar holds it
+    LaunchedEffect(visible, playback.playing, dragging, touches) {
+        if (visible && playback.playing && !dragging) {
+            kotlinx.coroutines.delay(3500)
+            hide()
+        }
+    }
+    fun touched(action: () -> Unit): () -> Unit = { touches++; action() }
     val scheme = MaterialTheme.colorScheme
     val veil = Color.Black.copy(alpha = 0.55f)
     AnimatedVisibility(visible, modifier, enter = fadeIn(tween(150)), exit = fadeOut(tween(250))) {
@@ -136,22 +151,22 @@ fun VideoControls(visible: Boolean, playback: Playback, onRotate: (() -> Unit)?,
             // Time runs from left to right in every language
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RoundButton(Icons.Rounded.Replay10, tx("files_back_10"), 56.dp, veil, Color.White) { playback.seek(playback.position - 10_000) }
+                    RoundButton(Icons.Rounded.Replay10, tx("files_back_10"), 56.dp, veil, Color.White) { touched { playback.seek(playback.position - 10_000) }() }
                     RoundButton(
                         if (playback.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, tx(if (playback.playing) "files_pause" else "files_play"),
-                        80.dp, scheme.primary, scheme.onPrimary, onClick = playback.toggle,
+                        80.dp, scheme.primary, scheme.onPrimary, onClick = touched(playback.toggle),
                     )
-                    RoundButton(Icons.Rounded.Forward10, tx("files_forward_10"), 56.dp, veil, Color.White) { playback.seek(playback.position + 10_000) }
+                    RoundButton(Icons.Rounded.Forward10, tx("files_forward_10"), 56.dp, veil, Color.White) { touched { playback.seek(playback.position + 10_000) }() }
                 }
                 Column(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(veil).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    SeekBar(playback, Color.White)
+                    SeekBar(playback, Color.White) { dragging = it }
                     GluedBar(
                         listOfNotNull(
                             if (playback.hasNeighbours) Glued(Icons.Rounded.SkipPrevious, tx("files_previous"), playback.previous != null) { playback.previous?.invoke() } else null,
-                            Glued(null, tx("files_speed"), text = speedText(playback.speed), run = playback.changeSpeed),
+                            Glued(null, tx("files_speed"), text = speedText(playback.speed), run = touched(playback.changeSpeed)),
                             onRotate?.let { Glued(Icons.Rounded.ScreenRotation, tx("files_turn_screen"), run = it) },
                             if (playback.hasNeighbours) Glued(Icons.Rounded.SkipNext, tx("files_next"), playback.next != null) { playback.next?.invoke() } else null,
                         ),

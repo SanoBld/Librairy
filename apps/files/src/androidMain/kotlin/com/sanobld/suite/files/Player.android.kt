@@ -116,13 +116,6 @@ actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () 
     val screen = LocalContext.current as? Activity
     DisposableEffect(screen) { onDispose { if (!audio) screen?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } }
     val tapped by rememberUpdatedState(onTap)
-    // A video watched without touching loses its buttons by itself
-    LaunchedEffect(chrome, playing, position / 4000) {
-        if (!audio && chrome && playing) {
-            delay(3500)
-            tapped()
-        }
-    }
     val playback = Playback(
         playing, position, length, speed,
         toggle = {
@@ -172,7 +165,7 @@ actual fun MediaPlayer(path: String, audio: Boolean, chrome: Boolean, onTap: () 
                     update = { it.player = player },
                     onRelease = { it.player = null },
                 )
-                VideoControls(chrome, playback, onRotate = {
+                VideoControls(chrome, playback, onHide = { tapped() }, onRotate = {
                     screen?.let {
                         it.requestedOrientation =
                             if (it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT

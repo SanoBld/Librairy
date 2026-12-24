@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.settings.is24Hours
 import com.sanobld.suite.ui.components.M3BubbleMenu
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButtonDefaults
@@ -126,7 +127,10 @@ fun dateText(millis: Long, now: Long = kotlin.time.Clock.System.now().toEpochMil
     val d = Instant.fromEpochMilliseconds(millis).toLocalDateTime(zone)
     val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(zone)
     fun two(n: Int) = n.toString().padStart(2, '0')
-    if (d.date == today.date) return "${two(d.hour)}:${two(d.minute)}"
+    if (d.date == today.date) {
+        // The hour format chosen for the whole suite
+        return if (is24Hours()) "${two(d.hour)}:${two(d.minute)}" else "${(d.hour + 11) % 12 + 1}:${two(d.minute)} ${if (d.hour < 12) "AM" else "PM"}"
+    }
     return when (LocaleManager.code.value) {
         "en" -> "${two(d.monthNumber)}/${two(d.dayOfMonth)}/${d.year}"
         "zh", "ja" -> "${d.year}/${two(d.monthNumber)}/${two(d.dayOfMonth)}"
