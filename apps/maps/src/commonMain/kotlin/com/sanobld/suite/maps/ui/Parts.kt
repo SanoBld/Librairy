@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.SearchOff
+import com.sanobld.suite.ui.components.M3EmptyState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,5 +124,5 @@ fun PlaceRow(place: Poi, icon: ImageVector? = null, metres: Double? = null, unit
 
 @Composable
 fun Note(text: String) {
-    Text(text, Modifier.fillMaxWidth().padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    M3EmptyState(Icons.Rounded.SearchOff, text)
 }

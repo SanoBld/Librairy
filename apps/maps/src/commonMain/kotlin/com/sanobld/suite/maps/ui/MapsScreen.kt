@@ -29,7 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.sanobld.suite.ui.components.M3DialogButtons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -417,6 +417,8 @@ fun MapsScreen() {
 
     val saved = remember(favorites, home, work) { (favorites + listOfNotNull(home, work)).map { it.point } }
     val chosenRoute = planning?.routes?.getOrNull(planning.chosen)
+    val shownRoute = driving?.route ?: chosenRoute
+    val shownZones = remember(shownRoute?.points, shownRoute?.zones) { shownRoute?.let { r -> r.zones.map(r::slice) }.orEmpty() }
     val overlay = Overlay(
         routes = driving?.let { listOf(it.route.points) } ?: planning?.routes?.map { it.points }.orEmpty(),
         chosen = if (driving != null) 0 else planning?.chosen ?: 0,
@@ -436,7 +438,7 @@ fun MapsScreen() {
         } ?: pointing?.takeIf { driving == null } ?: fix?.heading,
         accuracy = fix?.accuracy ?: 0f,
         arrow = driving != null,
-        zones = (driving?.route ?: chosenRoute)?.let { r -> r.zones.map(r::slice) }.orEmpty(),
+        zones = shownZones,
     )
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -694,13 +696,17 @@ fun MapsScreen() {
             title = { Text(tx("maps_drive_title")) },
             text = { Text(tx("maps_drive_text")) },
             confirmButton = {
-                TextButton(onClick = {
-                    pendingStart = null
-                    settings.put(MapsPrefs.reminded, true)
-                    navigator.start(simulated)
-                }) { Text(tx("maps_understood")) }
+                M3DialogButtons(
+                    dismissLabel = tx("maps_cancel"),
+                    onDismiss = { pendingStart = null },
+                    confirmLabel = tx("maps_understood"),
+                    onConfirm = {
+                        pendingStart = null
+                        settings.put(MapsPrefs.reminded, true)
+                        navigator.start(simulated)
+                    },
+                )
             },
-            dismissButton = { TextButton(onClick = { pendingStart = null }) { Text(tx("maps_cancel")) } },
         )
     }
 }

@@ -112,6 +112,8 @@ class ScreensTest {
 
     private fun guide(dark: Boolean) {
         mapsTest(dark) { c ->
+            // The leaned map is slow to draw without a graphics chip: it has its own test
+            c.nav.settings.put(MapsPrefs.view, "flat")
             val suffix = if (dark) "dark" else "light"
             ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
             onNodeWithText("Où allez-vous ?").assertIsDisplayed()
@@ -152,6 +154,7 @@ class ScreensTest {
         ui { c.nav.start(simulated = false) }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[route.points.size / 3], speed = 12.0, accuracy = 5f)) }
+        shot("driving-tilted")
         onNodeWithContentDescription("Vue inclinée").performClick()
         settle()
         shot("driving-flat")
