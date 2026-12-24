@@ -1,0 +1,187 @@
+package com.sanobld.suite.maps
+
+import com.sanobld.suite.SuiteBootstrap
+import com.sanobld.suite.core.StringTable
+import com.sanobld.suite.data.Prefs
+import com.sanobld.suite.data.SettingsStore
+import com.sanobld.suite.maps.data.LatLon
+import com.sanobld.suite.maps.data.MapsPrefs
+import com.sanobld.suite.maps.data.RouteRequest
+import com.sanobld.suite.maps.data.Travel
+import com.sanobld.suite.maps.data.Turn
+import com.sanobld.suite.maps.data.decodePolyline
+import com.sanobld.suite.maps.data.distance
+import com.sanobld.suite.maps.data.latAt
+import com.sanobld.suite.maps.data.parseIgnPlaces
+import com.sanobld.suite.maps.data.parseIgnRoute
+import com.sanobld.suite.maps.data.parseSpeeds
+import com.sanobld.suite.maps.data.parseTowns
+import com.sanobld.suite.maps.data.valhallaRequest
+import com.sanobld.suite.maps.data.worldY
+import com.sanobld.suite.maps.nav.Fix
+import com.sanobld.suite.maps.nav.Navigator
+import com.sanobld.suite.maps.nav.Problem
+import com.sanobld.suite.maps.nav.Trip
+import com.sanobld.suite.maps.nav.progress
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlin.math.abs
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class LogicTest {
+    private lateinit var settings: SettingsStore
+
+    @BeforeTest
+    fun start() {
+        settings = freshSettings()
+        settings.put(Prefs.locale, "fr")
+        SuiteBootstrap.start(MapsApp, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        // The texts are read in the background
+        val until = System.currentTimeMillis() + 5_000
+        while (StringTable.getOrNull("tx_maps_start") == null && System.currentTimeMillis() < until) Thread.sleep(20)
+    }
+
+    private fun navigator(backend: FakeBackend, gps: FakePositioner, voice: FakeSpeaker) =
+        Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), folder = null)
+
+    @Test
+    fun geography() {
+        assertTrue(abs(distance(LatLon(48.8566, 2.3522), LatLon(45.7640, 4.8357)) - 391_500) < 2_000)
+        assertTrue(abs(latAt(worldY(45.75)) - 45.75) < 1e-9)
+        // The example of Google's documentation
+        val line = decodePolyline("_p~iF~ps|U_ulLnnqC_mqNvxq`@", 5)
+        assertEquals(listOf(LatLon(38.5, -120.2), LatLon(40.7, -120.95), LatLon(43.252, -126.453)), line)
+    }
+
+    @Test
+    fun realRouteAndSpeeds() {
+        val routes = lyon()
+        val r = routes.first()
+        assertEquals(Turn.Depart, r.steps.first().turn)
+        assertEquals(Turn.Arrive, r.steps.last().turn)
+        assertEquals(r.points.lastIndex, r.steps.last().at)
+        assertTrue(abs(r.length - r.metres) < r.metres * 0.02, "${r.length} ${r.metres}")
+        val speeds = parseSpeeds(resource("speeds-lyon.json"), r.points.size)
+        assertTrue(speeds.isNotEmpty() && speeds.all { it.kmh in 5..200 && it.from < it.to })
+        assertNotNull(r.copy(speeds = speeds).speedAt(speeds.first().from))
+    }
+
+    @Test
+    fun frenchFallbackAndPlaces() {
+        val r = parseIgnRoute(resource("ign-lyon.json"))
+        assertEquals(Turn.Depart, r.steps.first().turn)
+        assertEquals(Turn.Arrive, r.steps.last().turn)
+        assertTrue(r.steps.first().text.startsWith("Partez"), r.steps.first().text)
+        assertTrue(r.metres > 1000 && r.points.size > 10)
+        assertEquals("Tour Eiffel", parseIgnPlaces(resource("ign-search.json")).first().name)
+        assertEquals("Berlin, Allemagne", parseTowns("""{"results":[{"name":"Berlin","latitude":52.5,"longitude":13.4,"admin1":"Berlin","country":"Allemagne"}]}""").first().let { "${it.name}, ${it.detail.substringAfter(", ")}" })
+    }
+
+    @Test
+    fun routingRequestKeepsChoices() {
+        val json = valhallaRequest(RouteRequest(listOf(Start.point, Goal.point), Travel.Car, avoidTolls = true, avoidFerries = true, language = "ar"))
+        assertTrue("\"use_tolls\":0" in json && "\"use_ferry\":0" in json && "\"language\":\"en-US\"" in json && "\"alternates\":2" in json, json)
+    }
+
+    @Test
+    fun progressAlongTheRoute() {
+        val r = lyon().first()
+        var last = 0.0
+        var from = 0
+        for (p in r.points) {
+            val at = progress(r, p, from)
+            assertTrue(at.done >= last - 30, "goes backwards: ${at.done} after $last")
+            assertTrue(at.off < 5)
+            last = at.done
+            from = at.index
+        }
+        assertTrue(progress(r, r.points.last(), from).remaining < 5)
+    }
+
+    @Test
+    fun planStartArrive() {
+        val backend = FakeBackend()
+        val gps = FakePositioner()
+        val voice = FakeSpeaker()
+        val nav = navigator(backend, gps, voice)
+        nav.listen()
+        gps.listener!!(Fix(Start.point))
+        nav.plan(Goal)
+        val plan = assertIs<Trip.Planning>(nav.trip.value)
+        assertTrue(plan.routes.isNotEmpty())
+        nav.start()
+        val drive = assertIs<Trip.Driving>(nav.trip.value)
+        assertTrue(!drive.simulated && drive.route.speeds.isNotEmpty())
+        for (p in drive.route.points) gps.listener?.invoke(Fix(p, speed = 10.0, accuracy = 5f))
+        assertIs<Trip.Arrived>(nav.trip.value)
+        assertTrue(voice.said.size >= 3, voice.said.toString())
+        assertTrue(voice.said.any { it.startsWith("Dans ") }, voice.said.toString())
+        // Nothing is kept unless asked
+        assertTrue(settings.get(MapsPrefs.recent).isEmpty())
+    }
+
+    @Test
+    fun leavingTheRouteAsksAnother() {
+        val backend = FakeBackend()
+        val gps = FakePositioner()
+        val nav = navigator(backend, gps, FakeSpeaker())
+        nav.listen()
+        gps.listener!!(Fix(Start.point))
+        nav.plan(Goal)
+        nav.start()
+        assertEquals(1, backend.asked.size)
+        repeat(3) { gps.listener!!(Fix(LatLon(45.79, 4.80), heading = 90.0, speed = 10.0, accuracy = 5f)) }
+        assertEquals(2, backend.asked.size)
+        assertEquals(90.0, backend.asked.last().heading)
+        nav.stop()
+        assertIs<Trip.None>(nav.trip.value)
+    }
+
+    @Test
+    fun problemsAreTold() {
+        val backend = FakeBackend()
+        val nav = navigator(backend, FakePositioner(), FakeSpeaker())
+        nav.plan(Goal)
+        assertEquals(Problem.NoPosition, assertIs<Trip.Planning>(nav.trip.value).problem)
+        backend.fail = IllegalStateException("offline")
+        nav.plan(Goal, from = Start)
+        assertEquals(Problem.Offline, assertIs<Trip.Planning>(nav.trip.value).problem)
+    }
+
+    @Test
+    fun simulationMoves() = runBlocking {
+        val nav = Navigator(settings, FakeBackend(), null, null, CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1)), folder = null)
+        nav.plan(Goal, from = Start)
+        delay(300)
+        nav.start(simulated = true)
+        delay(2_500)
+        val d = assertIs<Trip.Driving>(nav.trip.value)
+        assertTrue(d.simulated && d.progress.done > 5, "${d.progress.done}")
+        nav.stop()
+        assertNull(nav.position.value)
+    }
+
+    @Test
+    fun distancesAndLinks() {
+        assertEquals("250 m", distanceText(262.0, "km"))
+        assertEquals("1,5 km", distanceText(1510.0, "km"))
+        assertEquals("1 km", distanceText(995.0, "km"))
+        assertEquals("500 ft", distanceText(150.0, "mi"))
+        assertEquals("1 h 05", durationText(3900.0))
+        assertEquals(LatLon(48.85, 2.35), parseGeo("geo:48.85,2.35")?.point)
+        assertEquals(LatLon(48.85, 2.35), parseGeo("geo:0,0?q=48.85,2.35(Chez%20moi)")?.point)
+        assertEquals("10 rue de Rivoli", parseGeo("geo:0,0?q=10+rue+de+Rivoli")?.query)
+        assertEquals("Gare é", parseGeo("google.navigation:q=Gare%20%C3%A9")?.query)
+        assertNull(parseGeo("geo:0,0"))
+        assertNull(parseGeo("https://example.org"))
+    }
+}

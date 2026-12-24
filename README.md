@@ -2,7 +2,7 @@
 
 Une suite d'applications du quotidien, libres, gratuites et sans publicité, pour Android, Windows, Linux, macOS et iPhone.
 
-Chaque application existe dans deux styles, au choix dans ses réglages :
+Chaque application, sauf le GPS, existe dans deux styles, au choix dans ses réglages :
 
 - **Material You** : les couleurs, formes, polices et animations de Material 3 Expressive, avec toutes les options de personnalisation de [LastStats](https://github.com/SanoBld/LastStats) ;
 - **Nothing** : noir, blanc, une touche de rouge et des points, avec des animations courtes et nettes.
@@ -11,6 +11,7 @@ Chaque application existe dans deux styles, au choix dans ses réglages :
 |---|---|---|
 | Horloge | `apps/clock` | alarmes, fuseaux, minuteurs, chronomètre, coucher |
 | Calculatrice | `apps/calculator` | socle prêt, écrans à venir |
+| GPS | `apps/maps` | carte, itinéraires, guidage vocal, Android Auto (Material You seulement) |
 | Météo | `apps/weather` | socle prêt, écrans à venir |
 | Dictaphone | `apps/recorder` | enregistrement, lecture, coupe et transcription sur l'appareil |
 

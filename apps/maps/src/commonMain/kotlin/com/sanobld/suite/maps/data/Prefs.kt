@@ -1,0 +1,33 @@
+package com.sanobld.suite.maps.data
+
+import com.sanobld.suite.data.BoolPref
+import com.sanobld.suite.data.ListPref
+import com.sanobld.suite.data.StringPref
+
+/** Settings of this app. The common ones are in the base. */
+object MapsPrefs {
+    val travel = StringPref("maps_travel", "car")
+    val avoidTolls = BoolPref("maps_avoid_tolls", false)
+    val avoidHighways = BoolPref("maps_avoid_highways", false)
+    val avoidFerries = BoolPref("maps_avoid_ferries", false)
+    val voice = BoolPref("maps_voice", true)
+    val speedLimit = BoolPref("maps_speed_limit", true)
+    val units = StringPref("maps_units", "km")        // km | mi
+    val mapTheme = StringPref("maps_map_theme", "auto") // auto | light | dark
+    val keepScreen = BoolPref("maps_keep_screen", true)
+    val buildings = BoolPref("maps_buildings", true)
+
+    /** Home, work and the kept places, each a JSON [Poi]. */
+    val home = StringPref("maps_home")
+    val work = StringPref("maps_work")
+    val favorites = ListPref("maps_favorites")
+
+    /** Off until the person asks: the trips stay on the device either way. */
+    val history = BoolPref("maps_history", false)
+    val recent = ListPref("maps_recent")
+
+    /** The reminder about driving was read. */
+    val reminded = BoolPref("maps_reminded", false)
+    /** "lat,lon" of the last position, so that the map opens where the person was. */
+    val lastPosition = StringPref("maps_last_position")
+}

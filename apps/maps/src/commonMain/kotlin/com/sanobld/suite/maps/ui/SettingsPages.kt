@@ -1,0 +1,96 @@
+package com.sanobld.suite.maps.ui
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AltRoute
+import androidx.compose.material.icons.rounded.Apartment
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.DirectionsBoat
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.Toll
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.sanobld.suite.core.tx
+import com.sanobld.suite.data.BoolPref
+import com.sanobld.suite.data.collectAsState
+import com.sanobld.suite.maps.Maps
+import com.sanobld.suite.maps.data.MapsPrefs
+import com.sanobld.suite.ui.components.M3Overlay
+import com.sanobld.suite.ui.navigation.NavController
+import com.sanobld.suite.ui.settings.ChoiceOption
+import com.sanobld.suite.ui.settings.SettingActionRow
+import com.sanobld.suite.ui.settings.SettingChoiceRow
+import com.sanobld.suite.ui.settings.SettingSwitchRow
+import com.sanobld.suite.ui.settings.SettingsNote
+import com.sanobld.suite.ui.settings.SettingsPageFrame
+import com.sanobld.suite.ui.settings.SettingsSection
+
+@Composable
+private fun Switch(icon: ImageVector, key: String, pref: BoolPref, changes: Boolean = false) {
+    val settings = Maps.navigator.settings
+    val on by settings.collectAsState(pref)
+    SettingSwitchRow(icon, tx(key), on, {
+        settings.put(pref, it)
+        if (changes) Maps.navigator.replan()
+    })
+}
+
+@Composable
+fun GuidancePage(nav: NavController) {
+    val settings = Maps.navigator.settings
+    SettingsPageFrame(nav, tx("maps_guidance")) {
+        SettingsSection(tx("maps_routes")) {
+            row { Switch(Icons.Rounded.Toll, "maps_avoid_tolls", MapsPrefs.avoidTolls, changes = true) }
+            row { Switch(Icons.Rounded.AltRoute, "maps_avoid_highways", MapsPrefs.avoidHighways, changes = true) }
+            row { Switch(Icons.Rounded.DirectionsBoat, "maps_avoid_ferries", MapsPrefs.avoidFerries, changes = true) }
+        }
+        SettingsSection(tx("maps_guidance")) {
+            row { Switch(Icons.Rounded.VolumeUp, "maps_voice", MapsPrefs.voice) }
+            row { Switch(Icons.Rounded.Speed, "maps_speed_limit", MapsPrefs.speedLimit) }
+            row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
+        }
+        SettingsSection(tx("maps_map")) {
+            row {
+                val value by settings.collectAsState(MapsPrefs.mapTheme)
+                SettingChoiceRow(Icons.Rounded.DarkMode, tx("maps_map_theme"), listOf("auto", "light", "dark").map { ChoiceOption(it, tx("maps_theme_$it")) }, value, { settings.put(MapsPrefs.mapTheme, it) })
+            }
+            row {
+                val value by settings.collectAsState(MapsPrefs.units)
+                SettingChoiceRow(Icons.Rounded.Straighten, tx("maps_units"), listOf(ChoiceOption("km", "km"), ChoiceOption("mi", "mi")), value, { settings.put(MapsPrefs.units, it) })
+            }
+            row { Switch(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings) }
+        }
+        SettingsNote(Icons.Rounded.Info, tx("maps_no_radar"), tone = 1)
+    }
+}
+
+@Composable
+fun PrivacyPage(nav: NavController) {
+    val settings = Maps.navigator.settings
+    SettingsPageFrame(nav, tx("maps_privacy")) {
+        SettingsNote(Icons.Rounded.Info, tx("maps_privacy_text"), tone = 1)
+        SettingsSection(tx("maps_history")) {
+            row {
+                val on by settings.collectAsState(MapsPrefs.history)
+                SettingSwitchRow(Icons.Rounded.History, tx("maps_history_keep"), on, {
+                    settings.put(MapsPrefs.history, it)
+                    if (!it) settings.put(MapsPrefs.recent, emptyList())
+                })
+            }
+            row {
+                SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_erase"), subtitle = tx("maps_erase_s"), onClick = {
+                    for (p in listOf(MapsPrefs.recent, MapsPrefs.favorites)) settings.put(p, emptyList())
+                    for (p in listOf(MapsPrefs.home, MapsPrefs.work, MapsPrefs.lastPosition)) settings.remove(p)
+                    Maps.navigator.tiles.clear()
+                    M3Overlay.toast(tx("maps_erased"))
+                })
+            }
+        }
+    }
+}

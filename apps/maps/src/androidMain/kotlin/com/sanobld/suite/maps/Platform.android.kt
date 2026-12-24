@@ -1,0 +1,136 @@
+package com.sanobld.suite.maps
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.view.WindowManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationListenerCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.location.LocationRequestCompat
+import com.sanobld.suite.AndroidPlatform
+import com.sanobld.suite.maps.data.LatLon
+import com.sanobld.suite.maps.nav.Fix
+import java.util.Locale
+
+private const val FINE = Manifest.permission.ACCESS_FINE_LOCATION
+private const val COARSE = Manifest.permission.ACCESS_COARSE_LOCATION
+
+private fun allowed(permission: String) =
+    ContextCompat.checkSelfPermission(AndroidPlatform.app, permission) == PackageManager.PERMISSION_GRANTED
+
+/** The position of Android itself, without Google Play services. */
+private class AndroidPositioner : Positioner {
+    private val manager get() = AndroidPlatform.app.getSystemService(LocationManager::class.java)
+    private var listener: LocationListenerCompat? = null
+
+    override fun allowed() = allowed(FINE) || allowed(COARSE)
+
+    @SuppressLint("MissingPermission")
+    override fun start(precise: Boolean, onFix: (Fix) -> Unit) {
+        stop()
+        val manager = manager ?: return
+        // The satellites when they may be used, else the network (approximate position only)
+        val provider = if (allowed(FINE) && LocationManager.GPS_PROVIDER in manager.allProviders) LocationManager.GPS_PROVIDER
+        else LocationManager.NETWORK_PROVIDER.takeIf { it in manager.allProviders } ?: return
+        fun tell(l: Location) = onFix(
+            Fix(
+                LatLon(l.latitude, l.longitude),
+                l.bearing.toDouble().takeIf { l.hasBearing() && l.speed > 1 },
+                if (l.hasSpeed()) l.speed.toDouble() else 0.0,
+                if (l.hasAccuracy()) l.accuracy else 0f,
+            ),
+        )
+        runCatching { manager.getLastKnownLocation(provider) ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) }
+            .getOrNull()?.takeIf { System.currentTimeMillis() - it.time < 10 * 60_000 }?.let(::tell)
+        val next = LocationListenerCompat { tell(it) }
+        listener = next
+        LocationManagerCompat.requestLocationUpdates(
+            manager, provider, LocationRequestCompat.Builder(1_000).setQuality(LocationRequestCompat.QUALITY_HIGH_ACCURACY).build(),
+            next, Looper.getMainLooper(),
+        )
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun stop() {
+        listener?.let { manager?.let { m -> LocationManagerCompat.removeUpdates(m, it) } }
+        listener = null
+    }
+}
+
+/** Speaks over the music, which is only turned down, and on the car speakers when connected. */
+private class AndroidSpeaker : Speaker {
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .build()
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
+    private val audio get() = AndroidPlatform.app.getSystemService(AudioManager::class.java)
+
+    private var ready = false
+    private var waiting: Pair<String, String>? = null
+    private var engine: TextToSpeech? = null
+
+    override fun speak(text: String, language: String) {
+        val tts = engine ?: TextToSpeech(AndroidPlatform.app) { status ->
+            ready = status == TextToSpeech.SUCCESS
+            if (ready) waiting?.let { say(it.first, it.second) }
+            waiting = null
+        }.also { made ->
+            engine = made
+            made.setAudioAttributes(attributes)
+            made.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) = release()
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String?) = release()
+            })
+        }
+        if (ready) say(text, language) else waiting = text to language
+    }
+
+    private fun say(text: String, language: String) {
+        val tts = engine ?: return
+        tts.language = Locale.forLanguageTag(language)
+        audio?.requestAudioFocus(focus)
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "guidance")
+    }
+
+    private fun release() {
+        audio?.abandonAudioFocusRequest(focus)
+    }
+
+    override fun stop() {
+        engine?.stop()
+        release()
+    }
+}
+
+actual fun platformPositioner(): Positioner? = AndroidPositioner()
+
+actual fun platformSpeaker(): Speaker? = AndroidSpeaker()
+
+actual fun keepScreenOn(on: Boolean) {
+    val window = AndroidPlatform.activity?.window ?: return
+    if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+@Composable
+actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit {
+    val latest by rememberUpdatedState(onResult)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers -> latest(answers.values.any { it }) }
+    return { if (allowed(FINE)) latest(true) else ask.launch(arrayOf(FINE, COARSE)) }
+}

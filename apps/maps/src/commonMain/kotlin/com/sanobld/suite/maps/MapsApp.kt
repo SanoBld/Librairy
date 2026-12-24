@@ -1,0 +1,39 @@
+package com.sanobld.suite.maps
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.PrivacyTip
+import com.sanobld.suite.SuiteApp
+import com.sanobld.suite.SuiteSettingsPage
+import com.sanobld.suite.SuiteTab
+import com.sanobld.suite.core.SUITE_VERSION
+import com.sanobld.suite.core.tx
+import com.sanobld.suite.maps.resources.Res
+import com.sanobld.suite.maps.ui.GuidancePage
+import com.sanobld.suite.maps.ui.MapsScreen
+import com.sanobld.suite.maps.ui.PrivacyPage
+import com.sanobld.suite.ui.theme.DesignStyle
+
+/** What this app gives to the common base (see SuiteApp). Material You only, as asked. */
+val MapsApp = SuiteApp(
+    id = "maps",
+    name = { tx("maps_app") },
+    version = SUITE_VERSION,
+    tabs = listOf(SuiteTab("map", Icons.Outlined.Map, Icons.Rounded.Map, { tx("maps_app") }) { MapsScreen() }),
+    styles = setOf(DesignStyle.Material),
+    strings = { code -> Res.readBytes("files/strings/$code.json") },
+    settingsPages = listOf(
+        SuiteSettingsPage("guidance", Icons.Rounded.Navigation, { tx("maps_guidance") }, { tx("maps_guidance_s") }) { GuidancePage(it) },
+        SuiteSettingsPage("privacy", Icons.Rounded.PrivacyTip, { tx("maps_privacy") }, { tx("maps_privacy_s") }) { PrivacyPage(it) },
+    ),
+    // Asked by the licences and terms of the data
+    credits = listOf(
+        "© OpenStreetMap contributors (ODbL)" to "https://www.openstreetmap.org/copyright",
+        "OpenFreeMap, © OpenMapTiles" to "https://openfreemap.org",
+        "IGN Géoplateforme (Licence Ouverte 2.0)" to "https://geoservices.ign.fr",
+        "Valhalla, FOSSGIS e.V." to "https://valhalla1.openstreetmap.de",
+        "Open-Meteo, GeoNames (CC BY 4.0)" to "https://open-meteo.com",
+    ),
+)

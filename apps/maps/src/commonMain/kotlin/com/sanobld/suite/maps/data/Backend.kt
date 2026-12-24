@@ -1,0 +1,389 @@
+package com.sanobld.suite.maps.data
+
+import com.sanobld.suite.core.AppJson
+import com.sanobld.suite.core.SUITE_VERSION
+import com.sanobld.suite.core.asArray
+import com.sanobld.suite.core.bool
+import com.sanobld.suite.core.double
+import com.sanobld.suite.core.get
+import com.sanobld.suite.core.int
+import com.sanobld.suite.core.parseJson
+import com.sanobld.suite.core.path
+import com.sanobld.suite.core.text
+import com.sanobld.suite.core.tx
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.readRawBytes
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+import kotlin.time.TimeSource
+
+/** Kinds of places offered around the person, with the words and the category IGN knows them by. */
+enum class Nearby(val key: String, val query: String, val category: String) {
+    Fuel("fuel", "station service", "service dédié aux véhicules"),
+    Parking("parking", "parking", "parking"),
+    Rest("rest", "aire", "aire de repos ou de service"),
+    Station("station", "gare", "gare voyageurs uniquement"),
+}
+
+/** Where the data comes from. The tests give their own. */
+interface Backend {
+    suspend fun search(query: String, near: LatLon?, language: String): List<Poi>
+    suspend fun reverse(point: LatLon): Poi?
+    suspend fun nearby(kind: Nearby, around: LatLon): List<Poi>
+    /** The best route first. Never empty: throws when there is none. */
+    suspend fun routes(request: RouteRequest): List<Route>
+    suspend fun speeds(route: Route, travel: Travel): List<SpeedSpan>
+    /** Address of the tiles with {z}, {x}, {y}. */
+    suspend fun tileTemplate(): String
+    suspend fun tile(url: String): ByteArray?
+}
+
+class NoRouteException : Exception("no route")
+
+/** Internet client of this system. */
+internal expect fun platformHttpClient(): HttpClient
+
+/**
+ * The real services, all free and without a key: OpenFreeMap (map), IGN Géoplateforme (addresses and places in
+ * France, routes in France when the other service fails), Open-Meteo (towns of the world), Valhalla of FOSSGIS
+ * (routes and speed limits).
+ */
+class OnlineBackend : Backend {
+    private val client by lazy {
+        platformHttpClient().config {
+            expectSuccess = false
+            install(HttpTimeout) {
+                connectTimeoutMillis = 15_000
+                requestTimeoutMillis = 30_000
+            }
+        }
+    }
+
+    private fun agent() = "LibrairyGPS/$SUITE_VERSION (+https://github.com/SanoBld/Librairy)"
+
+    private suspend fun get(url: String, vararg params: Pair<String, Any>): String = body(
+        client.get(url) {
+            header(HttpHeaders.UserAgent, agent())
+            for ((k, v) in params) parameter(k, v)
+        },
+    )
+
+    private suspend fun body(r: HttpResponse): String {
+        if (!r.status.isSuccess()) throw IllegalStateException("HTTP ${r.status.value}")
+        return r.bodyAsText()
+    }
+
+    /** The public Valhalla server asks for one request per second at most. */
+    private val gate = Mutex()
+    private var last = TimeSource.Monotonic.markNow()
+    private var first = true
+
+    private suspend fun valhalla(path: String, json: String): String = gate.withLock {
+        val wait = 1_100 - last.elapsedNow().inWholeMilliseconds
+        if (!first && wait > 0) delay(wait)
+        first = false
+        try {
+            val r = client.post("https://valhalla1.openstreetmap.de/$path") {
+                header(HttpHeaders.UserAgent, agent())
+                header("X-Client-Id", "librairy-gps")
+                contentType(ContentType.Application.Json)
+                setBody(json)
+            }
+            // 400: the service answered, and there is no way between these points
+            if (r.status.value == 400) throw NoRouteException()
+            body(r)
+        } finally {
+            last = TimeSource.Monotonic.markNow()
+        }
+    }
+
+    private suspend fun <T> quietly(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    override suspend fun search(query: String, near: LatLon?, language: String): List<Poi> {
+        val france = quietly {
+            val params = mutableListOf<Pair<String, Any>>("q" to query, "index" to "address,poi", "limit" to 8, "autocomplete" to 1)
+            if (near != null) {
+                params += "lat" to near.lat
+                params += "lon" to near.lon
+            }
+            parseIgnPlaces(get("https://data.geopf.fr/geocodage/search", *params.toTypedArray()))
+        }
+        // Towns of the whole world, after what France knows
+        val world = quietly {
+            parseTowns(get("https://geocoding-api.open-meteo.com/v1/search", "name" to query, "count" to 5, "language" to language))
+        }
+        if (france == null && world == null) throw IllegalStateException("offline")
+        // A big town asked by its name ("Barcelone") comes before the French hamlets of the same name
+        val town = world?.firstOrNull()?.takeIf { it.name.equals(query.trim(), ignoreCase = true) }
+        return (listOfNotNull(town) + france.orEmpty() + world.orEmpty()).distinctBy { it.name to it.detail }
+    }
+
+    override suspend fun reverse(point: LatLon): Poi? = quietly {
+        parseIgnPlaces(get("https://data.geopf.fr/geocodage/reverse", "lat" to point.lat, "lon" to point.lon, "index" to "address", "limit" to 1))
+            .firstOrNull()?.copy(point = point)
+    }
+
+    // IGN ranks by the words first: many answers are asked, then the nearest are kept
+    override suspend fun nearby(kind: Nearby, around: LatLon): List<Poi> = parseIgnPlaces(
+        get("https://data.geopf.fr/geocodage/search", "q" to kind.query, "index" to "poi", "category" to kind.category, "lat" to around.lat, "lon" to around.lon, "limit" to 50),
+    ).sortedBy { distance(around, it.point) }.take(15)
+
+    override suspend fun routes(request: RouteRequest): List<Route> {
+        try {
+            return parseValhalla(valhalla("route", valhallaRequest(request)))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // IGN knows France, by car and on foot
+            if (request.travel != Travel.Bike) quietly { ign(request) }?.let { return listOf(it) }
+            throw e
+        }
+    }
+
+    private suspend fun ign(r: RouteRequest): Route {
+        fun text(p: LatLon) = "${p.lon},${p.lat}"
+        val params = mutableListOf<Pair<String, Any>>(
+            "resource" to "bdtopo-osrm", "start" to text(r.points.first()), "end" to text(r.points.last()),
+            "profile" to if (r.travel == Travel.Car) "car" else "pedestrian",
+            "getSteps" to "true", "geometryFormat" to "polyline", "timeUnit" to "second", "distanceUnit" to "meter",
+        )
+        if (r.points.size > 2) params += "intermediates" to r.points.drop(1).dropLast(1).joinToString("|", transform = ::text)
+        if (r.avoidHighways) params += "constraints" to """{"constraintType":"banned","key":"wayType","operator":"=","value":"autoroute"}"""
+        return parseIgnRoute(get("https://data.geopf.fr/navigation/itineraire", *params.toTypedArray()))
+    }
+
+    override suspend fun speeds(route: Route, travel: Travel): List<SpeedSpan> {
+        // The service limits the length of a trace
+        if (travel != Travel.Car || route.metres > 190_000 || route.points.size > 15_000) return emptyList()
+        return quietly {
+            val json = buildJsonObject {
+                putJsonArray("shape") { for (p in route.points) addJsonObject { put("lat", p.lat); put("lon", p.lon) } }
+                put("costing", "auto")
+                put("shape_match", "map_snap")
+                putJsonObject("filters") {
+                    putJsonArray("attributes") {
+                        for (a in listOf("edge.speed_limit", "matched.point", "matched.edge_index")) add(kotlinx.serialization.json.JsonPrimitive(a))
+                    }
+                    put("action", "include")
+                }
+            }.toString()
+            parseSpeeds(valhalla("trace_attributes", json), route.points.size)
+        }.orEmpty()
+    }
+
+    private var template: String? = null
+
+    override suspend fun tileTemplate(): String = template ?: (
+        parseJson(get("https://tiles.openfreemap.org/planet")).path("tiles").asArray()?.firstOrNull().text()
+            .ifEmpty { throw IllegalStateException("no tiles") }
+        ).also { template = it }
+
+    override suspend fun tile(url: String): ByteArray? {
+        val r = client.get(url) { header(HttpHeaders.UserAgent, agent()) }
+        return when {
+            r.status.isSuccess() -> r.readRawBytes()
+            r.status.value == 404 -> ByteArray(0)
+            else -> null
+        }
+    }
+}
+
+fun parseIgnPlaces(json: String): List<Poi> = parseJson(json).path("features").asArray().orEmpty().mapNotNull { f ->
+    val at = f.path("geometry", "coordinates").asArray() ?: return@mapNotNull null
+    val p = f["properties"]
+    // Addresses give a text, points of interest a list
+    fun first(key: String) = p[key].asArray()?.firstOrNull().text().ifEmpty { p[key].text() }
+    val name = if (p["label"].text().isNotEmpty()) p["name"].text() else first("name")
+    val city = first("city")
+    val detail = listOf(p["postcode"].asArray()?.firstOrNull().text().ifEmpty { p["postcode"].text() }, city).filter { it.isNotEmpty() }.joinToString(" ")
+    if (name.isEmpty()) null else Poi(name, detail, LatLon(at[1].double(), at[0].double()))
+}
+
+fun parseTowns(json: String): List<Poi> = parseJson(json).path("results").asArray().orEmpty().map { t ->
+    Poi(t["name"].text(), listOf(t["admin1"].text(), t["country"].text()).filter { it.isNotEmpty() }.joinToString(", "), LatLon(t["latitude"].double(), t["longitude"].double()))
+}
+
+/** Valhalla has these languages among ours. It has no Arabic yet. */
+private fun valhallaLanguage(code: String) = when (code) {
+    "fr" -> "fr-FR"
+    "de" -> "de-DE"
+    "es" -> "es-ES"
+    "it" -> "it-IT"
+    "ja" -> "ja-JP"
+    "pt" -> "pt-PT"
+    "ru" -> "ru-RU"
+    "zh" -> "zh-CN"
+    else -> "en-US"
+}
+
+fun valhallaRequest(r: RouteRequest): String = buildJsonObject {
+    putJsonArray("locations") {
+        r.points.forEachIndexed { i, p ->
+            addJsonObject {
+                put("lat", p.lat)
+                put("lon", p.lon)
+                if (i == 0 && r.heading != null) {
+                    put("heading", r.heading.toInt())
+                    put("heading_tolerance", 60)
+                }
+            }
+        }
+    }
+    put("costing", r.travel.valhalla)
+    putJsonObject("costing_options") {
+        putJsonObject(r.travel.valhalla) {
+            if (r.travel == Travel.Car) {
+                if (r.avoidTolls) put("use_tolls", 0)
+                if (r.avoidHighways) put("use_highways", 0)
+            }
+            if (r.avoidFerries) put("use_ferry", 0)
+        }
+    }
+    put("language", valhallaLanguage(r.language))
+    put("units", "kilometers")
+    if (r.points.size == 2) put("alternates", 2)
+}.toString()
+
+private fun valhallaTurn(type: Int) = when (type) {
+    1, 2, 3 -> Turn.Depart
+    4, 5, 6 -> Turn.Arrive
+    9 -> Turn.SlightRight
+    10 -> Turn.Right
+    11 -> Turn.SharpRight
+    12 -> Turn.UturnRight
+    13 -> Turn.UturnLeft
+    14 -> Turn.SharpLeft
+    15 -> Turn.Left
+    16 -> Turn.SlightLeft
+    18, 20 -> Turn.ExitRight
+    19, 21 -> Turn.ExitLeft
+    23 -> Turn.KeepRight
+    24 -> Turn.KeepLeft
+    25, 37, 38 -> Turn.Merge
+    26, 27 -> Turn.Roundabout
+    28, 29 -> Turn.Ferry
+    else -> Turn.Straight
+}
+
+fun parseValhalla(json: String): List<Route> {
+    val root = parseJson(json)
+    val trips = listOf(root.path("trip")) + root.path("alternates").asArray().orEmpty().map { it["trip"] }
+    val routes = trips.mapNotNull { trip ->
+        val legs = trip.path("legs").asArray() ?: return@mapNotNull null
+        val points = ArrayList<LatLon>()
+        val steps = mutableListOf<Step>()
+        legs.forEachIndexed { index, leg ->
+            val shape = decodePolyline(leg["shape"].text(), 6)
+            // A leg starts on the last point of the one before
+            val base = if (points.isEmpty()) 0 else points.size - 1
+            points.addAll(if (points.isEmpty()) shape else shape.drop(1))
+            val all = leg["maneuvers"].asArray().orEmpty()
+            for (m in all) {
+                val turn = valhallaTurn(m["type"].int())
+                // Between two stops, "arrive" and "depart" of the middle are told once, by the arrival
+                if (turn == Turn.Depart && index > 0) continue
+                // The end of a roundabout is part of the roundabout itself
+                if (m["type"].int() == 27) continue
+                steps += Step(
+                    turn,
+                    m["instruction"].text(),
+                    m["street_names"].asArray()?.firstOrNull().text(),
+                    base + m["begin_shape_index"].int(),
+                    m["verbal_pre_transition_instruction"].text().ifEmpty { m["instruction"].text() },
+                    m["roundabout_exit_count"].int(),
+                )
+            }
+        }
+        if (points.size < 2) return@mapNotNull null
+        val s = trip["summary"]
+        Route(points, steps, s["length"].double() * 1000, s["time"].double(), s["has_toll"].bool(), s["has_highway"].bool(), s["has_ferry"].bool())
+    }
+    if (routes.isEmpty()) throw NoRouteException()
+    return routes
+}
+
+/** IGN gives the kind of each turn, not a sentence: it is written here, in the language of the app. */
+fun parseIgnRoute(json: String): Route {
+    val root = parseJson(json)
+    val points = ArrayList<LatLon>()
+    val steps = mutableListOf<Step>()
+    val portions = root.path("portions").asArray().orEmpty()
+    portions.forEachIndexed { leg, portion ->
+        for (s in portion["steps"].asArray().orEmpty()) {
+            val shape = decodePolyline(s["geometry"].text(), 5)
+            val at = if (points.isEmpty()) 0 else points.size - 1
+            points.addAll(if (points.isEmpty()) shape else shape.drop(1))
+            val kind = s.path("instruction", "type").text()
+            val side = s.path("instruction", "modifier").text()
+            val street = s.path("attributes", "name").text()
+            val turn = when {
+                kind == "depart" -> Turn.Depart
+                kind == "arrive" -> Turn.Arrive
+                kind.contains("round") || kind == "rotary" -> Turn.Roundabout
+                kind == "fork" || kind == "off ramp" -> if (side.contains("left")) Turn.KeepLeft else Turn.KeepRight
+                kind == "merge" -> Turn.Merge
+                side == "left" -> Turn.Left
+                side == "right" -> Turn.Right
+                side == "slight left" -> Turn.SlightLeft
+                side == "slight right" -> Turn.SlightRight
+                side == "sharp left" -> Turn.SharpLeft
+                side == "sharp right" -> Turn.SharpRight
+                side == "uturn" -> Turn.UturnLeft
+                else -> Turn.Straight
+            }
+            if ((turn == Turn.Depart && leg > 0) || (turn == Turn.Arrive && leg < portions.lastIndex)) continue
+            steps += Step(turn, turnText(turn, street), street, at)
+        }
+    }
+    if (points.size < 2) throw NoRouteException()
+    if (steps.lastOrNull()?.turn != Turn.Arrive) steps += Step(Turn.Arrive, turnText(Turn.Arrive, ""), "", points.lastIndex)
+    return Route(points, steps, root.path("distance").double(), root.path("duration").double())
+}
+
+fun turnText(turn: Turn, street: String): String {
+    val verb = tx("maps_turn_${turn.name}")
+    return if (street.isEmpty() || turn == Turn.Arrive) verb else "$verb, $street"
+}
+
+/** The limits of the matched roads, carried back onto the points of the route. */
+fun parseSpeeds(json: String, size: Int): List<SpeedSpan> {
+    val root = parseJson(json)
+    val edges = root.path("edges").asArray().orEmpty()
+    // matched_points follows the shape that was sent, one for each point
+    val matched = root.path("matched_points").asArray().orEmpty()
+    val out = mutableListOf<SpeedSpan>()
+    for (i in 0 until minOf(size - 1, matched.size)) {
+        val edge = matched[i]["edge_index"].int(-1)
+        val kmh = edges.getOrNull(edge)?.get("speed_limit").int()
+        // 255 is "unlimited" for the service
+        if (kmh !in 5..200) continue
+        val last = out.lastOrNull()
+        if (last != null && last.kmh == kmh && last.to == i) out[out.lastIndex] = last.copy(to = i + 1) else out += SpeedSpan(i, i + 1, kmh)
+    }
+    return out
+}

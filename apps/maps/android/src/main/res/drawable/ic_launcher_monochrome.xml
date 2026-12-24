@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/icons.py from icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,75C54,75 34,57.5 34,45A20,19.5 0 0 1 74,45C74,57.5 54,75 54,75Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M46.5,45A7.5,7.5 0 1 1 61.5,45A7.5,7.5 0 1 1 46.5,45Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M49.4,80A4.6,4.6 0 1 1 58.6,80A4.6,4.6 0 1 1 49.4,80Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

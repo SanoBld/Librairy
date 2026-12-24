@@ -1,0 +1,28 @@
+package com.sanobld.suite.maps
+
+import androidx.compose.runtime.Composable
+import com.sanobld.suite.maps.nav.Fix
+
+/** The position of the device. Null on computers, which have none here. */
+interface Positioner {
+    fun allowed(): Boolean
+    /** [precise] uses the satellites. A new call replaces the previous one. */
+    fun start(precise: Boolean, onFix: (Fix) -> Unit)
+    fun stop()
+}
+
+/** The voice of the system. */
+interface Speaker {
+    fun speak(text: String, language: String)
+    fun stop()
+}
+
+expect fun platformPositioner(): Positioner?
+expect fun platformSpeaker(): Speaker?
+
+/** Keeps the screen on while guiding. */
+expect fun keepScreenOn(on: Boolean)
+
+/** Asks the permission to use the position; the answer comes in [onResult]. */
+@Composable
+expect fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit
