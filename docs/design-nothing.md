@@ -6,11 +6,12 @@ Cotes, durées et couleurs d'interface sont des **estimations**, faites à parti
 
 ## Polices
 
-- **Doto** (points ronds) pour les grands chiffres, **Geist** pour le texte, **Geist Mono** pour les étiquettes et les valeurs. Toutes sont sous licence OFL.
-- Sur un téléphone Nothing, l'application essaie de lire la police à points déjà installée dans le système, sans la copier. Doto prend le relais si elle manque. Pas encore essayé sur un vrai appareil.
+- **Librairy Dot** (la police à points de la suite, `tools/dotfont.py`) pour les grands chiffres, **Geist** pour le texte, **Geist Mono** pour les étiquettes et les valeurs. Geist est sous licence OFL.
+- Une seule grille pour les points, dans toutes les applications : 5 × 7, points d'un diamètre de 0,8 pas, donc un vide visible entre deux points. L'horloge, qui dessine ses chiffres pour les animer, suit la même.
+- Sur un téléphone Nothing, l'application essaie de lire la police à points déjà installée dans le système, sans la copier. Celle de la suite prend le relais si elle manque. Pas encore essayé sur un vrai appareil.
 - Le réglage « Importer une police à points » laisse choisir un fichier de son appareil.
 - Ne jamais ajouter Ndot ni NType 82 au dépôt ou à une application : leur licence les réserve à Nothing.
-- Doto n'a pas `√ π ² ³ ← →`, Ndot n'a pas `° × ÷ √ π ² ³` et ses chiffres n'ont pas tous la même largeur : écrire les expressions en Geist Mono, et placer chaque chiffre d'une horloge dans une case fixe.
+- Ndot n'a pas `° × ÷ √ π ² ³` et ses chiffres n'ont pas tous la même largeur : écrire les expressions en Geist Mono, et placer chaque chiffre d'une horloge dans une case fixe.
 - Pour animer point par point, dessiner une matrice sur un Canvas : une police ne le permet pas.
 
 Les fonds sombres (`#1B1B1B`, cartes `#292929`) ont été relevés sur les captures officielles de Nothing Weather.
@@ -86,7 +87,7 @@ Les deux points de départ sont les textes officiels et deux systèmes non offic
 | Valeur | Geist Mono | 20 / 24 | 400 | 0 |
 
 - Police à points : 36 sp minimum, un seul bloc par écran, jamais pour lire une phrase.
-- Chiffres qui défilent : Doto et Geist Mono sont à chasse fixe, mais pas Ndot ; avec Geist, activer `tnum`. Vérifié dans les fichiers.
+- Chiffres qui défilent : Librairy Dot et Geist Mono sont à chasse fixe, mais pas Ndot ; avec Geist, activer `tnum`. Vérifié dans les fichiers.
 
 ### Formes et espaces
 | Élément | Valeur |

@@ -205,8 +205,6 @@
   "tx_weather_units": "単位",
   "tx_weather_units_s": "気温、風、雨、気圧、時刻",
   "tx_weather_distance": "距離",
-  "tx_weather_hour12": "12時間表示",
-  "tx_weather_hour12_s": "14:05の代わりに2:05 PM",
   "tx_weather_u_c": "摂氏 (°C)",
   "tx_weather_u_f": "華氏 (°F)",
   "tx_weather_u_kmh": "km/h",

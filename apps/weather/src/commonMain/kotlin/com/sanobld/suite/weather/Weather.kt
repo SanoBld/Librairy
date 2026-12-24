@@ -1,5 +1,7 @@
 package com.sanobld.suite.weather
 
+import com.sanobld.suite.ui.settings.is24Hours
+import com.sanobld.suite.ui.settings.rememberIs24Hours
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -33,7 +35,7 @@ object Weather {
 /** Units in the settings, outside of a screen (widget, notification). */
 fun currentUnits(): Units {
     val s = SuiteContainer.instance.settings
-    return Units(s.get(WeatherPrefs.temp), s.get(WeatherPrefs.wind), s.get(WeatherPrefs.rain), s.get(WeatherPrefs.pressure), s.get(WeatherPrefs.distance), s.get(WeatherPrefs.hour12))
+    return Units(s.get(WeatherPrefs.temp), s.get(WeatherPrefs.wind), s.get(WeatherPrefs.rain), s.get(WeatherPrefs.pressure), s.get(WeatherPrefs.distance), !is24Hours())
 }
 
 @Composable
@@ -44,7 +46,7 @@ fun rememberUnits(): Units {
     val rain by s.collectAsState(WeatherPrefs.rain)
     val pressure by s.collectAsState(WeatherPrefs.pressure)
     val distance by s.collectAsState(WeatherPrefs.distance)
-    val hour12 by s.collectAsState(WeatherPrefs.hour12)
+    val hour12 = !rememberIs24Hours()
     return remember(temp, wind, rain, pressure, distance, hour12) { Units(temp, wind, rain, pressure, distance, hour12) }
 }
 

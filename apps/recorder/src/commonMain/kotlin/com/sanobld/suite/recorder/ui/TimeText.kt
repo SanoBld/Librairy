@@ -8,9 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -61,24 +58,12 @@ fun TimeText(ms: Long, modifier: Modifier = Modifier, style: TextStyle = Materia
                     androidx.compose.runtime.key(place) {
                         Box(Modifier.width(if (c.isDigit()) cell else mark), contentAlignment = Alignment.Center) {
                             if (tenths && place == 1) Text(c.toString(), style = fit, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            else if (!c.isDigit() && LocalDesignStyle.current == DesignStyle.Nothing) Separator(c, fit)
                             else Figure(c, fit)
                         }
                     }
                 }
             }
         }
-    }
-}
-
-/** The dot font draws its colon and point as crosses, hard to read in a time: plain dots instead. */
-@Composable
-private fun Separator(c: Char, style: TextStyle) {
-    val color = MaterialTheme.colorScheme.onSurface
-    val size = with(LocalDensity.current) { style.fontSize.toDp() }
-    Canvas(Modifier.size(size * 0.12f, size * 0.7f)) {
-        val r = this.size.width / 2
-        for (y in if (c == ':') listOf(0.28f, 0.72f) else listOf(0.86f)) drawCircle(color, r, Offset(r, this.size.height * y))
     }
 }
 

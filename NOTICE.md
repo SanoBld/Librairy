@@ -45,7 +45,7 @@ reorganised, and names countries, days and months with data from [Unicode CLDR](
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,
-Single Day, Spirax, Betania Patmos GDL, Geist, Geist Mono and Doto. They are under the SIL Open Font License 1.1
+Single Day, Spirax, Betania Patmos GDL, Geist and Geist Mono. They are under the SIL Open Font License 1.1
 (Roboto Slab: Apache License 2.0). The texts are in `licenses/`.
 
 The fonts of Nothing (Ndot, NType 82) are **not** part of this repository: their licence reserves them to the Nothing

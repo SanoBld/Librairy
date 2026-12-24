@@ -6,7 +6,6 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Compress
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Umbrella
@@ -31,6 +30,7 @@ import com.sanobld.suite.ui.settings.PickItem
 import com.sanobld.suite.ui.settings.PickSortSheet
 import com.sanobld.suite.ui.settings.SettingActionRow
 import com.sanobld.suite.ui.settings.SettingChoiceRow
+import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import com.sanobld.suite.ui.settings.SettingSwitchRow
 import com.sanobld.suite.ui.settings.SettingsNote
 import com.sanobld.suite.ui.settings.SettingsPageFrame
@@ -56,11 +56,7 @@ fun UnitsPage(nav: NavController) {
             row { choice(Icons.Rounded.Umbrella, tx("weather_b_rain"), WeatherPrefs.rain, listOf("mm", "in")) }
             row { choice(Icons.Rounded.Compress, tx("weather_b_pressure"), WeatherPrefs.pressure, listOf("hpa", "mmhg", "inhg")) }
             row { choice(Icons.Rounded.Straighten, tx("weather_distance"), WeatherPrefs.distance, listOf("km", "mi")) }
-            row {
-                val settings = SuiteContainer.instance.settings
-                val on by settings.collectAsState(WeatherPrefs.hour12)
-                SettingSwitchRow(Icons.Rounded.Schedule, tx("weather_hour12"), on, { settings.put(WeatherPrefs.hour12, it) }, subtitle = tx("weather_hour12_s"))
-            }
+            row { SettingHourFormatRow { Weather.onBackgroundChange() } }
         }
     }
 }

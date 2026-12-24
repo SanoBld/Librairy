@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "Import a dot font",
   "tx_nothing_red_s": "Off: the colour comes from your system",
   "tx_nothing_red_t": "Red accent",
+  "tx_hours_title": "Hour format",
   "tx_rail_collapse": "Collapse sidebar",
   "tx_rail_expand": "Expand sidebar",
   "tx_set_grp_about": "Application & about",

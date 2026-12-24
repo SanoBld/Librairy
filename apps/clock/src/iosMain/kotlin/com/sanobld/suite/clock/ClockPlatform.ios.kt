@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.clock
 
+import com.sanobld.suite.core.platformUses24Hours
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -167,8 +168,7 @@ private object IosClock : ClockPlatform {
 
     override fun systemSounds(): List<SoundChoice> = emptyList()
 
-    override fun uses24Hours(): Boolean =
-        NSDateFormatter.dateFormatFromTemplate("j", 0u, NSLocale.currentLocale)?.contains("a") != true
+    override fun uses24Hours() = platformUses24Hours()
 
     // Sunday = 1 in NSCalendar
     override fun firstDayOfWeek(): Int = ((NSCalendar.currentCalendar.firstWeekday.toInt() + 5) % 7) + 1

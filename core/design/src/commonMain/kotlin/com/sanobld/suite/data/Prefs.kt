@@ -14,6 +14,9 @@ object Prefs {
     val nothingFontName = StringPref("suite_nothing_font_name")
     val nothingRed = BoolPref("suite_nothing_red", true)
 
+    /** How times are written: "auto" (like the device), "24" or "12". */
+    val hourFormat = StringPref("suite_hour_format", "auto")
+
     val theme = StringPref("suite_theme", "system")    // system | light | dark
     val accent = StringPref("suite_accent", "purple")  // named key or #RRGGBB
     val accentDark = StringPref("suite_accent_dark")

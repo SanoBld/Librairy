@@ -205,8 +205,6 @@
   "tx_weather_units": "单位",
   "tx_weather_units_s": "温度、风、降雨、气压、时间",
   "tx_weather_distance": "距离",
-  "tx_weather_hour12": "12 小时制",
-  "tx_weather_hour12_s": "显示 2:05 PM 而非 14:05",
   "tx_weather_u_c": "摄氏度 (°C)",
   "tx_weather_u_f": "华氏度 (°F)",
   "tx_weather_u_kmh": "km/h",

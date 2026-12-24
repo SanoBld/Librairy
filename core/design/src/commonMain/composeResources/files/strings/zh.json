@@ -154,6 +154,7 @@
   "tx_nothing_font_t": "导入点阵字体",
   "tx_nothing_red_s": "关闭后使用系统颜色",
   "tx_nothing_red_t": "红色强调色",
+  "tx_hours_title": "小时制",
   "tx_rail_collapse": "收起侧边栏",
   "tx_rail_expand": "展开侧边栏",
   "tx_set_grp_about": "应用与关于",
