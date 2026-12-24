@@ -1,0 +1,473 @@
+"""Texts of the download site. Every text is a pair (French, English).
+
+The pages are built by tools/site.py. An app listed here appears as "in progress" until its folder
+exists in apps/; from then on it can be downloaded as soon as a release is published.
+"""
+
+REPO = "SanoBld/Librairy"
+AUTHOR = "Sano Bld"
+
+HEADLINE = ("Les applis de tous les jours.", "Your everyday apps.")
+
+TAGLINE = (
+    "Gratuites, sans pub et sans compte. Sur votre téléphone et sur votre ordinateur.",
+    "Free, with no ads and no account. On your phone and on your computer.",
+)
+
+STYLES = [
+    (
+        "palette",
+        ("Material You", "Material You"),
+        (
+            "De la couleur, des formes rondes, des animations souples. Vous réglez presque tout.",
+            "Colour, round shapes, smooth motion. You can set almost everything.",
+        ),
+    ),
+    (
+        "grid_on",
+        ("Nothing", "Nothing"),
+        ("Noir, blanc, un point rouge. Rien de trop.", "Black, white, one red dot. Nothing more."),
+    ),
+]
+
+# the app that installs and updates the others
+HUB = {
+    "id": "library",
+    "name": ("Librairy", "Librairy"),
+    "title": ("Une appli pour toutes les autres", "One app for all the others"),
+    "short": ("Installe et met à jour les applis de la suite.", "Installs and updates the apps of the suite."),
+    "about": (
+        "Installez Librairy, choisissez vos applis, et elle s'occupe des mises à jour.",
+        "Install Librairy, pick your apps, and it takes care of the updates.",
+    ),
+    "features": [
+        (("Installer", "Install"), ("Toutes les applis au même endroit.", "Every app in one place.")),
+        (("Mettre à jour", "Update"), ("Sans revenir sur ce site.", "Without coming back to this site.")),
+        (
+            ("Être prévenu", "Get told"),
+            ("Une notification à chaque nouveauté, si vous la voulez.", "A notification for new versions, if you want it."),
+        ),
+    ],
+}
+
+# order of the cards on the home page
+APPS = [
+    {
+        "id": "calculator",
+        "name": ("Calculatrice", "Calculator"),
+        "short": (
+            "Calculs, conversions et dates.",
+            "Sums, conversions and dates.",
+        ),
+        "about": (
+            "Des résultats justes, un historique, et les unités et devises à portée de main.",
+            "Exact results, a history, and units and currencies at hand.",
+        ),
+        "features": [
+            (
+                ("Calculs exacts", "Exact arithmetic"),
+                (
+                    "Touches scientifiques, pourcentages, aperçu du résultat en direct et fraction exacte.",
+                    "Scientific keys, percent, live preview of the result and exact fraction.",
+                ),
+            ),
+            (
+                ("Historique et mémoire", "History and memory"),
+                (
+                    "L'historique est enregistré, avec des touches mémoire et le clavier physique.",
+                    "The history is saved, with memory keys and physical keyboard support.",
+                ),
+            ),
+            (
+                ("Convertisseur", "Converter"),
+                (
+                    "Treize catégories d'unités et les devises, qui restent disponibles hors ligne.",
+                    "Thirteen unit categories and currencies, which stay available offline.",
+                ),
+            ),
+            (
+                ("Calcul de dates", "Date calculation"),
+                (
+                    "Le temps entre deux jours, ou une date plus ou moins une durée.",
+                    "The time between two days, or a date plus or minus a duration.",
+                ),
+            ),
+        ],
+    },
+    {
+        "id": "clock",
+        "name": ("Horloge", "Clock"),
+        "short": (
+            "Alarmes, minuteurs et heure du monde.",
+            "Alarms, timers and world time.",
+        ),
+        "about": (
+            "Pour se réveiller, chronométrer, et savoir l'heure qu'il est ailleurs.",
+            "To wake up, to time things, and to know what time it is elsewhere.",
+        ),
+        "features": [
+            (
+                ("Alarmes", "Alarms"),
+                (
+                    "Sur Android, elles sonnent même application fermée, avec des boutons dans la notification.",
+                    "On Android they ring even when the app is closed, with buttons in the notification.",
+                ),
+            ),
+            (
+                ("Horloge mondiale", "World clock"),
+                (
+                    "Plus de 4 400 villes, disponibles hors ligne.",
+                    "More than 4,400 cities, available offline.",
+                ),
+            ),
+            (
+                ("Minuteurs et chronomètre", "Timers and stopwatch"),
+                ("Plusieurs minuteurs, un chronomètre avec tours.", "Several timers, a stopwatch with laps."),
+            ),
+            (
+                ("Widgets Android", "Android widgets"),
+                (
+                    "Trois widgets pour l'écran d'accueil, et les demandes d'alarme des assistants.",
+                    "Three home screen widgets, and alarm requests from assistants.",
+                ),
+            ),
+        ],
+    },
+    {
+        "id": "weather",
+        "name": ("Météo", "Weather"),
+        "short": (
+            "Prévisions, pluie et alertes.",
+            "Forecast, rain and warnings.",
+        ),
+        "about": (
+            "Le temps chez vous et ailleurs, avec les données d'Open-Meteo, MeteoAlarm, NWS et RainViewer.",
+            "The weather at home and elsewhere, with data from Open-Meteo, MeteoAlarm, NWS and RainViewer.",
+        ),
+        "features": [
+            (
+                ("Prévisions détaillées", "Detailed forecast"),
+                (
+                    "Maintenant, heure par heure et sur 16 jours, avec la pluie des deux prochaines heures.",
+                    "Now, hour by hour and over 16 days, with the rain of the next two hours.",
+                ),
+            ),
+            (
+                ("Air et pollens", "Air and pollen"),
+                (
+                    "Qualité de l'air, pollens, UV, vent, humidité, soleil et lune.",
+                    "Air quality, pollen, UV, wind, humidity, sun and moon.",
+                ),
+            ),
+            (
+                ("Alertes et radar", "Warnings and radar"),
+                (
+                    "Alertes officielles en Europe et aux États-Unis, radar de pluie sur une carte.",
+                    "Official warnings in Europe and the United States, rain radar on a map.",
+                ),
+            ),
+            (
+                ("Sur Android", "On Android"),
+                (
+                    "Un widget et des notifications de pluie et d'alerte, au choix.",
+                    "A widget and optional rain and warning notifications.",
+                ),
+            ),
+        ],
+    },
+    {
+        "id": "recorder",
+        "name": ("Dictaphone", "Recorder"),
+        "short": (
+            "Enregistrer, puis lire le texte.",
+            "Record, then read it as text.",
+        ),
+        "about": (
+            "La transcription se fait sur votre appareil : rien n'est envoyé.",
+            "Transcription happens on your device: nothing is sent.",
+        ),
+        "features": [
+            (
+                ("Enregistrement", "Recording"),
+                (
+                    "Pause, repères et enregistrement en arrière-plan.",
+                    "Pause, markers and recording in the background.",
+                ),
+            ),
+            (
+                ("Bibliothèque", "Library"),
+                (
+                    "Recherche dans les titres et les paroles, favoris et corbeille de 30 jours.",
+                    "Search in titles and words, favourites and a 30-day bin.",
+                ),
+            ),
+            (
+                ("Lecteur", "Player"),
+                (
+                    "Vitesse de lecture, saut des silences, coupe et partage.",
+                    "Playback speed, silence skipping, cutting and sharing.",
+                ),
+            ),
+            (
+                ("Transcription", "Transcription"),
+                (
+                    "Faite sur l'appareil, avec whisper.cpp sur Android et ordinateur. Pas sur Windows ARM.",
+                    "Done on the device, with whisper.cpp on Android and computers. Not on Windows ARM.",
+                ),
+            ),
+        ],
+    },
+    {
+        "id": "files",
+        "name": ("Fichiers", "Files"),
+        "short": (
+            "Ranger et faire de la place.",
+            "Tidy up and free space.",
+        ),
+        "about": (
+            "Vos fichiers, avec une corbeille pour rattraper les erreurs.",
+            "Your files, with a trash to undo mistakes.",
+        ),
+        "features": [
+            (
+                ("Navigation", "Browsing"),
+                (
+                    "Catégories, raccourcis, favoris et fichiers récents, en liste ou en grille.",
+                    "Categories, shortcuts, favourites and recent files, as a list or a grid.",
+                ),
+            ),
+            (
+                ("Corbeille et archives", "Trash and archives"),
+                (
+                    "Annulation et restauration, création de zip et extraction de zip, tar et gz.",
+                    "Undo and restore, zip creation and extraction of zip, tar and gz.",
+                ),
+            ),
+            (
+                ("Analyse de l'espace", "Space analysis"),
+                (
+                    "Les plus gros fichiers, les doublons et les dossiers vides.",
+                    "Biggest files, duplicates and empty folders.",
+                ),
+            ),
+        ],
+    },
+    {
+        "id": "maps",
+        "name": ("Map", "Map"),
+        "short": (
+            "Carte, lieux et guidage vocal.",
+            "Map, places and voice guidance.",
+        ),
+        "about": (
+            "Disponible en Material You seulement. Pas d'alerte radar : la loi française l'interdit.",
+            "Material You only. No speed camera alerts: French law forbids them.",
+        ),
+        "features": [
+            (
+                ("Itinéraires", "Routes"),
+                (
+                    "En voiture, à vélo, à pied et en transports en commun, avec des variantes et des étapes.",
+                    "By car, bike, on foot and by public transport, with alternatives and stops.",
+                ),
+            ),
+            (
+                ("Carte et lieux", "Map and places"),
+                (
+                    "Commerces, bâtiments en relief, vues satellite, transports et vélo, lieux autour et prix du carburant.",
+                    "Shops, raised buildings, satellite, transit and cycling views, places nearby and fuel prices.",
+                ),
+            ),
+            (
+                ("Guidage", "Guidance"),
+                (
+                    "Voix, limitations de vitesse, recalcul et guidage écran éteint sur Android.",
+                    "Voice, speed limits, rerouting and guidance with the screen off on Android.",
+                ),
+            ),
+            (
+                ("Android Auto", "Android Auto"),
+                (
+                    "Une vraie voiture ne l'affiche que si l'application est installée depuis Google Play.",
+                    "A real car only shows it when the app is installed from Google Play.",
+                ),
+            ),
+        ],
+    },
+]
+
+# Help page: (anchor, title, [(question, answer)]). Answers may hold links (trusted HTML).
+HELP = [
+    (
+        "install",
+        ("Installer une application", "Installing an app"),
+        [
+            (
+                ("Android", "Android"),
+                (
+                    "Téléchargez le fichier .apk puis ouvrez-le. Android demande la première fois "
+                    "d'autoriser votre navigateur à installer des applications.",
+                    "Download the .apk file and open it. The first time, Android asks you to allow your "
+                    "browser to install apps.",
+                ),
+            ),
+            (
+                ("Windows", "Windows"),
+                (
+                    "Prenez le fichier Setup.exe. Les fichiers ne sont pas signés : si SmartScreen "
+                    "s'affiche, choisissez « Informations complémentaires » puis « Exécuter quand même ». "
+                    "La version .zip fonctionne sans installation.",
+                    "Take the Setup.exe file. The files are not signed: if SmartScreen shows up, choose "
+                    "“More info” then “Run anyway”. The .zip version needs no installation.",
+                ),
+            ),
+            (
+                ("Linux", "Linux"),
+                (
+                    "L'AppImage marche sur toutes les distributions : rendez-la exécutable puis lancez-la. "
+                    "Les paquets .deb et .rpm s'installent avec votre gestionnaire de paquets.",
+                    "The AppImage runs on every distribution: make it executable and start it. The .deb and "
+                    ".rpm packages install with your package manager.",
+                ),
+            ),
+            (
+                ("macOS", "macOS"),
+                (
+                    "Ouvrez le .dmg et glissez l'application dans Applications. Elle n'est pas signée : au "
+                    "premier lancement, autorisez-la dans Réglages Système, Confidentialité et sécurité.",
+                    "Open the .dmg and drag the app to Applications. It is not signed: on first launch, allow "
+                    "it in System Settings, Privacy & Security.",
+                ),
+            ),
+            (
+                ("iPhone", "iPhone"),
+                (
+                    "Le fichier .ipa n'est pas signé : installez-le avec "
+                    '<a href="https://altstore.io" target="_blank" rel="noopener">AltStore</a> ou '
+                    '<a href="https://sideloadly.io" target="_blank" rel="noopener">Sideloadly</a>.',
+                    "The .ipa file is not signed: install it with "
+                    '<a href="https://altstore.io" target="_blank" rel="noopener">AltStore</a> or '
+                    '<a href="https://sideloadly.io" target="_blank" rel="noopener">Sideloadly</a>.',
+                ),
+            ),
+        ],
+    ),
+    (
+        "use",
+        ("Utiliser les applications", "Using the apps"),
+        [
+            (
+                ("Comment changer de style ?", "How do I change the style?"),
+                (
+                    "Dans les réglages de chaque application, choisissez Material You ou Nothing.",
+                    "In the settings of each app, pick Material You or Nothing.",
+                ),
+            ),
+            (
+                ("Faut-il un compte ?", "Do I need an account?"),
+                ("Non. Aucune application n'en demande.", "No. None of the apps asks for one."),
+            ),
+            (
+                ("Comment mettre à jour ?", "How do I update?"),
+                (
+                    "Téléchargez la nouvelle version et installez-la par-dessus : vos réglages restent.",
+                    "Download the new version and install it over the old one: your settings are kept.",
+                ),
+            ),
+        ],
+    ),
+    (
+        "problem",
+        ("Un problème ?", "A problem?"),
+        [
+            (
+                ("Signaler un bug", "Report a bug"),
+                (
+                    f'Ouvrez un <a href="https://github.com/{REPO}/issues" target="_blank" rel="noopener">'
+                    "ticket sur GitHub</a> avec votre système, la version et ce que vous faisiez.",
+                    f'Open an <a href="https://github.com/{REPO}/issues" target="_blank" rel="noopener">'
+                    "issue on GitHub</a> with your system, the version and what you were doing.",
+                ),
+            ),
+        ],
+    ),
+]
+
+LEGAL = [
+    (
+        "publisher",
+        ("Éditeur du site", "Publisher"),
+        [(f"Site personnel et non commercial édité par {AUTHOR}.", f"Personal, non-commercial site published by {AUTHOR}.")],
+    ),
+    (
+        "hosting",
+        ("Hébergement", "Hosting"),
+        [
+            (
+                "GitHub Pages, GitHub Inc., 88 Colin P Kelly Jr Street, San Francisco, CA 94107, États-Unis.",
+                "GitHub Pages, GitHub Inc., 88 Colin P Kelly Jr Street, San Francisco, CA 94107, United States.",
+            )
+        ],
+    ),
+    (
+        "data",
+        ("Données et cookies", "Data and cookies"),
+        [
+            (
+                "Ce site ne dépose aucun cookie et ne contient aucune mesure d'audience. Vos préférences "
+                "(langue, thème, couleur) restent dans votre navigateur.",
+                "This site sets no cookie and has no analytics. Your preferences (language, theme, colour) stay "
+                "in your browser.",
+            ),
+            (
+                "GitHub, qui héberge le site et les fichiers, reçoit votre adresse IP. Certaines pages "
+                "interrogent l'API de GitHub. Le bouton « Traduire », quand vous l'utilisez, envoie le texte "
+                "à Google Traduction. La page de description charge la bibliothèque marked depuis cdnjs.",
+                "GitHub, which hosts the site and the files, receives your IP address. Some pages query the "
+                "GitHub API. The “Translate” button, when you use it, sends the text to Google Translate. The "
+                "description page loads the marked library from cdnjs.",
+            ),
+        ],
+    ),
+    (
+        "apps",
+        ("Les applications", "The apps"),
+        [
+            (
+                "Les applications n'ont ni publicité ni mesure d'audience. La météo et Map envoient la "
+                "position ou le lieu cherché aux services qui répondent (par exemple Open-Meteo, l'IGN ou "
+                "FOSSGIS), la calculatrice demande les taux de change à Frankfurter, et le dictaphone "
+                "télécharge ses modèles de transcription.",
+                "The apps have no ads and no analytics. Weather and Map send your position or the place you "
+                "search to the services that answer (for example Open-Meteo, IGN or FOSSGIS), the calculator "
+                "asks Frankfurter for exchange rates, and the recorder downloads its transcription models.",
+            )
+        ],
+    ),
+    (
+        "license",
+        ("Licence et crédits", "Licence and credits"),
+        [
+            (
+                f'Le code est publié sous <a href="https://github.com/{REPO}/blob/main/LICENSE" target="_blank" '
+                'rel="noopener">GPL-3.0</a> ; les crédits sont dans '
+                f'<a href="https://github.com/{REPO}/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>. '
+                "Ce projet n'est lié ni à Nothing Technology, ni à Google.",
+                f'The code is released under <a href="https://github.com/{REPO}/blob/main/LICENSE" target="_blank" '
+                'rel="noopener">GPL-3.0</a>; credits are in '
+                f'<a href="https://github.com/{REPO}/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>. '
+                "This project is not affiliated with Nothing Technology or Google.",
+            )
+        ],
+    ),
+    (
+        "liability",
+        ("Responsabilité", "Liability"),
+        [
+            (
+                "Les applications sont fournies sans aucune garantie.",
+                "The apps are provided with no warranty.",
+            )
+        ],
+    ),
+]

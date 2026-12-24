@@ -10,10 +10,17 @@ Chaque application, sauf Map, existe dans deux styles, au choix dans ses réglag
 | Application | Dossier | État |
 |---|---|---|
 | Horloge | `apps/clock` | alarmes, fuseaux, minuteurs, chronomètre, coucher |
-| Calculatrice | `apps/calculator` | socle prêt, écrans à venir |
+| Calculatrice | `apps/calculator` | calcul exact, mode scientifique, convertisseur, dates |
 | Map | `apps/maps` | carte, lieux, itinéraires (voiture, vélo, à pied, transports), guidage vocal, Android Auto |
-| Météo | `apps/weather` | socle prêt, écrans à venir |
+| Météo | `apps/weather` | prévisions, qualité de l'air, alertes, radar |
 | Dictaphone | `apps/recorder` | enregistrement, lecture, coupe et transcription sur l'appareil |
+
+## Site de téléchargement
+
+`site/` contient le site qui présente les applications et sert les fichiers des versions publiées. Il se construit
+avec `python3 tools/site.py` (résultat dans `build/site`) et il est publié sur GitHub Pages par
+`.github/workflows/deploy-site.yml`. Les textes sont dans `site/content.py`, les actualités dans `site/news.json`,
+les captures dans `site/screens/`.
 
 ## Organisation
 

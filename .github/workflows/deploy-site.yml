@@ -1,0 +1,87 @@
+name: Deploy site
+
+# Builds the download site (tools/site.py) and publishes it on the gh-pages branch.
+# Pull requests only build it. In the repository settings, Pages must serve the gh-pages branch.
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'site/**', 'tools/site.py', 'apps/**', 'README.md', '.github/workflows/deploy-site.yml' ]
+  pull_request:
+    paths: [ 'site/**', 'tools/site.py', '.github/workflows/deploy-site.yml' ]
+  # releases made with GITHUB_TOKEN fire no release event: also run when that workflow ends
+  workflow_run:
+    workflows: [ 'Release suite' ]
+    types: [ completed ]
+  release:
+    types: [ published, edited, deleted ]
+  # download counts and commits
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gh-pages-deploy-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the pages
+        run: python3 tools/site.py
+
+      # The site reads these copies instead of calling the GitHub API (60 requests an hour per visitor).
+      - name: Add the data of GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          data=build/site/data
+          stars=$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count)
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate | jq -s --argjson stars "$stars" '
+            {
+              updated: (now | todate),
+              stars: $stars,
+              releases: (add | map(select(.draft | not)) | map({
+                tag_name, name, published_at, prerelease, draft, body,
+                assets: (.assets | map({name, size, download_count, browser_download_url}))
+              }))
+            }' > $data/releases.json
+
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '[.[] | {name, sha: .commit.sha}]')
+          for p in 1 2 3; do gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&per_page=100&page=$p"; done |
+            jq -s --argjson tags "$tags" '
+            {
+              updated: (now | todate),
+              commits: (add | map(. as $c | {
+                sha, message: .commit.message, date: .commit.author.date,
+                author: (.author.login // .commit.author.name),
+                avatar: .author.avatar_url, url: .html_url,
+                tags: [$tags[] | select(.sha == $c.sha) | .name]
+              }))
+            }' > $data/commits.json
+
+          jq -n --arg branch main --rawfile md README.md \
+            '{updated: (now | todate), branch: $branch, markdown: $md}' > $data/readme.json
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: site
+          path: build/site
+          retention-days: 7
+
+      - uses: peaceiris/actions-gh-pages@v4
+        if: github.event_name != 'pull_request'
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: build/site
