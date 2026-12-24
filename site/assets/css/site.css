@@ -37,6 +37,8 @@ h1, h2 { font-family: var(--title-font); letter-spacing: -.02em; line-height: 1.
 html[data-look="nothing"] :is(h1, h2, .brand) { font-weight: 400; letter-spacing: 0; font-synthesis: none; }
 html[data-look="nothing"] :is(h1, h2) { word-spacing: .15em; }
 h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: 1.25rem; }
+/* style.css gives .section-title its own font */
+main h2.section-title { font-family: var(--title-font); font-size: clamp(1.6rem, 4vw, 2.1rem); }
 
 /* top bar: name, tabs, settings */
 .nav.topbar {
@@ -122,3 +124,15 @@ main section.hub { padding: 2rem; }
 .shot-note { color: var(--md-on-surface-variant); margin: 1rem 0 4rem; }
 
 .footer { margin-top: auto; }
+
+/* every version of an app, on its page */
+.versions { margin: 0 0 4rem; }
+.version { border-bottom: 1px solid var(--md-outline-variant); }
+.version summary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1rem 0; cursor: pointer; }
+.version summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; color: var(--md-on-surface-variant); }
+.version[open] summary::after { content: "\2212"; }
+.version summary::-webkit-details-marker { display: none; }
+.version .soon { margin-left: 0; }
+.version-date { color: var(--md-on-surface-variant); font-size: .9rem; }
+.version-files { display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; }
+.version-file { padding: .65rem 1.1rem; border-radius: 999px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: .92rem; font-weight: 500; }
