@@ -42,6 +42,9 @@ import org.jetbrains.compose.resources.FontResource
 object NothingStyle {
     val Red = Color(0xFFD71921)
 
+    /** Dark pages: the soft black seen on the screenshots of Nothing Weather, with cards in #292929. */
+    val Page = Color(0xFF1B1B1B)
+
     /** Pages: a fade and a 24 dp slide in 300 ms, on one sober curve. */
     val motion = StyleMotion(bouncy = false, plain = true, pageInMs = 300, pageOutMs = 180, pageShift = 24f, easing = M3Motion.Standard)
 
@@ -59,26 +62,26 @@ object NothingStyle {
 
     private fun dark(accent: Color, onAccent: Color) = darkColorScheme(
         primary = Color.White, onPrimary = Color.Black,
-        primaryContainer = Color(0xFF262626), onPrimaryContainer = Color.White,
+        primaryContainer = Color(0xFF383838), onPrimaryContainer = Color.White,
         inversePrimary = Color.Black,
         secondary = Color(0xFFC8C8C8), onSecondary = Color.Black,
-        secondaryContainer = Color(0xFF262626), onSecondaryContainer = Color.White,
+        secondaryContainer = Color(0xFF383838), onSecondaryContainer = Color.White,
         tertiary = accent, onTertiary = onAccent,
-        tertiaryContainer = Color(0xFF262626), onTertiaryContainer = Color.White,
-        background = Color.Black, onBackground = Color.White,
-        surface = Color.Black, onSurface = Color.White,
-        surfaceVariant = Color(0xFF1C1C1C), onSurfaceVariant = Color(0xFF9E9E9E),
+        tertiaryContainer = Color(0xFF383838), onTertiaryContainer = Color.White,
+        background = Page, onBackground = Color.White,
+        surface = Page, onSurface = Color.White,
+        surfaceVariant = Color(0xFF292929), onSurfaceVariant = Color(0xFF9E9E9E),
         surfaceTint = Color.Transparent,
         inverseSurface = Color.White, inverseOnSurface = Color.Black,
         // Small red texts need a lighter red on black (the brand red only has a contrast of 4)
         error = Color(0xFFFF5A60), onError = Color.Black,
         errorContainer = Red, onErrorContainer = Color.White,
-        outline = Color(0xFF3A3A3A), outlineVariant = Color(0xFF262626),
+        outline = Color(0xFF4A4A4A), outlineVariant = Color(0xFF333333),
         scrim = Color.Black,
-        surfaceBright = Color(0xFF262626), surfaceDim = Color.Black,
-        surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF121212),
-        surfaceContainer = Color(0xFF121212), surfaceContainerHigh = Color(0xFF1C1C1C),
-        surfaceContainerHighest = Color(0xFF262626),
+        surfaceBright = Color(0xFF383838), surfaceDim = Page,
+        surfaceContainerLowest = Color(0xFF141414), surfaceContainerLow = Color(0xFF232323),
+        surfaceContainer = Color(0xFF292929), surfaceContainerHigh = Color(0xFF333333),
+        surfaceContainerHighest = Color(0xFF3D3D3D),
     )
 
     private fun light(accent: Color, onAccent: Color) = lightColorScheme(

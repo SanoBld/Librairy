@@ -1,5 +1,9 @@
 package com.sanobld.suite.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -26,6 +30,9 @@ import kotlinx.coroutines.launch
  */
 object M3Overlay {
     val snackbar = SnackbarHostState()
+
+    /** Height of the tab bar, so that the snackbar sits above it and the tabs stay reachable. */
+    internal var tabBar by mutableStateOf(0.dp)
 
     internal var uriHandler: UriHandler? = null
     internal var clipboard: ClipboardManager? = null
@@ -65,7 +72,10 @@ fun M3OverlayHost() {
         M3ConfettiLayer()
         AppSnackbarHost(
             M3Overlay.snackbar,
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
+            Modifier.align(Alignment.BottomCenter).then(
+                // The bar's height already counts the system's own bar
+                if (M3Overlay.tabBar > 0.dp) Modifier.padding(bottom = M3Overlay.tabBar) else Modifier.navigationBarsPadding(),
+            ),
         )
     }
 }

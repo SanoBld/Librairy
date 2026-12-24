@@ -31,6 +31,12 @@ MaterialKolor is under the MIT License. ionspin's Kotlin Multiplatform BigNum, K
 
 The calculator reads exchange rates from [Frankfurter](https://frankfurter.dev), without a key.
 
+### Data
+
+The world clock names its cities with data from [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened and
+reorganised, and names countries, days and months with data from [Unicode CLDR](https://cldr.unicode.org)
+(Unicode License v3).
+
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,

@@ -56,7 +56,7 @@ fun SuiteNavigation(nav: NavController) {
             val covered = nav.coverIndex >= 0
             val under = nav.canPop
             Box(Modifier.fillMaxSize().hiddenFromReaders(under).tabsMotion(nav, still).drawWithContent { if (!covered) drawContent() }) {
-                CompositionLocalProvider(LocalPageActive provides !covered) {
+                CompositionLocalProvider(LocalPageActive provides (!covered && LocalPageActive.current)) {
                     AdaptiveScaffold(
                         tabs = tabs,
                         selectedIndex = nav.selectedTab.coerceIn(0, tabs.size - 1),
@@ -135,7 +135,7 @@ private fun PageStack(nav: NavController) {
                     .drawWithContent { if (!hidden) drawContent() },
             ) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                    CompositionLocalProvider(LocalPageActive provides (!hidden && !entry.closing)) {
+                    CompositionLocalProvider(LocalPageActive provides (!hidden && !entry.closing && LocalPageActive.current)) {
                         entry.route.content(nav)
                     }
                 }
@@ -222,7 +222,7 @@ private fun Modifier.pageMotion(
     }
 
 /** What is under a page stays alive, but screen readers and the Tab key must not find it. */
-private fun Modifier.hiddenFromReaders(hidden: Boolean): Modifier =
+internal fun Modifier.hiddenFromReaders(hidden: Boolean): Modifier =
     if (hidden) this.clearAndSetSemantics {}.focusProperties { canFocus = false } else this
 
 /** How much [this] page pushes back and dims the one below: less and less as a back gesture pulls it. */

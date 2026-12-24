@@ -1,5 +1,7 @@
 package com.sanobld.suite.ui.navigation
 
+import com.sanobld.suite.ui.components.M3Overlay
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -200,6 +202,10 @@ private fun NarrowLayout(
         // the bar's height as space at their end (LocalBottomBarSpace), so nothing stays hidden
         val barSpace = inner.calculateBottomPadding()
         val floating = NavStyle.floats(style) && tabs.size > 1
+        DisposableEffect(barSpace) {
+            M3Overlay.tabBar = if (tabs.size > 1) barSpace else 0.dp
+            onDispose { M3Overlay.tabBar = 0.dp }
+        }
         Box(Modifier.fillMaxSize().padding(bottom = if (floating) 0.dp else barSpace)) {
             androidx.compose.runtime.CompositionLocalProvider(LocalBottomBarSpace provides if (floating) barSpace + 8.dp else 0.dp) {
             TabsStatusBar(selectedIndex) {
