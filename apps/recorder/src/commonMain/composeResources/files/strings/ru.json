@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "Разрешите микрофон в настройках устройства.",
   "tx_recorder_err_play": "Не удаётся воспроизвести запись.",
   "tx_recorder_err_download": "Загрузка не удалась. Проверьте соединение и повторите.",
-  "tx_recorder_err_speech": "Расшифровка не удалась."
+  "tx_recorder_err_speech": "Расшифровка не удалась.",
+  "tx_recorder_starting": "Начало через {seconds}",
+  "tx_recorder_countdown": "Отсчёт перед записью",
+  "tx_recorder_countdown_off": "Нет",
+  "tx_recorder_seconds": "{seconds} с",
+  "tx_recorder_deleted": "Перемещено в корзину",
+  "tx_recorder_deleted_many": "Перемещено в корзину: {count}",
+  "tx_recorder_undo": "Отменить",
+  "tx_recorder_select_all": "Выбрать все",
+  "tx_recorder_sort": "Сортировка",
+  "tx_recorder_sort_newest": "Сначала новые",
+  "tx_recorder_sort_oldest": "Сначала старые",
+  "tx_recorder_sort_longest": "Сначала длинные",
+  "tx_recorder_sort_name": "По названию"
  }
 }

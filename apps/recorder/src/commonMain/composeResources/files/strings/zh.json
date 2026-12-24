@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "请在系统设置中允许使用麦克风。",
   "tx_recorder_err_play": "无法播放此录音。",
   "tx_recorder_err_download": "下载失败。请检查网络后重试。",
-  "tx_recorder_err_speech": "转写失败。"
+  "tx_recorder_err_speech": "转写失败。",
+  "tx_recorder_starting": "{seconds} 秒后开始",
+  "tx_recorder_countdown": "录音前倒计时",
+  "tx_recorder_countdown_off": "无",
+  "tx_recorder_seconds": "{seconds} 秒",
+  "tx_recorder_deleted": "已移到回收站",
+  "tx_recorder_deleted_many": "{count} 项已移到回收站",
+  "tx_recorder_undo": "撤销",
+  "tx_recorder_select_all": "全选",
+  "tx_recorder_sort": "排序",
+  "tx_recorder_sort_newest": "最新",
+  "tx_recorder_sort_oldest": "最早",
+  "tx_recorder_sort_longest": "时长最长",
+  "tx_recorder_sort_name": "名称"
  }
 }

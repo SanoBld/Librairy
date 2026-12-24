@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "اسمح بالميكروفون من إعدادات الجهاز.",
   "tx_recorder_err_play": "تعذّر تشغيل هذا التسجيل.",
   "tx_recorder_err_download": "فشل التنزيل. تحقق من الاتصال وأعد المحاولة.",
-  "tx_recorder_err_speech": "فشل التفريغ."
+  "tx_recorder_err_speech": "فشل التفريغ.",
+  "tx_recorder_starting": "يبدأ خلال {seconds}",
+  "tx_recorder_countdown": "عد تنازلي قبل التسجيل",
+  "tx_recorder_countdown_off": "بدون",
+  "tx_recorder_seconds": "{seconds} ث",
+  "tx_recorder_deleted": "نُقل إلى سلة المهملات",
+  "tx_recorder_deleted_many": "نُقل {count} إلى سلة المهملات",
+  "tx_recorder_undo": "تراجع",
+  "tx_recorder_select_all": "تحديد الكل",
+  "tx_recorder_sort": "ترتيب",
+  "tx_recorder_sort_newest": "الأحدث أولاً",
+  "tx_recorder_sort_oldest": "الأقدم أولاً",
+  "tx_recorder_sort_longest": "الأطول أولاً",
+  "tx_recorder_sort_name": "الاسم"
  }
 }

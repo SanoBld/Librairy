@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "端末の設定でマイクを許可してください。",
   "tx_recorder_err_play": "この録音を再生できません。",
   "tx_recorder_err_download": "ダウンロードに失敗しました。接続を確認してもう一度お試しください。",
-  "tx_recorder_err_speech": "文字起こしに失敗しました。"
+  "tx_recorder_err_speech": "文字起こしに失敗しました。",
+  "tx_recorder_starting": "{seconds} 秒後に開始",
+  "tx_recorder_countdown": "録音前のカウントダウン",
+  "tx_recorder_countdown_off": "なし",
+  "tx_recorder_seconds": "{seconds} 秒",
+  "tx_recorder_deleted": "ゴミ箱に移動しました",
+  "tx_recorder_deleted_many": "{count} 件をゴミ箱に移動しました",
+  "tx_recorder_undo": "元に戻す",
+  "tx_recorder_select_all": "すべて選択",
+  "tx_recorder_sort": "並べ替え",
+  "tx_recorder_sort_newest": "新しい順",
+  "tx_recorder_sort_oldest": "古い順",
+  "tx_recorder_sort_longest": "長い順",
+  "tx_recorder_sort_name": "名前"
  }
 }

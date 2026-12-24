@@ -1,14 +1,9 @@
 package com.sanobld.suite.recorder.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,6 +46,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.core.M3Haptic
 import com.sanobld.suite.core.launchSafely
@@ -96,15 +96,35 @@ fun RecordTab() {
     val busy = status != RecStatus.Idle
     val nothing = LocalDesignStyle.current == DesignStyle.Nothing
 
+    // Seconds left before the recording starts, 0 when nothing is waited for
+    var waiting by remember { mutableIntStateOf(0) }
+    var countdown by remember { mutableStateOf<Job?>(null) }
+    fun start() {
+        services.player.pause()
+        engine.start(Quality.of(SuiteContainer.instance.settings.get(RecorderPrefs.quality)).format)
+    }
+    DisposableEffect(Unit) { onDispose { countdown?.cancel() } }
+
     // Read when pressed: a button can keep the function of an earlier drawing of the screen
     fun press() {
         haptic(M3Haptic.Medium)
         if (engine.status.value != RecStatus.Idle) scope.launchSafely { if (engine.stop() != null) nav.selectTab(LIBRARY_TAB) }
-        else askMic { granted ->
-            if (granted) {
-                services.player.pause()
-                engine.start(Quality.of(SuiteContainer.instance.settings.get(RecorderPrefs.quality)).format)
-            } else M3Overlay.toast(tx("recorder_err_permission"))
+        else if (countdown?.isActive == true) {
+            countdown?.cancel()
+            waiting = 0
+        } else askMic { granted ->
+            val seconds = SuiteContainer.instance.settings.get(RecorderPrefs.countdown).toIntOrNull() ?: 0
+            if (!granted) M3Overlay.toast(tx("recorder_err_permission"))
+            else if (seconds <= 0) start()
+            else countdown = scope.launch {
+                for (left in seconds downTo 1) {
+                    waiting = left
+                    haptic(M3Haptic.Light)
+                    delay(1000)
+                }
+                waiting = 0
+                start()
+            }
         }
     }
 
@@ -112,7 +132,7 @@ fun RecordTab() {
     val time = if (busy) elapsed else 0L
     val state: @Composable () -> Unit = {
         val text = when (status) {
-            RecStatus.Idle -> tx("recorder_ready")
+            RecStatus.Idle -> if (waiting > 0) tx("recorder_starting", mapOf("seconds" to waiting.toString())) else tx("recorder_ready")
             RecStatus.Recording -> tx("recorder_recording")
             RecStatus.Paused -> tx("recorder_paused")
         }
@@ -125,16 +145,18 @@ fun RecordTab() {
     val wave: @Composable (Modifier) -> Unit = { LiveWaveform(engine.levels, time, status == RecStatus.Recording, markers, it.fillMaxWidth()) }
     val controls: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            SideButton(busy) {
+            SideButton(busy, -1) {
                 val paused = status == RecStatus.Paused
-                M3CircleButton(
-                    if (paused) Icons.Rounded.Mic else Icons.Rounded.Pause, active = paused,
-                    onTap = { if (paused) engine.resume() else engine.pause() },
-                    tooltip = tx(if (paused) "recorder_resume" else "recorder_pause"),
-                )
+                PauseButton(paused, tx(if (paused) "recorder_resume" else "recorder_pause")) {
+                    if (engine.status.value == RecStatus.Paused) engine.resume() else engine.pause()
+                }
             }
-            RecordButton(status, { engine.levels[(elapsed / LEVEL_MS).toInt() - 1] }, ::press)
-            SideButton(busy) { M3CircleButton(Icons.Rounded.BookmarkAdd, onTap = engine::mark, tooltip = tx("recorder_mark")) }
+            // Above the side buttons, which come out from behind it
+            Box(Modifier.zIndex(1f), contentAlignment = Alignment.Center) {
+                StartBurst(status == RecStatus.Recording, Modifier.size(104.dp))
+                RecordButton(status, waiting, { engine.levels[(elapsed / LEVEL_MS).toInt() - 1] }, ::press)
+            }
+            SideButton(busy, 1) { M3CircleButton(Icons.Rounded.BookmarkAdd, onTap = engine::mark, tooltip = tx("recorder_mark")) }
         }
     }
     val below: @Composable () -> Unit = {
@@ -193,36 +215,24 @@ fun RecordTab() {
 /** The end of a recording is not known: the right reel is half full after half an hour, and never quite full. */
 private fun tapeShare(ms: Long): Float = ms / (ms + 1_800_000f)
 
-/** A button that is only there while recording. The big one does not move when it comes. */
-@Composable
-private fun SideButton(shown: Boolean, content: @Composable () -> Unit) {
-    val still = LocalReducedMotion.current
-    val nothing = LocalDesignStyle.current == DesignStyle.Nothing
-    Box(Modifier.width(76.dp), contentAlignment = Alignment.Center) {
-        AnimatedVisibility(
-            shown,
-            enter = if (still || nothing) fadeIn(tween(180)) else fadeIn(M3Motion.effectsDefault()) + scaleIn(M3Motion.spatialFast(), 0.4f),
-            exit = if (still || nothing) fadeOut(tween(180)) else fadeOut(M3Motion.effectsDefault()) + scaleOut(M3Motion.spatialFast(), 0.4f),
-        ) { content() }
-    }
-}
-
 /**
  * The big button. Material You: a disc that becomes a soft square, on a cookie that turns and grows with the voice.
  * Nothing: a red disc in a ring that becomes a small square.
  */
 @Composable
-private fun RecordButton(status: RecStatus, level: () -> Float, onClick: () -> Unit, size: Dp = 104.dp) {
+private fun RecordButton(status: RecStatus, waiting: Int, level: () -> Float, onClick: () -> Unit, size: Dp = 104.dp) {
     val s = MaterialTheme.colorScheme
     val busy = status != RecStatus.Idle
     val still = LocalReducedMotion.current
-    val label = tx(if (busy) "recorder_stop" else "recorder_start")
+    val label = tx(if (busy) "recorder_stop" else if (waiting > 0) "recorder_cancel" else "recorder_start")
     val touch = Modifier.semantics { contentDescription = label }.m3Clickable(onClick, shape = CircleShape, role = Role.Button)
     if (LocalDesignStyle.current == DesignStyle.Nothing) {
         val inner by animateDpAsState(if (busy) 38.dp else 80.dp, tween(if (still) 0 else 180, easing = M3Motion.Standard), label = "inner")
         val corner by animateDpAsState(if (busy) 8.dp else 40.dp, tween(if (still) 0 else 180, easing = M3Motion.Standard), label = "corner")
         Box(Modifier.size(size).then(touch).border(2.dp, s.outline, CircleShape), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(inner).background(s.tertiary, RoundedCornerShape(corner)))
+            Box(Modifier.size(inner).background(s.tertiary, RoundedCornerShape(corner)), contentAlignment = Alignment.Center) {
+                if (waiting > 0) Text(waiting.toString(), style = MaterialTheme.typography.displaySmall, color = s.onTertiary)
+            }
         }
         return
     }
@@ -242,8 +252,9 @@ private fun RecordButton(status: RecStatus, level: () -> Float, onClick: () -> U
             }.background(s.primaryContainer, cookie),
         )
         Box(Modifier.size(size - 8.dp).then(touch).background(color, RoundedCornerShape(corner.coerceAtLeast(0.dp))), contentAlignment = Alignment.Center) {
-            M3Switcher(busy, durationMs = 250) {
-                Icon(if (it) Icons.Rounded.Stop else Icons.Rounded.Mic, null, Modifier.size(44.dp), tint = if (it) s.onError else s.onPrimary)
+            M3Switcher(if (busy) -1 else waiting, durationMs = 250) {
+                if (it > 0) Text(it.toString(), style = MaterialTheme.typography.displaySmall, color = s.onPrimary)
+                else Icon(if (it < 0) Icons.Rounded.Stop else Icons.Rounded.Mic, null, Modifier.size(44.dp), tint = if (it < 0) s.onError else s.onPrimary)
             }
         }
     }

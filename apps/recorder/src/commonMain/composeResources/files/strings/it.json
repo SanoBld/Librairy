@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "Consenti il microfono nelle impostazioni del dispositivo.",
   "tx_recorder_err_play": "Impossibile riprodurre questa registrazione.",
   "tx_recorder_err_download": "Download non riuscito. Controlla la connessione e riprova.",
-  "tx_recorder_err_speech": "Trascrizione non riuscita."
+  "tx_recorder_err_speech": "Trascrizione non riuscita.",
+  "tx_recorder_starting": "Inizio tra {seconds}",
+  "tx_recorder_countdown": "Conto alla rovescia prima di registrare",
+  "tx_recorder_countdown_off": "Nessuno",
+  "tx_recorder_seconds": "{seconds} s",
+  "tx_recorder_deleted": "Spostato nel cestino",
+  "tx_recorder_deleted_many": "{count} spostati nel cestino",
+  "tx_recorder_undo": "Annulla",
+  "tx_recorder_select_all": "Seleziona tutto",
+  "tx_recorder_sort": "Ordina",
+  "tx_recorder_sort_newest": "Più recenti",
+  "tx_recorder_sort_oldest": "Meno recenti",
+  "tx_recorder_sort_longest": "Più lunghi",
+  "tx_recorder_sort_name": "Nome"
  }
 }

@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "Permite el micrófono en los ajustes del dispositivo.",
   "tx_recorder_err_play": "No se puede reproducir esta grabación.",
   "tx_recorder_err_download": "La descarga falló. Revisa la conexión e inténtalo de nuevo.",
-  "tx_recorder_err_speech": "La transcripción falló."
+  "tx_recorder_err_speech": "La transcripción falló.",
+  "tx_recorder_starting": "Empieza en {seconds}",
+  "tx_recorder_countdown": "Cuenta atrás antes de grabar",
+  "tx_recorder_countdown_off": "Ninguna",
+  "tx_recorder_seconds": "{seconds} s",
+  "tx_recorder_deleted": "Enviado a la papelera",
+  "tx_recorder_deleted_many": "{count} enviados a la papelera",
+  "tx_recorder_undo": "Deshacer",
+  "tx_recorder_select_all": "Seleccionar todo",
+  "tx_recorder_sort": "Ordenar",
+  "tx_recorder_sort_newest": "Más recientes",
+  "tx_recorder_sort_oldest": "Más antiguos",
+  "tx_recorder_sort_longest": "Más largos",
+  "tx_recorder_sort_name": "Nombre"
  }
 }

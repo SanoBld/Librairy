@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ private fun RecorderSettings(nav: NavController) {
     val settings = SuiteContainer.instance.settings
     val speech = RecorderServices.instance.speech
     val quality by settings.collectAsState(RecorderPrefs.quality)
+    val countdown by settings.collectAsState(RecorderPrefs.countdown)
     val model by settings.collectAsState(RecorderPrefs.model)
     val language by settings.collectAsState(RecorderPrefs.language)
     val models by speech.models.collectAsState()
@@ -50,6 +52,13 @@ private fun RecorderSettings(nav: NavController) {
                     Icons.Rounded.GraphicEq, tx("recorder_quality"),
                     Quality.entries.map { ChoiceOption(it.key, tx("recorder_q_${it.key}")) }, quality, { settings.put(RecorderPrefs.quality, it) },
                     description = qualityText(Quality.of(quality)) + " · " + tx("recorder_per_hour", mapOf("size" to megabytes(Quality.of(quality).bytesPerHour))),
+                )
+            }
+            row {
+                SettingChoiceRow(
+                    Icons.Rounded.Timer, tx("recorder_countdown"),
+                    listOf("0", "3", "10").map { ChoiceOption(it, if (it == "0") tx("recorder_countdown_off") else tx("recorder_seconds", mapOf("seconds" to it))) },
+                    countdown, { settings.put(RecorderPrefs.countdown, it) },
                 )
             }
         }

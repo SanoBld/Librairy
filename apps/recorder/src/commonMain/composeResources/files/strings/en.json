@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "Allow the microphone in the settings of the device.",
   "tx_recorder_err_play": "This recording cannot be played.",
   "tx_recorder_err_download": "The download failed. Check the connection and try again.",
-  "tx_recorder_err_speech": "The transcription failed."
+  "tx_recorder_err_speech": "The transcription failed.",
+  "tx_recorder_starting": "Starting in {seconds}",
+  "tx_recorder_countdown": "Countdown before recording",
+  "tx_recorder_countdown_off": "None",
+  "tx_recorder_seconds": "{seconds} s",
+  "tx_recorder_deleted": "Moved to the bin",
+  "tx_recorder_deleted_many": "{count} moved to the bin",
+  "tx_recorder_undo": "Undo",
+  "tx_recorder_select_all": "Select all",
+  "tx_recorder_sort": "Sort",
+  "tx_recorder_sort_newest": "Newest first",
+  "tx_recorder_sort_oldest": "Oldest first",
+  "tx_recorder_sort_longest": "Longest first",
+  "tx_recorder_sort_name": "Name"
  }
 }

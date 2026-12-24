@@ -2,6 +2,11 @@
 
 package com.sanobld.suite.recorder
 
+import com.sanobld.suite.SuiteContainer
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.longClick
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
@@ -171,6 +176,60 @@ class UiTest {
                 onAllNodesWithText("Qualité et transcription")[0].performClick()
                 settle()
                 shot("$n-9-settings")
+            }
+        }
+    }
+
+    @Test
+    fun swipePickSortAndCountdown() {
+        for (style in DesignStyle.entries) {
+            val n = style.key
+            recorderTest(style, dark = false) { services ->
+                fun kept() = services.library.all.value.filter { it.deletedAt == null }.size
+                settle()
+                tab("Enregistrements")
+                settle()
+                onNodeWithText("Idée de chanson").performTouchInput { swipeLeft() }
+                await { kept() == 2 }
+                settle()
+                shot("$n-x1-deleted")
+                onNodeWithText("Annuler").performClick()
+                await { kept() == 3 }
+                settle()
+                val before = services.library.all.value.first { it.title == "Idée de chanson" }.favorite
+                onNodeWithText("Idée de chanson").performTouchInput { swipeRight() }
+                await { services.library.all.value.first { it.title == "Idée de chanson" }.favorite != before }
+                settle()
+                onNodeWithContentDescription("Trier").performClick()
+                settle()
+                shot("$n-x2-sort")
+                onNodeWithText("Nom").performClick()
+                settle()
+                onNodeWithText("Idée de chanson").performTouchInput { longClick() }
+                settle()
+                onNodeWithText("Réunion d'équipe").performClick()
+                settle()
+                shot("$n-x3-picked")
+                onNodeWithContentDescription("Supprimer").performClick()
+                await { kept() == 1 }
+            }
+            recorderTest(style, dark = true) { services ->
+                SuiteContainer.instance.settings.put(RecorderPrefs.countdown, "3")
+                settle()
+                onNodeWithContentDescription("Commencer l'enregistrement").performClick()
+                settle(1200)
+                shot("$n-x4-countdown")
+                assertEquals(RecStatus.Idle, services.engine.status.value)
+                await { services.engine.status.value == RecStatus.Recording }
+                settle(150)
+                shot("$n-x5-start")
+                settle(800)
+                onNodeWithContentDescription("Pause").performClick()
+                settle(120)
+                shot("$n-x6-pausing")
+                settle(600)
+                shot("$n-x7-paused")
+                SuiteContainer.instance.settings.put(RecorderPrefs.countdown, "0")
             }
         }
     }

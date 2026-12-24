@@ -13,6 +13,20 @@ object RecorderPrefs {
     /** Language of the last transcription. Empty: the language of the app. */
     val language = StringPref("recorder_language")
     val model = StringPref("recorder_model", "base")
+
+    /** Seconds waited before a recording starts. */
+    val countdown = StringPref("recorder_countdown", "0")
+
+    /** Order of the list, a [Sort] key. */
+    val sort = StringPref("recorder_sort", Sort.Newest.key)
+}
+
+enum class Sort(val key: String) {
+    Newest("newest"), Oldest("oldest"), Longest("longest"), Name("name");
+
+    companion object {
+        fun of(key: String) = entries.firstOrNull { it.key == key } ?: Newest
+    }
 }
 
 /** How a recording is made. The sound is not compressed, so its size only depends on this. */

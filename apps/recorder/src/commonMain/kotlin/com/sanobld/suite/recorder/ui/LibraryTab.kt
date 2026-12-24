@@ -1,6 +1,24 @@
 package com.sanobld.suite.recorder.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.rememberCoroutineScope
+import com.sanobld.suite.SuiteContainer
+import com.sanobld.suite.core.launchSafely
+import com.sanobld.suite.data.collectAsState
+import com.sanobld.suite.recorder.RecorderPrefs
+import com.sanobld.suite.recorder.Sort
+import com.sanobld.suite.ui.components.M3BubbleMenu
+import com.sanobld.suite.ui.navigation.PlatformBackHandler
+import com.sanobld.suite.ui.theme.showApp
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -80,16 +98,33 @@ fun LibraryTab() {
     var filter by rememberSaveable { mutableStateOf(Filter.All) }
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     var emptying by remember { mutableStateOf(false) }
-    val found = remember(all, query, filter) {
-        all.filter { if (filter == Filter.Bin) it.deletedAt != null else it.deletedAt == null && (filter == Filter.All || it.favorite) }.search(query)
+    val settings = SuiteContainer.instance.settings
+    val sortKey by settings.collectAsState(RecorderPrefs.sort)
+    val sort = Sort.of(sortKey)
+    val found = remember(all, query, filter, sort) {
+        all.filter { if (filter == Filter.Bin) it.deletedAt != null else it.deletedAt == null && (filter == Filter.All || it.favorite) }.search(query).sorted(sort)
     }
+    // Recordings picked together, after a long press
+    var picked by remember { mutableStateOf(emptySet<String>()) }
+    val chosenOnes = found.map { it.recording }.filter { it.id in picked }
+    val picking = chosenOnes.isNotEmpty()
+    fun pick(id: String) { picked = if (id in picked) picked - id else picked + id }
+    PlatformBackHandler(picking) { picked = emptySet() }
 
     TabPage(tx("recorder_tab_library")) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= 720.dp
             val list: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier) {
-                    if (all.isNotEmpty()) {
+                    if (picking) {
+                        PickBar(
+                            chosenOnes, onClose = { picked = emptySet() }, onAll = { picked = found.map { it.recording.id }.toSet() },
+                            onDelete = {
+                                bin(services, chosenOnes)
+                                picked = emptySet()
+                            },
+                        )
+                    } else if (all.isNotEmpty()) {
                         M3SearchField(tx("recorder_search"), { query = it }, initial = query)
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Filter.entries.forEach { f ->
@@ -98,6 +133,8 @@ fun LibraryTab() {
                                     filter == f, { filter = f; chosen = null },
                                 )
                             }
+                            Spacer(Modifier.weight(1f))
+                            SortButton(sort) { settings.put(RecorderPrefs.sort, it.key) }
                         }
                     }
                     if (found.isEmpty()) {
@@ -122,13 +159,29 @@ fun LibraryTab() {
                             itemsIndexed(found, key = { _, f -> f.recording.id }) { i, f ->
                                 val move = if (LocalReducedMotion.current) Modifier
                                     else Modifier.animateItem(M3Motion.effectsDefault(), M3Motion.spatialDefault(), M3Motion.effectsDefault())
-                                M3SegmentTile(i, found.size, move, selected = wide && chosen == f.recording.id) {
-                                    if (filter == Filter.Bin) BinRow(f.recording, services)
-                                    else RecordingRow(f, services) {
-                                        if (wide) chosen = f.recording.id else openPlayer(nav, f.recording.id)
-                                        f.atMs?.let { at ->
-                                            services.player.open(f.recording.id)
-                                            services.player.seek(at)
+                                val r = f.recording
+                                val colors = MaterialTheme.colorScheme
+                                val toEnd: Swipe? = when {
+                                    picking -> null
+                                    filter == Filter.Bin -> Swipe(Icons.Rounded.RestoreFromTrash, colors.primaryContainer, colors.onPrimaryContainer, leaves = true) {
+                                        services.library.restore(r.id)
+                                    }
+                                    else -> Swipe(if (r.favorite) Icons.Rounded.StarBorder else Icons.Rounded.Star, colors.primaryContainer, colors.onPrimaryContainer) {
+                                        services.library.update(r.id) { it.copy(favorite = !it.favorite) }
+                                    }
+                                }
+                                // Deleting for good still asks first, with the button of the row
+                                val toStart = if (picking || filter == Filter.Bin) null
+                                    else Swipe(Icons.Rounded.Delete, colors.errorContainer, colors.onErrorContainer, leaves = true) { bin(services, listOf(r)) }
+                                SwipeRow(toEnd, toStart, move) {
+                                    M3SegmentTile(i, found.size, selected = r.id in picked || (wide && !picking && chosen == r.id)) {
+                                        if (filter == Filter.Bin) BinRow(r, services)
+                                        else RecordingRow(f, services, picking, r.id in picked, onPick = { pick(r.id) }) {
+                                            if (wide) chosen = r.id else openPlayer(nav, r.id)
+                                            f.atMs?.let { at ->
+                                                services.player.open(r.id)
+                                                services.player.seek(at)
+                                            }
                                         }
                                     }
                                 }
@@ -156,7 +209,9 @@ fun LibraryTab() {
 }
 
 @Composable
-private fun RecordingRow(found: Found, services: RecorderServices, onOpen: () -> Unit) {
+private fun RecordingRow(
+    found: Found, services: RecorderServices, picking: Boolean, picked: Boolean, onPick: () -> Unit, onOpen: () -> Unit,
+) {
     val r = found.recording
     val s = MaterialTheme.colorScheme
     val player = services.player
@@ -164,9 +219,19 @@ private fun RecordingRow(found: Found, services: RecorderServices, onOpen: () ->
     val playing by player.playing.collectAsState()
     val mine = current == r.id
     val haptic = rememberHaptics()
-    Column(Modifier.fillMaxWidth().m3Clickable({ haptic(M3Haptic.Light); onOpen() }, captureOrigin = true)) {
+    Column(
+        Modifier.fillMaxWidth().m3Clickable(
+            { haptic(M3Haptic.Light); if (picking) onPick() else onOpen() },
+            onLongClick = { haptic(M3Haptic.Medium); onPick() }, captureOrigin = !picking,
+        ),
+    ) {
         Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalIconButton(
+            if (picking) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                Icon(
+                    if (picked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+                    tint = if (picked) s.primary else s.onSurfaceVariant,
+                )
+            } else FilledTonalIconButton(
                 onClick = {
                     if (services.engine.status.value == RecStatus.Recording) M3Overlay.toast(tx("recorder_busy"))
                     else {
@@ -190,7 +255,7 @@ private fun RecordingRow(found: Found, services: RecorderServices, onOpen: () ->
                     Text(found.excerpt, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
-            IconButton(onClick = {
+            if (!picking) IconButton(onClick = {
                 haptic(M3Haptic.Selection)
                 services.library.update(r.id) { it.copy(favorite = !it.favorite) }
             }) {
@@ -224,6 +289,66 @@ private fun BinRow(r: Recording, services: RecorderServices) {
         Icons.Rounded.DeleteForever, tx("recorder_forever_title"), tx("recorder_forever_text"), tx("recorder_delete"),
         onDismiss = { deleting = false }, onConfirm = { services.library.deleteForever(r.id) },
     )
+}
+
+/** The chosen order. */
+private fun List<Found>.sorted(sort: Sort): List<Found> = when (sort) {
+    Sort.Newest -> sortedByDescending { it.recording.createdAt }
+    Sort.Oldest -> sortedBy { it.recording.createdAt }
+    Sort.Longest -> sortedByDescending { it.recording.durationMs }
+    Sort.Name -> sortedBy { it.recording.title.lowercase() }
+}
+
+/** To the bin, with a way back for a few seconds. */
+private fun bin(services: RecorderServices, recordings: List<Recording>) {
+    val text = if (recordings.size == 1) tx("recorder_deleted") else tx("recorder_deleted_many", mapOf("count" to recordings.size.toString()))
+    val undo = tx("recorder_undo")
+    val playing = recordings.any { it.id == services.player.current.value }
+    recordings.forEach { services.library.moveToBin(it.id) }
+    SuiteContainer.instanceOrNull?.appScope?.launch {
+        if (playing) services.player.release()
+        if (M3Overlay.snackbar.showApp(text, undo) == SnackbarResult.ActionPerformed) recordings.forEach { services.library.restore(it.id) }
+    }
+}
+
+@Composable
+private fun SortButton(sort: Sort, onSort: (Sort) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton({ open = true }, Modifier.size(40.dp)) { Icon(Icons.AutoMirrored.Rounded.Sort, tx("recorder_sort")) }
+        M3BubbleMenu(open, { open = false }, Sort.entries, sort, onSelect = onSort, label = { tx("recorder_sort_${it.key}") })
+    }
+}
+
+/** What can be done with the picked recordings. */
+@Composable
+private fun PickBar(picked: List<Recording>, onClose: () -> Unit, onAll: () -> Unit, onDelete: () -> Unit) {
+    val services = remember { RecorderServices.instance }
+    val sharer = rememberSharer()
+    val scope = rememberCoroutineScope()
+    var renaming by remember { mutableStateOf<Recording?>(null) }
+    val one = picked.singleOrNull()
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClose) { Icon(Icons.Rounded.Close, tx("recorder_cancel")) }
+        Text(picked.size.toString(), Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge)
+        if (one != null) {
+            IconButton({ renaming = one }) { Icon(Icons.Rounded.Edit, tx("recorder_rename")) }
+            IconButton({
+                scope.launchSafely { sharer.audio(services.library.wav(one.id), fileName(one.title), compress = sharer.compressed) }
+            }) { Icon(Icons.Rounded.Share, tx("recorder_share")) }
+        }
+        IconButton({
+            val add = picked.any { !it.favorite }
+            picked.forEach { r -> services.library.update(r.id) { it.copy(favorite = add) } }
+        }) { Icon(Icons.Rounded.Star, tx("recorder_favorite")) }
+        IconButton(onAll) { Icon(Icons.Rounded.SelectAll, tx("recorder_select_all")) }
+        IconButton(onDelete) { Icon(Icons.Rounded.Delete, tx("recorder_delete")) }
+    }
+    renaming?.let { r ->
+        TextDialog(Icons.Rounded.Edit, tx("recorder_rename"), r.title, { renaming = null }) { title ->
+            services.library.update(r.id) { it.copy(title = title) }
+        }
+    }
 }
 
 /** The levels of a recording, read in the background. They change when it is cut. */

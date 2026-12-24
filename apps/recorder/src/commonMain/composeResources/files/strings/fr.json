@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "Autorisez le micro dans les réglages de l'appareil.",
   "tx_recorder_err_play": "Impossible de lire cet enregistrement.",
   "tx_recorder_err_download": "Le téléchargement a échoué. Vérifiez la connexion et réessayez.",
-  "tx_recorder_err_speech": "La transcription a échoué."
+  "tx_recorder_err_speech": "La transcription a échoué.",
+  "tx_recorder_starting": "Départ dans {seconds}",
+  "tx_recorder_countdown": "Compte à rebours avant d'enregistrer",
+  "tx_recorder_countdown_off": "Aucun",
+  "tx_recorder_seconds": "{seconds} s",
+  "tx_recorder_deleted": "Mis à la corbeille",
+  "tx_recorder_deleted_many": "{count} mis à la corbeille",
+  "tx_recorder_undo": "Annuler",
+  "tx_recorder_select_all": "Tout sélectionner",
+  "tx_recorder_sort": "Trier",
+  "tx_recorder_sort_newest": "Plus récents",
+  "tx_recorder_sort_oldest": "Plus anciens",
+  "tx_recorder_sort_longest": "Plus longs",
+  "tx_recorder_sort_name": "Nom"
  }
 }

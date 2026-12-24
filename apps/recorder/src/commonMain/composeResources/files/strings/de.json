@@ -105,6 +105,19 @@
   "tx_recorder_err_permission": "Erlaube das Mikrofon in den Geräteeinstellungen.",
   "tx_recorder_err_play": "Diese Aufnahme kann nicht abgespielt werden.",
   "tx_recorder_err_download": "Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
-  "tx_recorder_err_speech": "Die Transkription ist fehlgeschlagen."
+  "tx_recorder_err_speech": "Die Transkription ist fehlgeschlagen.",
+  "tx_recorder_starting": "Start in {seconds}",
+  "tx_recorder_countdown": "Countdown vor der Aufnahme",
+  "tx_recorder_countdown_off": "Keiner",
+  "tx_recorder_seconds": "{seconds} s",
+  "tx_recorder_deleted": "In den Papierkorb verschoben",
+  "tx_recorder_deleted_many": "{count} in den Papierkorb verschoben",
+  "tx_recorder_undo": "Rückgängig",
+  "tx_recorder_select_all": "Alle auswählen",
+  "tx_recorder_sort": "Sortieren",
+  "tx_recorder_sort_newest": "Neueste zuerst",
+  "tx_recorder_sort_oldest": "Älteste zuerst",
+  "tx_recorder_sort_longest": "Längste zuerst",
+  "tx_recorder_sort_name": "Name"
  }
 }
