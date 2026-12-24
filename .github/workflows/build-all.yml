@@ -6,9 +6,9 @@ name: Build suite
 on:
   push:
     branches: [ main, socle ]
-    paths-ignore: [ '**.md', 'docs/**' ]
+    paths-ignore: [ '**.md', 'docs/**', 'site/**', 'tools/site.py', '.github/workflows/deploy-site.yml' ]
   pull_request:
-    paths-ignore: [ '**.md', 'docs/**' ]
+    paths-ignore: [ '**.md', 'docs/**', 'site/**', 'tools/site.py', '.github/workflows/deploy-site.yml' ]
   workflow_dispatch:
     inputs:
       apps:
