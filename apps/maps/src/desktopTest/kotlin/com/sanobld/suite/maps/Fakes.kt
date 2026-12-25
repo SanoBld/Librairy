@@ -56,6 +56,7 @@ class FakeBackend : Backend {
         asked += request
         fail?.let { throw it }
         if (request.travel == Travel.Transit) return parseTransit(resource("transit-lyon.json"))
+        routed?.let { return it(request) }
         return lyon().ifEmpty { throw NoRouteException() }
     }
     override suspend fun speeds(route: Route, travel: Travel) = parseSpeeds(resource("speeds-lyon.json"), route.points.size)
@@ -65,6 +66,9 @@ class FakeBackend : Backend {
     override suspend fun events(): List<RoadEvent> = listOf(
         RoadEvent(EventKind.Works, listOf(lyon().first().points.let { it[it.size * 2 / 3] }), "N6", "Chantier de nuit"),
     )
+    var jams: List<RoadEvent>? = null
+    var routed: ((RouteRequest) -> List<Route>)? = null
+    override suspend fun traffic(key: String, ahead: List<LatLon>) = jams
     override suspend fun tileTemplate() = "{z}-{x}-{y}"
     override suspend fun tile(url: String): ByteArray? = folder?.let { File(it, "$url.pbf") }?.takeIf { it.exists() }?.readBytes()
 }

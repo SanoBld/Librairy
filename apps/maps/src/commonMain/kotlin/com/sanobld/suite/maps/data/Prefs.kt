@@ -25,6 +25,9 @@ object MapsPrefs {
     /** Only alerts are said, not the turns. */
     val alertsOnly = BoolPref("maps_alerts_only", false)
     val parkingOffer = BoolPref("maps_parking_offer", true)
+    /** The person's own TomTom key, for live traffic. Stays on the device. */
+    val trafficKey = StringPref("maps_traffic_key")
+    val trafficLayer = BoolPref("maps_traffic_layer", true)
     val events = BoolPref("maps_events", true)          // works and accidents on the routes
     val dangers = BoolPref("maps_dangers", true)        // zones de danger on the routes
     val view = StringPref("maps_view", "tilted")        // while guiding: tilted | flat | north

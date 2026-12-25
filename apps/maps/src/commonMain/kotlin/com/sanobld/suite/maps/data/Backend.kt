@@ -57,6 +57,9 @@ interface Backend {
     suspend fun bytes(url: String): ByteArray? = null
     /** Works and accidents now on the national roads of France. */
     suspend fun events(): List<RoadEvent> = emptyList()
+
+    /** Live traffic around the road ahead, with the person's own TomTom key. Null when it cannot be had. */
+    suspend fun traffic(key: String, ahead: List<LatLon>): List<RoadEvent>? = null
     /** Small pictures of the street around a place. */
     suspend fun streetPhotos(point: LatLon): List<StreetPhoto> = listOfNotNull(streetPhoto(point))
     /** The best route first. Never empty: throws when there is none. */
@@ -247,6 +250,16 @@ class OnlineBackend : Backend {
         }?.also { roadNews = TimeSource.Monotonic.markNow() to it } ?: roadNews?.second.orEmpty()
     }
 
+    override suspend fun traffic(key: String, ahead: List<LatLon>): List<RoadEvent>? = quietly {
+        val box = trafficBox(ahead) ?: return@quietly null
+        parseTomTom(
+            get(
+                "https://api.tomtom.com/traffic/services/5/incidentDetails", "key" to key, "bbox" to box, "language" to "fr-FR", "timeValidityFilter" to "present",
+                "fields" to "{incidents{geometry{type,coordinates},properties{iconCategory,delay,roadNumbers,events{description}}}}",
+            ),
+        )
+    }
+
     override suspend fun streetPhotos(point: LatLon): List<StreetPhoto> = quietly {
         val d = 0.0005
         val found = parsePhotos(get("https://api.panoramax.xyz/api/search", "bbox" to "${point.lon - d},${point.lat - d},${point.lon + d},${point.lat + d}", "limit" to 5))
@@ -433,6 +446,12 @@ fun valhallaRequest(r: RouteRequest): String = buildJsonObject {
                     put("heading_tolerance", 60)
                 }
             }
+        }
+    }
+    if (r.around.isNotEmpty()) putJsonArray("exclude_locations") {
+        for (p in r.around) addJsonObject {
+            put("lat", p.lat)
+            put("lon", p.lon)
         }
     }
     put("costing", r.travel.valhalla)

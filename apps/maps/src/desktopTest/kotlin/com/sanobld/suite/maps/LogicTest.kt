@@ -372,4 +372,37 @@ class LogicTest {
         assertEquals("RIFF", wav.copyOfRange(0, 4).decodeToString())
         assertEquals(44 + com.sanobld.suite.maps.nav.Chime.samples.size * 2, wav.size)
     }
+
+    private fun at(east: Double, north: Double) = LatLon(45.0 + north / 111_320.0, 4.0 + east / (111_320.0 * kotlin.math.cos(45.0 * kotlin.math.PI / 180)))
+
+    @Test
+    fun liveTraffic() {
+        val events = com.sanobld.suite.maps.data.parseTomTom(
+            """{"incidents":[
+              {"type":"Feature","properties":{"iconCategory":6,"delay":420,"roadNumbers":["A6"],"events":[{"description":"Stationary traffic"}]},
+               "geometry":{"type":"LineString","coordinates":[[4.0,45.001],[4.0,45.003]]}},
+              {"type":"Feature","properties":{"iconCategory":1},"geometry":{"type":"Point","coordinates":[4.1,45.1]}},
+              {"type":"Feature","properties":{"iconCategory":0},"geometry":{"type":"Point","coordinates":[4.1,45.1]}}
+            ]}""",
+        )
+        assertEquals(2, events.size)
+        assertEquals(420, events[0].delay)
+        assertEquals("A6", events[0].road)
+        // Northwards: the jam is ours; southwards, on the other side of the road, it is not
+        val north = com.sanobld.suite.maps.data.Route((0..50).map { at(0.0, it * 10.0) }, emptyList(), 500.0, 60.0)
+        val on = com.sanobld.suite.maps.data.eventsOn(north, events).single()
+        assertTrue(on.until > on.at + 100, "${on.at} ${on.until}")
+        assertEquals(480.0, north.copy(events = listOf(on)).expected)
+        val south = com.sanobld.suite.maps.data.Route((50 downTo 0).map { at(0.0, it * 10.0) }, emptyList(), 500.0, 60.0)
+        assertTrue(com.sanobld.suite.maps.data.eventsOn(south, events).isEmpty())
+        assertEquals("3.99,44.99,4.01,45.01", com.sanobld.suite.maps.data.trafficBox(listOf(LatLon(45.0, 4.0)))!!.split(",").joinToString(",") { "${kotlin.math.round(it.toDouble() * 100) / 100}" })
+    }
+
+    @Test
+    fun goesRoundAJam() {
+        val request = com.sanobld.suite.maps.data.valhallaRequest(
+            com.sanobld.suite.maps.data.RouteRequest(listOf(LatLon(45.0, 4.0), LatLon(45.1, 4.0)), com.sanobld.suite.maps.data.Travel.Car, around = listOf(LatLon(45.05, 4.0))),
+        )
+        assertTrue("exclude_locations" in request, request)
+    }
 }

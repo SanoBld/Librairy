@@ -60,6 +60,9 @@ data class Route(
     /** Works, accidents... on the way. */
     val events: List<RoadAhead> = emptyList(),
 ) {
+    /** The time it takes with what slows the road now. */
+    val expected: Double get() = seconds + events.sumOf { it.event.delay }
+
     /** Metres from the start to each point. */
     val along: DoubleArray = DoubleArray(points.size).also {
         for (i in 1 until points.size) it[i] = it[i - 1] + distance(points[i - 1], points[i])
@@ -78,6 +81,8 @@ data class RouteRequest(
     val language: String = "fr",
     /** Direction the car is facing, so that a new route does not ask to turn back at once. */
     val heading: Double? = null,
+    /** Places to go round: a jam, a closed road. */
+    val around: List<LatLon> = emptyList(),
 )
 
 /** One part of a trip by public transport: a walk, or a vehicle from a stop to another. */

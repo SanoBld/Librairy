@@ -1,5 +1,12 @@
 package com.sanobld.suite.maps.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.sanobld.suite.maps.data.LatLon
+import com.sanobld.suite.ui.settings.SettingTextRow
+import androidx.compose.material.icons.rounded.NetworkCheck
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.NotificationImportant
 import com.sanobld.suite.ui.settings.SettingHourFormatRow
@@ -80,6 +87,33 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.LocalParking, "maps_parking_offer", MapsPrefs.parkingOffer) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
         }
+        SettingsSection(tx("maps_traffic")) {
+            row {
+                val key by settings.collectAsState(MapsPrefs.trafficKey)
+                SettingTextRow(Icons.Rounded.Key, tx("maps_traffic_key"), tx("maps_traffic_key_hint"), key, {
+                    settings.put(MapsPrefs.trafficKey, it.filter(Char::isLetterOrDigit))
+                    Maps.navigator.flow.forget()
+                    Maps.navigator.replan()
+                })
+            }
+            row {
+                SettingActionRow(Icons.Rounded.OpenInNew, tx("maps_traffic_get"), subtitle = "developer.tomtom.com", onClick = {
+                    M3Overlay.openUrl("https://developer.tomtom.com/user/register")
+                })
+            }
+            row {
+                val key by settings.collectAsState(MapsPrefs.trafficKey)
+                val scope = rememberCoroutineScope()
+                SettingActionRow(Icons.Rounded.NetworkCheck, tx("maps_traffic_test"), onClick = {
+                    scope.launch {
+                        // A few streets of Lyon: enough to know whether the key is taken
+                        val answer = key.takeIf { it.isNotEmpty() }?.let { Maps.navigator.backend.traffic(it, listOf(LatLon(45.76, 4.83), LatLon(45.77, 4.85))) }
+                        M3Overlay.toast(tx(if (answer != null) "maps_traffic_ok" else "maps_traffic_bad"))
+                    }
+                })
+            }
+        }
+        SettingsNote(Icons.Rounded.Info, tx("maps_traffic_note"), tone = 1)
         SettingsSection(tx("maps_map")) {
             row {
                 val value by settings.collectAsState(MapsPrefs.mapTheme)

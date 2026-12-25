@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.Traffic
 import com.sanobld.suite.ui.settings.SettingSwitchRow
 import com.sanobld.suite.ui.components.M3PressRow
 import com.sanobld.suite.maps.shareText
@@ -113,25 +114,24 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                     .togetherWith(slideOutVertically(tween(180)) { -it / 2 } + fadeOut(tween(120)))
             },
         ) { (shown, rerouting) ->
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
                 if (rerouting) Text(tx("maps_rerouting"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 else Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 72.dp)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 64.dp)) {
                         // The arrow grows a little as the turn comes
                         val near by animateFloatAsState(if (p.toNext < 80) 1.15f else 1f, spring(dampingRatio = 0.45f, stiffness = 300f))
-                        Icon(shown.turn.icon(), null, Modifier.size(52.dp).graphicsLayer { scaleX = near; scaleY = near })
+                        Icon(shown.turn.icon(), null, Modifier.size(40.dp).graphicsLayer { scaleX = near; scaleY = near })
                         Text(distanceText(p.toNext, units), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
-                    Text(
-                        shown.text, Modifier.weight(1f).padding(start = 16.dp), fontSize = 22.sp, lineHeight = 27.sp,
-                        fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                val after = p.after
-                AnimatedVisibility(!rerouting && after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
-                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(tx("maps_then"), style = MaterialTheme.typography.labelLarge)
-                        if (after != null) Icon(after.turn.icon(), null, Modifier.padding(start = 6.dp).size(24.dp))
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(shown.text, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        val after = p.after
+                        AnimatedVisibility(after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
+                            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(tx("maps_then"), style = MaterialTheme.typography.labelMedium)
+                                if (after != null) Icon(after.turn.icon(), null, Modifier.padding(start = 6.dp).size(20.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -175,20 +175,20 @@ internal fun DangerSign(trip: Trip.Driving, units: String) {
             },
             shape = RoundedCornerShape(22.dp), color = DangerColor, contentColor = Color.Black, shadowElevation = 4.dp,
         ) {
-            Column(Modifier.width(230.dp).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column(Modifier.width(220.dp).padding(horizontal = 12.dp, vertical = 7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Warning, null)
-                    Column(Modifier.padding(start = 10.dp)) {
-                        Text(tx("maps_danger_zone") + " · " + distanceText(zone.to - zone.from, units), fontWeight = FontWeight.Bold)
+                    Icon(Icons.Rounded.Warning, null, Modifier.size(22.dp))
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Text(tx("maps_danger_zone") + " · " + distanceText(zone.to - zone.from, units), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             if (inside) tx("maps_danger_left", mapOf("d" to distanceText(zone.to - done, units)))
                             else tx("maps_danger_in", mapOf("d" to distanceText(zone.from - done, units))),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelMedium, maxLines = 1,
                         )
                     }
                 }
-                if (inside) Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0x40000000))) {
-                    Box(Modifier.fillMaxWidth(through).height(6.dp).clip(CircleShape).background(Color.Black))
+                if (inside) Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color(0x40000000))) {
+                    Box(Modifier.fillMaxWidth(through).height(4.dp).clip(CircleShape).background(Color.Black))
                 }
             }
         }
@@ -260,14 +260,14 @@ internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) 
     val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = scheme.primary)
+            Text(arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary)
             Text(
                 durationText(trip.progress.secondsLeft) + " · " + distanceText(trip.progress.remaining, units) +
                     if (trip.simulated) " · " + tx("maps_simulation") else "",
                 color = scheme.onSurfaceVariant, maxLines = 2,
             )
         }
-        M3LabelButton(tx("maps_stop"), onStop, Modifier.padding(start = 8.dp), icon = Icons.Rounded.Close, kind = M3ButtonKind.Tonal, height = 52.dp)
+        M3LabelButton(tx("maps_stop"), onStop, Modifier.padding(start = 8.dp), icon = Icons.Rounded.Close, kind = M3ButtonKind.Tonal, height = 48.dp)
     }
 }
 
@@ -324,7 +324,8 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
     }
 }
 
-private fun EventKind.icon() = when (this) {
+internal fun EventKind.icon() = when (this) {
+    EventKind.Jam -> Icons.Rounded.Traffic
     EventKind.Accident -> Icons.Rounded.CarCrash
     EventKind.Works -> Icons.Rounded.Construction
     EventKind.Closure -> Icons.Rounded.Block
@@ -356,11 +357,36 @@ internal fun EventSign(trip: Trip.Driving, units: String) {
             Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(22.dp), shadowElevation = 4.dp,
             color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         ) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(next.event.kind.icon(), null)
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(next.event.kind.icon(), null, Modifier.size(22.dp))
                 Column(Modifier.padding(start = 10.dp)) {
-                    Text(tx("maps_event_${next.event.kind.name.lowercase()}"), fontWeight = FontWeight.Bold)
+                    Text(
+                        tx("maps_event_${next.event.kind.name.lowercase()}") + if (next.event.delay >= 60) " · +" + durationText(next.event.delay.toDouble()) else "",
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                    )
                     Text(tx("maps_danger_in", mapOf("d" to distanceText((next.at - trip.progress.done).coerceAtLeast(0.0), units))), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+/** A way round a jam or a closed road, while there is still time to take it. */
+@Composable
+internal fun FasterCard(trip: Trip.Driving, onTake: () -> Unit, onRefuse: () -> Unit) {
+    Passing(trip.faster) { faster ->
+        Surface(
+            Modifier.padding(bottom = 8.dp).widthIn(max = 300.dp), shape = RoundedCornerShape(22.dp), shadowElevation = 6.dp,
+            color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
+            Column(Modifier.padding(12.dp)) {
+                Text(
+                    if (faster.closed) tx("maps_faster_closed") else tx("maps_faster", mapOf("t" to durationText(faster.saved))),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                )
+                M3PressRow(Modifier.fillMaxWidth().padding(top = 8.dp), spacing = 3.dp) {
+                    Joined(0, 2, tx("maps_take"), Icons.Rounded.AltRoute, onTake, main = true)
+                    Joined(1, 2, tx("maps_keep"), Icons.Rounded.Close, onRefuse)
                 }
             }
         }

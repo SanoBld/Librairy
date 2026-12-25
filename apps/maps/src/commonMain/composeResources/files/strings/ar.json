@@ -15,7 +15,7 @@
   "tx_maps_back": "رجوع",
   "tx_maps_clear": "مسح النص",
   "tx_maps_close": "إغلاق",
-  "tx_maps_keep": "إضافة إلى المفضلة",
+  "tx_maps_keep": "ابقَ",
   "tx_maps_forget": "إزالة من المفضلة",
   "tx_maps_route": "الاتجاهات",
   "tx_maps_from": "من: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "خريطة دون اتصال عمرها أكثر من شهر: حدّثها من الإعدادات",
   "tx_maps_offline_update": "تحديث",
   "tx_maps_offline_delete": "حذف",
-  "tx_maps_megabytes": "م.ب"
+  "tx_maps_megabytes": "م.ب",
+  "tx_maps_event_jam": "ازدحام",
+  "tx_maps_traffic": "حركة المرور المباشرة",
+  "tx_maps_traffic_key": "مفتاح TomTom",
+  "tx_maps_traffic_key_hint": "الصق مفتاحك المجاني",
+  "tx_maps_traffic_get": "الحصول على مفتاح مجاني",
+  "tx_maps_traffic_note": "مع مفتاحك المجاني من TomTom (دون بطاقة): الازدحام والحوادث وطرق التفاف. تُرسل منطقة مسارك إلى TomTom. يبقى المفتاح على الجهاز.",
+  "tx_maps_traffic_test": "اختبار المفتاح",
+  "tx_maps_traffic_ok": "المفتاح يعمل",
+  "tx_maps_traffic_bad": "المفتاح مرفوض أو لا توجد شبكة",
+  "tx_maps_traffic_need_key": "أضف مفتاح TomTom المجاني في الإعدادات",
+  "tx_maps_faster_said": "يوجد مسار أسرع",
+  "tx_maps_faster_closed": "الطريق مغلق، يوجد مسار آخر",
+  "tx_maps_faster": "أسرع بـ {t}",
+  "tx_maps_take": "اسلكه",
+  "tx_maps_offline_add": "إضافة منطقة",
+  "tx_maps_offline_move": "حرّك الخريطة وكبّرها: ما داخل الإطار يُنزَّل",
+  "tx_maps_offline_download": "تنزيل"
  }
 }

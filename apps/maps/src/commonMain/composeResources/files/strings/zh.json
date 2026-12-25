@@ -15,7 +15,7 @@
   "tx_maps_back": "返回",
   "tx_maps_clear": "清除文字",
   "tx_maps_close": "关闭",
-  "tx_maps_keep": "收藏",
+  "tx_maps_keep": "保持",
   "tx_maps_forget": "取消收藏",
   "tx_maps_route": "路线",
   "tx_maps_from": "起点：{p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "离线地图已超过一个月，请在设置中更新",
   "tx_maps_offline_update": "更新",
   "tx_maps_offline_delete": "删除",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "拥堵",
+  "tx_maps_traffic": "实时路况",
+  "tx_maps_traffic_key": "TomTom 密钥",
+  "tx_maps_traffic_key_hint": "粘贴免费密钥",
+  "tx_maps_traffic_get": "获取免费密钥",
+  "tx_maps_traffic_note": "使用免费的 TomTom 密钥（无需银行卡）显示拥堵、事故和绕行路线。路线所在区域会发送给 TomTom。密钥保存在本机。",
+  "tx_maps_traffic_test": "测试密钥",
+  "tx_maps_traffic_ok": "密钥可用",
+  "tx_maps_traffic_bad": "密钥无效或无网络",
+  "tx_maps_traffic_need_key": "请在设置中添加 TomTom 密钥",
+  "tx_maps_faster_said": "有更快的路线",
+  "tx_maps_faster_closed": "前方道路封闭，可绕行",
+  "tx_maps_faster": "快 {t}",
+  "tx_maps_take": "使用",
+  "tx_maps_offline_add": "添加区域",
+  "tx_maps_offline_move": "移动并缩放地图，框内区域将被下载",
+  "tx_maps_offline_download": "下载"
  }
 }

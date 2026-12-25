@@ -205,6 +205,7 @@ fun MapView(
     pictures: TileStore<ImageBitmap>? = null,
     marks: Boolean = true,
     onSpot: (SpotHit) -> Unit = {},
+    flow: TileStore<ImageBitmap>? = null,
 ) {
     val lean by animateFloatAsState(state.tilt, spring(dampingRatio = 1f, stiffness = 200f))
     val flight = state.flight
@@ -262,6 +263,7 @@ fun MapView(
     }
     val spot by rememberUpdatedState(onSpot)
     val arrived = pictures?.version?.collectAsState()?.value
+    val moving = flow?.version?.collectAsState()?.value
 
     Canvas(
         modifier
@@ -357,11 +359,12 @@ fun MapView(
     ) {
         version // Drawn again when a tile arrives
         arrived
+        moving
         again
         if (size.width > 0) {
             val lens = lens(lean)
             val shown = overlay.copy(me = me, heading = facing, drop = drop.value, ring = ring.value)
-            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens) }
+            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow) }
             if (renderer.fading) again++
             // The far side of a leaned map fades into the sky
             if (lens != null) drawRect(

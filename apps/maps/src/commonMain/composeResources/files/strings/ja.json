@@ -15,7 +15,7 @@
   "tx_maps_back": "戻る",
   "tx_maps_clear": "入力を消去",
   "tx_maps_close": "閉じる",
-  "tx_maps_keep": "お気に入りに追加",
+  "tx_maps_keep": "このまま",
   "tx_maps_forget": "お気に入りから削除",
   "tx_maps_route": "経路",
   "tx_maps_from": "出発：{p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "オフラインマップが1か月以上前のものです。設定で更新してください",
   "tx_maps_offline_update": "更新",
   "tx_maps_offline_delete": "削除",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "渋滞",
+  "tx_maps_traffic": "リアルタイム交通情報",
+  "tx_maps_traffic_key": "TomTomキー",
+  "tx_maps_traffic_key_hint": "無料キーを貼り付け",
+  "tx_maps_traffic_get": "無料キーを取得",
+  "tx_maps_traffic_note": "無料のTomTomキー（カード不要）で渋滞、事故、迂回路を表示します。ルート周辺の範囲がTomTomに送られます。キーは端末に保存されます。",
+  "tx_maps_traffic_test": "キーを確認",
+  "tx_maps_traffic_ok": "キーは有効です",
+  "tx_maps_traffic_bad": "キーが拒否されたか、通信できません",
+  "tx_maps_traffic_need_key": "設定でTomTomキーを追加してください",
+  "tx_maps_faster_said": "より速いルートがあります",
+  "tx_maps_faster_closed": "この先通行止め、別のルートがあります",
+  "tx_maps_faster": "{t}短縮",
+  "tx_maps_take": "変更する",
+  "tx_maps_offline_add": "地域を追加",
+  "tx_maps_offline_move": "地図を移動・拡大してください。枠内がダウンロードされます",
+  "tx_maps_offline_download": "ダウンロード"
  }
 }

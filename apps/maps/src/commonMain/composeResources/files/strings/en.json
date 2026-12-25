@@ -15,7 +15,7 @@
   "tx_maps_back": "Back",
   "tx_maps_clear": "Clear text",
   "tx_maps_close": "Close",
-  "tx_maps_keep": "Add to favourites",
+  "tx_maps_keep": "Stay",
   "tx_maps_forget": "Remove from favourites",
   "tx_maps_route": "Directions",
   "tx_maps_from": "From: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "An offline map is over a month old: update it in the settings",
   "tx_maps_offline_update": "Update",
   "tx_maps_offline_delete": "Delete",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "Traffic jam",
+  "tx_maps_traffic": "Live traffic",
+  "tx_maps_traffic_key": "TomTom key",
+  "tx_maps_traffic_key_hint": "Paste your free key",
+  "tx_maps_traffic_get": "Get a free key",
+  "tx_maps_traffic_note": "With your own free TomTom key (no bank card): jams, accidents and ways round. The area of your route is sent to TomTom. The key stays on the device.",
+  "tx_maps_traffic_test": "Test the key",
+  "tx_maps_traffic_ok": "The key works",
+  "tx_maps_traffic_bad": "Key refused, or no network",
+  "tx_maps_traffic_need_key": "Add your free TomTom key in the settings",
+  "tx_maps_faster_said": "A faster route is available",
+  "tx_maps_faster_closed": "Road closed ahead, there is another way",
+  "tx_maps_faster": "{t} faster",
+  "tx_maps_take": "Take it",
+  "tx_maps_offline_add": "Add an area",
+  "tx_maps_offline_move": "Move and zoom the map: what is in the frame is downloaded",
+  "tx_maps_offline_download": "Download"
  }
 }

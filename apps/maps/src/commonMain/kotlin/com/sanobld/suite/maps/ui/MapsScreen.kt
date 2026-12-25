@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.maps.ui
 
+import kotlinx.coroutines.delay
+import com.sanobld.suite.maps.data.EventKind
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -443,10 +445,10 @@ fun MapsScreen() {
         here = from?.let { navigator.backend.weather(it).firstOrNull() }
     }
     val arriving = planning?.routes?.getOrNull(planning.chosen)
-    LaunchedEffect(planning?.to?.point, arriving?.seconds) {
+    LaunchedEffect(planning?.to?.point, arriving?.expected) {
         there = null
         val to = planning?.to?.point ?: return@LaunchedEffect
-        val at = Clock.System.now() + (arriving?.seconds ?: return@LaunchedEffect).toInt().seconds
+        val at = Clock.System.now() + (arriving?.expected ?: return@LaunchedEffect).toInt().seconds
         there = navigator.backend.weather(to).minByOrNull { w -> runCatching { (Instant.parse(w.time) - at).absoluteValue }.getOrDefault(Duration.INFINITE) }
     }
 
@@ -484,6 +486,8 @@ fun MapsScreen() {
         accuracy = fix?.accuracy ?: 0f,
         arrow = driving != null,
         zones = shownZones,
+        jams = shownRoute?.let { r -> r.events.filter { it.event.kind == EventKind.Jam }.map { r.slice(Zone(it.at, it.until)) } }.orEmpty(),
+        eventKinds = shownRoute?.events?.map { it.event.kind }.orEmpty(),
         // The arrow of the next turn, drawn when it comes near
         turn = driving?.let { d ->
             val at = d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 400 }?.at ?: return@let null
@@ -491,6 +495,16 @@ fun MapsScreen() {
             d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
     )
+
+    val trafficKey by settings.collectAsState(MapsPrefs.trafficKey)
+    val trafficLayer by settings.collectAsState(MapsPrefs.trafficLayer)
+    // Traffic moves: what was drawn is asked again every three minutes
+    LaunchedEffect(trafficKey, trafficLayer, active) {
+        while (active && trafficLayer && trafficKey.isNotEmpty()) {
+            delay(180_000)
+            navigator.flow.forget()
+        }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > 700.dp
@@ -504,6 +518,7 @@ fun MapsScreen() {
             onLongPress = { if (driving == null) atPoint(it) },
             modifier = Modifier.fillMaxSize(),
             pictures = navigator.pictures,
+            flow = navigator.flow.takeIf { trafficLayer && trafficKey.isNotEmpty() },
             marks = marks && driving == null,
             onSpot = { hit ->
                 if (driving == null) {
@@ -520,11 +535,18 @@ fun MapsScreen() {
         Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(colors.land.copy(alpha = 0.85f), colors.land.copy(alpha = 0f)))).statusBarsPadding().height(10.dp))
 
         var bannerHeight by remember { mutableIntStateOf(0) }
-        if (driving != null) Box(
+        if (driving != null) Column(
             Modifier.align(if (wide) Alignment.TopStart else Alignment.TopCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
-                .padding(12.dp).then(if (wide) Modifier.width(360.dp) else Modifier.fillMaxWidth()).onSizeChanged { bannerHeight = it.height },
+                .padding(12.dp).then(if (wide) Modifier.width(360.dp) else Modifier.fillMaxWidth()),
         ) {
-            Banner(driving, units)
+            Box(Modifier.onSizeChanged { bannerHeight = it.height }) { Banner(driving, units) }
+            Column(Modifier.padding(top = 8.dp)) {
+                FasterCard(driving, navigator::takeFaster, navigator::refuseFaster)
+                if (panel == Panel.Driving) {
+                    DangerSign(driving, units)
+                    EventSign(driving, units)
+                }
+            }
         }
 
         // Right side: the faces of the map, the view, the position, the compass
@@ -620,8 +642,6 @@ fun MapsScreen() {
                     }
                     val offerParking by settings.collectAsState(MapsPrefs.parkingOffer)
                     ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) }
-                    EventSign(driving, units)
-                    DangerSign(driving, units)
                     if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
                 }
             }

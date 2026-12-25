@@ -183,8 +183,8 @@ private fun PointRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 private fun RoadRoute(r: Route, travel: Travel, units: String) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(durationText(r.seconds), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(tx("maps_arrival_at", mapOf("t" to arrivalText(r.seconds, h24 = rememberIs24Hours()))) + " · " + distanceText(r.metres, units), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+        Text(durationText(r.expected), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(tx("maps_arrival_at", mapOf("t" to arrivalText(r.expected, h24 = rememberIs24Hours()))) + " · " + distanceText(r.metres, units), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
         val marks = listOfNotNull(
             tx("maps_tolls").takeIf { r.tolls },
             tx("maps_highway").takeIf { r.highways },
@@ -221,7 +221,7 @@ private fun TransitRoute(r: Route, chosen: Boolean) {
     val h24 = rememberIs24Hours()
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(durationText(r.seconds), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(durationText(r.expected), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text("${clock(r.legs.first().start, h24)} → ${clock(r.legs.last().end, h24)}", color = scheme.onSurfaceVariant)
         }
         Row(Modifier.padding(top = 4.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {

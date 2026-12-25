@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.ui.icon
+import com.sanobld.suite.maps.data.EventKind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -76,10 +78,13 @@ data class Overlay(
     val legs: List<Pair<List<LatLon>, Color?>> = emptyList(),
     /** The parts of the route in a zone de danger. */
     val zones: List<List<LatLon>> = emptyList(),
+    /** Stretches of the route where traffic crawls. */
+    val jams: List<List<LatLon>> = emptyList(),
     /** The position is where the camera looks: it stays still while the map glides under it. */
     val meCentered: Boolean = false,
     /** Ends of the road events on the way. */
     val events: List<LatLon> = emptyList(),
+    val eventKinds: List<EventKind> = emptyList(),
     /** The part of the route where the next turn is made, drawn as an arrow. */
     val turn: List<LatLon> = emptyList(),
     /** The destination dropping into place: its size, and the ring it sends out, from 0 to 1. */
@@ -114,6 +119,7 @@ class MapRenderer(
     private val onReady: () -> Unit = {},
 ) {
     private val glyphs = HashMap<PlaceKind, Path>()
+    private val eventGlyphs = HashMap<EventKind, Path>()
     private val hits = ArrayList<Pair<Rect, SpotHit>>()
     private val names = Names(measurer)
 
@@ -135,6 +141,8 @@ class MapRenderer(
         marks: Boolean = true,
         /** The map leaned back: the ground and what lies on it are seen through it, the names stay upright. */
         lens: Lens? = null,
+        /** Live speeds of the roads. */
+        flow: TileStore<ImageBitmap>? = null,
     ) {
         drawRect(colors.land)
         val area = lens?.area ?: Rect(0f, 0f, size.width, size.height)
@@ -154,6 +162,7 @@ class MapRenderer(
         leaned {
             if (colors.mode == MapMode.Satellite && pictures != null) satellite(camera, pictures, area)
             ground(camera, drawn, colors, buildings)
+            if (flow != null) satellite(camera, flow, area)
             routes(camera, overlay, colors)
             turnArrow(camera, overlay.turn)
         }
@@ -178,7 +187,7 @@ class MapRenderer(
                 scale(overlay.drop, overlay.drop, at) { pin(at, colors) }
             }
         }
-        for (p in overlay.events) show(p) { event(it) }
+        overlay.events.forEachIndexed { i, p -> show(p) { event(it, overlay.eventKinds.getOrNull(i)) } }
         me?.let { leaned { me(camera, it, overlay, colors) } }
     }
 
@@ -513,6 +522,7 @@ class MapRenderer(
             drawPath(ahead, c.routeCasing, style = stroke(11f * density))
             drawPath(ahead, c.route, style = stroke(7f * density))
         }
+        for (jam in overlay.jams) if (jam.size > 1) drawPath(path(jam, 0, jam.lastIndex), Color(0xFFD32F2F), style = stroke(7f * density))
     }
 
     /** Where the next turn goes: a white arrow laid on the route. */
@@ -546,12 +556,18 @@ class MapRenderer(
         drawPath(head, Color.White, style = stroke(2f * density))
     }
 
-    private fun DrawScope.event(at: Offset) {
-        val r = 11f * density
+    /** A mark of the road: its own sign, red when the way is slowed or shut, orange otherwise. */
+    private fun DrawScope.event(at: Offset, kind: EventKind?) {
+        val r = 13f * density
+        val red = kind == EventKind.Accident || kind == EventKind.Closure || kind == EventKind.Jam
         drawCircle(Color.White, r + 2f * density, at)
-        drawCircle(Color(0xFFD9480F), r, at)
-        drawLine(Color.White, at - Offset(0f, r * 0.5f), at + Offset(0f, r * 0.12f), 3f * density, StrokeCap.Round)
-        drawCircle(Color.White, 1.8f * density, at + Offset(0f, r * 0.52f))
+        drawCircle(if (red) Color(0xFFD32F2F) else Color(0xFFE8710A), r, at)
+        val glyph = eventGlyphs.getOrPut(kind ?: EventKind.Obstacle) { (kind ?: EventKind.Obstacle).icon().outline() }
+        val half = 9f * density
+        withTransform({
+            translate(at.x - half, at.y - half)
+            scale(half / 12f, half / 12f, Offset.Zero)
+        }) { drawPath(glyph, Color.White) }
     }
 
     private fun DrawScope.parked(at: Offset, c: MapColors) {

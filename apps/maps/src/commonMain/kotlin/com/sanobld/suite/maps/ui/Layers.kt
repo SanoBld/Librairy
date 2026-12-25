@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.ui.components.M3Overlay
+import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -70,6 +72,11 @@ internal fun LayersContent(settings: SettingsStore, onDownload: () -> Unit) {
     M3LabelButton(tx("maps_offline_here"), onDownload, Modifier.padding(bottom = 8.dp), icon = Icons.Rounded.Download, kind = M3ButtonKind.Tonal, expand = true)
     DownloadProgress()
     Group {
+        val key by settings.collectAsState(MapsPrefs.trafficKey)
+        val traffic by settings.collectAsState(MapsPrefs.trafficLayer)
+        SettingSwitchRow(Icons.Rounded.Traffic, tx("maps_traffic"), traffic && key.isNotEmpty(), {
+            if (key.isEmpty()) M3Overlay.toast(tx("maps_traffic_need_key")) else settings.put(MapsPrefs.trafficLayer, it)
+        })
         toggle(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks)
         toggle(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings)
     }

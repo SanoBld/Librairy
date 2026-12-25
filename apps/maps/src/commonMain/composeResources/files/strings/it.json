@@ -15,7 +15,7 @@
   "tx_maps_back": "Indietro",
   "tx_maps_clear": "Cancella testo",
   "tx_maps_close": "Chiudi",
-  "tx_maps_keep": "Aggiungi ai preferiti",
+  "tx_maps_keep": "Resta",
   "tx_maps_forget": "Rimuovi dai preferiti",
   "tx_maps_route": "Indicazioni",
   "tx_maps_from": "Partenza: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "Una mappa offline ha più di un mese: aggiornala nelle impostazioni",
   "tx_maps_offline_update": "Aggiorna",
   "tx_maps_offline_delete": "Elimina",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "Coda",
+  "tx_maps_traffic": "Traffico in tempo reale",
+  "tx_maps_traffic_key": "Chiave TomTom",
+  "tx_maps_traffic_key_hint": "Incolla la tua chiave gratuita",
+  "tx_maps_traffic_get": "Ottieni una chiave gratuita",
+  "tx_maps_traffic_note": "Con la tua chiave TomTom gratuita (senza carta): code, incidenti e percorsi alternativi. TomTom riceve la zona del percorso. La chiave resta sul dispositivo.",
+  "tx_maps_traffic_test": "Prova la chiave",
+  "tx_maps_traffic_ok": "La chiave funziona",
+  "tx_maps_traffic_bad": "Chiave rifiutata o niente rete",
+  "tx_maps_traffic_need_key": "Aggiungi la chiave TomTom nelle impostazioni",
+  "tx_maps_faster_said": "C’è un percorso più veloce",
+  "tx_maps_faster_closed": "Strada chiusa, c’è un’alternativa",
+  "tx_maps_faster": "{t} in meno",
+  "tx_maps_take": "Prendi",
+  "tx_maps_offline_add": "Aggiungi un’area",
+  "tx_maps_offline_move": "Sposta e ingrandisci: si scarica ciò che è nel riquadro",
+  "tx_maps_offline_download": "Scarica"
  }
 }

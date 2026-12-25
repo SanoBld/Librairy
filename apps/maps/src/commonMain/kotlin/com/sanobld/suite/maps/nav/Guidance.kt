@@ -59,7 +59,8 @@ fun progress(route: Route, point: LatLon, from: Int = 0): Progress {
     val remaining = (route.length - done).coerceAtLeast(0.0)
     return Progress(
         index, done, best, between(route.points[index], route.points[index + 1], t), next, route.steps.getOrNull(ahead + 1).takeIf { ahead >= 0 },
-        toNext, remaining, if (route.length > 0) route.seconds * remaining / route.length else 0.0,
+        toNext, remaining,
+        (if (route.length > 0) route.seconds * remaining / route.length else 0.0) + route.events.filter { it.until > done }.sumOf { it.event.delay },
         route.steps.lastOrNull { it.at <= index }?.street.orEmpty(),
     )
 }

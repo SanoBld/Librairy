@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.data.RoadEvent
+import com.sanobld.suite.maps.data.EventKind
 import com.sanobld.suite.core.LocaleManager
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.core.appDataDirectory
@@ -40,6 +42,9 @@ import kotlin.time.TimeSource
 
 enum class Problem { NoPosition, NoRoute, Offline }
 
+/** Another route that saves [saved] seconds, to be taken before [until] metres of the present one. */
+data class Faster(val route: Route, val saved: Double, val closed: Boolean, val until: Double)
+
 /** What the app is doing. */
 sealed interface Trip {
     data object None : Trip
@@ -63,6 +68,8 @@ sealed interface Trip {
         val travel: Travel,
         val simulated: Boolean,
         val rerouting: Boolean = false,
+        /** A better way round what is ahead, while it can still be taken. */
+        val faster: Faster? = null,
     ) : Trip
 
     data class Arrived(val to: Poi) : Trip
@@ -106,6 +113,13 @@ class Navigator(
         backend, folder?.let { "$it-sat" }, { it.decodeToImageBitmap() }, scope, screen,
         address = { "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX=${it.z}&TILEROW=${it.y}&TILECOL=${it.x}" },
         extension = "jpg",
+    )
+
+    /** Live speeds drawn over the map, with the person's key. Kept a few minutes only. */
+    val flow = TileStore<ImageBitmap>(
+        backend, null, { it.decodeToImageBitmap() }, scope, screen,
+        address = { "https://api.tomtom.com/traffic/map/4/tile/flow/relative0/${it.z}/${it.x}/${it.y}.png?tileSize=256&key=${settings.get(MapsPrefs.trafficKey)}" },
+        extension = "png",
     )
 
     private val _trip = MutableStateFlow<Trip>(Trip.None)
@@ -190,7 +204,7 @@ class Navigator(
                 val route = withZones(backend.routes(request(listOf(from) + via.map { it.point } + t.to.point, _position.value?.heading)).first(), t.travel)
                 val now = _trip.value as? Trip.Driving ?: return@launch
                 told = mutableSetOf()
-                _trip.value = now.copy(via = via, route = route, progress = progress(route, from), rerouting = false)
+                _trip.value = now.copy(via = via, route = route, progress = progress(route, from), rerouting = false, faster = null)
                 loadSpeeds(route)
                 loadEvents()
             } catch (e: CancellationException) {
@@ -275,23 +289,105 @@ class Navigator(
         _trip.value = Trip.Driving(t.to, t.via, route, progress(route, route.points.first()), travel, fake)
         guide(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
+        turnedDown.clear()
+        watchTraffic()
+        // Asked again on leaving: the routes may have waited on the screen
+        if (settings.get(MapsPrefs.trafficKey).isNotEmpty()) loadEvents()
         if (fake) simulate() else restart()
     }
 
-    /** Adds the works and accidents to the routes shown or driven, when they arrive. */
+    /** Adds the works, accidents and jams to the routes shown or driven, when they arrive. */
     private fun loadEvents() {
         if (travel != Travel.Car || !settings.get(MapsPrefs.events)) return
         scope.launch {
-            val news = backend.events()
-            if (news.isEmpty()) return@launch
+            val key = settings.get(MapsPrefs.trafficKey)
+            val ahead = when (val t = _trip.value) {
+                is Trip.Driving -> t.route.points.drop(t.progress.index)
+                is Trip.Planning -> t.routes.getOrNull(t.chosen)?.points.orEmpty()
+                else -> emptyList()
+            }
+            val news = key.takeIf { it.isNotEmpty() }?.let { backend.traffic(it, ahead) } ?: backend.events()
             _trip.update { t ->
                 when (t) {
                     is Trip.Planning -> t.copy(routes = t.routes.map { it.copy(events = eventsOn(it, news)) })
-                    is Trip.Driving -> t.copy(route = t.route.copy(events = eventsOn(t.route, news)))
+                    is Trip.Driving -> eventsOn(t.route, news).let { found ->
+                        val route = t.route.copy(events = found)
+                        // The time of arrival counts the jam at once, without waiting for the next position
+                        t.copy(route = route, progress = progress(route, t.progress.on, t.progress.index))
+                    }
                     else -> t
                 }
             }
+            lookRound(news)
         }
+    }
+
+    private var watching: Job? = null
+    private val turnedDown = mutableListOf<LatLon>()
+
+    /** While driving with live traffic, asked again every three minutes. */
+    private fun watchTraffic() {
+        watching?.cancel()
+        if (settings.get(MapsPrefs.trafficKey).isEmpty()) return
+        watching = scope.launch {
+            while (true) {
+                delay(180_000)
+                if (_trip.value !is Trip.Driving) break
+                loadEvents()
+            }
+        }
+    }
+
+    /**
+     * A closed road or a long jam ahead, still far enough to leave before it: the way round is computed, and
+     * offered only if it parts from this one far enough ahead to be taken calmly.
+     */
+    private suspend fun lookRound(news: List<RoadEvent>) {
+        val t = _trip.value as? Trip.Driving ?: return
+        val speed = _position.value?.speed ?: 0.0
+        val done = t.progress.done
+        val blocking = t.route.events.filter {
+            (it.event.kind == EventKind.Closure && it.event.live || it.event.delay >= 180) &&
+                it.at - done > maxOf(300.0, speed * 20) && turnedDown.none { p -> distance(p, it.point) < 200 }
+        }
+        if (blocking.isEmpty()) return
+        val from = _position.value?.point ?: t.progress.on
+        val stops = t.via.map { it.point } + t.to.point
+        val round = try {
+            backend.routes(request(listOf(from) + stops, _position.value?.heading).copy(around = blocking.map { it.point })).first()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return
+        }
+        val other = withZones(round, t.travel).let { it.copy(events = eventsOn(it, news)) }
+        val now = _trip.value as? Trip.Driving ?: return
+        if (now.route.points !== t.route.points) return
+        val closed = blocking.any { it.event.kind == EventKind.Closure }
+        // Counted again here: the last position may be older than the jam
+        val saved = progress(now.route, now.progress.on, now.progress.index).secondsLeft - other.expected
+        if (!closed && saved < 120) return
+        // Where the two ways part, along the new one
+        val parts = other.points.indices.firstOrNull { progress(now.route, other.points[it], now.progress.index).off > 40 } ?: return
+        if (other.along[parts] < maxOf(150.0, speed * 10)) return
+        val until = progress(now.route, other.points[parts], now.progress.index).done - maxOf(50.0, speed * 4)
+        _trip.value = now.copy(faster = Faster(other, saved, closed, until))
+        alert(tx(if (closed) "maps_faster_closed" else "maps_faster_said"))
+    }
+
+    fun takeFaster() {
+        val t = _trip.value as? Trip.Driving ?: return
+        val faster = t.faster ?: return
+        told = mutableSetOf()
+        strayed = 0
+        _trip.value = t.copy(route = faster.route, progress = progress(faster.route, _position.value?.point ?: t.progress.on), faster = null)
+        loadSpeeds(faster.route)
+    }
+
+    fun refuseFaster() {
+        val t = _trip.value as? Trip.Driving ?: return
+        turnedDown += t.route.events.filter { it.event.delay >= 180 || it.event.kind == EventKind.Closure }.map { it.point }
+        _trip.value = t.copy(faster = null)
     }
 
     /** The route while driving, computed again: after a change of what is avoided. */
@@ -335,6 +431,7 @@ class Navigator(
     }
 
     fun stop() {
+        watching?.cancel()
         simulation?.cancel()
         rerouting?.cancel()
         planning?.cancel()
@@ -389,7 +486,10 @@ class Navigator(
     private fun drive(t: Trip.Driving, fix: Fix) {
         val p = progress(t.route, fix.point, t.progress.index)
         val tolerance = (if (t.travel == Travel.Walk) 35.0 else 50.0) + fix.accuracy.coerceAtMost(50f)
-        strayed = if (p.off > tolerance) strayed + 1 else 0
+        // Going straight on where the road leaves: off and heading elsewhere is told sooner than a blurred position
+        val road = bearing(t.route.points[p.index], t.route.points[p.index + 1])
+        val away = fix.speed > 5 && p.off > 30 && fix.heading?.let { kotlin.math.abs((it - road + 540) % 360 - 180) > 35 } == true
+        strayed = if (p.off > tolerance || away) strayed + 1 else 0
 
         if (p.remaining < (if (t.travel == Travel.Car) 35 else 15) && p.off <= tolerance) {
             guide(spokenInstruction(t.route.steps.lastOrNull(), null))
@@ -403,7 +503,7 @@ class Navigator(
             reroute(t, fix)
             return
         }
-        _trip.value = t.copy(progress = p, rerouting = false)
+        _trip.value = t.copy(progress = p, rerouting = false, faster = t.faster?.takeIf { p.done < it.until })
         warn(t.route, p, fix.speed * 3.6)
         announce(t, p, fix.speed)
     }
@@ -456,7 +556,7 @@ class Navigator(
                 told = mutableSetOf()
                 strayed = 0
                 val current = _trip.value as? Trip.Driving ?: return@launch
-                _trip.value = current.copy(route = route, via = left, progress = progress(route, fix.point), rerouting = false)
+                _trip.value = current.copy(route = route, via = left, progress = progress(route, fix.point), rerouting = false, faster = null)
                 loadSpeeds(route)
                 loadEvents()
             } catch (e: CancellationException) {

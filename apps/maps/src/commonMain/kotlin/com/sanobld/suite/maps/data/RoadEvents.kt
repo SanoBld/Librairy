@@ -4,12 +4,18 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /** What happens on a road of the French national network, as told by Bison Futé (Licence Ouverte). */
-enum class EventKind { Accident, Works, Closure, Obstacle, Weather }
+enum class EventKind { Accident, Works, Closure, Obstacle, Weather, Jam }
 
-data class RoadEvent(val kind: EventKind, val points: List<LatLon>, val road: String, val text: String)
+data class RoadEvent(
+    val kind: EventKind, val points: List<LatLon>, val road: String, val text: String,
+    /** Seconds it costs, when known. */
+    val delay: Int = 0,
+    /** From live traffic: its points follow the road, in the direction it holds for. */
+    val live: Boolean = false,
+)
 
 /** An event met on a route, [at] metres from its start. */
-data class RoadAhead(val event: RoadEvent, val at: Double, val point: LatLon)
+data class RoadAhead(val event: RoadEvent, val at: Double, val point: LatLon, val until: Double = at)
 
 private val Record = Regex("""situationRecord xsi:type="(?:\w+:)?(\w+)"""")
 private val Latitude = Regex("""latitude>([-\d.]+)<""")
@@ -57,7 +63,21 @@ fun eventsOn(route: Route, events: List<RoadEvent>): List<RoadAhead> {
     val north = route.points.maxOf { it.lat } + 0.01
     val west = route.points.minOf { it.lon } - 0.01
     val east = route.points.maxOf { it.lon } + 0.01
+    fun place(p: LatLon, within: Double): Double? {
+        if (p.lat < south || p.lat > north || p.lon < west || p.lon > east) return null
+        for (i in 0 until route.points.lastIndex) {
+            val (off, t) = project(p, route.points[i], route.points[i + 1])
+            if (off < within) return route.along[i] + (route.along[i + 1] - route.along[i]) * t
+        }
+        return null
+    }
     val found = events.mapNotNull { e ->
+        if (e.live && e.points.size > 1) {
+            // Its line must run along the route, the same way: a jam in the other direction is not ours
+            val on = e.points.mapNotNull { p -> place(p, 30.0)?.let { p to it } }
+            if (on.size < 2 || on.last().second <= on.first().second) return@mapNotNull null
+            return@mapNotNull RoadAhead(e, on.first().second, on.first().first, on.last().second)
+        }
         for (p in e.points) {
             if (p.lat < south || p.lat > north || p.lon < west || p.lon > east) continue
             for (i in 0 until route.points.lastIndex) {
@@ -68,6 +88,6 @@ fun eventsOn(route: Route, events: List<RoadEvent>): List<RoadAhead> {
         null
     }.sortedBy { it.at }
     val kept = mutableListOf<RoadAhead>()
-    for (a in found) if (kept.none { it.event.kind == a.event.kind && a.at - it.at < 500 }) kept += a
+    for (a in found) if (kept.none { it.event.kind == a.event.kind && a.at - it.at < if (a.event.live) 100 else 500 }) kept += a
     return kept
 }

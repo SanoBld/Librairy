@@ -15,7 +15,7 @@
   "tx_maps_back": "Retour",
   "tx_maps_clear": "Effacer le texte",
   "tx_maps_close": "Fermer",
-  "tx_maps_keep": "Ajouter aux favoris",
+  "tx_maps_keep": "Garder",
   "tx_maps_forget": "Retirer des favoris",
   "tx_maps_route": "Itinéraire",
   "tx_maps_from": "Départ : {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "Une carte hors ligne a plus d’un mois : mettez-la à jour dans les réglages",
   "tx_maps_offline_update": "Mettre à jour",
   "tx_maps_offline_delete": "Supprimer",
-  "tx_maps_megabytes": "Mo"
+  "tx_maps_megabytes": "Mo",
+  "tx_maps_event_jam": "Bouchon",
+  "tx_maps_traffic": "Trafic en direct",
+  "tx_maps_traffic_key": "Clé TomTom",
+  "tx_maps_traffic_key_hint": "Collez votre clé gratuite",
+  "tx_maps_traffic_get": "Obtenir une clé gratuite",
+  "tx_maps_traffic_note": "Avec votre clé TomTom gratuite (sans carte bancaire) : bouchons, accidents et détours. La zone de votre trajet est envoyée à TomTom. La clé reste sur l’appareil.",
+  "tx_maps_traffic_test": "Tester la clé",
+  "tx_maps_traffic_ok": "La clé fonctionne",
+  "tx_maps_traffic_bad": "Clé refusée, ou pas de réseau",
+  "tx_maps_traffic_need_key": "Ajoutez votre clé TomTom gratuite dans les réglages",
+  "tx_maps_faster_said": "Un itinéraire plus rapide est disponible",
+  "tx_maps_faster_closed": "Route fermée devant, un autre chemin existe",
+  "tx_maps_faster": "{t} de moins",
+  "tx_maps_take": "Prendre",
+  "tx_maps_offline_add": "Ajouter une zone",
+  "tx_maps_offline_move": "Déplacez et zoomez : ce qui est dans le cadre sera téléchargé",
+  "tx_maps_offline_download": "Télécharger"
  }
 }

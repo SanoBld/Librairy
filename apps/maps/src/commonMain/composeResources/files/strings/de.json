@@ -15,7 +15,7 @@
   "tx_maps_back": "Zurück",
   "tx_maps_clear": "Text löschen",
   "tx_maps_close": "Schließen",
-  "tx_maps_keep": "Zu Favoriten",
+  "tx_maps_keep": "Behalten",
   "tx_maps_forget": "Aus Favoriten entfernen",
   "tx_maps_route": "Route",
   "tx_maps_from": "Start: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "Eine Offline-Karte ist über einen Monat alt: in den Einstellungen aktualisieren",
   "tx_maps_offline_update": "Aktualisieren",
   "tx_maps_offline_delete": "Löschen",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "Stau",
+  "tx_maps_traffic": "Live-Verkehr",
+  "tx_maps_traffic_key": "TomTom-Schlüssel",
+  "tx_maps_traffic_key_hint": "Kostenlosen Schlüssel einfügen",
+  "tx_maps_traffic_get": "Kostenlosen Schlüssel holen",
+  "tx_maps_traffic_note": "Mit deinem kostenlosen TomTom-Schlüssel (ohne Karte): Staus, Unfälle und Umfahrungen. TomTom erhält das Gebiet deiner Route. Der Schlüssel bleibt auf dem Gerät.",
+  "tx_maps_traffic_test": "Schlüssel testen",
+  "tx_maps_traffic_ok": "Schlüssel funktioniert",
+  "tx_maps_traffic_bad": "Schlüssel abgelehnt oder kein Netz",
+  "tx_maps_traffic_need_key": "Füge in den Einstellungen einen TomTom-Schlüssel hinzu",
+  "tx_maps_faster_said": "Es gibt eine schnellere Route",
+  "tx_maps_faster_closed": "Straße gesperrt, Umfahrung möglich",
+  "tx_maps_faster": "{t} schneller",
+  "tx_maps_take": "Nehmen",
+  "tx_maps_offline_add": "Gebiet hinzufügen",
+  "tx_maps_offline_move": "Karte verschieben und zoomen: der Rahmen wird geladen",
+  "tx_maps_offline_download": "Herunterladen"
  }
 }

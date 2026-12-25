@@ -15,7 +15,7 @@
   "tx_maps_back": "Назад",
   "tx_maps_clear": "Очистить",
   "tx_maps_close": "Закрыть",
-  "tx_maps_keep": "В избранное",
+  "tx_maps_keep": "Остаться",
   "tx_maps_forget": "Убрать из избранного",
   "tx_maps_route": "Маршрут",
   "tx_maps_from": "Откуда: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "Офлайн-карте больше месяца: обновите в настройках",
   "tx_maps_offline_update": "Обновить",
   "tx_maps_offline_delete": "Удалить",
-  "tx_maps_megabytes": "МБ"
+  "tx_maps_megabytes": "МБ",
+  "tx_maps_event_jam": "Пробка",
+  "tx_maps_traffic": "Пробки онлайн",
+  "tx_maps_traffic_key": "Ключ TomTom",
+  "tx_maps_traffic_key_hint": "Вставьте бесплатный ключ",
+  "tx_maps_traffic_get": "Получить бесплатный ключ",
+  "tx_maps_traffic_note": "С вашим бесплатным ключом TomTom (без карты): пробки, аварии и объезды. TomTom получает район маршрута. Ключ хранится на устройстве.",
+  "tx_maps_traffic_test": "Проверить ключ",
+  "tx_maps_traffic_ok": "Ключ работает",
+  "tx_maps_traffic_bad": "Ключ отклонён или нет сети",
+  "tx_maps_traffic_need_key": "Добавьте ключ TomTom в настройках",
+  "tx_maps_faster_said": "Есть более быстрый маршрут",
+  "tx_maps_faster_closed": "Дорога впереди закрыта, есть объезд",
+  "tx_maps_faster": "Быстрее на {t}",
+  "tx_maps_take": "Выбрать",
+  "tx_maps_offline_add": "Добавить область",
+  "tx_maps_offline_move": "Двигайте и приближайте: скачается то, что в рамке",
+  "tx_maps_offline_download": "Скачать"
  }
 }

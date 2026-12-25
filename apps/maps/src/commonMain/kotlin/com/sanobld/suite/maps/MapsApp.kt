@@ -40,6 +40,7 @@ val MapsApp = SuiteApp(
         "Open-Meteo, GeoNames (CC BY 4.0)" to "https://open-meteo.com",
         "Photon, Komoot (données OpenStreetMap)" to "https://photon.komoot.io",
         "OSRM, FOSSGIS e.V." to "https://routing.openstreetmap.de/about.html",
+        "TomTom Traffic (clé personnelle)" to "https://developer.tomtom.com",
         "Transitous" to "https://transitous.org/sources",
         "Prix des carburants, data.economie.gouv.fr (Licence Ouverte)" to "https://data.economie.gouv.fr",
         "Nominatim (OpenStreetMap)" to "https://nominatim.org",

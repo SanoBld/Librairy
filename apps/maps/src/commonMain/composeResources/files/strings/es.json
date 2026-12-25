@@ -15,7 +15,7 @@
   "tx_maps_back": "Atrás",
   "tx_maps_clear": "Borrar texto",
   "tx_maps_close": "Cerrar",
-  "tx_maps_keep": "Añadir a favoritos",
+  "tx_maps_keep": "Seguir",
   "tx_maps_forget": "Quitar de favoritos",
   "tx_maps_route": "Cómo llegar",
   "tx_maps_from": "Salida: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "Un mapa sin conexión tiene más de un mes: actualízalo en los ajustes",
   "tx_maps_offline_update": "Actualizar",
   "tx_maps_offline_delete": "Eliminar",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "Atasco",
+  "tx_maps_traffic": "Tráfico en directo",
+  "tx_maps_traffic_key": "Clave de TomTom",
+  "tx_maps_traffic_key_hint": "Pega tu clave gratuita",
+  "tx_maps_traffic_get": "Obtener una clave gratuita",
+  "tx_maps_traffic_note": "Con tu clave gratuita de TomTom (sin tarjeta): atascos, accidentes y desvíos. TomTom recibe la zona de tu ruta. La clave se queda en el dispositivo.",
+  "tx_maps_traffic_test": "Probar la clave",
+  "tx_maps_traffic_ok": "La clave funciona",
+  "tx_maps_traffic_bad": "Clave rechazada o sin red",
+  "tx_maps_traffic_need_key": "Añade tu clave TomTom en los ajustes",
+  "tx_maps_faster_said": "Hay una ruta más rápida",
+  "tx_maps_faster_closed": "Carretera cortada, hay otra ruta",
+  "tx_maps_faster": "{t} menos",
+  "tx_maps_take": "Usar",
+  "tx_maps_offline_add": "Añadir una zona",
+  "tx_maps_offline_move": "Mueve y amplía el mapa: se descarga lo del marco",
+  "tx_maps_offline_download": "Descargar"
  }
 }

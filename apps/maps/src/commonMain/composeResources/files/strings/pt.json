@@ -15,7 +15,7 @@
   "tx_maps_back": "Voltar",
   "tx_maps_clear": "Limpar texto",
   "tx_maps_close": "Fechar",
-  "tx_maps_keep": "Adicionar aos favoritos",
+  "tx_maps_keep": "Manter",
   "tx_maps_forget": "Remover dos favoritos",
   "tx_maps_route": "Trajeto",
   "tx_maps_from": "Partida: {p}",
@@ -245,6 +245,23 @@
   "tx_maps_offline_old_toast": "Um mapa offline tem mais de um mês: atualize nas configurações",
   "tx_maps_offline_update": "Atualizar",
   "tx_maps_offline_delete": "Excluir",
-  "tx_maps_megabytes": "MB"
+  "tx_maps_megabytes": "MB",
+  "tx_maps_event_jam": "Engarrafamento",
+  "tx_maps_traffic": "Trânsito ao vivo",
+  "tx_maps_traffic_key": "Chave TomTom",
+  "tx_maps_traffic_key_hint": "Cole sua chave gratuita",
+  "tx_maps_traffic_get": "Obter chave gratuita",
+  "tx_maps_traffic_note": "Com sua chave gratuita da TomTom (sem cartão): engarrafamentos, acidentes e desvios. A área do trajeto é enviada à TomTom. A chave fica no aparelho.",
+  "tx_maps_traffic_test": "Testar a chave",
+  "tx_maps_traffic_ok": "A chave funciona",
+  "tx_maps_traffic_bad": "Chave recusada ou sem rede",
+  "tx_maps_traffic_need_key": "Adicione sua chave TomTom nas configurações",
+  "tx_maps_faster_said": "Há um trajeto mais rápido",
+  "tx_maps_faster_closed": "Via fechada à frente, há outro caminho",
+  "tx_maps_faster": "{t} a menos",
+  "tx_maps_take": "Usar",
+  "tx_maps_offline_add": "Adicionar área",
+  "tx_maps_offline_move": "Mova e amplie: o que está no quadro será baixado",
+  "tx_maps_offline_download": "Baixar"
  }
 }

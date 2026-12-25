@@ -4,6 +4,13 @@ package com.sanobld.suite.maps
 
 import kotlin.time.Duration.Companion.minutes
 import kotlin.test.assertEquals
+import com.sanobld.suite.maps.data.EventKind
+import com.sanobld.suite.maps.data.RoadEvent
+import com.sanobld.suite.maps.data.Turn
+import com.sanobld.suite.maps.data.Step
+import com.sanobld.suite.maps.data.Route
+import com.sanobld.suite.maps.data.LatLon
+import com.sanobld.suite.maps.data.Poi
 import com.sanobld.suite.maps.data.Travel
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.longClick
@@ -405,5 +412,42 @@ class TurnTest {
         onNodeWithText("Parkings à côté").performClick()
         settle()
         shot("arriving-parkings")
+    }
+
+    /** A long jam ahead and another way round it: offered, and taken at a touch. */
+    @Test
+    fun fasterRouteOffered() = mapsTest { c ->
+        fun at(east: Double, north: Double) = LatLon(45.75 + north / 111_320.0, 4.83 + east / (111_320.0 * kotlin.math.cos(45.75 * kotlin.math.PI / 180)))
+        fun way(points: List<LatLon>, seconds: Double) = Route(points, listOf(Step(Turn.Arrive, "Arrivée.", "", points.lastIndex)), points.size * 50.0, seconds)
+        val straight = way((0..80).map { at(0.0, it * 50.0) }, 400.0)
+        val round = way((0..20).map { at(0.0, it * 50.0) } + (1..8).map { at(it * 50.0, 1000.0) } + (21..80).map { at(400.0, it * 50.0) } + (7 downTo 0).map { at(it * 50.0, 4000.0) }, 480.0)
+        c.backend.routed = { if (it.around.isEmpty()) listOf(straight) else listOf(round) }
+        ui { c.nav.settings.put(MapsPrefs.trafficKey, "abc") }
+        ui { c.nav.plan(Poi("Ailleurs", "", at(0.0, 4000.0)), from = Poi("Ici", "", at(0.0, 0.0))) }
+        c.backend.jams = listOf(
+            RoadEvent(EventKind.Jam, (40..56).map { at(0.0, it * 50.0) }, "D 1", "", delay = 600, live = true),
+        )
+        ui { c.nav.start(simulated = false) }
+        ui { c.gps.listener!!(Fix(at(0.0, 100.0), speed = 10.0, accuracy = 5f)) }
+        settle()
+        assertTrue((c.nav.trip.value as Trip.Driving).faster != null)
+        onNodeWithText("Prendre").assertIsDisplayed()
+        shot("faster")
+        onNodeWithText("Prendre").performClick()
+        settle()
+        assertEquals(round.points, (c.nav.trip.value as Trip.Driving).route.points)
+    }
+
+    /** From the settings: an area is framed on the map and downloaded. */
+    @Test
+    fun pickingAnArea() = mapsTest { c ->
+        onNodeWithContentDescription("Paramètres").performClick()
+        settle()
+        onNodeWithText("Cartes hors ligne").performClick()
+        settle()
+        onNodeWithText("Ajouter une zone").performClick()
+        settle()
+        shot("area")
+        onNodeWithText("Télécharger").assertIsDisplayed()
     }
 }
