@@ -20,6 +20,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -343,5 +344,37 @@ class ScreensTest {
         settle()
         onNodeWithContentDescription("Partager").assertIsDisplayed()
         shot("place-new-dark")
+    }
+}
+
+class TurnTest {
+    /** Coming to a turn, then pulling the sheet and picking another colour. */
+    @Test
+    fun comingToATurn() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        val turn = route.steps.first { it.at > 0 && com.sanobld.suite.maps.map.notable(it.turn) && route.along[it.at] > 600 }
+        for ((label, back) in listOf("far" to 500.0, "near" to 120.0, "at" to 40.0)) {
+            val metres = (route.along[turn.at] - back).coerceAtLeast(1.0)
+            val i = route.along.indexOfLast { it <= metres }
+            ui { c.gps.listener!!(Fix(route.points[i], speed = 12.0, accuracy = 5f)) }
+            settle()
+            shot("turn-$label")
+        }
+    }
+
+    @Test
+    fun layersAndColours() = mapsTest { c ->
+        ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
+        onNodeWithContentDescription("Type de carte").performClick()
+        settle()
+        shot("layers")
+        onAllNodesWithContentDescription("Violet").onFirst().performClick()
+        settle()
+        assertEquals("purple", c.nav.settings.get(MapsPrefs.routeColor))
+        onNodeWithText("Type de carte").performTouchInput { swipe(Offset(100f, center.y), Offset(100f, center.y - 400f), 200) }
+        settle()
+        shot("layers-full")
     }
 }

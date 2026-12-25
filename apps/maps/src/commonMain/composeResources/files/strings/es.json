@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "En el camino",
   "tx_maps_next_turns": "Próximas maniobras",
   "tx_maps_avoid": "Evitar",
-  "tx_maps_parking_near": "Aparcamientos cercanos"
+  "tx_maps_parking_near": "Aparcamientos cercanos",
+  "tx_maps_camera": "Cámara de guiado",
+  "tx_maps_camera_smart": "Dinámica",
+  "tx_maps_camera_classic": "Clásica",
+  "tx_maps_color_route": "Color del trayecto",
+  "tx_maps_color_me": "Color de la posición",
+  "tx_maps_color_accent": "Color del teléfono",
+  "tx_maps_color_blue": "Azul",
+  "tx_maps_color_green": "Verde",
+  "tx_maps_color_purple": "Morado",
+  "tx_maps_color_pink": "Rosa",
+  "tx_maps_color_orange": "Naranja",
+  "tx_maps_tinted": "Mapa con los colores del teléfono"
  }
 }

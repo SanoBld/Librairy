@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.DirectionsTransit
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Satellite
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +65,12 @@ internal fun LayersContent(settings: SettingsStore) {
         val on by settings.collectAsState(pref)
         SettingSwitchRow(icon, tx(key), on, { settings.put(pref, it) })
     }
+    ColorChoice(settings, "maps_color_route", MapsPrefs.routeColor)
+    ColorChoice(settings, "maps_color_me", MapsPrefs.meColor)
+    Heading(tx("maps_camera"))
+    CameraChoice(settings)
     Group {
+        toggle(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted)
         toggle(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks)
         toggle(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings)
     }

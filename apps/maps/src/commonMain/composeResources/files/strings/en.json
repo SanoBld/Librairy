@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "On the way",
   "tx_maps_next_turns": "Next turns",
   "tx_maps_avoid": "Avoid",
-  "tx_maps_parking_near": "Parking nearby"
+  "tx_maps_parking_near": "Parking nearby",
+  "tx_maps_camera": "Guidance camera",
+  "tx_maps_camera_smart": "Dynamic",
+  "tx_maps_camera_classic": "Classic",
+  "tx_maps_color_route": "Route colour",
+  "tx_maps_color_me": "Position colour",
+  "tx_maps_color_accent": "Phone colour",
+  "tx_maps_color_blue": "Blue",
+  "tx_maps_color_green": "Green",
+  "tx_maps_color_purple": "Purple",
+  "tx_maps_color_pink": "Pink",
+  "tx_maps_color_orange": "Orange",
+  "tx_maps_tinted": "Map in the phone’s colours"
  }
 }

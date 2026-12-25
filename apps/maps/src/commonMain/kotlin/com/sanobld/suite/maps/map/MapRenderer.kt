@@ -1,6 +1,17 @@
 package com.sanobld.suite.maps.map
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.unit.LayoutDirection
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
@@ -68,29 +79,43 @@ data class Overlay(
     val meCentered: Boolean = false,
     /** Ends of the road events on the way. */
     val events: List<LatLon> = emptyList(),
+    /** The part of the route where the next turn is made, drawn as an arrow. */
+    val turn: List<LatLon> = emptyList(),
 )
 
 /** A mark of the map that can be touched. */
 data class SpotHit(val name: String, val kind: PlaceKind, val point: LatLon)
 
-/** Draws the map. Keeps the measured texts from one frame to the next. */
-class MapRenderer(private val measurer: TextMeasurer) {
-    private val texts = HashMap<String, TextLayoutResult>()
-    private var textColors: MapColors? = null
+/** The wavy circle of Material You, of radius 1. */
+internal val cookiePath = Path().apply {
+    for (i in 0..72) {
+        val a = i * kotlin.math.PI / 36
+        val r = 1.04 + 0.07 * kotlin.math.cos(9 * a)
+        val x = (r * kotlin.math.cos(a)).toFloat()
+        val y = (r * kotlin.math.sin(a)).toFloat()
+        if (i == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+/**
+ * Draws the map. Keeps the pictures of the ground and the names from one frame to the next. With a [scope], the
+ * ground is drawn into its pictures away from the screen's thread, so that a move never waits for it.
+ */
+class MapRenderer(
+    private val measurer: TextMeasurer,
+    private val scope: CoroutineScope? = null,
+    private val worker: CoroutineDispatcher = Dispatchers.Default,
+    /** For those who draw outside a composition: a picture is ready. */
+    private val onReady: () -> Unit = {},
+) {
     private val glyphs = HashMap<PlaceKind, Path>()
     private val hits = ArrayList<Pair<Rect, SpotHit>>()
+    private val names = Names(measurer)
 
-    /** The wavy circle of Material You, of radius 1. */
-    private val cookiePath = Path().apply {
-        for (i in 0..72) {
-            val a = i * kotlin.math.PI / 36
-            val r = 1.04 + 0.07 * kotlin.math.cos(9 * a)
-            val x = (r * kotlin.math.cos(a)).toFloat()
-            val y = (r * kotlin.math.sin(a)).toFloat()
-            if (i == 0) moveTo(x, y) else lineTo(x, y)
-        }
-        close()
-    }
+    /** Changes when a picture of the ground is ready: read it to be drawn again. */
+    var ready by mutableIntStateOf(0)
+        private set
 
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
@@ -101,25 +126,49 @@ class MapRenderer(private val measurer: TextMeasurer) {
         pictures: TileStore<ImageBitmap>? = null,
         /** Marks of the shops, stations... */
         marks: Boolean = true,
+        /** The map leaned back: the ground and what lies on it are seen through it, the names stay upright. */
+        lens: Lens? = null,
     ) {
         drawRect(colors.land)
-        if (colors.mode == MapMode.Satellite && pictures != null) satellite(camera, pictures)
-        val drawn = visibleCells(camera).map { id -> id to source(tiles, id) }
-        ground(camera, drawn, colors, buildings)
-        routes(camera, overlay, colors)
-        names(camera, drawn, colors, marks, overlay)
-        for (p in overlay.saved) dot(camera.toScreen(p, size, density), 7f * density, colors.marker, colors.halo)
-        overlay.parked?.let { parked(camera.toScreen(it, size, density), colors) }
-        for (p in overlay.found) dot(camera.toScreen(p, size, density), 7f * density, colors.route, Color.White)
-        for (p in overlay.stops) dot(camera.toScreen(p, size, density), 9f * density, colors.routeCasing, Color.White)
-        overlay.destination?.let { pin(camera.toScreen(it, size, density), colors) }
-        for (p in overlay.events) event(camera.toScreen(p, size, density))
-        (if (overlay.meCentered) camera.center else overlay.me)?.let { me(camera, it, overlay, colors) }
+        val area = lens?.area ?: Rect(0f, 0f, size.width, size.height)
+        val me = if (overlay.meCentered) camera.center else overlay.me
+        fun leaned(block: DrawScope.() -> Unit) {
+            if (lens == null) block() else {
+                drawIntoCanvas { it.save(); it.concat(lens.matrix) }
+                block()
+                drawIntoCanvas { it.restore() }
+            }
+        }
+        val drawn = visibleCells(camera, area).map { id -> id to source(tiles, id) }
+        leaned {
+            if (colors.mode == MapMode.Satellite && pictures != null) satellite(camera, pictures, area)
+            ground(camera, drawn, colors, buildings)
+            routes(camera, overlay, colors)
+            turnArrow(camera, overlay.turn)
+        }
+        fun seen(p: LatLon): Offset {
+            val flat = camera.toScreen(p, size, density)
+            return lens?.project(flat) ?: flat
+        }
+        // Far behind the horizon of a leaned map, a point would come back upside down
+        fun show(p: LatLon, block: (Offset) -> Unit) {
+            val flat = camera.toScreen(p, size, density)
+            if (lens == null || area.inflate(64f).contains(flat)) block(lens?.project(flat) ?: flat)
+        }
+        hits.clear()
+        with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, listOfNotNull(me, overlay.destination).map(::seen), hits) }
+        for (p in overlay.saved) show(p) { dot(it, 7f * density, colors.marker, colors.halo) }
+        overlay.parked?.let { p -> show(p) { parked(it, colors) } }
+        for (p in overlay.found) show(p) { dot(it, 7f * density, colors.route, Color.White) }
+        for (p in overlay.stops) show(p) { dot(it, 9f * density, colors.routeCasing, Color.White) }
+        overlay.destination?.let { p -> show(p) { pin(it, colors) } }
+        for (p in overlay.events) show(p) { event(it) }
+        me?.let { leaned { me(camera, it, overlay, colors) } }
     }
 
-    private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>) {
+    private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>, area: Rect) {
         var waiting = false
-        for (cell in visibleCells(camera, (camera.zoom + 0.5).toInt().coerceIn(0, 18))) {
+        for (cell in visibleCells(camera, area, (camera.zoom + 0.5).toInt().coerceIn(0, 18))) {
             var data = cell
             var image = store.get(data)
             // While it is on its way, the part of a picture above that covers the same ground
@@ -152,11 +201,10 @@ class MapRenderer(private val measurer: TextMeasurer) {
         if (waiting) drawRect(Color(0x22000000))
     }
 
-    /** The squares of the ground on screen. Above the zoom of the data (14), a square is a part of a tile. */
-    private fun DrawScope.visibleCells(camera: Camera, z: Int = floor(camera.zoom - 0.3).toInt().coerceIn(0, 18)): List<TileId> {
+    /** The squares of the ground in [area]. Above the zoom of the data (14), a square is a part of a tile. */
+    private fun DrawScope.visibleCells(camera: Camera, area: Rect, z: Int = floor(camera.zoom - 0.3).toInt().coerceIn(0, 18)): List<TileId> {
         val n = 1 shl z
-        val corners = listOf(Offset(0f, 0f), Offset(size.width, 0f), Offset(0f, size.height), Offset(size.width, size.height))
-            .map { camera.toWorld(it, size, density) }
+        val corners = listOf(area.topLeft, area.topRight, area.bottomLeft, area.bottomRight).map { camera.toWorld(it, size, density) }
         val x0 = floor(corners.minOf { it.first } * n).toInt().coerceIn(0, n - 1)
         val x1 = floor(corners.maxOf { it.first } * n).toInt().coerceIn(0, n - 1)
         val y0 = floor(corners.minOf { it.second } * n).toInt().coerceIn(0, n - 1)
@@ -180,63 +228,98 @@ class MapRenderer(private val measurer: TextMeasurer) {
     }
 
     /** A square drawn once into a picture, then only moved and turned: drawing the roads at each frame is too slow. */
-    private class Picture(val held: TileId, val size: Int, val image: ImageBitmap)
+    private class Picture(val held: TileId, val size: Int, val turn: Int, val look: Pair<MapColors, Boolean>, val image: ImageBitmap)
 
     private val cells = LinkedHashMap<TileId, Picture>()
-    private var drawnWith: Triple<MapColors, Boolean, Int>? = null
-
-    /** Some pictures are still the ones of another zoom: draw again. */
-    var pending = false
-        private set
+    private val making = HashSet<TileId>()
 
     private fun DrawScope.ground(camera: Camera, wantedCells: List<Pair<TileId, Pair<TileId, TileData>?>>, colors: MapColors, buildings: Boolean) {
         val withBuildings = buildings && camera.zoom >= 14.5 && colors.mode != MapMode.Satellite
         // The height of the buildings goes up the screen: redrawn when the map has turned enough
-        val turn = if (withBuildings && camera.zoom >= 15.5) ((camera.bearing / 30).roundToInt() * 30 + 360) % 360 else -1
-        if (drawnWith != Triple(colors, withBuildings, turn)) {
-            cells.clear()
-            drawnWith = Triple(colors, withBuildings, turn)
-        }
-        pending = false
-        var budget = 3
+        val turn = if (withBuildings && camera.zoom >= 15.5) ((camera.bearing / 45).roundToInt() * 45 + 360) % 360 else -1
+        val look = colors to withBuildings
         val world = camera.worldSize(density)
+        ready // Drawn again when a picture is ready
         for ((cell, data) in wantedCells) {
-            val (held, tile) = data ?: continue
             val n = (1 shl cell.z).toDouble()
             val side = (world / n).toFloat()
             // Sizes in steps, so that a slow zoom does not draw everything at each frame
-            val wanted = ((side / 96).roundToInt() * 96).coerceIn(192, 960)
+            val wanted = ((side / 128).roundToInt() * 128).coerceIn(256, 896)
             var picture = cells.remove(cell)
-            val exact = picture != null && picture.held == held && picture.size == wanted
-            if (picture == null || picture.held != held || (!exact && budget > 0)) {
-                picture = Picture(held, wanted, picture(cell, held, tile, wanted, side, camera.zoom, colors, withBuildings, turn))
-                budget--
-            } else if (!exact) {
-                pending = true
+            val exact = picture != null && picture.held == data?.first && picture.size == wanted && picture.turn == turn && picture.look == look
+            if (!exact && data != null) {
+                val (held, tile) = data
+                val d = density
+                val f = fontScale
+                val way = layoutDirection
+                val zoom = camera.zoom
+                val make = { Picture(held, wanted, turn, look, picture(cell, held, tile, wanted, side, zoom, colors, withBuildings, turn, d, f, way)) }
+                if (scope == null) picture = make()
+                // A few at a time: those still missing are asked at the next frames
+                else if (making.size < 2 && making.add(cell)) scope.launch {
+                    try {
+                        val made = withContext(worker) { make().also { it.image.prepareToDraw() } }
+                        cells[cell] = made
+                        ready++
+                        onReady()
+                    } finally {
+                        making -= cell
+                    }
+                }
             }
-            cells[cell] = picture
-            val origin = camera.toScreen(cell.x / n, cell.y / n, size, density)
-            withTransform({
-                translate(origin.x, origin.y)
-                rotate(-camera.bearing.toFloat(), Offset.Zero)
-                // Half a pixel of overlap hides the seam between two squares
-                val scale = (side + 1f) / picture.image.width
-                scale(scale, scale, Offset.Zero)
-            }) { drawImage(picture.image, filterQuality = FilterQuality.Low) }
+            val at = camera.toScreen(cell.x / n, cell.y / n, size, density)
+            if (picture != null) {
+                cells[cell] = picture
+                place(picture.image, at, side, camera.bearing)
+            } else placeholder(cell, at, side, camera.bearing)
         }
-        while (cells.size > maxOf(32, wantedCells.size + 8)) cells.remove(cells.keys.first())
+        while (cells.size > maxOf(32, wantedCells.size + 12)) cells.remove(cells.keys.first())
+    }
+
+    private fun DrawScope.place(image: ImageBitmap, at: Offset, side: Float, bearing: Double, part: Int = 0, partX: Int = 0, partY: Int = 0) {
+        val width = if (part > 0) part else image.width
+        withTransform({
+            translate(at.x, at.y)
+            rotate(-bearing.toFloat(), Offset.Zero)
+            // Half a pixel of overlap hides the seam between two squares
+            val scale = (side + 1f) / width
+            scale(scale, scale, Offset.Zero)
+        }) { drawImage(image, IntOffset(partX, partY), IntSize(width, width), IntOffset.Zero, IntSize(width, width), filterQuality = FilterQuality.Low) }
+    }
+
+    /** While the picture of a square is on its way: the part of a bigger one, or the four smaller ones. */
+    private fun DrawScope.placeholder(cell: TileId, at: Offset, side: Float, bearing: Double) {
+        var above = cell
+        for (up in 1..3) {
+            if (above.z == 0) break
+            above = above.parent()
+            val held = cells[above] ?: continue
+            val part = held.image.width shr up
+            place(held.image, at, side, bearing, part, (cell.x - (above.x shl up)) * part, (cell.y - (above.y shl up)) * part)
+            return
+        }
+        val a = -bearing * kotlin.math.PI / 180
+        val half = side / 2
+        for (dx in 0..1) for (dy in 0..1) {
+            val held = cells[TileId(cell.z + 1, cell.x * 2 + dx, cell.y * 2 + dy)] ?: continue
+            val x = dx * half
+            val y = dy * half
+            place(held.image, at + Offset((x * kotlin.math.cos(a) - y * kotlin.math.sin(a)).toFloat(), (x * kotlin.math.sin(a) + y * kotlin.math.cos(a)).toFloat()), half, bearing)
+        }
     }
 
     /** Draws the square [cell] from the tile [held] into [px] pixels, which will cover [side] pixels of the screen. */
-    private fun DrawScope.picture(cell: TileId, held: TileId, tile: TileData, px: Int, side: Float, zoom: Double, c: MapColors, buildings: Boolean, turn: Int): ImageBitmap {
+    private fun picture(
+        cell: TileId, held: TileId, tile: TileData, px: Int, side: Float, zoom: Double, c: MapColors, buildings: Boolean, turn: Int,
+        density: Float, fontScale: Float, layoutDirection: LayoutDirection,
+    ): ImageBitmap {
         val image = ImageBitmap(px, px)
         val part = EXTENT / (1 shl (cell.z - held.z))
         val left = (cell.x - (held.x shl (cell.z - held.z))) * part
         val top = (cell.y - (held.y shl (cell.z - held.z))) * part
         val scale = px / part
         // Widths are meant on screen: the picture is stretched by side / px when shown
-        val shrink = px / side
-        val screen = Density(density * shrink, fontScale)
+        val screen = Density(density * (px / side), fontScale)
         val lines = c.mode == MapMode.Satellite
         CanvasDrawScope().draw(screen, layoutDirection, Canvas(image), Size(px.toFloat(), px.toFloat())) {
             if (!lines) drawRect(c.land)
@@ -416,180 +499,35 @@ class MapRenderer(private val measurer: TextMeasurer) {
         }
     }
 
-    private fun DrawScope.text(value: String, style: TextStyle): TextLayoutResult =
-        texts.getOrPut("${style.fontSize.value}|${style.color.value}|$value|${style.drawStyle != null}|${style.fontStyle != null}") {
-            measurer.measure(value, style, maxLines = 1, density = this)
+    /** Where the next turn goes: a white arrow laid on the route. */
+    private fun DrawScope.turnArrow(camera: Camera, points: List<LatLon>) {
+        if (points.size < 2) return
+        val on = points.map { camera.toScreen(it, size, density) }
+        val line = Path().apply {
+            moveTo(on.first().x, on.first().y)
+            for (i in 1 until on.size) lineTo(on[i].x, on[i].y)
         }
-
-    /** A name with its halo, turned by [angle] around [at]. */
-    private fun DrawScope.write(value: String, style: TextStyle, corner: Offset, c: MapColors, angle: Float = 0f, at: Offset = corner) {
-        val layout = text(value, style)
-        val halo = text(value, style.copy(color = c.halo, drawStyle = Stroke(3f * density, join = StrokeJoin.Round)))
-        rotate(angle, at) {
-            drawText(halo, topLeft = corner)
-            // Fill is explicit: Android keeps the stroke of the halo on the shared text paint otherwise
-            drawText(layout, topLeft = corner, drawStyle = Fill)
+        val tip = on.last()
+        var back = on.size - 2
+        while (back > 0 && (tip - on[back]).getDistance() < 6f * density) back--
+        val way = tip - on[back]
+        val length = way.getDistance()
+        if (length < 1f) return
+        val u = way / length
+        val side = Offset(-u.y, u.x)
+        val head = Path().apply {
+            val base = tip - u * (5f * density)
+            moveTo(tip.x + u.x * 9f * density, tip.y + u.y * 9f * density)
+            lineTo(base.x + side.x * 10f * density, base.y + side.y * 10f * density)
+            lineTo(base.x - side.x * 10f * density, base.y - side.y * 10f * density)
+            close()
         }
-    }
-
-    /** From which zoom a kind of place is marked. */
-    private fun zoomFor(kind: PlaceKind, mode: MapMode): Double = when {
-        mode == MapMode.Transit && (kind == PlaceKind.Train || kind == PlaceKind.Bus) -> if (kind == PlaceKind.Train) 11.0 else 14.0
-        else -> when (kind.importance) { 0 -> 12.0; 1 -> 14.0; 2 -> 14.5; 3 -> 14.9; 4 -> 15.4; 5 -> 16.4; else -> 17.0 }
-    }
-
-    private fun DrawScope.names(camera: Camera, drawn: List<Pair<TileId, Pair<TileId, TileData>?>>, c: MapColors, marks: Boolean, overlay: Overlay) {
-        if (textColors != c || texts.size > 2500) {
-            texts.clear()
-            textColors = c
-        }
-        hits.clear()
-        val held = drawn.mapNotNull { it.second }.distinctBy { it.first }
-        // Gathering and ordering is the same from one frame to the next: kept while nothing changes
-        val key = listOf(held.map { it.first }, (camera.zoom * 5).toInt(), c.mode, marks)
-        val (all, spots) = ordered?.takeIf { it.first == key }?.second ?: order(held, camera.zoom, c.mode, marks).also { ordered = key to it }
-        val taken = mutableListOf<Rect>()
-        val written = mutableSetOf<String>()
-        // Nothing is written under the position nor under the destination
-        for (p in listOfNotNull(overlay.me, overlay.destination)) {
-            val at = camera.toScreen(p, size, density)
-            taken += Rect(at.x - 16 * density, at.y - 26 * density, at.x + 16 * density, at.y + 16 * density)
-        }
-        fun screen(id: TileId, x: Float, y: Float): Offset {
-            val n = (1 shl id.z).toDouble()
-            return camera.toScreen((id.x + x / EXTENT) / n, (id.y + y / EXTENT) / n, size, density)
-        }
-        fun outside(at: Offset) = at.x < 0 || at.y < 0 || at.x > size.width || at.y > size.height
-
-        fun name(name: Name, id: TileId) {
-            val at = screen(id, name.x, name.y)
-            if (outside(at)) return
-            if (name.kind != NameKind.Number && name.text in written) return
-            val style = when (name.kind) {
-                NameKind.Town -> TextStyle(c.text, 16.sp, FontWeight.Bold)
-                NameKind.Place -> TextStyle(c.minorText, 12.sp, FontWeight.SemiBold, letterSpacing = 0.6.sp)
-                NameKind.Water -> TextStyle(c.waterText, 12.sp, FontWeight.Medium, fontStyle = FontStyle.Italic)
-                NameKind.Peak -> TextStyle(c.minorText, 11.sp, FontWeight.SemiBold)
-                NameKind.Shield -> TextStyle(Color.White, 10.sp, FontWeight.Bold)
-                NameKind.Street -> TextStyle(c.text, 11.sp, FontWeight.Medium)
-                NameKind.Number -> TextStyle(c.minorText, 9.sp)
-            }
-            val value = if (name.kind == NameKind.Place) name.text.uppercase() else name.text
-            val layout = text(value, style)
-            val w = layout.size.width.toFloat()
-            val h = layout.size.height.toFloat()
-            var angle = 0f
-            if (name.kind == NameKind.Street) {
-                // Not on a piece of road shorter than its name
-                if (name.length * camera.worldSize(density) / (1 shl id.z) / EXTENT < w * 0.6f) return
-                angle = name.angle - camera.bearing.toFloat()
-                while (angle > 90) angle -= 180
-                while (angle < -90) angle += 180
-            }
-            val turned = kotlin.math.abs(angle) * (kotlin.math.PI / 180)
-            val bw = (w * kotlin.math.cos(turned) + h * kotlin.math.sin(turned)).toFloat()
-            val bh = (w * kotlin.math.sin(turned) + h * kotlin.math.cos(turned)).toFloat()
-            val box = Rect(at.x - bw / 2 - 4, at.y - bh / 2 - 4, at.x + bw / 2 + 4, at.y + bh / 2 + 4)
-            if (taken.any { it.overlaps(box) }) return
-            taken += box
-            written += name.text
-            val corner = Offset(at.x - w / 2, at.y - h / 2)
-            if (name.kind == NameKind.Shield) {
-                drawRoundRect(
-                    if (name.rank == 0) Color(0xFF2F62C9) else Color(0xFFC8453D), corner - Offset(4f * density, density),
-                    Size(w + 8f * density, h + 2f * density), CornerRadius(4f * density),
-                )
-                drawText(layout, topLeft = corner, drawStyle = Fill)
-            } else write(value, style, corner, c, angle, at)
-        }
-
-        fun spot(spot: Spot, id: TileId) {
-            val at = screen(id, spot.x, spot.y)
-            if (outside(at)) return
-            val r = (if (spot.kind.importance <= 1) 10f else 8.5f) * density
-            val box = Rect(at.x - r - 2, at.y - r - 2, at.x + r + 2, at.y + r + 2)
-            if (taken.any { it.overlaps(box) }) return
-            var whole = box
-            // The name beside the mark, when there is room
-            val style = TextStyle(lerp(spot.kind.color(), c.text, if (c.dark || c.mode == MapMode.Satellite) 0.75f else 0.35f), 11.sp, FontWeight.SemiBold)
-            val label = spot.name.takeIf { it.isNotEmpty() && camera.zoom >= zoomFor(spot.kind, c.mode) + 0.3 }
-            var corner: Offset? = null
-            var value = ""
-            if (label != null) {
-                value = if (label.length > 26) label.take(25).trimEnd() + "…" else label
-                val layout = text(value, style)
-                val w = layout.size.width.toFloat()
-                val h = layout.size.height.toFloat()
-                val side = Rect(at.x + r + 3 * density, at.y - h / 2, at.x + r + 3 * density + w, at.y + h / 2)
-                if (taken.none { it.overlaps(side) }) {
-                    corner = side.topLeft
-                    whole = Rect(box.left, min(box.top, side.top), side.right, max(box.bottom, side.bottom))
-                }
-            }
-            taken += whole
-            // Material You: a soft shape in the tone of the kind, warmed by the colour of the phone, its icon on it
-            val tone = lerp(spot.kind.color(), c.route, 0.2f)
-            val container = lerp(tone, if (c.dark) Color(0xFF1B1B1F) else Color.White, if (c.dark) 0.45f else 0.74f)
-            val ink = lerp(tone, if (c.dark) Color.White else Color.Black, if (c.dark) 0.7f else 0.38f)
-            val cookie = spot.kind.importance <= 1
-            fun shape(radius: Float, color: Color, dy: Float = 0f) {
-                if (cookie) withTransform({
-                    translate(at.x, at.y + dy)
-                    scale(radius, radius, Offset.Zero)
-                }) { drawPath(cookiePath, color) }
-                else drawRoundRect(color, Offset(at.x - radius, at.y - radius + dy), Size(radius * 2, radius * 2), CornerRadius(radius * 0.72f))
-            }
-            shape(r + 1.6f * density, Color(0x33000000), density)
-            shape(r + 1.4f * density, c.halo)
-            shape(r, container)
-            val glyph = glyphs.getOrPut(spot.kind) { spot.kind.icon().outline() }
-            withTransform({
-                translate(at.x - r * 0.68f, at.y - r * 0.68f)
-                scale(r * 1.36f / 24f, r * 1.36f / 24f, Offset.Zero)
-            }) { drawPath(glyph, ink) }
-            corner?.let { write(value, style, it, c) }
-            val n = (1 shl id.z).toDouble()
-            val touch = whole.inflate(6f * density)
-            hits += touch to SpotHit(spot.name, spot.kind, LatLon(latAt((id.y + spot.y / EXTENT) / n), lonAt((id.x + spot.x / EXTENT) / n)))
-        }
-
-        // Towns and districts first, then the places, then the streets
-        var count = 0
-        for ((n, id) in all) if (n.kind <= NameKind.Place && count < 30) { name(n, id); count++ }
-        val before = taken.size
-        for ((s, id) in spots) {
-            if (taken.size - before >= 45) break
-            spot(s, id)
-        }
-        val start = taken.size
-        for ((n, id) in all) {
-            if (taken.size - start >= 70) break
-            if (n.kind > NameKind.Place) name(n, id)
-        }
-    }
-
-    private var ordered: Pair<List<Any>, Pair<List<Pair<Name, TileId>>, List<Pair<Spot, TileId>>>>? = null
-
-    private fun order(held: List<Pair<TileId, TileData>>, zoom: Double, mode: MapMode, marks: Boolean): Pair<List<Pair<Name, TileId>>, List<Pair<Spot, TileId>>> {
-        val all = mutableListOf<Pair<Name, TileId>>()
-        val spots = mutableListOf<Pair<Spot, TileId>>()
-        for ((id, tile) in held) {
-            for (name in tile.names) {
-                val from = when (name.kind) {
-                    NameKind.Street -> if (name.rank == 3) 16.0 else 14.0
-                    NameKind.Place -> 11.0
-                    NameKind.Shield -> if (name.rank == 0) 9.0 else 12.0
-                    NameKind.Number -> 17.6
-                    NameKind.Peak -> 11.0
-                    else -> 0.0
-                }
-                if (zoom >= from) all += name to id
-            }
-            if (marks) for (spot in tile.spots) if (zoom >= zoomFor(spot.kind, mode)) spots += spot to id
-        }
-        all.sortWith(compareBy({ it.first.kind }, { it.first.rank }))
-        spots.sortWith(compareBy({ !(mode == MapMode.Transit && it.first.kind == PlaceKind.Train) }, { it.first.kind.importance > 1 }, { it.first.rank }, { it.first.kind.importance }))
-        return all to spots
+        val edge = Color(0x59000000)
+        drawPath(line, edge, style = stroke(11f * density))
+        drawPath(head, edge, style = stroke(5f * density))
+        drawPath(line, Color.White, style = stroke(7f * density))
+        drawPath(head, Color.White)
+        drawPath(head, Color.White, style = stroke(2f * density))
     }
 
     private fun DrawScope.event(at: Offset) {
@@ -616,19 +554,21 @@ class MapRenderer(private val measurer: TextMeasurer) {
         drawCircle(color, radius, at)
     }
 
+    private fun DrawScope.cookie(at: Offset, radius: Float, color: Color) = withTransform({
+        translate(at.x, at.y)
+        scale(radius, radius, Offset.Zero)
+    }) { drawPath(cookiePath, color) }
+
+    /** The destination: a wavy head on a short stem. */
     private fun DrawScope.pin(at: Offset, c: MapColors) {
-        val r = 13f * density
-        val head = Offset(at.x, at.y - 2f * r)
-        val tail = Path().apply {
-            moveTo(at.x, at.y)
-            lineTo(head.x - r * 0.8f, head.y + r * 0.55f)
-            lineTo(head.x + r * 0.8f, head.y + r * 0.55f)
-            close()
-        }
-        drawOval(Color(0x40000000), Offset(at.x - r * 0.5f, at.y - r * 0.18f), androidx.compose.ui.geometry.Size(r, r * 0.36f))
-        drawPath(tail, c.marker)
-        drawCircle(c.marker, r, head)
-        drawCircle(c.onMarker, r * 0.4f, head)
+        val r = 15f * density
+        val head = Offset(at.x, at.y - 1.9f * r)
+        drawOval(Color(0x40000000), Offset(at.x - r * 0.45f, at.y - r * 0.16f), Size(r * 0.9f, r * 0.32f))
+        drawLine(c.marker, head, Offset(at.x, at.y - 2f * density), 4f * density, StrokeCap.Round)
+        cookie(head + Offset(0f, density), r + 2.5f * density, Color(0x33000000))
+        cookie(head, r + 2f * density, c.onMarker)
+        cookie(head, r, c.marker)
+        drawCircle(c.onMarker, r * 0.36f, head)
     }
 
     private fun DrawScope.me(camera: Camera, p: LatLon, overlay: Overlay, c: MapColors) {
@@ -640,28 +580,34 @@ class MapRenderer(private val measurer: TextMeasurer) {
         }
         val heading = overlay.heading?.let { (it - camera.bearing).toFloat() }
         if (overlay.arrow) {
-            drawCircle(Color(0x33000000), 21f * density, at)
-            drawCircle(c.halo.copy(alpha = 1f), 19f * density, at)
-            val s = 13f * density
+            // The arrow of Material You: rounded corners, on a soft wavy disc
+            cookie(at + Offset(0f, 2f * density), 26f * density, Color(0x33000000))
+            cookie(at, 25f * density, Color.White)
+            cookie(at, 21.5f * density, c.me)
+            val s = 12.5f * density
             rotate(heading ?: 0f, at) {
-                drawPath(Path().apply {
-                    moveTo(at.x, at.y - s)
+                val arrow = Path().apply {
+                    moveTo(at.x, at.y - s * 1.15f)
                     lineTo(at.x + s * 0.8f, at.y + s * 0.8f)
-                    lineTo(at.x, at.y + s * 0.35f)
+                    lineTo(at.x, at.y + s * 0.15f)
                     lineTo(at.x - s * 0.8f, at.y + s * 0.8f)
                     close()
-                }, c.me)
+                }
+                drawPath(arrow, c.onMe)
+                drawPath(arrow, c.onMe, style = stroke(2.2f * density))
             }
         } else {
-            if (heading != null) rotate(heading, at) {
-                drawPath(Path().apply {
-                    moveTo(at.x, at.y - 24f * density)
-                    lineTo(at.x + 9f * density, at.y - 9f * density)
-                    lineTo(at.x - 9f * density, at.y - 9f * density)
-                    close()
-                }, c.me.copy(alpha = 0.7f))
+            // Where one faces: a soft fan that fades away
+            if (heading != null) {
+                val reach = 46f * density
+                drawArc(
+                    Brush.radialGradient(listOf(c.me.copy(alpha = 0.6f), c.me.copy(alpha = 0f)), at, reach),
+                    heading - 90f - 32f, 64f, useCenter = true, Offset(at.x - reach, at.y - reach), Size(reach * 2, reach * 2),
+                )
             }
-            dot(at, 8f * density, c.me, Color.White)
+            cookie(at + Offset(0f, density), 13.5f * density, Color(0x33000000))
+            cookie(at, 12.5f * density, Color.White)
+            cookie(at, 9f * density, c.me)
         }
     }
 }

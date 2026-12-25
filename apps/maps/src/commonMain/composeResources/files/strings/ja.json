@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "ルート上",
   "tx_maps_next_turns": "この先の案内",
   "tx_maps_avoid": "回避",
-  "tx_maps_parking_near": "近くの駐車場"
+  "tx_maps_parking_near": "近くの駐車場",
+  "tx_maps_camera": "案内中のカメラ",
+  "tx_maps_camera_smart": "ダイナミック",
+  "tx_maps_camera_classic": "クラシック",
+  "tx_maps_color_route": "ルートの色",
+  "tx_maps_color_me": "現在地の色",
+  "tx_maps_color_accent": "端末の色",
+  "tx_maps_color_blue": "青",
+  "tx_maps_color_green": "緑",
+  "tx_maps_color_purple": "紫",
+  "tx_maps_color_pink": "ピンク",
+  "tx_maps_color_orange": "オレンジ",
+  "tx_maps_tinted": "端末の色の地図"
  }
 }

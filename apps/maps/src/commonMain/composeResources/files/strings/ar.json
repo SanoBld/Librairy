@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "على الطريق",
   "tx_maps_next_turns": "المناورات التالية",
   "tx_maps_avoid": "تجنّب",
-  "tx_maps_parking_near": "مواقف قريبة"
+  "tx_maps_parking_near": "مواقف قريبة",
+  "tx_maps_camera": "كاميرا التوجيه",
+  "tx_maps_camera_smart": "ديناميكية",
+  "tx_maps_camera_classic": "كلاسيكية",
+  "tx_maps_color_route": "لون المسار",
+  "tx_maps_color_me": "لون موقعي",
+  "tx_maps_color_accent": "لون الهاتف",
+  "tx_maps_color_blue": "أزرق",
+  "tx_maps_color_green": "أخضر",
+  "tx_maps_color_purple": "بنفسجي",
+  "tx_maps_color_pink": "وردي",
+  "tx_maps_color_orange": "برتقالي",
+  "tx_maps_tinted": "خريطة بألوان الهاتف"
  }
 }

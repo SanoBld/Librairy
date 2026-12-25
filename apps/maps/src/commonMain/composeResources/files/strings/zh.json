@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "沿途",
   "tx_maps_next_turns": "接下来的转向",
   "tx_maps_avoid": "避开",
-  "tx_maps_parking_near": "附近停车场"
+  "tx_maps_parking_near": "附近停车场",
+  "tx_maps_camera": "导航视角",
+  "tx_maps_camera_smart": "动态",
+  "tx_maps_camera_classic": "经典",
+  "tx_maps_color_route": "路线颜色",
+  "tx_maps_color_me": "位置颜色",
+  "tx_maps_color_accent": "系统颜色",
+  "tx_maps_color_blue": "蓝色",
+  "tx_maps_color_green": "绿色",
+  "tx_maps_color_purple": "紫色",
+  "tx_maps_color_pink": "粉色",
+  "tx_maps_color_orange": "橙色",
+  "tx_maps_tinted": "地图使用系统配色"
  }
 }

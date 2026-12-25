@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "По пути",
   "tx_maps_next_turns": "Следующие манёвры",
   "tx_maps_avoid": "Избегать",
-  "tx_maps_parking_near": "Парковки рядом"
+  "tx_maps_parking_near": "Парковки рядом",
+  "tx_maps_camera": "Камера навигации",
+  "tx_maps_camera_smart": "Динамичная",
+  "tx_maps_camera_classic": "Классическая",
+  "tx_maps_color_route": "Цвет маршрута",
+  "tx_maps_color_me": "Цвет позиции",
+  "tx_maps_color_accent": "Цвет телефона",
+  "tx_maps_color_blue": "Синий",
+  "tx_maps_color_green": "Зелёный",
+  "tx_maps_color_purple": "Фиолетовый",
+  "tx_maps_color_pink": "Розовый",
+  "tx_maps_color_orange": "Оранжевый",
+  "tx_maps_tinted": "Карта в цветах телефона"
  }
 }

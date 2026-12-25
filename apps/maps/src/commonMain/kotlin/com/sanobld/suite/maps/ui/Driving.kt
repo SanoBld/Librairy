@@ -175,6 +175,8 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
             shareText(tx("maps_eta_message", mapOf("t" to arrivalText(trip.progress.secondsLeft, h24 = h24), "p" to trip.to.name)))
         }, Modifier.weight(1f), icon = Icons.Rounded.Share, kind = M3ButtonKind.Tonal, height = 52.dp)
     }
+    Heading(tx("maps_camera"))
+    CameraChoice(settings)
     Heading(tx("maps_stop_on_way"))
     for (row in AroundKinds.take(8).chunked(4)) Row(Modifier.fillMaxWidth()) {
         for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }

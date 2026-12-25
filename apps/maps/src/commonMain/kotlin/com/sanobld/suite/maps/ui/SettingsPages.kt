@@ -11,6 +11,11 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DirectionsBoat
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material.icons.rounded.Videocam
+import com.sanobld.suite.maps.map.LineColors
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalGasStation
 import androidx.compose.material.icons.rounded.Storefront
@@ -75,6 +80,19 @@ fun GuidancePage(nav: NavController) {
                 SettingChoiceRow(Icons.Rounded.Straighten, tx("maps_units"), listOf(ChoiceOption("km", "km"), ChoiceOption("mi", "mi")), value, { settings.put(MapsPrefs.units, it) })
             }
             row { SettingHourFormatRow() }
+            row {
+                val value by settings.collectAsState(MapsPrefs.camera)
+                SettingChoiceRow(Icons.Rounded.Videocam, tx("maps_camera"), listOf("smart", "classic").map { ChoiceOption(it, tx("maps_camera_$it")) }, value, { settings.put(MapsPrefs.camera, it) })
+            }
+            row {
+                val value by settings.collectAsState(MapsPrefs.routeColor)
+                SettingChoiceRow(Icons.Rounded.Timeline, tx("maps_color_route"), LineColors.map { ChoiceOption(it, tx("maps_color_$it")) }, value, { settings.put(MapsPrefs.routeColor, it) })
+            }
+            row {
+                val value by settings.collectAsState(MapsPrefs.meColor)
+                SettingChoiceRow(Icons.Rounded.Navigation, tx("maps_color_me"), LineColors.map { ChoiceOption(it, tx("maps_color_$it")) }, value, { settings.put(MapsPrefs.meColor, it) })
+            }
+            row { Switch(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted) }
             row { Switch(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings) }
             row { Switch(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks) }
             row {

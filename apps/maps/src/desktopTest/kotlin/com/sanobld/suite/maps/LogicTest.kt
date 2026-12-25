@@ -304,4 +304,19 @@ class LogicTest {
         val on = RoadEvent(EventKind.Works, listOf(route.points[route.points.size / 2]), "", "")
         assertEquals(1, eventsOn(route, listOf(on, on, event)).size)
     }
+
+    /** Far from a turn the camera stays behind; coming to it, it closes in, looks from above and shows its side. */
+    @Test
+    fun guidanceCamera() {
+        fun at(metres: Double, smart: Boolean = true, turn: com.sanobld.suite.maps.data.Turn = com.sanobld.suite.maps.data.Turn.Right) =
+            com.sanobld.suite.maps.map.guideView("tilted", smart, false, 14.0, metres, turn, 0.0, 90.0)
+        val far = at(800.0)
+        val near = at(40.0)
+        assertTrue(near.zoom > far.zoom + 0.8 && near.tilt < far.tilt - 10)
+        assertTrue(near.bearing in 30.0..40.0 && far.bearing == 0.0)
+        assertTrue(near.anchorX < 0.4f && far.anchorX == 0.5f)
+        val classic = at(40.0, smart = false)
+        assertTrue(classic.bearing == 0.0 && classic.anchorX == 0.5f && classic.tilt == 52f)
+        assertTrue(at(40.0, turn = com.sanobld.suite.maps.data.Turn.Straight).zoom == far.zoom)
+    }
 }

@@ -26,6 +26,7 @@ import com.sanobld.suite.maps.data.MapsPrefs
 import com.sanobld.suite.maps.data.bearing
 import com.sanobld.suite.maps.data.slice
 import com.sanobld.suite.maps.map.Camera
+import com.sanobld.suite.maps.map.MapLook
 import com.sanobld.suite.maps.map.MapRenderer
 import com.sanobld.suite.maps.map.Overlay
 import com.sanobld.suite.maps.map.mapColors
@@ -148,9 +149,10 @@ class CarMap(private val car: CarContext, lifecycle: Lifecycle) : SurfaceCallbac
         )
         val theme = navigator.settings.get(MapsPrefs.mapTheme)
         val dark = if (theme == "auto") car.isDarkMode else theme == "dark"
-        val colors = mapColors(dark, if (dark) darkColorScheme(primary = Color(0xFFADC6FF)) else lightColorScheme(primary = Color(0xFF2F62C9)))
+        val look = MapLook(navigator.settings.get(MapsPrefs.routeColor), navigator.settings.get(MapsPrefs.meColor), navigator.settings.get(MapsPrefs.tinted))
+        val colors = mapColors(dark, if (dark) darkColorScheme(primary = Color(0xFFADC6FF)) else lightColorScheme(primary = Color(0xFF2F62C9)), look = look)
         val screen = Density(density)
-        val map = renderer ?: MapRenderer(TextMeasurer(createFontFamilyResolver(car), screen, LayoutDirection.Ltr)).also { renderer = it }
+        val map = renderer ?: MapRenderer(TextMeasurer(createFontFamilyResolver(car), screen, LayoutDirection.Ltr), scope, onReady = ::redraw).also { renderer = it }
 
         val canvas = runCatching { target.lockHardwareCanvas() }.getOrNull() ?: runCatching { target.lockCanvas(null) }.getOrNull() ?: return
         try {
@@ -160,6 +162,5 @@ class CarMap(private val car: CarContext, lifecycle: Lifecycle) : SurfaceCallbac
         } finally {
             runCatching { target.unlockCanvasAndPost(canvas) }
         }
-        if (map.pending) redraw()
     }
 }

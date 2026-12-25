@@ -216,6 +216,18 @@
   "tx_maps_on_the_way": "Lungo il percorso",
   "tx_maps_next_turns": "Prossime manovre",
   "tx_maps_avoid": "Evita",
-  "tx_maps_parking_near": "Parcheggi vicini"
+  "tx_maps_parking_near": "Parcheggi vicini",
+  "tx_maps_camera": "Fotocamera di guida",
+  "tx_maps_camera_smart": "Dinamica",
+  "tx_maps_camera_classic": "Classica",
+  "tx_maps_color_route": "Colore del percorso",
+  "tx_maps_color_me": "Colore della posizione",
+  "tx_maps_color_accent": "Colore del telefono",
+  "tx_maps_color_blue": "Blu",
+  "tx_maps_color_green": "Verde",
+  "tx_maps_color_purple": "Viola",
+  "tx_maps_color_pink": "Rosa",
+  "tx_maps_color_orange": "Arancione",
+  "tx_maps_tinted": "Mappa con i colori del telefono"
  }
 }

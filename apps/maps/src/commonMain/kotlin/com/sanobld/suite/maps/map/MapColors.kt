@@ -26,11 +26,31 @@ data class MapColors(
     val rail: Color, val subway: Color, val ferry: Color, val boundary: Color,
     val text: Color, val minorText: Color, val waterText: Color, val halo: Color,
     val route: Color, val routeCasing: Color, val routeOther: Color, val me: Color, val marker: Color, val onMarker: Color,
+    val onMe: Color = Color.White,
+    /** The colour of the phone, that warms the marks. */
+    val accent: Color = route,
 )
 
-fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standard): MapColors {
-    val route = if (dark) Color(0xFF4C9BFF) else Color(0xFF1C7CF5)
-    val base = if (!dark) MapColors(
+/** What the person chose for the look: the colour of the route and of the position, a map in the colours of the phone. */
+data class MapLook(val route: String = "accent", val me: String = "accent", val tinted: Boolean = true)
+
+/** The colours the route and the position can take; "accent" is the one of the phone. */
+val LineColors = listOf("accent", "blue", "green", "purple", "pink", "orange")
+
+fun lineColor(key: String, dark: Boolean, scheme: ColorScheme): Color = when (key) {
+    "blue" -> if (dark) Color(0xFF4C9BFF) else Color(0xFF1C7CF5)
+    "green" -> if (dark) Color(0xFF4FCB7A) else Color(0xFF14935A)
+    "purple" -> if (dark) Color(0xFFB69DF8) else Color(0xFF7B52D9)
+    "pink" -> if (dark) Color(0xFFFF82B2) else Color(0xFFD6336C)
+    "orange" -> if (dark) Color(0xFFFFA354) else Color(0xFFE8650A)
+    // A pale accent would vanish on the roads of a light map: deepened
+    else -> if (dark) scheme.primary else lerp(scheme.primary, Color(0xFF1C4FD8), 0.15f)
+}
+
+fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standard, look: MapLook = MapLook()): MapColors {
+    val route = lineColor(look.route, dark, scheme)
+    val me = lineColor(look.me, dark, scheme)
+    val plain = if (!dark) MapColors(
         false, mode,
         land = Color(0xFFF7F5F0), residential = Color(0xFFF2F0EA), commercial = Color(0xFFF7EFE6), industrial = Color(0xFFEBE9EC),
         school = Color(0xFFF2ECDD), hospital = Color(0xFFF8E6E4), sand = Color(0xFFF6ECC9), park = Color(0xFFCBEAB4),
@@ -41,8 +61,8 @@ fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standa
         path = Color(0xFFC3B9AA), cycleway = Color(0xFF5DAF6B), rail = Color(0xFFB4B2BA), subway = Color(0xFFC08AD0),
         ferry = Color(0xFF6FA8D6), boundary = Color(0xFFA89BB8),
         text = Color(0xFF34343C), minorText = Color(0xFF77767E), waterText = Color(0xFF2A6C9C), halo = Color(0xF5FFFFFF),
-        route = route, routeCasing = Color(0xFF0B57C2), routeOther = Color(0xFF9FBBE0),
-        me = Color(0xFF1C7CF5), marker = Color(0xFFE8453C), onMarker = Color.White,
+        route = route, routeCasing = lerp(route, Color.Black, 0.3f), routeOther = Color(0xFFAFB6C6),
+        me = me, marker = Color(0xFFE8453C), onMarker = Color.White,
     ) else MapColors(
         true, mode,
         land = Color(0xFF1B1C20), residential = Color(0xFF1F2025), commercial = Color(0xFF262327), industrial = Color(0xFF222328),
@@ -54,8 +74,23 @@ fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standa
         path = Color(0xFF53535A), cycleway = Color(0xFF3F8050), rail = Color(0xFF4E5059), subway = Color(0xFF7C5A8C),
         ferry = Color(0xFF3D6B8F), boundary = Color(0xFF6E6880),
         text = Color(0xFFE2E2E8), minorText = Color(0xFF9B9BA6), waterText = Color(0xFF82B4DA), halo = Color(0xE6121316),
-        route = route, routeCasing = Color(0xFF0B3F8F), routeOther = Color(0xFF4A5B76),
-        me = Color(0xFF4C9BFF), marker = Color(0xFFFF6B61), onMarker = Color.White,
+        route = route, routeCasing = lerp(route, Color.Black, 0.55f), routeOther = Color(0xFF565D6E),
+        me = me, marker = Color(0xFFFF6B61), onMarker = Color.White,
+    )
+    // Arrows and icons on a pale colour are dark
+    val onMe = if (me.red * 0.3f + me.green * 0.6f + me.blue * 0.1f > 0.6f) Color(0xFF14151A) else Color.White
+    val tone = scheme.primary
+    fun Color.warm(by: Float) = lerp(this, tone, by)
+    val base = if (!look.tinted) plain.copy(onMe = onMe, accent = tone) else plain.copy(
+        onMe = onMe, accent = tone,
+        // The ground takes a breath of the colour of the phone, as the rest of Material You does
+        land = plain.land.warm(if (dark) 0.07f else 0.055f), residential = plain.residential.warm(if (dark) 0.08f else 0.075f),
+        commercial = lerp(plain.commercial, scheme.tertiaryContainer, 0.3f), industrial = plain.industrial.warm(0.07f),
+        plaza = plain.plaza.warm(0.08f), park = plain.park.warm(0.05f), wood = plain.wood.warm(0.05f),
+        water = plain.water.warm(if (dark) 0.14f else 0.12f), building = lerp(plain.building, scheme.primaryContainer, if (dark) 0.16f else 0.34f),
+        buildingEdge = lerp(plain.buildingEdge, scheme.primaryContainer, if (dark) 0.2f else 0.6f),
+        buildingWall = lerp(plain.buildingWall, scheme.primaryContainer, if (dark) 0.06f else 0.4f).let { if (dark) it else lerp(it, tone, 0.08f) },
+        casing = plain.casing.warm(if (dark) 0.04f else 0.14f),
     )
     return when (mode) {
         MapMode.Standard -> base

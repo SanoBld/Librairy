@@ -12,8 +12,8 @@ import kotlin.math.sin
  * A flat map leaned back by [degrees] around the point of the screen at [anchorY] of its height, seen in
  * perspective. Worked out here rather than by a layer of the system, so that all systems show the same.
  */
-class Lens(degrees: Float, private val screen: Size, anchorY: Float) {
-    val pivot = Offset(screen.width / 2, screen.height * anchorY)
+class Lens(degrees: Float, private val screen: Size, anchorY: Float, anchorX: Float = 0.5f) {
+    val pivot = Offset(screen.width * anchorX, screen.height * anchorY)
     private val c = cos(degrees * PI / 180).toFloat()
     private val s = sin(degrees * PI / 180).toFloat()
     /** Distance of the eye. */
@@ -36,9 +36,10 @@ class Lens(degrees: Float, private val screen: Size, anchorY: Float) {
 
     /** The part of the flat map that the screen shows. */
     val area: Rect = run {
-        val top = unproject(Offset(0f, 0f))
+        val left = unproject(Offset(0f, 0f))
+        val right = unproject(Offset(screen.width, 0f))
         val bottom = unproject(Offset(0f, screen.height))
-        Rect(top.x, top.y, screen.width - top.x, bottom.y)
+        Rect(minOf(left.x, 0f), left.y, maxOf(right.x, screen.width), bottom.y)
     }
 
     /** The same as [project], for a canvas. */

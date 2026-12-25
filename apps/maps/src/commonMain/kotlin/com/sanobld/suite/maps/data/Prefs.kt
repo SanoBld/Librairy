@@ -21,6 +21,11 @@ object MapsPrefs {
     val events = BoolPref("maps_events", true)          // works and accidents on the routes
     val dangers = BoolPref("maps_dangers", true)        // zones de danger on the routes
     val view = StringPref("maps_view", "tilted")        // while guiding: tilted | flat | north
+    /** While guiding: "smart" frames each turn, "classic" stays behind the car. */
+    val camera = StringPref("maps_camera", "smart")
+    val routeColor = StringPref("maps_route_color", "accent")
+    val meColor = StringPref("maps_me_color", "accent")
+    val tinted = BoolPref("maps_tinted", true)          // the map takes the colours of the phone
     val marks = BoolPref("maps_marks", true)            // shops, stations... on the map
     val fuel = StringPref("maps_fuel", "gazole")        // a Fuel
     /** Where the car was left, a JSON [Poi]. */

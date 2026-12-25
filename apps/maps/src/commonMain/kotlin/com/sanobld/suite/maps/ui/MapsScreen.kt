@@ -57,7 +57,10 @@ import com.sanobld.suite.ui.components.M3ButtonKind
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.material.icons.rounded.LocationSearching
 import com.sanobld.suite.ui.components.M3MorphSurface
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -75,6 +78,12 @@ import androidx.compose.material.icons.rounded.ZoomOutMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Clock
+import kotlin.time.TimeSource
+import com.sanobld.suite.maps.data.Zone
+import com.sanobld.suite.maps.data.slice
+import com.sanobld.suite.maps.map.MapLook
+import com.sanobld.suite.maps.map.guideView
+import com.sanobld.suite.maps.map.notable
 import kotlin.time.Instant
 import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.maps.Maps
@@ -98,6 +107,7 @@ import com.sanobld.suite.maps.nav.readPoi
 import com.sanobld.suite.maps.nav.writePoi
 import com.sanobld.suite.maps.rememberLocationAsk
 import com.sanobld.suite.ui.components.M3Chip
+import com.sanobld.suite.ui.components.m3SegmentCorners
 import com.sanobld.suite.ui.components.M3LabelButton
 import com.sanobld.suite.ui.components.M3Overlay
 import com.sanobld.suite.ui.navigation.PlatformBackHandler
@@ -110,6 +120,24 @@ import kotlinx.coroutines.launch
 private enum class Panel { Home, Search, Around, Place, Layers, Routes, Driving, Arrived }
 
 private var keptMap: Pair<Navigator, MapState>? = null
+
+/** The time between two positions. */
+private class Pace {
+    private var last: TimeSource.Monotonic.ValueTimeMark? = null
+
+    fun seconds(): Float {
+        val since = last?.elapsedNow()?.inWholeMilliseconds
+        last = TimeSource.Monotonic.markNow()
+        return ((since ?: 1000) / 1000f).coerceIn(0.4f, 1.5f) * 1.05f
+    }
+}
+
+/** The direction of the road just after the point [at]: a few metres further, past the bend itself. */
+private fun bearing(along: DoubleArray, points: List<LatLon>, at: Int): Double {
+    var end = at + 1
+    while (end < points.lastIndex && along[end] - along[at] < 30) end++
+    return bearing(points[at], points[end])
+}
 
 @Composable
 fun MapsScreen() {
@@ -167,7 +195,11 @@ fun MapsScreen() {
         "dark" -> true
         else -> appDark
     }
-    val colors = remember(dark, scheme, mode) { mapColors(dark, scheme, MapMode.of(mode)) }
+    val routeColor by settings.collectAsState(MapsPrefs.routeColor)
+    val meColor by settings.collectAsState(MapsPrefs.meColor)
+    val tinted by settings.collectAsState(MapsPrefs.tinted)
+    val cameraStyle by settings.collectAsState(MapsPrefs.camera)
+    val colors = remember(dark, scheme, mode, routeColor, meColor, tinted) { mapColors(dark, scheme, MapMode.of(mode), MapLook(routeColor, meColor, tinted)) }
 
     // The position is listened to while the map is on screen
     val active = LocalPageActive.current
@@ -351,8 +383,10 @@ fun MapsScreen() {
         map.headingUp = false
         if (driving != null) map.follow = true else map.tilt = 0f
     }
-    // The view asked while guiding
-    LaunchedEffect(driving != null, view) { if (driving != null) map.tilt = if (view == "tilted") 48f else 0f }
+    // The view asked while guiding; how far it leans then depends on the turns
+    LaunchedEffect(driving != null, view) { if (driving != null) map.tilt = if (view == "tilted") 52f else 0f }
+    // How long between two positions, so that the map glides from one to the next without stopping
+    val pace = remember { Pace() }
 
     // The phone turns the map when asked to
     val compass = navigator.compass
@@ -371,17 +405,20 @@ fun MapsScreen() {
         val at = fix?.point ?: return@LaunchedEffect
         map.fly(Camera(at, map.camera.zoom.coerceAtLeast(16.5), pointing ?: map.camera.bearing, anchorY = 0.55f), 300, density = density)
     }
-    LaunchedEffect(fix, driving?.progress, map.follow, view) {
+    LaunchedEffect(fix, driving?.progress, map.follow, view, cameraStyle) {
+        val seconds = pace.seconds()
         if (!map.follow || map.headingUp) return@LaunchedEffect
         if (driving != null) {
             val p = driving.progress
-            val car = driving.travel == Travel.Car
-            // Closer as the next turn comes, farther at high speed
-            val speed = fix?.speed ?: 0.0
-            val zoom = if (!car) 17.5 else if (p.toNext < 150) 17.4 else if (speed > 22) 15.4 else 16.4
-            val heading = if (view == "north") 0.0 else bearing(driving.route.points[p.index], driving.route.points[p.index + 1])
-            // One second to the next fix: the map glides there at one speed
-            map.fly(Camera(p.on, zoom, heading, anchorY = if (view == "north") 0.5f else 0.68f), 1_000, steady = true, density = density)
+            val route = driving.route
+            val incoming = bearing(route.points[p.index], route.points[p.index + 1])
+            val after = p.next?.at?.takeIf { it < route.points.lastIndex }
+            val to = guideView(
+                view, cameraStyle == "smart", driving.travel != Travel.Car, fix?.speed ?: 0.0, p.toNext, p.next?.turn, incoming,
+                after?.let { bearing(route.along, route.points, it) },
+            )
+            map.tilt = to.tilt
+            map.follow(Camera(p.on, to.zoom, to.bearing, to.anchorY, to.anchorX), seconds, density)
         } else {
             val at = fix?.point ?: return@LaunchedEffect
             if (trip is Trip.None && selected == null && around == null) {
@@ -439,6 +476,12 @@ fun MapsScreen() {
         accuracy = fix?.accuracy ?: 0f,
         arrow = driving != null,
         zones = shownZones,
+        // The arrow of the next turn, drawn when it comes near
+        turn = driving?.let { d ->
+            val at = d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 400 }?.at ?: return@let null
+            val along = d.route.along
+            d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
+        }.orEmpty(),
     )
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -476,15 +519,15 @@ fun MapsScreen() {
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (panel != Panel.Search || wide) {
-                Control(Icons.Rounded.Layers, tx("maps_layers")) { layers = !layers }
+                val items = mutableListOf(ControlItem(Icons.Rounded.Layers, tx("maps_layers")) { layers = !layers })
                 if (driving != null) {
                     // Tilted like from behind the car, flat, north on top: one after the other
                     val icon = when (view) { "tilted" -> Icons.Rounded.ViewInAr; "flat" -> Icons.Rounded.Navigation; else -> Icons.Rounded.Explore }
-                    Control(icon, tx("maps_view_$view")) {
+                    items += ControlItem(icon, tx("maps_view_$view")) {
                         settings.put(MapsPrefs.view, when (view) { "tilted" -> "flat"; "flat" -> "north"; else -> "tilted" })
                         map.follow = true
                     }
-                    Control(Icons.Rounded.ZoomOutMap, tx("maps_overview")) {
+                    items += ControlItem(Icons.Rounded.ZoomOutMap, tx("maps_overview")) {
                         val ahead = driving.route.points.drop(driving.progress.index)
                         Camera.fit(ahead, map.size, density, bottom = if (wide) 0f else map.size.height * 0.22f, top = if (wide) 0f else 160f * density)?.let {
                             map.follow = false
@@ -492,18 +535,18 @@ fun MapsScreen() {
                             map.fly(it, density = density)
                         }
                     }
-                    Control(if (voice) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, tx(if (voice) "maps_mute" else "maps_unmute")) {
+                    items += ControlItem(if (voice) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, tx(if (voice) "maps_mute" else "maps_unmute")) {
                         settings.put(MapsPrefs.voice, !voice)
                     }
                 } else {
                     // The map leaned back, as in perspective
-                    Control(Icons.Rounded.ViewInAr, tx(if (map.tilt > 0) "maps_flat" else "maps_3d"), strong = map.tilt > 0) {
+                    items += ControlItem(Icons.Rounded.ViewInAr, tx(if (map.tilt > 0) "maps_flat" else "maps_3d"), strong = map.tilt > 0) {
                         map.tilt = if (map.tilt > 0) 0f else 48f
                     }
                     if (navigator.canLocate) {
                         // First to where one is, then turning with the phone
                         val icon = if (map.headingUp) Icons.Rounded.Explore else if (map.follow) Icons.Rounded.MyLocation else Icons.Rounded.LocationSearching
-                        Control(icon, tx("maps_my_position"), strong = true) {
+                        items += ControlItem(icon, tx("maps_my_position"), strong = true) {
                             when {
                                 !navigator.located -> ask()
                                 !map.follow -> {
@@ -523,6 +566,7 @@ fun MapsScreen() {
                         }
                     }
                 }
+                ControlStack(items)
                 // Read through derivedStateOf: the screen is not composed again at each frame of a move
                 val turned by remember(map) { derivedStateOf { map.camera.bearing != 0.0 } }
                 AnimatedVisibility(driving == null && turned, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
@@ -536,10 +580,12 @@ fun MapsScreen() {
                         Icon(Icons.Rounded.Navigation, tx("maps_north"), Modifier.rotate(-map.camera.bearing.toFloat()), tint = Color(0xFFE8453C))
                     }
                 }
-                if (PlatformHasButtons) {
-                    Control(Icons.Rounded.Add, tx("maps_zoom_in")) { map.zoom(2f, density) }
-                    Control(Icons.Rounded.Remove, tx("maps_zoom_out")) { map.zoom(0.5f, density) }
-                }
+                if (PlatformHasButtons) ControlStack(
+                    listOf(
+                        ControlItem(Icons.Rounded.Add, tx("maps_zoom_in")) { map.zoom(2f, density) },
+                        ControlItem(Icons.Rounded.Remove, tx("maps_zoom_out")) { map.zoom(0.5f, density) },
+                    ),
+                )
             }
         }
 
@@ -750,14 +796,29 @@ private fun ChipRow(content: @Composable () -> Unit) {
 /** Zoom buttons for those without two fingers. */
 private val PlatformHasButtons get() = com.sanobld.suite.core.PlatformCaps.name == "desktop"
 
-/** A button floating over the map: it turns squarer under the finger. */
+private class ControlItem(val icon: ImageVector, val label: String, val strong: Boolean = false, val onClick: () -> Unit)
+
+/**
+ * Buttons floating over the map, joined in one group as Material 3 Expressive does: round at the ends, close
+ * between them; the one under the finger turns into a circle and its neighbours stay.
+ */
 @Composable
-private fun Control(icon: ImageVector, label: String, strong: Boolean = false, onClick: () -> Unit) {
+private fun ControlStack(items: List<ControlItem>) {
     val scheme = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(18.dp), color = Color.Transparent, shadowElevation = 4.dp) {
-        M3MorphSurface(
-            rest = M3Corners.all(18.dp), pressed = M3Corners.all(26.dp), color = if (strong) scheme.primaryContainer else scheme.surfaceContainerHigh,
-            modifier = Modifier.size(52.dp), pressedScale = 0.9f, onClick = onClick,
-        ) { Icon(icon, label, tint = if (strong) scheme.onPrimaryContainer else scheme.primary) }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        items.forEachIndexed { i, item ->
+            val rest = m3SegmentCorners(i, items.size, outer = 26.dp, inner = 8.dp)
+            val color by animateColorAsState(if (item.strong) scheme.primaryContainer else scheme.surfaceContainerHigh)
+            Surface(shape = RoundedCornerShape(rest.topStart, rest.topEnd, rest.bottomEnd, rest.bottomStart), color = Color.Transparent, shadowElevation = 4.dp) {
+                M3MorphSurface(
+                    rest = rest, pressed = M3Corners.all(26.dp), color = color,
+                    modifier = Modifier.size(52.dp), pressedScale = 0.9f, onClick = item.onClick,
+                ) {
+                    AnimatedContent(item.icon to item.label, transitionSpec = { (scaleIn(initialScale = 0.6f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.6f) + fadeOut()) }) { (icon, label) ->
+                        Icon(icon, label, tint = if (item.strong) scheme.onPrimaryContainer else scheme.primary)
+                    }
+                }
+            }
+        }
     }
 }
