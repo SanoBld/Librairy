@@ -16,6 +16,9 @@ import android.location.LocationManager
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.AudioFormat
+import android.media.AudioTrack
+import com.sanobld.suite.maps.nav.Chime
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -119,6 +122,29 @@ private class AndroidSpeaker : Speaker {
 
     private fun release() {
         audio?.abandonAudioFocusRequest(focus)
+    }
+
+    private var bell: AudioTrack? = null
+
+    override fun chime() {
+        runCatching {
+            val track = bell ?: AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+                )
+                .setAudioFormat(AudioFormat.Builder().setSampleRate(Chime.RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setBufferSizeInBytes(Chime.samples.size * 2)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+                .also {
+                    it.write(Chime.samples, 0, Chime.samples.size)
+                    bell = it
+                }
+            track.stop()
+            track.reloadStaticData()
+            track.play()
+        }
     }
 
     override fun stop() {

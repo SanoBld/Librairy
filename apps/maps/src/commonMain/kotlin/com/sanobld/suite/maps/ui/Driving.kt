@@ -11,6 +11,37 @@ import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.data.BoolPref
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.LocalParking
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.rounded.Toll
 import androidx.compose.material.icons.rounded.Thunderstorm
@@ -25,7 +56,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -65,34 +95,60 @@ import com.sanobld.suite.maps.speedUnit
 import com.sanobld.suite.ui.components.M3ButtonKind
 import com.sanobld.suite.ui.components.M3LabelButton
 
-/** The next turn, big enough to read at a glance. */
+/** The next turn, big enough to read at a glance. A new instruction slides in from below, the old one leaves upwards. */
 @Composable
 internal fun Banner(trip: Trip.Driving, units: String) {
     val scheme = MaterialTheme.colorScheme
     val p = trip.progress
     val step = p.next ?: return
-    Surface(shape = RoundedCornerShape(24.dp), color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer, shadowElevation = 6.dp) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            if (trip.rerouting) Text(tx("maps_rerouting"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            else Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 72.dp)) {
-                    Icon(step.turn.icon(), null, Modifier.size(52.dp))
-                    Text(distanceText(p.toNext, units), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Surface(
+        Modifier.animateContentSize(spring(dampingRatio = 0.8f, stiffness = 500f)),
+        shape = RoundedCornerShape(28.dp), color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer, shadowElevation = 6.dp,
+    ) {
+        AnimatedContent(
+            step to trip.rerouting,
+            contentKey = { (s, rerouting) -> if (rerouting) "rerouting" else "${s.at}:${s.text}" },
+            transitionSpec = {
+                (slideInVertically(spring(dampingRatio = 0.75f, stiffness = 380f)) { it / 2 } + fadeIn(tween(220, delayMillis = 60)))
+                    .togetherWith(slideOutVertically(tween(180)) { -it / 2 } + fadeOut(tween(120)))
+            },
+        ) { (shown, rerouting) ->
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                if (rerouting) Text(tx("maps_rerouting"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                else Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 72.dp)) {
+                        // The arrow grows a little as the turn comes
+                        val near by animateFloatAsState(if (p.toNext < 80) 1.15f else 1f, spring(dampingRatio = 0.45f, stiffness = 300f))
+                        Icon(shown.turn.icon(), null, Modifier.size(52.dp).graphicsLayer { scaleX = near; scaleY = near })
+                        Text(distanceText(p.toNext, units), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        shown.text, Modifier.weight(1f).padding(start = 16.dp), fontSize = 22.sp, lineHeight = 27.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                Text(
-                    step.text, Modifier.weight(1f).padding(start = 16.dp), fontSize = 22.sp, lineHeight = 27.sp,
-                    fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            val after = p.after
-            if (!trip.rerouting && after != null && p.toNext < 400 && step.turn != Turn.Arrive) {
-                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(tx("maps_then"), style = MaterialTheme.typography.labelLarge)
-                    Icon(after.turn.icon(), null, Modifier.padding(start = 6.dp).size(24.dp))
+                val after = p.after
+                AnimatedVisibility(!rerouting && after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tx("maps_then"), style = MaterialTheme.typography.labelLarge)
+                        if (after != null) Icon(after.turn.icon(), null, Modifier.padding(start = 6.dp).size(24.dp))
+                    }
                 }
             }
         }
     }
+}
+
+/** Comes in from the side and leaves the same way, keeping what it showed while it goes. */
+@Composable
+private fun <T : Any> Passing(value: T?, content: @Composable (T) -> Unit) {
+    var last by remember { mutableStateOf(value) }
+    if (value != null) last = value
+    AnimatedVisibility(
+        value != null,
+        enter = slideInHorizontally(spring(dampingRatio = 0.6f, stiffness = 400f)) { -it } + fadeIn() + scaleIn(initialScale = 0.8f) + expandVertically(),
+        exit = slideOutHorizontally(tween(220)) { -it } + fadeOut() + shrinkVertically(),
+    ) { last?.let { content(it) } }
 }
 
 internal val DangerColor = Color(0xFFF08A00)
@@ -101,18 +157,39 @@ internal val DangerColor = Color(0xFFF08A00)
 @Composable
 internal fun DangerSign(trip: Trip.Driving, units: String) {
     val done = trip.progress.done
-    val zone = trip.route.zones.firstOrNull { done < it.to && done > it.from - 400 } ?: return
-    val inside = done >= zone.from
-    Surface(Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(20.dp), color = DangerColor, contentColor = Color.Black, shadowElevation = 4.dp) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Warning, null)
-            Column(Modifier.padding(start = 10.dp)) {
-                Text(tx("maps_danger_zone"), fontWeight = FontWeight.Bold)
-                Text(
-                    if (inside) tx("maps_danger_left", mapOf("d" to distanceText(zone.to - done, units)))
-                    else tx("maps_danger_in", mapOf("d" to distanceText(zone.from - done, units))),
-                    style = MaterialTheme.typography.bodySmall,
-                )
+    Passing(trip.route.zones.firstOrNull { done < it.to && done > it.from - 400 }) { zone ->
+        val inside = done >= zone.from
+        val through by animateFloatAsState(((done - zone.from) / (zone.to - zone.from)).toFloat().coerceIn(0f, 1f), tween(1000, easing = LinearEasing))
+        // The sign knocks once on entering
+        val knock = remember { Animatable(1f) }
+        LaunchedEffect(inside) {
+            if (!inside) return@LaunchedEffect
+            knock.animateTo(1.14f, tween(140))
+            knock.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 300f))
+        }
+        Surface(
+            Modifier.padding(bottom = 8.dp).graphicsLayer {
+                scaleX = knock.value
+                scaleY = knock.value
+                transformOrigin = TransformOrigin(0f, 0.5f)
+            },
+            shape = RoundedCornerShape(22.dp), color = DangerColor, contentColor = Color.Black, shadowElevation = 4.dp,
+        ) {
+            Column(Modifier.width(230.dp).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Warning, null)
+                    Column(Modifier.padding(start = 10.dp)) {
+                        Text(tx("maps_danger_zone") + " · " + distanceText(zone.to - zone.from, units), fontWeight = FontWeight.Bold)
+                        Text(
+                            if (inside) tx("maps_danger_left", mapOf("d" to distanceText(zone.to - done, units)))
+                            else tx("maps_danger_in", mapOf("d" to distanceText(zone.from - done, units))),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                if (inside) Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(6.dp).clip(CircleShape).background(Color(0x40000000))) {
+                    Box(Modifier.fillMaxWidth(through).height(6.dp).clip(CircleShape).background(Color.Black))
+                }
             }
         }
     }
@@ -126,24 +203,56 @@ internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
     val max = limit?.let { speedIn(it.toDouble(), units) }
     val over = speed != null && max != null && speed > max + 3
     Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        if (max != null) Surface(shape = CircleShape, color = Color(0xFFD32F2F), shadowElevation = 3.dp) {
-            Box(Modifier.padding(5.dp).size(46.dp).clip(CircleShape), Alignment.Center) {
-                Surface(shape = CircleShape, color = Color.White, modifier = Modifier.fillMaxSize()) {
-                    Box(contentAlignment = Alignment.Center) { Text("$max", color = Color.Black, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+        // A new limit pops in; going over it makes the sign beat three times
+        val beat = remember { Animatable(1f) }
+        LaunchedEffect(max) {
+            beat.snapTo(0.6f)
+            beat.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 350f))
+        }
+        LaunchedEffect(over) {
+            if (over) repeat(3) {
+                beat.animateTo(1.18f, tween(160))
+                beat.animateTo(1f, tween(220))
+            }
+        }
+        if (max != null) Surface(
+            Modifier.graphicsLayer {
+                scaleX = beat.value
+                scaleY = beat.value
+            },
+            shape = CircleShape, color = Color(0xFFD32F2F), shadowElevation = 3.dp,
+        ) {
+            Box(Modifier.padding(6.dp).size(48.dp).clip(CircleShape).background(Color.White), Alignment.Center) {
+                Rolling(max) { Text("$it", color = Color.Black, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
+            }
+        }
+        if (speed != null) {
+            val scheme = MaterialTheme.colorScheme
+            val color by animateColorAsState(if (over) scheme.error else scheme.surfaceContainerHigh, tween(300))
+            val ink by animateColorAsState(if (over) scheme.onError else scheme.onSurface, tween(300))
+            val corner by animateDpAsState(if (over) 18.dp else 30.dp, spring(dampingRatio = 0.6f, stiffness = 500f))
+            Surface(shape = RoundedCornerShape(corner), color = color, contentColor = ink, shadowElevation = 3.dp) {
+                Column(Modifier.size(60.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                    Rolling(speed) { Text("$it", fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold) }
+                    Text(speedUnit(units), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
-        if (speed != null) Surface(
-            shape = CircleShape,
-            color = if (over) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 3.dp,
-        ) {
-            Column(Modifier.size(56.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                Text("$speed", fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                Text(speedUnit(units), style = MaterialTheme.typography.labelSmall)
-            }
-        }
     }
+}
+
+/** A number that rolls up when it grows and down when it falls. */
+@Composable
+private fun Rolling(value: Int, content: @Composable (Int) -> Unit) {
+    AnimatedContent(
+        value,
+        transitionSpec = {
+            val way = if (targetState > initialState) 1 else -1
+            (slideInVertically(tween(220)) { it / 2 * way } + fadeIn(tween(220)))
+                .togetherWith(slideOutVertically(tween(220)) { -it / 2 * way } + fadeOut(tween(140)))
+                .using(SizeTransform(clip = false))
+        },
+    ) { content(it) }
 }
 
 @Composable
@@ -169,14 +278,12 @@ internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) 
 @Composable
 internal fun DrivingContent(trip: Trip.Driving, units: String, settings: SettingsStore, onAround: (PlaceKind) -> Unit, onSearch: () -> Unit, onRedo: () -> Unit) {
     val h24 = rememberIs24Hours()
-    M3PressRow(Modifier.fillMaxWidth()) {
-        M3LabelButton(tx("maps_add_stop"), onSearch, Modifier.weight(1f), icon = Icons.Rounded.Search, kind = M3ButtonKind.Tonal, height = 52.dp)
-        M3LabelButton(tx("maps_share_eta"), {
+    M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+        Joined(0, 2, tx("maps_add_stop"), Icons.Rounded.Search, onSearch)
+        Joined(1, 2, tx("maps_share_eta"), Icons.Rounded.Share, {
             shareText(tx("maps_eta_message", mapOf("t" to arrivalText(trip.progress.secondsLeft, h24 = h24), "p" to trip.to.name)))
-        }, Modifier.weight(1f), icon = Icons.Rounded.Share, kind = M3ButtonKind.Tonal, height = 52.dp)
+        })
     }
-    Heading(tx("maps_camera"))
-    CameraChoice(settings)
     Heading(tx("maps_stop_on_way"))
     for (row in AroundKinds.take(8).chunked(4)) Row(Modifier.fillMaxWidth()) {
         for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
@@ -244,17 +351,31 @@ internal fun EventRow(ahead: RoadAhead, metres: Double, units: String) {
 /** The next event of the road, when it is near. */
 @Composable
 internal fun EventSign(trip: Trip.Driving, units: String) {
-    val next = trip.route.events.firstOrNull { it.at - trip.progress.done in 0.0..2_000.0 } ?: return
-    Surface(
-        Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(20.dp), shadowElevation = 4.dp,
-        color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-    ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(next.event.kind.icon(), null)
-            Column(Modifier.padding(start = 10.dp)) {
-                Text(tx("maps_event_${next.event.kind.name.lowercase()}"), fontWeight = FontWeight.Bold)
-                Text(tx("maps_danger_in", mapOf("d" to distanceText(next.at - trip.progress.done, units))), style = MaterialTheme.typography.bodySmall)
+    Passing(trip.route.events.firstOrNull { it.at - trip.progress.done in 0.0..2_000.0 }) { next ->
+        Surface(
+            Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(22.dp), shadowElevation = 4.dp,
+            color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(next.event.kind.icon(), null)
+                Column(Modifier.padding(start = 10.dp)) {
+                    Text(tx("maps_event_${next.event.kind.name.lowercase()}"), fontWeight = FontWeight.Bold)
+                    Text(tx("maps_danger_in", mapOf("d" to distanceText((next.at - trip.progress.done).coerceAtLeast(0.0), units))), style = MaterialTheme.typography.bodySmall)
+                }
             }
+        }
+    }
+}
+
+/** Coming to the end of a trip by car: the car parks of the destination are one touch away. */
+@Composable
+internal fun ParkingOffer(trip: Trip.Driving, enabled: Boolean, onSee: () -> Unit) {
+    var refused by remember(trip.to) { mutableStateOf(false) }
+    val near = enabled && !refused && trip.travel == Travel.Car && trip.progress.remaining < 700 && trip.progress.done > 200
+    Passing(trip.to.takeIf { near }) {
+        M3PressRow(Modifier.padding(bottom = 8.dp).width(300.dp), spacing = 3.dp) {
+            Joined(0, 2, tx("maps_parking_near"), Icons.Rounded.LocalParking, onSee, main = true)
+            Joined(1, 2, tx("maps_close"), Icons.Rounded.Close, { refused = true }, width = 56.dp)
         }
     }
 }

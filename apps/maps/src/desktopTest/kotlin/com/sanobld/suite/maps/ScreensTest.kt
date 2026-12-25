@@ -20,7 +20,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -58,6 +57,8 @@ private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891,
     settings.put(Prefs.theme, if (dark) "dark" else "light")
     settings.put(MapsPrefs.home, writePoi(Start))
     settings.put(MapsPrefs.lastPosition, "45.757,4.8425")
+    // The words of an alert wait for its sound: left out, they are said at once
+    settings.put(MapsPrefs.chime, false)
     SuiteBootstrap.start(MapsApp, settings, CoroutineScope(SupervisorJob() + Dispatchers.Default))
     val backend = FakeBackend()
     val gps = FakePositioner()
@@ -370,11 +371,39 @@ class TurnTest {
         onNodeWithContentDescription("Type de carte").performClick()
         settle()
         shot("layers")
-        onAllNodesWithContentDescription("Violet").onFirst().performClick()
-        settle()
-        assertEquals("purple", c.nav.settings.get(MapsPrefs.routeColor))
+        onNodeWithText("Télécharger cette zone").assertIsDisplayed()
         onNodeWithText("Type de carte").performTouchInput { swipe(Offset(100f, center.y), Offset(100f, center.y - 400f), 200) }
         settle()
         shot("layers-full")
+    }
+
+    /** A phone lying on its side: the panel on the left, the position beside it. */
+    @Test
+    fun sideways() = mapsTest(width = 891, height = 411) { c ->
+        ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
+        shot("side-home")
+        ui { c.nav.plan(Goal, from = Start) }
+        shot("side-routes")
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[route.points.size / 2], speed = 20.0, accuracy = 5f)) }
+        settle()
+        shot("side-driving")
+    }
+
+    /** Close to the end by car: the car parks are offered. */
+    @Test
+    fun arrivingOffersParking() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        val i = route.along.indexOfFirst { it > route.length - 450 }
+        ui { for (p in listOf(route.points[i / 2], route.points[i])) c.gps.listener!!(Fix(p, speed = 8.0, accuracy = 5f)) }
+        settle()
+        onNodeWithText("Parkings à côté").assertIsDisplayed()
+        shot("arriving")
+        onNodeWithText("Parkings à côté").performClick()
+        settle()
+        shot("arriving-parkings")
     }
 }

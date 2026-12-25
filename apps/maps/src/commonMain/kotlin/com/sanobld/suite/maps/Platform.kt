@@ -15,6 +15,8 @@ interface Positioner {
 interface Speaker {
     fun speak(text: String, language: String)
     fun stop()
+    /** The soft sound of an alert, see [com.sanobld.suite.maps.nav.Chime]. */
+    fun chime() {}
 }
 
 /** Where the top of the phone points, in degrees from the north. */

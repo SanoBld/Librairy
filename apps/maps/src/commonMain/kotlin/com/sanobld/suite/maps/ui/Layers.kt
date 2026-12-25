@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apartment
+import androidx.compose.material.icons.rounded.Download
+import com.sanobld.suite.ui.components.M3ButtonKind
+import com.sanobld.suite.ui.components.M3LabelButton
 import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.DirectionsTransit
 import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Satellite
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +37,7 @@ import com.sanobld.suite.ui.theme.m3Clickable
 
 /** The faces of the map, and what it shows. */
 @Composable
-internal fun LayersContent(settings: SettingsStore) {
+internal fun LayersContent(settings: SettingsStore, onDownload: () -> Unit) {
     val mode by settings.collectAsState(MapsPrefs.mode)
     val scheme = MaterialTheme.colorScheme
     for (row in MapMode.entries.chunked(2)) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), Arrangement.spacedBy(8.dp)) {
@@ -65,12 +67,9 @@ internal fun LayersContent(settings: SettingsStore) {
         val on by settings.collectAsState(pref)
         SettingSwitchRow(icon, tx(key), on, { settings.put(pref, it) })
     }
-    ColorChoice(settings, "maps_color_route", MapsPrefs.routeColor)
-    ColorChoice(settings, "maps_color_me", MapsPrefs.meColor)
-    Heading(tx("maps_camera"))
-    CameraChoice(settings)
+    M3LabelButton(tx("maps_offline_here"), onDownload, Modifier.padding(bottom = 8.dp), icon = Icons.Rounded.Download, kind = M3ButtonKind.Tonal, expand = true)
+    DownloadProgress()
     Group {
-        toggle(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted)
         toggle(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks)
         toggle(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings)
     }

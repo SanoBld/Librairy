@@ -18,6 +18,7 @@ import com.sanobld.suite.maps.data.Poi
 import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.RouteRequest
 import com.sanobld.suite.maps.data.TileStore
+import com.sanobld.suite.maps.data.OfflineMaps
 import com.sanobld.suite.maps.data.Travel
 import androidx.compose.ui.graphics.ImageBitmap
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -98,7 +99,8 @@ class Navigator(
         return route.copy(zones = all.on(route))
     }
 
-    val tiles = TileStore<TileData>(backend, folder, ::readTile, scope, screen)
+    val offline = OfflineMaps(backend, folder?.let { "$it-offline" }, settings, scope)
+    val tiles = TileStore<TileData>(backend, folder, ::readTile, scope, screen, downloaded = offline.folder)
     /** Aerial pictures of the IGN, for the satellite face of the map. */
     val pictures = TileStore<ImageBitmap>(
         backend, folder?.let { "$it-sat" }, { it.decodeToImageBitmap() }, scope, screen,
@@ -271,7 +273,7 @@ class Navigator(
         val away = _position.value?.point?.let { distance(it, route.points.first()) > 500 } ?: false
         val fake = simulated || positioner == null || (t.from != null && away)
         _trip.value = Trip.Driving(t.to, t.via, route, progress(route, route.points.first()), travel, fake)
-        say(spokenInstruction(route.steps.firstOrNull(), null))
+        guide(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
         if (fake) simulate() else restart()
     }
@@ -362,13 +364,35 @@ class Navigator(
         if (text.isNotEmpty() && settings.get(MapsPrefs.voice)) speaker?.speak(text, LocaleManager.code.value)
     }
 
+    private var guided: TimeSource.Monotonic.ValueTimeMark? = null
+
+    /** A turn: not said when only the alerts are wanted. */
+    private fun guide(text: String) {
+        if (settings.get(MapsPrefs.alertsOnly)) return
+        guided = TimeSource.Monotonic.markNow()
+        say(text)
+    }
+
+    /** An alert: the soft sound first, then the words. */
+    private fun alert(text: String) {
+        if (!settings.get(MapsPrefs.voice)) return
+        if (!settings.get(MapsPrefs.chime)) return say(text)
+        speaker?.chime()
+        scope.launch {
+            delay(600)
+            // A turn being said is not cut: the alert waits for its end
+            guided?.let { delay((3_500 - it.elapsedNow().inWholeMilliseconds).coerceAtLeast(0)) }
+            say(text)
+        }
+    }
+
     private fun drive(t: Trip.Driving, fix: Fix) {
         val p = progress(t.route, fix.point, t.progress.index)
         val tolerance = (if (t.travel == Travel.Walk) 35.0 else 50.0) + fix.accuracy.coerceAtMost(50f)
         strayed = if (p.off > tolerance) strayed + 1 else 0
 
         if (p.remaining < (if (t.travel == Travel.Car) 35 else 15) && p.off <= tolerance) {
-            say(spokenInstruction(t.route.steps.lastOrNull(), null))
+            guide(spokenInstruction(t.route.steps.lastOrNull(), null))
             simulation?.cancel()
             if (listening == 0) positioner?.stop()
             _trip.value = Trip.Arrived(t.to)
@@ -389,15 +413,15 @@ class Navigator(
     /** Said once each time: too fast, an event coming, the zone de danger one enters. */
     private fun warn(route: Route, p: Progress, kmh: Double) {
         val limit = route.speedAt(p.index)
-        if (limit != null && kmh > limit + 5) {
-            if (!speeding && settings.get(MapsPrefs.speedAlert)) say(tx("maps_slow_down"))
+        if (limit != null && kmh > limit + (settings.get(MapsPrefs.tolerance).toIntOrNull() ?: 5)) {
+            if (!speeding && settings.get(MapsPrefs.speedAlert)) alert(tx("maps_slow_down"))
             speeding = true
         } else if (limit == null || kmh <= limit) speeding = false
         route.events.firstOrNull { it.at - p.done in 0.0..1_000.0 }?.let {
-            if (told.add("event-${(it.at / 100).toInt()}")) say(tx("maps_event_${it.event.kind.name.lowercase()}"))
+            if (told.add("event-${(it.at / 100).toInt()}")) alert(tx("maps_event_${it.event.kind.name.lowercase()}"))
         }
         val zone = route.zones.firstOrNull { p.done >= it.from && p.done < it.to } ?: return
-        if (told.add("zone-${(zone.from / 100).toInt()}")) say(tx("maps_danger_zone"))
+        if (told.add("zone-${(zone.from / 100).toInt()}")) alert(tx("maps_danger_zone"))
     }
 
     /** Each instruction is said far ahead, then close, then on the spot; faster means earlier. */
@@ -416,7 +440,7 @@ class Navigator(
         if (!told.add(key)) return
         // Having said the closer one, the farther ones are pointless
         for (s in stage..2) told.add("${step.at}-$s")
-        say(spokenInstruction(step, if (stage == 0) null else p.toNext, settings.get(MapsPrefs.units)))
+        guide(spokenInstruction(step, if (stage == 0) null else p.toNext, settings.get(MapsPrefs.units)))
     }
 
     private fun reroute(t: Trip.Driving, fix: Fix) {

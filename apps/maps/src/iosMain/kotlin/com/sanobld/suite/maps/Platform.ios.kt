@@ -2,6 +2,12 @@
 
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.nav.Chime
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import platform.Foundation.create
+import platform.Foundation.NSData
+import platform.AVFAudio.AVAudioPlayer
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.ui.components.M3Overlay
 import androidx.compose.runtime.Composable
@@ -82,6 +88,16 @@ private class IosPositioner : Positioner {
 
 private class IosSpeaker : Speaker {
     private val voice = AVSpeechSynthesizer()
+    private val bell: AVAudioPlayer? by lazy {
+        val bytes = Chime.wav()
+        val data = bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
+        AVAudioPlayer(data = data, error = null)
+    }
+
+    override fun chime() {
+        bell?.currentTime = 0.0
+        bell?.play()
+    }
 
     override fun speak(text: String, language: String) {
         voice.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)

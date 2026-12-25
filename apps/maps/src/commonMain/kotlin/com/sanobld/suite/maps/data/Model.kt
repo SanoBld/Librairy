@@ -37,6 +37,8 @@ data class Step(
     val spoken: String = text,
     /** Exit of a roundabout, 0 when there is none. */
     val exit: Int = 0,
+    /** Point of the route where a roundabout is left, -1 when not told. */
+    val until: Int = -1,
 )
 
 /** Speed limit from the point [from] to the point [to] of the route, km/h. */

@@ -11,6 +11,9 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.DirectionsBoat
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.LocalParking
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Timeline
@@ -68,6 +71,13 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.Warning, "maps_dangers", MapsPrefs.dangers, changes = true) }
             row { Switch(Icons.Rounded.Construction, "maps_events", MapsPrefs.events, changes = true) }
             row { Switch(Icons.Rounded.NotificationImportant, "maps_speed_alert", MapsPrefs.speedAlert) }
+            row {
+                val value by settings.collectAsState(MapsPrefs.tolerance)
+                SettingChoiceRow(Icons.Rounded.Speed, tx("maps_tolerance"), listOf("0", "5", "10").map { ChoiceOption(it, "+$it km/h") }, value, { settings.put(MapsPrefs.tolerance, it) })
+            }
+            row { Switch(Icons.Rounded.Campaign, "maps_alerts_only", MapsPrefs.alertsOnly) }
+            row { Switch(Icons.Rounded.MusicNote, "maps_chime", MapsPrefs.chime) }
+            row { Switch(Icons.Rounded.LocalParking, "maps_parking_offer", MapsPrefs.parkingOffer) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
         }
         SettingsSection(tx("maps_map")) {

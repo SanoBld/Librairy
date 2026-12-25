@@ -1,7 +1,7 @@
 package com.sanobld.suite.maps.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -28,6 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.withFrameNanos
 import com.sanobld.suite.maps.data.distance
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +92,9 @@ class MapState(start: Camera) {
     fun follow(to: Camera, seconds: Float, density: Float) {
         val away = (camera.toScreen(to.center, size, density) - Offset(size.width * camera.anchorX, size.height * camera.anchorY)).getDistance()
         if (size == Size.Zero || away > size.maxDimension * 3) return jump(to)
-        flight = null
+        // A glide is under way: the next position will take over where it lands
+        if (flight != null) return
+        if (!chasing && (away > size.minDimension * 0.3f || abs(to.zoom - camera.zoom) > 0.8)) return fly(to, 800, density = density)
         chase = (chase?.takeIf { chasing } ?: Chase()).also { it.aim(camera.center, to, seconds) }
         chasing = true
     }
@@ -127,7 +133,7 @@ class MapState(start: Camera) {
         val next = camera.zoomed(factor, around, size, density)
         follow = false
         headingUp = false
-        fly(next, 250, density = density)
+        fly(next, 420, density = density)
     }
 }
 
@@ -150,7 +156,8 @@ internal class Chase {
     }
 
     /** A spring with no bounce: the speed of [value] towards [target] after [dt]. */
-    private fun spring(value: Double, target: Double, speed: Double, dt: Float) = speed + (36 * (target - value) - 12 * speed) * dt
+    private fun spring(value: Double, target: Double, speed: Double, dt: Float, stiff: Double = 5.0) =
+        speed + (stiff * stiff * (target - value) - 2 * stiff * speed) * dt
 
     fun step(now: Camera, dt: Float): Camera {
         elapsed += dt
@@ -161,7 +168,7 @@ internal class Chase {
         while (left > 0f) {
             val h = left.coerceAtMost(1f / 60)
             left -= h
-            zoom = spring(camera.zoom, to.zoom, zoom, h)
+            zoom = spring(camera.zoom, to.zoom, zoom, h, stiff = 2.6)
             val off = (to.bearing - camera.bearing + 540) % 360 - 180
             turn = spring(0.0, off, turn, h)
             x = spring(camera.anchorX.toDouble(), to.anchorX.toDouble(), x, h)
@@ -178,6 +185,9 @@ internal class Chase {
     fun done(now: Camera) = elapsed >= span && abs(now.zoom - to.zoom) < 0.005 && abs((to.bearing - now.bearing + 540) % 360 - 180) < 0.1 &&
         abs(now.anchorX - to.anchorX) < 0.002f && abs(now.anchorY - to.anchorY) < 0.002f
 }
+
+/** Material 3 "emphasized": leaves quickly, lands softly. */
+private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /** The most the map leans back. */
 const val MAX_TILT = 55f
@@ -201,9 +211,10 @@ fun MapView(
     LaunchedEffect(flight) {
         if (flight == null) return@LaunchedEffect
         val from = state.camera
-        animate(0f, 1f, animationSpec = tween(flight.millis, easing = if (flight.steady) LinearEasing else FastOutSlowInEasing)) { t, _ ->
+        animate(0f, 1f, animationSpec = tween(flight.millis, easing = if (flight.steady) LinearEasing else Emphasized)) { t, _ ->
             if (state.flight === flight) state.camera = from.towards(flight.to, t)
         }
+        if (state.flight === flight) state.flight = null
     }
     LaunchedEffect(state.chasing) {
         var last = -1L
@@ -229,7 +240,7 @@ fun MapView(
         val end = overlay.heading
         val turn = if (start != null && end != null) (end - start + 540) % 360 - 180 else 0.0
         val near = from != null && to != null && distance(from, to) < 300
-        animate(0f, 1f, animationSpec = tween(if (near) 900 else 0, easing = LinearEasing)) { t, _ ->
+        animate(0f, 1f, animationSpec = tween(if (near) 1_050 else 0, easing = LinearEasing)) { t, _ ->
             me = if (near) LatLon(from!!.lat + (to!!.lat - from.lat) * t, from.lon + (to.lon - from.lon) * t) else to
             facing = if (start != null && end != null) (start + turn * t + 360) % 360 else end
         }
@@ -238,6 +249,17 @@ fun MapView(
     val tap by rememberUpdatedState(onTap)
     val hold by rememberUpdatedState(onLongPress)
     val label = tx("maps_map")
+    var again by remember { mutableIntStateOf(0) }
+    // A destination chosen drops onto the map and sends a ring around it
+    val drop = remember { Animatable(1f) }
+    val ring = remember { Animatable(1f) }
+    LaunchedEffect(overlay.destination) {
+        if (overlay.destination == null) return@LaunchedEffect
+        drop.snapTo(0f)
+        ring.snapTo(0f)
+        launch { ring.animateTo(1f, tween(900, delayMillis = 150, easing = LinearOutSlowInEasing)) }
+        drop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 320f))
+    }
     val spot by rememberUpdatedState(onSpot)
     val arrived = pictures?.version?.collectAsState()?.value
 
@@ -335,10 +357,12 @@ fun MapView(
     ) {
         version // Drawn again when a tile arrives
         arrived
+        again
         if (size.width > 0) {
             val lens = lens(lean)
-            val shown = overlay.copy(me = me, heading = facing)
+            val shown = overlay.copy(me = me, heading = facing, drop = drop.value, ring = ring.value)
             with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens) }
+            if (renderer.fading) again++
             // The far side of a leaned map fades into the sky
             if (lens != null) drawRect(
                 Brush.verticalGradient(listOf(colors.land, colors.land.copy(alpha = 0f)), 0f, size.height * 0.2f),

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -81,6 +82,9 @@ data class Overlay(
     val events: List<LatLon> = emptyList(),
     /** The part of the route where the next turn is made, drawn as an arrow. */
     val turn: List<LatLon> = emptyList(),
+    /** The destination dropping into place: its size, and the ring it sends out, from 0 to 1. */
+    val drop: Float = 1f,
+    val ring: Float = 1f,
 )
 
 /** A mark of the map that can be touched. */
@@ -117,6 +121,9 @@ class MapRenderer(
     var ready by mutableIntStateOf(0)
         private set
 
+    /** Names are still appearing: draw another frame. */
+    val fading get() = names.fading
+
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
 
@@ -131,7 +138,11 @@ class MapRenderer(
     ) {
         drawRect(colors.land)
         val area = lens?.area ?: Rect(0f, 0f, size.width, size.height)
-        val me = if (overlay.meCentered) camera.center else overlay.me
+        // Gliding with the position, the arrow sits still; anywhere else it stays on its place on the ground
+        val me = overlay.me?.let { at ->
+            val off = (camera.toScreen(at, size, density) - Offset(size.width * camera.anchorX, size.height * camera.anchorY)).getDistance()
+            if (overlay.meCentered && off < 40 * density) camera.center else at
+        }
         fun leaned(block: DrawScope.() -> Unit) {
             if (lens == null) block() else {
                 drawIntoCanvas { it.save(); it.concat(lens.matrix) }
@@ -151,7 +162,7 @@ class MapRenderer(
             return lens?.project(flat) ?: flat
         }
         // Far behind the horizon of a leaned map, a point would come back upside down
-        fun show(p: LatLon, block: (Offset) -> Unit) {
+        fun show(p: LatLon, block: DrawScope.(Offset) -> Unit) {
             val flat = camera.toScreen(p, size, density)
             if (lens == null || area.inflate(64f).contains(flat)) block(lens?.project(flat) ?: flat)
         }
@@ -161,7 +172,12 @@ class MapRenderer(
         overlay.parked?.let { p -> show(p) { parked(it, colors) } }
         for (p in overlay.found) show(p) { dot(it, 7f * density, colors.route, Color.White) }
         for (p in overlay.stops) show(p) { dot(it, 9f * density, colors.routeCasing, Color.White) }
-        overlay.destination?.let { p -> show(p) { pin(it, colors) } }
+        overlay.destination?.let { p ->
+            show(p) { at ->
+                if (overlay.ring < 1f) drawCircle(colors.marker.copy(alpha = 0.45f * (1f - overlay.ring)), (8f + 46f * overlay.ring) * density, at)
+                scale(overlay.drop, overlay.drop, at) { pin(at, colors) }
+            }
+        }
         for (p in overlay.events) show(p) { event(it) }
         me?.let { leaned { me(camera, it, overlay, colors) } }
     }

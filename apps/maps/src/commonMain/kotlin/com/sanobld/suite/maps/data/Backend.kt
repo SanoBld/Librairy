@@ -147,7 +147,16 @@ class OnlineBackend : Backend {
         val world = quietly {
             parseTowns(get("https://geocoding-api.open-meteo.com/v1/search", "name" to query, "count" to 5, "language" to language))
         }
-        if (france == null && world == null) throw IllegalStateException("offline")
+        // Where France has nothing to say, the search of OpenStreetMap by Komoot
+        val elsewhere = if (france.isNullOrEmpty()) quietly {
+            val params = mutableListOf<Pair<String, Any>>("q" to query, "limit" to 8)
+            if (near != null) {
+                params += "lat" to near.lat
+                params += "lon" to near.lon
+            }
+            parsePhoton(get("https://photon.komoot.io/api/", *params.toTypedArray()))
+        } else null
+        if (france == null && world == null && elsewhere == null) throw IllegalStateException("offline")
         // A big town asked by its name ("Barcelone") comes before the French hamlets of the same name
         val town = world?.firstOrNull()?.takeIf { it.name.equals(query.trim(), ignoreCase = true) }
         // Shops, restaurants... around, by their name
@@ -159,12 +168,14 @@ class OnlineBackend : Backend {
             }
             found.sortedBy { distance(at, it.point) }.take(6)
         }.orEmpty()
-        return (listOfNotNull(town) + close + france.orEmpty() + world.orEmpty()).distinctBy { it.name to it.point }
+        return (listOfNotNull(town) + close + france.orEmpty() + elsewhere.orEmpty() + world.orEmpty()).distinctBy { it.name to it.point }
     }
 
     override suspend fun reverse(point: LatLon): Poi? = quietly {
         parseIgnPlaces(get("https://data.geopf.fr/geocodage/reverse", "lat" to point.lat, "lon" to point.lon, "index" to "address", "limit" to 1))
             .firstOrNull()?.copy(point = point)
+    } ?: quietly {
+        parsePhoton(get("https://photon.komoot.io/reverse", "lat" to point.lat, "lon" to point.lon, "limit" to 1)).firstOrNull()?.copy(point = point)
     }
 
     override suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: Fuel): List<Poi> {
@@ -260,9 +271,17 @@ class OnlineBackend : Backend {
         fun round(v: Double) = kotlin.math.floor(v * 100 + 0.5) / 100
         val key = "${round(point.lat)},${round(point.lon)}"
         skies[key]?.let { if (it.first.elapsedNow().inWholeMinutes < 30) return it.second }
-        return quietly {
+        return (quietly {
             parseWeather(get("https://api.met.no/weatherapi/locationforecast/2.0/compact", "lat" to round(point.lat), "lon" to round(point.lon)))
-        }.orEmpty().also { if (it.isNotEmpty()) skies[key] = TimeSource.Monotonic.markNow() to it }
+        } ?: quietly {
+            parseOpenMeteo(
+                get(
+                    "https://api.open-meteo.com/v1/forecast", "latitude" to round(point.lat), "longitude" to round(point.lon),
+                    "hourly" to "temperature_2m,weather_code,wind_speed_10m,precipitation", "forecast_days" to 2, "timezone" to "UTC",
+                ),
+                Clock.System.now().toString(),
+            )
+        }).orEmpty().also { if (it.isNotEmpty()) skies[key] = TimeSource.Monotonic.markNow() to it }
     }
 
     override suspend fun reviews(place: Poi): List<Review> = quietly {
@@ -305,10 +324,26 @@ class OnlineBackend : Backend {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // A second server of FOSSGIS, with another engine (OSRM), then IGN
+            quietly { osrm(request) }?.let { return it }
             // IGN knows France, by car and on foot
             if (request.travel != Travel.Bike) quietly { ign(request) }?.let { return listOf(it) }
             throw e
         }
+    }
+
+    private suspend fun osrm(r: RouteRequest): List<Route> {
+        // This server cannot avoid anything: better no answer than a toll road not wanted
+        if (r.avoidTolls || r.avoidHighways || r.avoidFerries) return emptyList<Route>().also { throw NoRouteException() }
+        val server = when (r.travel) {
+            Travel.Bike -> "routed-bike"
+            Travel.Walk -> "routed-foot"
+            else -> "routed-car"
+        }
+        val points = r.points.joinToString(";") { "${it.lon},${it.lat}" }
+        return parseOsrm(
+            get("https://routing.openstreetmap.de/$server/route/v1/driving/$points", "overview" to "false", "geometries" to "polyline6", "steps" to "true", "alternatives" to "true"),
+        )
     }
 
     private suspend fun ign(r: RouteRequest): Route {
@@ -453,8 +488,12 @@ fun parseValhalla(json: String): List<Route> {
                 val turn = valhallaTurn(m["type"].int())
                 // Between two stops, "arrive" and "depart" of the middle are told once, by the arrival
                 if (turn == Turn.Depart && index > 0) continue
-                // The end of a roundabout is part of the roundabout itself
-                if (m["type"].int() == 27) continue
+                // The end of a roundabout is part of the roundabout itself: only where it is left is kept
+                if (m["type"].int() == 27) {
+                    val last = steps.lastOrNull()
+                    if (last?.turn == Turn.Roundabout) steps[steps.lastIndex] = last.copy(until = base + m["begin_shape_index"].int())
+                    continue
+                }
                 steps += Step(
                     turn,
                     m["instruction"].text(),
@@ -532,4 +571,60 @@ fun parseSpeeds(json: String, size: Int): List<SpeedSpan> {
         if (last != null && last.kmh == kmh && last.to == i) out[out.lastIndex] = last.copy(to = i + 1) else out += SpeedSpan(i, i + 1, kmh)
     }
     return out
+}
+
+/** The answer of Photon (Komoot), on the data of OpenStreetMap. */
+fun parsePhoton(json: String): List<Poi> = parseJson(json).path("features").asArray().orEmpty().mapNotNull { f ->
+    val at = f.path("geometry", "coordinates").asArray() ?: return@mapNotNull null
+    val p = f["properties"]
+    val street = listOf(p["housenumber"].text(), p["street"].text()).filter { it.isNotEmpty() }.joinToString(" ")
+    val name = p["name"].text().ifEmpty { street }
+    if (name.isEmpty()) return@mapNotNull null
+    val detail = listOf(street.takeIf { it != name }.orEmpty(), p["city"].text(), p["country"].text()).filter { it.isNotEmpty() }.joinToString(", ")
+    Poi(name, detail, LatLon(at[1].double(), at[0].double()))
+}
+
+/** The answer of OSRM: the shape is that of the steps, one after the other. */
+fun parseOsrm(json: String): List<Route> {
+    val routes = parseJson(json).path("routes").asArray().orEmpty().mapNotNull { route ->
+        val points = ArrayList<LatLon>()
+        val steps = mutableListOf<Step>()
+        val legs = route["legs"].asArray().orEmpty()
+        legs.forEachIndexed { leg, l ->
+            for (s in l["steps"].asArray().orEmpty()) {
+                val shape = decodePolyline(s["geometry"].text(), 6)
+                val at = if (points.isEmpty()) 0 else points.size - 1
+                points.addAll(if (points.isEmpty()) shape else shape.drop(1))
+                val kind = s.path("maneuver", "type").text()
+                val side = s.path("maneuver", "modifier").text()
+                val turn = when {
+                    kind == "depart" -> Turn.Depart
+                    kind == "arrive" -> Turn.Arrive
+                    kind == "exit roundabout" || kind == "exit rotary" -> {
+                        val last = steps.lastOrNull()
+                        if (last?.turn == Turn.Roundabout) steps[steps.lastIndex] = last.copy(until = at)
+                        continue
+                    }
+                    kind.contains("round") || kind == "rotary" -> Turn.Roundabout
+                    kind == "fork" || kind == "off ramp" -> if (side.contains("left")) Turn.KeepLeft else Turn.KeepRight
+                    kind == "merge" -> Turn.Merge
+                    side == "left" -> Turn.Left
+                    side == "right" -> Turn.Right
+                    side == "slight left" -> Turn.SlightLeft
+                    side == "slight right" -> Turn.SlightRight
+                    side == "sharp left" -> Turn.SharpLeft
+                    side == "sharp right" -> Turn.SharpRight
+                    side == "uturn" -> Turn.UturnLeft
+                    else -> Turn.Straight
+                }
+                if ((turn == Turn.Depart && leg > 0) || (turn == Turn.Arrive && leg < legs.lastIndex)) continue
+                val street = s["name"].text()
+                steps += Step(turn, turnText(turn, street), street, at, exit = s.path("maneuver", "exit").int())
+            }
+        }
+        if (points.size < 2) return@mapNotNull null
+        Route(points, steps, route["distance"].double(), route["duration"].double())
+    }
+    if (routes.isEmpty()) throw NoRouteException()
+    return routes
 }

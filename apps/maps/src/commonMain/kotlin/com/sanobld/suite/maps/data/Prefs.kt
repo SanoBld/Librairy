@@ -18,6 +18,13 @@ object MapsPrefs {
     val buildings = BoolPref("maps_buildings", true)
     val mode = StringPref("maps_mode", "standard")      // a MapMode
     val speedAlert = BoolPref("maps_speed_alert", true)
+    /** km/h above the limit before the voice speaks. */
+    val tolerance = StringPref("maps_tolerance", "5")  // 0 | 5 | 10
+    /** A soft sound before an alert is said. */
+    val chime = BoolPref("maps_chime", true)
+    /** Only alerts are said, not the turns. */
+    val alertsOnly = BoolPref("maps_alerts_only", false)
+    val parkingOffer = BoolPref("maps_parking_offer", true)
     val events = BoolPref("maps_events", true)          // works and accidents on the routes
     val dangers = BoolPref("maps_dangers", true)        // zones de danger on the routes
     val view = StringPref("maps_view", "tilted")        // while guiding: tilted | flat | north

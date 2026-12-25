@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
@@ -71,6 +72,8 @@ fun MapSheet(
     head: @Composable ColumnScope.() -> Unit,
     /** The main buttons of the panel, always in sight under the content. */
     footer: (@Composable () -> Unit)? = null,
+    /** Whether it can be drawn up and down; a column at the side can, when the room is wanted for the road. */
+    foldable: Boolean = !wide,
     /** Another value fades the new content in. */
     shown: Any = Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -80,12 +83,22 @@ fun MapSheet(
     val scope = rememberCoroutineScope()
     // How tall the content would be if nothing held it back
     var natural by remember { mutableIntStateOf(0) }
-    fun heightOf(d: Detent): Float = when {
-        wide -> minOf(natural.toFloat(), (screen - 180.dp).value * density)
-        d == Detent.Low -> peek.value * density
-        d == Detent.Full -> screen.value * 0.74f * density
-        else -> minOf(natural.toFloat(), screen.value * 0.44f * density)
-    }
+    var headHeight by remember { mutableIntStateOf(0) }
+    var footHeight by remember { mutableIntStateOf(0) }
+    // Never under the clock and the battery, however tall the keyboard
+    val local = LocalDensity.current
+    val top = WindowInsets.statusBars.getTop(local)
+    val under = maxOf(WindowInsets.ime.getBottom(local), WindowInsets.navigationBars.getBottom(local))
+    val room = (screen.value * density - top - under - headHeight - footHeight - 28 * density).coerceAtLeast(0f)
+    fun heightOf(d: Detent): Float = minOf(
+        room,
+        when {
+            !foldable -> natural.toFloat()
+            d == Detent.Low -> peek.value * density
+            d == Detent.Full -> screen.value * 0.74f * density
+            else -> minOf(natural.toFloat(), screen.value * 0.44f * density)
+        },
+    )
     val height = remember { Animatable(0f) }
     var held by remember { mutableIntStateOf(0) }
     val target = heightOf(detent)
@@ -127,17 +140,17 @@ fun MapSheet(
     // A new panel starts at its top
     val scroll = remember(shown) { ScrollState(0) }
     // Pulling the content up opens the sheet before it scrolls; pulling it down from the top closes it
-    val nested = remember(wide) {
+    val nested = remember(foldable) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (wide || source != NestedScrollSource.UserInput || available.y >= 0 || height.value >= sheet.full) return Offset.Zero
+                if (!foldable || source != NestedScrollSource.UserInput || available.y >= 0 || height.value >= sheet.full) return Offset.Zero
                 held = 1
                 sheet.by(-available.y, scope)
                 return Offset(0f, available.y)
             }
 
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (wide || source != NestedScrollSource.UserInput || available.y <= 0) return Offset.Zero
+                if (!foldable || source != NestedScrollSource.UserInput || available.y <= 0) return Offset.Zero
                 held = 1
                 sheet.by(-available.y, scope)
                 return Offset(0f, available.y)
@@ -158,15 +171,15 @@ fun MapSheet(
     ) {
         Column(Modifier.fillMaxWidth().then(bars)) {
             Column(
-                Modifier.fillMaxWidth().draggable(
-                    drag, Orientation.Vertical, enabled = !wide,
+                Modifier.fillMaxWidth().onSizeChanged { headHeight = it.height }.draggable(
+                    drag, Orientation.Vertical, enabled = foldable,
                     onDragStarted = { held = 1 },
                     onDragStopped = { settle(it) },
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (!wide) Box(Modifier.padding(top = 10.dp, bottom = 4.dp).size(36.dp, 5.dp).clip(CircleShape).background(scheme.outlineVariant))
-                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (wide) 12.dp else 4.dp, bottom = 10.dp).then(fadeIn), content = head)
+                if (foldable) Box(Modifier.padding(top = 10.dp, bottom = 4.dp).size(36.dp, 5.dp).clip(CircleShape).background(scheme.outlineVariant))
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (foldable) 4.dp else 12.dp, bottom = 10.dp).then(fadeIn), content = head)
             }
             // The height is read while laying out: moving the sheet composes nothing again
             Box(
@@ -180,7 +193,8 @@ fun MapSheet(
                     Column(Modifier.fillMaxWidth().onSizeChanged { natural = it.height }.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), content = content)
                 }
             }
-            if (footer != null) Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp).then(fadeIn)) { footer() }
+            if (footer == null) footHeight = 0
+            else Box(Modifier.fillMaxWidth().onSizeChanged { footHeight = it.height }.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp).then(fadeIn)) { footer() }
         }
     }
 }

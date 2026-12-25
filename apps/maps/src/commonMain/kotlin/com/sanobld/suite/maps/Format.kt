@@ -65,13 +65,21 @@ fun co2Text(grams: Double): String {
     return tx("maps_co2", mapOf("n" to number))
 }
 
-/** What the voice says for [step]: "In 300 m, turn right onto..." or the instruction alone on the spot. */
+/**
+ * What the voice says for [step]: short, so that it is over before the turn. Far ahead, "In 300 metres, turn
+ * right"; on the spot, the instruction, or its few words when it is long.
+ */
 fun spokenInstruction(step: Step?, metres: Double?, units: String = "km"): String {
     if (step == null) return ""
-    if (metres == null) return step.spoken
+    val verb = tx("maps_turn_${step.turn.name}")
+    // A roundabout needs the number of its way out, which only the full sentence gives
+    val short = if (step.turn == Turn.Roundabout && step.text.isNotEmpty()) step.text else verb
+    if (metres == null) return step.spoken.takeIf { it.length in 1..70 } ?: short
     val (v, unit) = distanceParts(metres, units)
     val number = if (v == v.toInt().toDouble()) v.toInt().toString() else v.toString().replace(".", tx("maps_decimal"))
     // Said in full words, which every voice reads well
     val spoken = tx("maps_say_$unit", mapOf("n" to number))
-    return tx("maps_in", mapOf("d" to spoken, "t" to if (step.turn == Turn.Arrive) tx("maps_turn_arrive") else step.text))
+    // The street is named only when its name is short and the turn is close
+    val street = step.street.takeIf { it.length in 1..28 && metres < 350 && step.turn != Turn.Roundabout && step.turn != Turn.Arrive }
+    return tx("maps_in", mapOf("d" to spoken, "t" to if (street != null) "$short, $street" else short))
 }

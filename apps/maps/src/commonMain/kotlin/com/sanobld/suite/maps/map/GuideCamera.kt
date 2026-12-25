@@ -1,6 +1,10 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.Turn
+import com.sanobld.suite.maps.data.Zone
+import com.sanobld.suite.maps.data.bearing
+import com.sanobld.suite.maps.data.slice
 
 /** How the map is held while guiding: [tilt] is how far it leans back. */
 data class GuideView(val zoom: Double, val bearing: Double, val anchorX: Float, val anchorY: Float, val tilt: Float)
@@ -37,9 +41,9 @@ fun guideView(
     val anchorY = if (north) 0.5f else 0.7f
     if (!smart) return GuideView(mix(cruise, maxOf(cruise, 17.2), near), bearing, 0.5f, anchorY, if (tilted) 52f else 0f)
     val way = side(turn)
-    val off = if (outgoing == null) 0.0 else (outgoing - incoming + 540) % 360 - 180
+    val off = if (outgoing == null || turn == Turn.Roundabout) 0.0 else (outgoing - incoming + 540) % 360 - 180
     return GuideView(
-        zoom = mix(cruise, maxOf(cruise, 17.8), near),
+        zoom = mix(cruise, maxOf(cruise, if (turn == Turn.Roundabout) 17.4 else 17.8), near),
         // Turned part of the way towards the road that comes
         bearing = if (north) 0.0 else (bearing + (off * 0.4).coerceIn(-40.0, 40.0) * near + 360) % 360,
         // The side of the turn gets more room
@@ -47,4 +51,31 @@ fun guideView(
         anchorY = if (north) 0.5f else mix(0.7, 0.66, near).toFloat(),
         tilt = if (tilted) mix(55.0, 34.0, near).toFloat() else 0f,
     )
+}
+
+/** The direction of the route from [from] to [to] metres along it: a chord, steadier than one short segment. */
+private fun chord(route: Route, from: Double, to: Double): Double {
+    val a = from.coerceIn(0.0, (route.length - 1).coerceAtLeast(0.0))
+    val points = route.slice(Zone(a, to.coerceIn(a + 1, route.length.coerceAtLeast(a + 1))))
+    return bearing(points.first(), points.last())
+}
+
+/**
+ * The direction the camera looks along, [done] metres along [route]. Round a roundabout it does not spin: it
+ * keeps the direction of the road that led there, until the road out is taken.
+ */
+fun roadBearing(route: Route, done: Double): Double {
+    for (step in route.steps) {
+        if (step.turn != Turn.Roundabout) continue
+        val entry = route.along[step.at.coerceIn(0, route.points.lastIndex)]
+        val exit = if (step.until > step.at) route.along[step.until.coerceIn(0, route.points.lastIndex)] else entry + 60
+        if (done >= entry - 45 && done < exit + 8) return chord(route, entry - 45, entry - 3)
+    }
+    return chord(route, done - 3, done + 35)
+}
+
+/** The direction of the road once [step] is done. */
+fun bearingAfter(route: Route, step: com.sanobld.suite.maps.data.Step): Double {
+    val at = route.along[(if (step.until > step.at) step.until else step.at).coerceIn(0, route.points.lastIndex)]
+    return chord(route, at + 4, at + 34)
 }

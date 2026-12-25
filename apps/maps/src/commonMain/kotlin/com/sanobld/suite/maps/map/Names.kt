@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
@@ -36,6 +37,8 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * The names and the marks of the places. Which ones are written is chosen now and then, not at each frame: a
@@ -46,10 +49,28 @@ internal class Names(private val measurer: TextMeasurer) {
 
     /** Something chosen to be written, where it is in the world. */
     private sealed class Item(val x: Double, val y: Double)
-    private class Text(x: Double, y: Double, val label: Label, val street: Float?, val shield: Color?) : Item(x, y)
+    private class Text(x: Double, y: Double, val key: String, val label: Label, val street: Float?, val shield: Color?) : Item(x, y)
     private class Mark(x: Double, y: Double, val spot: Spot, val radius: Float, val label: Label?) : Item(x, y)
 
     private val labels = HashMap<Pair<String, TextStyle>, Label>()
+
+    /** When each name appeared: a new one fades in rather than popping. */
+    private val born = HashMap<String, TimeMark>()
+    /** Something is still appearing: draw again. */
+    var fading = false
+        private set
+
+    private fun Item.id() = when (this) {
+        is Text -> "t$key"
+        is Mark -> "m${spot.name}:${spot.kind}:${(x * 1e6).toLong()}"
+    }
+
+    private fun appearing(item: Item): Float {
+        val age = born[item.id()]?.elapsedNow()?.inWholeMilliseconds ?: return 1f
+        if (age >= 260) return 1f
+        fading = true
+        return (age / 260f).coerceAtLeast(0.1f)
+    }
     private var labelColors: MapColors? = null
     private val glyphs = HashMap<PlaceKind, Path>()
 
@@ -70,9 +91,9 @@ internal class Names(private val measurer: TextMeasurer) {
         Label(image, layout.size.width.toFloat(), layout.size.height.toFloat())
     }
 
-    private fun DrawScope.write(label: Label, corner: Offset) {
+    private fun DrawScope.write(label: Label, corner: Offset, alpha: Float = 1f) {
         val pad = 2f * density
-        translate(corner.x - pad, corner.y - pad) { drawImage(label.image, filterQuality = FilterQuality.Low) }
+        translate(corner.x - pad, corner.y - pad) { drawImage(label.image, alpha = alpha, filterQuality = FilterQuality.Low) }
     }
 
     fun DrawScope.draw(
@@ -91,11 +112,16 @@ internal class Names(private val measurer: TextMeasurer) {
             abs((camera.bearing - last.bearing + 540) % 360 - 180) > 20
         if (key != chosenFor || moved) {
             items = choose(camera, lens, area, held, c, marks, clear)
+            val now = TimeSource.Monotonic.markNow()
+            val kept = items.associate { it.id() to (born[it.id()] ?: now) }
+            born.clear()
+            born.putAll(kept)
             chosenFor = key
             chosenAt = camera
         }
         fun flat(x: Double, y: Double) = camera.toScreen(x, y, size, density)
         fun seen(at: Offset) = lens?.project(at) ?: at
+        fading = false
         val inside = area.inflate(64f * density)
         val screen = Rect(-80f * density, -40f * density, size.width + 80f * density, size.height + 40f * density)
         for (item in items) {
@@ -118,11 +144,15 @@ internal class Names(private val measurer: TextMeasurer) {
                         while (angle < -90) angle += 180
                     }
                     val corner = Offset(at.x - w / 2, at.y - h / 2)
-                    if (item.shield != null) drawRoundRect(item.shield, corner - Offset(4f * density, density), Size(w + 8f * density, h + 2f * density), CornerRadius(4f * density))
-                    rotate(angle, at) { write(item.label, corner) }
+                    val shown = appearing(item)
+                    if (item.shield != null) drawRoundRect(item.shield, corner - Offset(4f * density, density), Size(w + 8f * density, h + 2f * density), CornerRadius(4f * density), alpha = shown)
+                    rotate(angle, at) { write(item.label, corner, shown) }
                 }
                 is Mark -> {
-                    val whole = mark(item, at, c)
+                    // The marks pop up
+                    val shown = appearing(item)
+                    var whole = Rect.Zero
+                    scale(0.5f + 0.5f * shown, at) { whole = mark(item, at, c) }
                     val world = LatLon(latAt(item.y), lonAt(item.x))
                     hits += whole.inflate(6f * density) to SpotHit(item.spot.name, item.spot.kind, world)
                 }
@@ -212,7 +242,7 @@ internal class Names(private val measurer: TextMeasurer) {
             taken += box
             written += name.text
             val shield = if (name.kind != NameKind.Shield) null else if (name.rank == 0) Color(0xFF2F62C9) else Color(0xFFC8453D)
-            out += Text(p.first, p.second, label, name.angle.takeIf { name.kind == NameKind.Street }, shield)
+            out += Text(p.first, p.second, "${name.text}:${(p.first * 1e5).toLong()}", label, name.angle.takeIf { name.kind == NameKind.Street }, shield)
         }
 
         fun spot(spot: Spot, id: TileId) {

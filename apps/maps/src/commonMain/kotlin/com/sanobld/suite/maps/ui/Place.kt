@@ -127,23 +127,16 @@ internal fun PlaceContent(place: Poi, navigator: Navigator) {
 /** Under the card, always in sight: go there, keep it, send it to someone. */
 @Composable
 internal fun PlaceBar(place: Poi, isKept: Boolean, isParked: Boolean, onKeep: () -> Unit, onForgetCar: () -> Unit, onGo: () -> Unit) {
-    M3PressRow(Modifier.fillMaxWidth()) {
-        M3LabelButton(tx("maps_route"), onGo, Modifier.weight(1f), icon = Icons.Rounded.Directions, height = 56.dp)
-        SquareButton(if (isKept) Icons.Rounded.Star else Icons.Rounded.StarBorder, tx(if (isKept) "maps_forget_short" else "maps_keep_short"), onKeep)
-        SquareButton(Icons.Rounded.Share, tx("maps_share")) {
+    val n = if (isParked) 4 else 3
+    M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+        Joined(0, n, tx("maps_route"), Icons.Rounded.Directions, onGo, main = true)
+        Joined(1, n, tx(if (isKept) "maps_forget_short" else "maps_keep_short"), if (isKept) Icons.Rounded.Star else Icons.Rounded.StarBorder, onKeep, width = 60.dp)
+        Joined(2, n, tx("maps_share"), Icons.Rounded.Share, {
             val link = "https://www.openstreetmap.org/?mlat=${place.point.lat}&mlon=${place.point.lon}#map=17/${place.point.lat}/${place.point.lon}"
             shareText(listOf(place.name, link).filter { it.isNotEmpty() }.joinToString("\n"))
-        }
-        if (isParked) SquareButton(Icons.Rounded.DeleteSweep, tx("maps_forget_car"), onForgetCar)
+        }, width = 60.dp)
+        if (isParked) Joined(3, n, tx("maps_forget_car"), Icons.Rounded.DeleteSweep, onForgetCar, width = 60.dp)
     }
-}
-
-@Composable
-private fun M3PressRowScope.SquareButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    M3MorphSurface(
-        rest = M3Corners.all(28.dp), pressed = M3Corners.all(14.dp), color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.ownWidth().width(56.dp).height(56.dp), onClick = onClick,
-    ) { Icon(icon, label, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
 }
 
 @Composable

@@ -319,4 +319,57 @@ class LogicTest {
         assertTrue(classic.bearing == 0.0 && classic.anchorX == 0.5f && classic.tilt == 52f)
         assertTrue(at(40.0, turn = com.sanobld.suite.maps.data.Turn.Straight).zoom == far.zoom)
     }
+
+    /** Round a roundabout the camera keeps the direction it came with. */
+    @Test
+    fun roundaboutDoesNotSpin() {
+        fun at(east: Double, north: Double) = LatLon(45.0 + north / 111_320.0, 4.0 + east / (111_320.0 * kotlin.math.cos(45.0 * kotlin.math.PI / 180)))
+        // Northwards, then half a circle of 20 m by the right, then northwards again
+        val points = (0..10).map { at(0.0, it * 10.0) } +
+            (1..11).map { val a = kotlin.math.PI * it / 12; at(20 * kotlin.math.sin(a), 120 - 20 * kotlin.math.cos(a)) } +
+            (0..10).map { at(0.0, 140 + it * 10.0) }
+        val step = com.sanobld.suite.maps.data.Step(com.sanobld.suite.maps.data.Turn.Roundabout, "", "", 10, exit = 2, until = 21)
+        val route = com.sanobld.suite.maps.data.Route(points, listOf(step), 0.0, 0.0)
+        fun looks(metres: Double) = com.sanobld.suite.maps.map.roadBearing(route, metres).let { if (it > 180) it - 360 else it }
+        for (metres in 60..160 step 5) assertTrue(kotlin.math.abs(looks(metres.toDouble())) < 8, "$metres: ${looks(metres.toDouble())}")
+    }
+
+    @Test
+    fun offlineAreas() {
+        val area = com.sanobld.suite.maps.data.OfflineArea("Lyon | centre", 45.73, 4.80, 45.79, 4.88, 1234, 1_000_000)
+        val read = com.sanobld.suite.maps.data.OfflineArea.read(area.write())!!
+        assertEquals("Lyon   centre", read.name)
+        assertEquals(area.north, read.north)
+        assertTrue(read.old(now = 1_000_000 + 31 * 86_400) && !read.old(now = 1_000_000 + 86_400))
+        val tiles = read.tiles()
+        assertTrue(tiles.size in 20..100 && tiles.any { it.z == 14 } && tiles.any { it.z == 0 }, "${tiles.size}")
+        // All of France is far more than one download may hold
+        assertTrue(com.sanobld.suite.maps.data.tilesOf(42.0, -4.0, 51.0, 8.0).size > com.sanobld.suite.maps.data.OfflineMaps.MOST_TILES)
+    }
+
+    @Test
+    fun otherServices() {
+        val places = com.sanobld.suite.maps.data.parsePhoton(
+            """{"features":[{"geometry":{"coordinates":[2.17,41.38]},"properties":{"name":"Plaça","city":"Barcelona","country":"España"}}]}""",
+        )
+        assertEquals("Barcelona, España", places.single().detail)
+        val route = com.sanobld.suite.maps.data.parseOsrm(
+            """{"routes":[{"distance":100,"duration":20,"legs":[{"steps":[
+              {"geometry":"_izlhA~rlgdF_{geC~ywl@","name":"A","maneuver":{"type":"depart"}},
+              {"geometry":"_kwzCn`{nI_seK_seK","name":"B","maneuver":{"type":"roundabout","modifier":"right","exit":2}},
+              {"geometry":"_seK_seK_seK_seK","name":"C","maneuver":{"type":"exit roundabout","modifier":"right"}}
+            ]}]}]}""",
+        ).single()
+        assertEquals(2, route.steps[1].exit)
+        assertTrue(route.steps[1].until > route.steps[1].at)
+        val sky = com.sanobld.suite.maps.data.parseOpenMeteo(
+            """{"hourly":{"time":["2026-12-25T09:00","2026-12-25T10:00"],"temperature_2m":[3.4,5.6],"weather_code":[0,61],"wind_speed_10m":[10,20],"precipitation":[0,1.5]}}""",
+            "2026-12-25T10:20:00Z",
+        )
+        assertEquals(6, sky.single().celsius)
+        assertEquals(com.sanobld.suite.maps.data.Sky.Rain, sky.single().sky)
+        val wav = com.sanobld.suite.maps.nav.Chime.wav()
+        assertEquals("RIFF", wav.copyOfRange(0, 4).decodeToString())
+        assertEquals(44 + com.sanobld.suite.maps.nav.Chime.samples.size * 2, wav.size)
+    }
 }

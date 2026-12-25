@@ -22,6 +22,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import com.sanobld.suite.ui.theme.CookieShape
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Directions
@@ -86,10 +91,9 @@ internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
             val on = t == travel
             val name = tx("maps_by_${t.key}")
             val weight by animateFloatAsState(if (on) 2.2f else 1f, spring(dampingRatio = 0.7f, stiffness = 500f))
-            val end = if (i == 0 || i == Travel.entries.lastIndex) 24.dp else 8.dp
             M3MorphSurface(
-                rest = if (on) M3Corners.all(24.dp) else M3Corners.horizontal(if (i == 0) end else 8.dp, if (i == 0) 8.dp else end),
-                pressed = M3Corners.all(12.dp), color = if (on) scheme.primary else scheme.secondaryContainer,
+                rest = if (on) M3Corners.all(24.dp) else joined(i, Travel.entries.size).first,
+                pressed = joined(i, Travel.entries.size).second, color = if (on) scheme.primary else scheme.secondaryContainer,
                 modifier = Modifier.weight(weight).height(48.dp), onClick = { if (!on) onTravel(t) },
             ) {
                 val ink = if (on) scheme.onPrimary else scheme.onSecondaryContainer
@@ -105,12 +109,9 @@ internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
 /** Under the routes, always in sight: go, or watch the trip without moving. */
 @Composable
 internal fun StartBar(onStart: (Boolean) -> Unit) {
-    M3PressRow(Modifier.fillMaxWidth()) {
-        M3LabelButton(tx("maps_start"), { onStart(false) }, Modifier.weight(1f), icon = Icons.Rounded.Navigation, height = 60.dp)
-        M3MorphSurface(
-            rest = M3Corners.all(30.dp), pressed = M3Corners.all(16.dp), color = MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.ownWidth().width(72.dp).height(60.dp), onClick = { onStart(true) },
-        ) { Icon(Icons.Rounded.PlayArrow, tx("maps_simulate"), tint = MaterialTheme.colorScheme.onSecondaryContainer) }
+    M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+        Joined(0, 2, tx("maps_start"), Icons.Rounded.Navigation, { onStart(false) }, main = true, height = 60.dp)
+        Joined(1, 2, tx("maps_simulate"), Icons.Rounded.PlayArrow, { onStart(true) }, width = 72.dp, height = 60.dp)
     }
 }
 
@@ -130,14 +131,15 @@ internal fun RoutesContent(
 ) {
     val scheme = MaterialTheme.colorScheme
     Group {
-        PointRow(Icons.Rounded.TripOrigin, trip.from?.name ?: tx("maps_my_position"), onFrom) {
+        Waypoint(0, trip.from?.name ?: tx("maps_my_position"), first = true, onClick = onFrom) {
             if (trip.from != null) RoundButton(Icons.Rounded.SwapVert, tx("maps_swap"), onClick = onSwap)
         }
         trip.via.forEachIndexed { i, stop ->
-            PointRow(Icons.Rounded.Route, stop.name, {}) { RoundButton(Icons.Rounded.Close, tx("maps_remove_stop")) { onRemoveStop(i) } }
+            Waypoint(i + 1, stop.name) { RoundButton(Icons.Rounded.Close, tx("maps_remove_stop")) { onRemoveStop(i) } }
         }
-        if (travel != Travel.Transit) PointRow(Icons.Rounded.Add, tx("maps_add_stop"), onStop) {}
+        Waypoint(-1, trip.to.name, last = true) {}
     }
+    if (travel != Travel.Transit) M3LabelButton(tx("maps_add_stop"), onStop, Modifier.padding(top = 8.dp), icon = Icons.Rounded.Add, kind = M3ButtonKind.Tonal, height = 44.dp)
     when {
         trip.busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { LoadingIndicator(Modifier.size(48.dp)) }
         trip.problem != null -> {
@@ -265,5 +267,32 @@ private fun Steps(route: Route, units: String) {
                 }
             }
         }
+    }
+}
+
+/** One point of the trip on its line: a ring to leave from, a numbered wavy mark for each stop, a pin to arrive. */
+@Composable
+private fun Waypoint(number: Int, name: String, first: Boolean = false, last: Boolean = false, onClick: (() -> Unit)? = null, end: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.m3Clickable(onClick, shape = RoundedCornerShape(14.dp), bounce = false) else Modifier)
+            .height(52.dp).padding(start = 12.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(28.dp).fillMaxHeight(), Alignment.Center) {
+            Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.weight(1f).width(3.dp).background(if (first) Color.Transparent else scheme.outlineVariant))
+                Box(Modifier.weight(1f).width(3.dp).background(if (last) Color.Transparent else scheme.outlineVariant))
+            }
+            when {
+                first -> Box(Modifier.size(16.dp).border(4.dp, scheme.primary, CircleShape).background(scheme.surface, CircleShape))
+                last -> Icon(Icons.Rounded.Place, null, Modifier.size(26.dp), tint = scheme.error)
+                else -> Box(Modifier.size(24.dp).background(scheme.tertiaryContainer, remember { CookieShape(lobes = 9, amplitude = 0.07f) }), Alignment.Center) {
+                    Text("$number", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = scheme.onTertiaryContainer)
+                }
+            }
+        }
+        Text(name, Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+        end()
     }
 }

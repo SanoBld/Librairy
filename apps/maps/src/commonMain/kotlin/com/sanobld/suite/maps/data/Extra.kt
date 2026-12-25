@@ -35,6 +35,31 @@ fun parseWeather(json: String): List<Weather> = parseJson(json).path("properties
     )
 }
 
+/** The same from Open-Meteo, for when the first does not answer. Hours before [now] are left out. */
+fun parseOpenMeteo(json: String, now: String): List<Weather> {
+    val hourly = parseJson(json)["hourly"]
+    val times = hourly["time"].asArray().orEmpty()
+    return times.indices.mapNotNull { i ->
+        val time = times[i].text() + ":00Z"
+        if (time.take(13) < now.take(13)) return@mapNotNull null
+        fun value(key: String) = hourly[key].asArray()?.getOrNull(i)
+        val sky = when (value("weather_code").int()) {
+            0 -> Sky.Clear
+            1, 2 -> Sky.PartCloudy
+            45, 48 -> Sky.Fog
+            in 51..65, in 80..82 -> Sky.Rain
+            66, 67 -> Sky.Sleet
+            in 71..77, 85, 86 -> Sky.Snow
+            in 95..99 -> Sky.Thunder
+            else -> Sky.Cloudy
+        }
+        Weather(
+            kotlin.math.floor(value("temperature_2m").double() + 0.5).toInt(), sky,
+            (value("wind_speed_10m").double() + 0.5).toInt(), value("precipitation").double(), time,
+        )
+    }.take(48)
+}
+
 /** An opinion left on Mangrove, an open service of reviews (CC BY 4.0). [rating] is out of 5. */
 data class Review(val rating: Double, val text: String, val author: String, val seconds: Long)
 

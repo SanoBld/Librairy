@@ -8,6 +8,7 @@ import com.sanobld.suite.maps.data.lonAt
 import com.sanobld.suite.maps.data.worldX
 import com.sanobld.suite.maps.data.worldY
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.max
@@ -72,27 +73,30 @@ data class Camera(val center: LatLon, val zoom: Double = 15.0, val bearing: Doub
     fun towards(to: Camera, t: Float): Camera {
         if (t >= 1f) return to
         fun mix(a: Double, b: Double) = a + (b - a) * t
+        val z = mix(zoom, to.zoom)
+        // While zooming, the centre moves so that one point of the screen stays put: the eye follows it
+        val g = if (abs(to.zoom - zoom) < 0.05) t.toDouble() else (2.0.pow(-z) - 2.0.pow(-zoom)) / (2.0.pow(-to.zoom) - 2.0.pow(-zoom))
         val turn = (to.bearing - bearing + 540) % 360 - 180
         return Camera(
-            LatLon(mix(center.lat, to.center.lat), mix(center.lon, to.center.lon)),
-            mix(zoom, to.zoom), (bearing + turn * t + 360) % 360,
+            LatLon(center.lat + (to.center.lat - center.lat) * g, center.lon + (to.center.lon - center.lon) * g),
+            z, (bearing + turn * t + 360) % 360,
             anchorY + (to.anchorY - anchorY) * t, anchorX + (to.anchorX - anchorX) * t,
         )
     }
 
     companion object {
         /** Shows all of [points], with [margin] pixels around and [bottom] pixels hidden at the bottom. */
-        fun fit(points: List<LatLon>, size: Size, density: Float, margin: Float = 48f * density, bottom: Float = 0f, top: Float = 0f): Camera? {
+        fun fit(points: List<LatLon>, size: Size, density: Float, margin: Float = 48f * density, bottom: Float = 0f, top: Float = 0f, left: Float = 0f): Camera? {
             if (points.isEmpty() || size.width <= 0 || size.height <= 0) return null
             val xs = points.map { worldX(it.lon) }
             val ys = points.map { worldY(it.lat) }
             val w = max(xs.max() - xs.min(), 1e-7)
             val h = max(ys.max() - ys.min(), 1e-7)
             val height = max(size.height - bottom - top, size.height * 0.3f)
-            val scale = min((size.width - 2 * margin) / w, (height - 2 * margin) / h).coerceAtLeast(1.0)
+            val scale = min((size.width - left - 2 * margin) / w, (height - 2 * margin) / h).coerceAtLeast(1.0)
             val zoom = (ln(scale / (256 * density)) / ln(2.0)).coerceIn(3.0, 17.0)
             val center = LatLon(latAt((ys.max() + ys.min()) / 2), lonAt((xs.max() + xs.min()) / 2))
-            return Camera(center, zoom, anchorY = (top + height / 2) / size.height)
+            return Camera(center, zoom, anchorY = (top + height / 2) / size.height, anchorX = (left + (size.width - left) / 2) / size.width)
         }
     }
 }

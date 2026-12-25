@@ -2,6 +2,7 @@ package com.sanobld.suite.maps
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.PrivacyTip
@@ -13,6 +14,7 @@ import com.sanobld.suite.core.tx
 import com.sanobld.suite.maps.resources.Res
 import com.sanobld.suite.maps.ui.GuidancePage
 import com.sanobld.suite.maps.ui.MapsScreen
+import com.sanobld.suite.maps.ui.OfflinePage
 import com.sanobld.suite.maps.ui.PrivacyPage
 import com.sanobld.suite.ui.theme.DesignStyle
 
@@ -26,6 +28,7 @@ val MapsApp = SuiteApp(
     strings = { code -> Res.readBytes("files/strings/$code.json") },
     settingsPages = listOf(
         SuiteSettingsPage("guidance", Icons.Rounded.Navigation, { tx("maps_guidance") }, { tx("maps_guidance_s") }) { GuidancePage(it) },
+        SuiteSettingsPage("offline", Icons.Rounded.Download, { tx("maps_offline_maps") }, { tx("maps_offline_maps_s") }) { OfflinePage(it) },
         SuiteSettingsPage("privacy", Icons.Rounded.PrivacyTip, { tx("maps_privacy") }, { tx("maps_privacy_s") }) { PrivacyPage(it) },
     ),
     // Asked by the licences and terms of the data
@@ -35,6 +38,8 @@ val MapsApp = SuiteApp(
         "IGN Géoplateforme (Licence Ouverte 2.0)" to "https://geoservices.ign.fr",
         "Valhalla, FOSSGIS e.V." to "https://valhalla1.openstreetmap.de",
         "Open-Meteo, GeoNames (CC BY 4.0)" to "https://open-meteo.com",
+        "Photon, Komoot (données OpenStreetMap)" to "https://photon.komoot.io",
+        "OSRM, FOSSGIS e.V." to "https://routing.openstreetmap.de/about.html",
         "Transitous" to "https://transitous.org/sources",
         "Prix des carburants, data.economie.gouv.fr (Licence Ouverte)" to "https://data.economie.gouv.fr",
         "Nominatim (OpenStreetMap)" to "https://nominatim.org",
