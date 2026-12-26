@@ -56,7 +56,11 @@ contributors (ODbL), also in the test tile of `apps/maps`; addresses and routes 
 from Nominatim (OpenStreetMap) and street pictures from [Panoramax](https://panoramax.fr). Weather from
 [MET Norway](https://api.met.no) (CC BY 4.0), reviews from [Mangrove Reviews](https://mangrove.reviews) (CC BY 4.0),
 articles from Wikipedia (CC BY-SA). Danger zones are built from the list of fixed speed cameras of the French road
-safety agency (data.gouv.fr, Licence Ouverte 2.0).
+safety agency (data.gouv.fr, Licence Ouverte 2.0). Road works and
+incidents come from Bison Futé (Licence Ouverte), and live traffic, with a personal key only, from
+[TomTom](https://developer.tomtom.com). Live sharing uses [PeerJS](https://peerjs.com) (MIT, see
+`licenses/PeerJS-MIT.txt`); the page that follows a trip draws its map with
+[MapLibre GL JS](https://maplibre.org) (BSD 3-Clause).
 
 ### Fonts
 

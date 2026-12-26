@@ -1,11 +1,15 @@
 name: Release suite
 
 # Every app of the suite is released together, with one version number.
-# Two ways to trigger a real release:
-#  1) Push a tag like v1.2.0 (or v1.2.0-beta for a pre-release)
-#  2) Run this workflow manually from the Actions tab
+# Three ways to publish a release (see docs/publier.md):
+#  1) Push to main a CHANGELOG.md whose newest section is a new version ("## v1.2.0", or "## v1.2.0-beta")
+#  2) Push a tag like v1.2.0 (or v1.2.0-beta for a pre-release)
+#  3) Run this workflow manually from the Actions tab
+# A version already published is never published again.
 on:
   push:
+    branches: [ main ]
+    paths: [ 'CHANGELOG.md' ]
     tags: [ 'v*.*.*' ]
   workflow_dispatch:
     inputs:
@@ -21,11 +25,17 @@ on:
 permissions:
   contents: read
 
+# One release at a time: the next one sees what this one published
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   # Resolves the version before the builds, so it can be passed down to them.
   resolve:
     runs-on: ubuntu-latest
     outputs:
+      release:    ${{ steps.meta.outputs.release }}
       tag:        ${{ steps.meta.outputs.tag }}
       version:    ${{ steps.meta.outputs.version }}
       prerelease: ${{ steps.meta.outputs.prerelease }}
@@ -38,16 +48,30 @@ jobs:
         env:
           IN_VERSION: ${{ inputs.version }}
           IN_PRERELEASE: ${{ inputs.prerelease }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="${IN_VERSION:-$GITHUB_REF_NAME}"
+          skip() { echo "::notice::$1"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          if [ "$GITHUB_REF_TYPE" = "branch" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            VERSION=$(python3 tools/release.py version)
+            [ -n "$VERSION" ] || skip "The newest section of CHANGELOG.md is not a version: nothing to publish."
+            # A tag pushed by hand has its own run
+            if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then skip "v$VERSION has its tag already."; fi
+          else
+            VERSION="${IN_VERSION:-$GITHUB_REF_NAME}"
+          fi
           VERSION="${VERSION#v}"
           # Box ticked and no suffix yet: the version says it too
           if [ "$IN_PRERELEASE" = "true" ] && [[ "$VERSION" != *-* ]]; then VERSION="$VERSION-beta"; fi
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
             echo "::error::Not a version: $VERSION"; exit 1
           fi
+          # macOS and Linux packages cannot be numbered 0.x
+          if [[ "$VERSION" == 0.* ]]; then echo "::error::The first version is 1.0.0, not $VERSION"; exit 1; fi
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > /dev/null 2>&1; then skip "v$VERSION is already published."; fi
           if [[ "$VERSION" == *-* ]]; then PRE=true; else PRE=false; fi
           {
+            echo "release=true"
             echo "tag=v$VERSION"
             echo "version=$VERSION"
             echo "prerelease=$PRE"
@@ -56,10 +80,12 @@ jobs:
 
   tests:
     needs: resolve
+    if: needs.resolve.outputs.release == 'true'
     uses: ./.github/workflows/tests.yml
 
   android:
     needs: resolve
+    if: needs.resolve.outputs.release == 'true'
     uses: ./.github/workflows/build-android.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
@@ -67,6 +93,7 @@ jobs:
 
   desktop:
     needs: resolve
+    if: needs.resolve.outputs.release == 'true'
     uses: ./.github/workflows/build-desktop.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
@@ -74,6 +101,7 @@ jobs:
 
   ios:
     needs: resolve
+    if: needs.resolve.outputs.release == 'true'
     uses: ./.github/workflows/build-ios.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
@@ -100,13 +128,9 @@ jobs:
       - name: Prepare files and notes
         run: |
           mkdir -p flat-assets
-          find release-assets -type f -not -path '*/screenshots/*' -exec cp {} flat-assets/ \;
+          find release-assets -type f -not -path '*/screenshots/*' -not -path '*/android-launch/*' -exec cp {} flat-assets/ \;
           ls -la flat-assets
-          NOTES=$(awk -v heading="## $TAG" '
-            $0 == heading { found=1; next }
-            found && /^## / { exit }
-            found { print }
-          ' CHANGELOG.md)
+          NOTES=$(python3 tools/release.py notes "$TAG")
           {
             echo "${NOTES:-_(No changelog entry for $TAG)_}"
             echo
@@ -115,10 +139,10 @@ jobs:
             URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
             for app in $APPS; do
               N="${app##*:}"
-              echo "| **$N** | [APK]($URL/$N-android.apk) | [x64]($URL/$N-Setup.exe) · [ARM]($URL/$N-Setup-arm64.exe) | [deb]($URL/$N-linux.deb) · [rpm]($URL/$N-linux.rpm) · [AppImage]($URL/$N-linux.AppImage) | [Apple silicon]($URL/$N-macos-arm64.dmg) · [Intel]($URL/$N-macos-x64.dmg) | [ipa]($URL/$N-iphone.ipa) |"
+              echo "| **$N** | [ARM64]($URL/$N-android-arm64.apk) (most phones) · [all phones]($URL/$N-android.apk) | [x64]($URL/$N-Setup.exe) · [ARM]($URL/$N-Setup-arm64.exe) | [deb]($URL/$N-linux.deb) · [rpm]($URL/$N-linux.rpm) · [AppImage]($URL/$N-linux.AppImage) | [Apple silicon]($URL/$N-macos-arm64.dmg) · [Intel]($URL/$N-macos-x64.dmg) | [ipa]($URL/$N-iphone.ipa) |"
             done
             echo
-            echo 'Portable (.zip) and Linux ARM64 files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.'
+            echo 'Portable (.zip), Linux ARM64 and other Android files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.'
           } > notes.md
 
       - name: Create GitHub Release
