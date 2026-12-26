@@ -16,8 +16,9 @@ import com.sanobld.suite.ui.theme.showApp
 private val announced = mutableSetOf<String>()
 
 private fun NavController.openUpdates() {
-    // The last tab (update/UpdatesTab.kt)
-    selectTab(SuiteContainer.instance.app.shownTabs.lastIndex)
+    val app = SuiteContainer.instance.app
+    // The last tab (update/UpdatesTab.kt), or a page of the settings
+    if (app.updatesAsTab) selectTab(app.shownTabs.lastIndex) else openUpdatesPage()
 }
 
 /** Says once that a new version exists, and opens the updates page from the message or the notification. */

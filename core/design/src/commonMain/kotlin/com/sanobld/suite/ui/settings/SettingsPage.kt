@@ -1,5 +1,7 @@
 package com.sanobld.suite.ui.settings
 
+import com.sanobld.suite.update.openUpdatesPage
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -64,6 +66,12 @@ fun SettingsPage(nav: NavController) {
                         nav.push("settings_app_${p.id}") { p.content(it) }
                     }
                 }
+            }
+        }
+        // An app without the "Update" tab keeps it here
+        if (!app.updatesAsTab && com.sanobld.suite.update.Updater.supported) {
+            SettingsGroup(tx("upd_tab")) {
+                PageRow(Icons.Rounded.SystemUpdate, tx("upd_tab"), app.version, first = true, last = true) { nav.openUpdatesPage() }
             }
         }
         SettingsGroup(tx("set_grp_interface")) {

@@ -27,6 +27,8 @@ val MapsApp = SuiteApp(
     version = SUITE_VERSION,
     tabs = listOf(SuiteTab("map", Icons.Outlined.Map, Icons.Rounded.Map, { tx("maps_app") }) { MapsScreen() }),
     styles = setOf(DesignStyle.Material),
+    // A bar under the map would cost a lot of it: "Update" is in the settings
+    updatesAsTab = false,
     strings = { code -> Res.readBytes("files/strings/$code.json") },
     settingsPages = listOf(
         SuiteSettingsPage("guidance", Icons.Rounded.Navigation, { tx("maps_guidance") }, { tx("maps_guidance_s") }) { GuidancePage(it) },

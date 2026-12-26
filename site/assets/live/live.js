@@ -13,7 +13,10 @@
 
   var map = null, marker = null, route = null, ready = false, first = true, over = false, tries = 0, heard = 0;
   try {
-    map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [2.4, 46.6], zoom: 5 });
+    map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [2.4, 46.6], zoom: 5, attributionControl: false });
+    // At the top: the card holds the bottom
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
+    map.setPadding({ top: 0, right: 0, left: 0, bottom: 190 });
     map.on('load', function () { ready = true; draw(); });
   } catch (e) { /* No WebGL: the card alone still tells */ }
 
@@ -32,7 +35,7 @@
     heard = Date.now();
     state(T.live);
     $('eta').textContent = T.arrive + new Date(m.eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    $('more').textContent = T.to + m.to + ' · ' + (m.left >= 1000 ? (m.left / 1000).toFixed(1) + ' km' : Math.round(m.left) + ' m') + T.left;
+    $('more').textContent = T.to + m.to + ' · ' + (m.left >= 1000 ? (m.left / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km' : Math.round(m.left) + ' m') + T.left;
     if (!map) return;
     var at = [m.lon, m.lat];
     if (!marker) {
