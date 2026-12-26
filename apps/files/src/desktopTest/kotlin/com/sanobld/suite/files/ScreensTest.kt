@@ -238,6 +238,9 @@ class ScreensTest {
             onNodeWithText("photos/plage.jpg").assertIsDisplayed()
             shot("archive")
             tap("Extraire dans un dossier")
+            // The folder name and what becomes of the archive are asked first
+            await("Mettre l'archive à la corbeille après extraction")
+            onAllNodesWithText("Extraire").onLast().performClick()
             settle()
             assertTrue(File(root, "Download/sauvegarde/photos/plage.jpg").exists())
             explorer.home()

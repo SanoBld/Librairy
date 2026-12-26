@@ -1,5 +1,17 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.Unarchive
+import androidx.compose.material.icons.rounded.Swipe
+import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Visibility
+import com.sanobld.suite.core.PlatformCaps
+import com.sanobld.suite.files.SwipeKind
 import com.sanobld.suite.ui.settings.SettingHourFormatRow
 import com.sanobld.suite.ui.settings.SettingActionRow
 import androidx.compose.material.icons.rounded.Apps
@@ -277,23 +289,70 @@ fun FilesSettingsPage(nav: NavController) {
     val foldersFirst by settings.collectAsState(FilesPrefs.foldersFirst)
     val swipe by settings.collectAsState(FilesPrefs.swipe)
     val days by settings.collectAsState(FilesPrefs.trashDays)
+    val left by settings.collectAsState(FilesPrefs.swipeLeft)
+    val right by settings.collectAsState(FilesPrefs.swipeRight)
+    val confirm by settings.collectAsState(FilesPrefs.confirmTrash)
+    val extract by settings.collectAsState(FilesPrefs.extractTrash)
     SettingsPageFrame(nav, tx("files_settings")) {
         if (canBeDefault) {
             SettingsSection(tx("files_default")) {
                 row { SettingActionRow(Icons.Rounded.Apps, tx("files_default_row"), subtitle = tx("files_default_s"), onClick = ::openAppSettings) }
             }
         }
-        SettingsSection(tx("files_settings")) {
+        SettingsSection(tx("files_s_show")) {
+            row { SettingSwitchRow(Icons.Rounded.Visibility, tx("files_hidden"), hidden, { settings.put(FilesPrefs.showHidden, it) }) }
+            row { SettingSwitchRow(Icons.Rounded.Folder, tx("files_folders_first"), foldersFirst, { settings.put(FilesPrefs.foldersFirst, it) }) }
             row { SettingHourFormatRow { explorer.refresh() } }
-            row { SettingSwitchRow(Icons.Rounded.DonutLarge, tx("files_hidden"), hidden, { settings.put(FilesPrefs.showHidden, it) }) }
-            row { SettingSwitchRow(Icons.Rounded.DonutLarge, tx("files_folders_first"), foldersFirst, { settings.put(FilesPrefs.foldersFirst, it) }) }
-            row { SettingSwitchRow(Icons.Rounded.Delete, tx("files_swipe"), swipe, { settings.put(FilesPrefs.swipe, it) }, subtitle = tx("files_swipe_s")) }
+        }
+        SettingsSection(tx("files_s_home")) {
+            for ((pref, label, icon) in listOf(
+                Triple(FilesPrefs.homeCategories, "files_categories", Icons.Rounded.Category),
+                Triple(FilesPrefs.homePlaces, "files_places", Icons.Rounded.Bookmark),
+                Triple(FilesPrefs.homeCloud, "files_cl_title", Icons.Rounded.Cloud),
+                Triple(FilesPrefs.homeRecents, "files_recent", Icons.Rounded.History),
+                Triple(FilesPrefs.homeNewest, "files_newest", Icons.Rounded.NewReleases),
+            )) row {
+                val on by settings.collectAsState(pref)
+                SettingSwitchRow(icon, tx(label), on, { settings.put(pref, it) })
+            }
+        }
+        SettingsSection(tx("files_s_gestures")) {
+            row { SettingSwitchRow(Icons.Rounded.Swipe, tx("files_swipe"), swipe, { settings.put(FilesPrefs.swipe, it) }) }
+            if (swipe) {
+                for ((pref, label, value) in listOf(
+                    Triple(FilesPrefs.swipeLeft, "files_swipe_to_left", left),
+                    Triple(FilesPrefs.swipeRight, "files_swipe_to_right", right),
+                )) row {
+                    val options = listOf(
+                        ChoiceOption(SwipeKind.Delete.id, tx("files_delete")),
+                        ChoiceOption(SwipeKind.Select.id, tx("files_select")),
+                        ChoiceOption(SwipeKind.Favorite.id, tx("files_favorite")),
+                        ChoiceOption(SwipeKind.Share.id, tx("files_share")),
+                        ChoiceOption(SwipeKind.None.id, tx("files_nothing")),
+                    )
+                    SettingChoiceRow(Icons.Rounded.Swipe, tx(label), options, value, { settings.put(pref, it) })
+                }
+            }
+        }
+        SettingsSection(tx("files_s_files")) {
+            row { SettingSwitchRow(Icons.Rounded.Delete, tx("files_confirm_trash"), confirm, { settings.put(FilesPrefs.confirmTrash, it) }) }
+            row { SettingSwitchRow(Icons.Rounded.Unarchive, tx("files_extract_trash"), extract, { settings.put(FilesPrefs.extractTrash, it) }) }
             row {
                 SettingChoiceRow(
                     Icons.Rounded.RestoreFromTrash, tx("files_trash_keep"),
                     listOf(7, 30, 90, 0).map { ChoiceOption("$it", if (it == 0) tx("files_forever") else tx("files_days", mapOf("days" to "$it"))) },
                     "$days", { settings.put(FilesPrefs.trashDays, it.toInt()) },
                 )
+            }
+        }
+        // Computers: the keys are listed, for they cannot be guessed
+        if (PlatformCaps.name !in setOf("android", "ios")) {
+            SettingsSection(tx("files_s_keys")) {
+                for ((keys, label) in listOf(
+                    "Ctrl/⌘ + C, X, V" to "files_keys_clip", "Ctrl/⌘ + A" to "files_select_all", "Ctrl/⌘ + F" to "files_search",
+                    "Ctrl/⌘ + Shift + N" to "files_new_folder", "F2" to "files_rename", "Delete, Shift + Delete" to "files_delete",
+                    "Backspace" to "files_keys_up", "F5" to "files_refresh",
+                )) row { SettingActionRow(Icons.Rounded.Keyboard, tx(label), subtitle = keys, trailing = {}) }
             }
         }
     }

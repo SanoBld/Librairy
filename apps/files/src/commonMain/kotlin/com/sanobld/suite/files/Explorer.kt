@@ -31,6 +31,7 @@ import com.sanobld.suite.files.data.archiveBaseName
 import com.sanobld.suite.files.data.formatSize
 import com.sanobld.suite.files.data.freeName
 import com.sanobld.suite.ui.components.M3Overlay
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,19 @@ object FilesPrefs {
     val ascending = BoolPref("files_sort_ascending", true)
     val foldersFirst = BoolPref("files_folders_first", true)
     val swipe = BoolPref("files_swipe", true)
+    /** What a swipe does, toward each side: the id of a [SwipeKind]. */
+    val swipeLeft = StringPref("files_swipe_left", "delete")
+    val swipeRight = StringPref("files_swipe_right", "select")
+    val confirmTrash = BoolPref("files_confirm_trash", false)
+    /** The archive goes to the trash once everything in it has been unpacked. */
+    val extractTrash = BoolPref("files_extract_trash", false)
+    val homeCategories = BoolPref("files_home_categories", true)
+    val homePlaces = BoolPref("files_home_places", true)
+    val homeCloud = BoolPref("files_home_cloud", true)
+    val homeRecents = BoolPref("files_home_recents", true)
+    val homeNewest = BoolPref("files_home_newest", true)
+    /** The line that says how to use the list has been read. */
+    val tipSeen = BoolPref("files_tip_seen", false)
     /** Days an item stays in the trash; 0 keeps it until the trash is emptied. */
     val trashDays = IntPref("files_trash_days", 30)
     val favorites = StringPref("files_favorites", "[]")
@@ -60,6 +74,9 @@ object FilesPrefs {
 }
 
 /** Files waiting to be pasted. */
+/** What a swipe on a row can do. */
+enum class SwipeKind(val id: String) { Delete("delete"), Select("select"), Favorite("favorite"), Share("share"), None("none") }
+
 class Clip(val paths: List<String>, val move: Boolean)
 
 /** A long task on screen. [total] is 0 while it cannot be known. */
@@ -326,32 +343,102 @@ class Explorer(
         }
     }
 
-    fun compress(paths: List<String>, folder: String, name: String) {
+    fun compress(paths: List<String>, folder: String, name: String, trashAfter: Boolean = false) {
         selection = emptySet()
         run(tx("files_compressing")) {
             val target = engine.child(folder, freeName(if (name.endsWith(".zip", true)) name else "$name.zip", false) { engine.exists(engine.child(folder, it)) })
             Archives.zip(engine.fs, paths, target, { !isActive }) { done, total, file -> work = Work(tx("files_compressing"), file, done, total) }
             filesChanged(listOf(target))
-            M3Overlay.toast(tx("files_compressed"))
+            // Only once the archive is whole, and to the trash: the originals can still be taken back
+            if (trashAfter && isActive) putAway(paths) else M3Overlay.toast(tx("files_compressed"))
         }
     }
 
-    /** Unpacks next to the archive, in a new folder named after it. */
-    fun extract(archive: String) {
+    /**
+     * Unpacks each archive next to itself, in a new folder named after it ([name] for a single one). With
+     * [trashAfter], an archive goes to the trash, but only after all of it came out.
+     */
+    fun extract(archives: List<String>, name: String? = null, trashAfter: Boolean = settings.get(FilesPrefs.extractTrash)) {
         selection = emptySet()
         run(tx("files_extracting")) {
-            val folder = engine.parent(archive) ?: return@run
-            val name = archive.substringAfterLast('/').substringAfterLast('\\')
-            val target = engine.child(folder, freeName(archiveBaseName(name), true) { engine.exists(engine.child(folder, it)) })
+            var count = 0
+            val done = mutableListOf<String>()
             try {
-                val count = Archives.extract(engine.fs, archive, target, { !isActive }) { work = Work(tx("files_extracting"), it) }
-                filesChanged(listOf(target))
+                for (archive in archives) {
+                    val folder = engine.parent(archive) ?: continue
+                    val file = archive.substringAfterLast('/').substringAfterLast('\\')
+                    val wanted = name?.takeIf { archives.size == 1 } ?: archiveBaseName(file)
+                    val target = engine.child(folder, freeName(wanted, true) { engine.exists(engine.child(folder, it)) })
+                    try {
+                        count += Archives.extract(engine.fs, archive, target, { !isActive }) { work = Work(tx("files_extracting"), it) }
+                        filesChanged(listOf(target))
+                        if (isActive) done += archive
+                    } catch (e: Throwable) {
+                        // Half an unpacked folder is worse than none
+                        engine.delete(listOf(target))
+                        throw e
+                    }
+                }
                 M3Overlay.toast(tx("files_extracted", mapOf("count" to "$count")))
-            } catch (e: Throwable) {
-                // Half an unpacked folder is worse than none
-                engine.delete(listOf(target))
-                throw e
+            } finally {
+                if (trashAfter && done.isNotEmpty()) putAway(done)
             }
+        }
+    }
+
+    fun extract(archive: String) = extract(listOf(archive))
+
+    private suspend fun putAway(paths: List<String>) {
+        val failed = mutableListOf<String>()
+        // Asked for before the work was stopped: what came out whole is still cleared away
+        val items = withContext(NonCancellable) { trash.put(paths, failed) { false } }
+        filesChanged(paths)
+        if (failed.isNotEmpty()) report(Outcome(emptyList(), failed, 0), "") else if (items.isNotEmpty()) offerUndo(items)
+    }
+
+    /** A second copy beside each one, under a free name. */
+    fun duplicate(paths: List<String>) {
+        selection = emptySet()
+        run(tx("files_copying")) {
+            val title = tx("files_copying")
+            for ((folder, here) in paths.groupBy { engine.parent(it) }) {
+                if (folder == null) continue
+                val result = engine.transfer(
+                    here, folder, false,
+                    ask = { Resolve.KeepBoth },
+                    isCancelled = { !isActive },
+                    progress = { p: Progress -> work = Work(title, p.current, p.doneBytes, p.totalBytes) },
+                )
+                filesChanged(result.done)
+                if (result.failed.isNotEmpty()) report(result, "")
+            }
+        }
+    }
+
+    /** "Name (1).jpg", "Name (2).jpg"… in the order given. Each keeps its own ending. */
+    fun renameAll(paths: List<String>, base: String) {
+        selection = emptySet()
+        run(tx("files_rename")) {
+            val changed = mutableListOf<String>()
+            val failed = mutableListOf<String>()
+            var number = 0
+            for (path in paths) {
+                val entry = engine.entry(path) ?: continue
+                val folder = engine.parent(path) ?: continue
+                val ending = if (entry.dir || entry.extension.isEmpty()) "" else "." + entry.name.substringAfterLast('.')
+                var name: String
+                do {
+                    number++
+                    name = "$base ($number)$ending"
+                } while (engine.exists(engine.child(folder, name)))
+                try {
+                    changed += listOf(path, engine.rename(path, name))
+                } catch (e: Exception) {
+                    failed += entry.name
+                }
+            }
+            filesChanged(changed)
+            if (failed.isNotEmpty()) report(Outcome(emptyList(), failed, 0), "")
         }
     }
 

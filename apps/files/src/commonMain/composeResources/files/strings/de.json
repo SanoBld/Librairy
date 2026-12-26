@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Wird hochgeladen",
     "tx_files_cl_downloaded": "Gespeichert in {place}",
     "tx_files_cl_uploaded": "Hochgeladen",
-    "tx_files_cl_trash_confirm": "{name} wird in den Papierkorb von {service} verschoben."
+    "tx_files_cl_trash_confirm": "{name} wird in den Papierkorb von {service} verschoben.",
+    "tx_files_select": "Auswählen",
+    "tx_files_nothing": "Nichts",
+    "tx_files_duplicate": "Duplizieren",
+    "tx_files_pin": "Zum Startbildschirm hinzufügen",
+    "tx_files_zip_trash": "Originale danach in den Papierkorb",
+    "tx_files_extract_trash": "Archiv nach dem Entpacken in den Papierkorb",
+    "tx_files_trash_confirm": "{count} Element(e) in den Papierkorb verschieben?",
+    "tx_files_confirm_trash": "Vor dem Verschieben in den Papierkorb fragen",
+    "tx_files_swipe_to_left": "Nach links wischen",
+    "tx_files_swipe_to_right": "Nach rechts wischen",
+    "tx_files_tip": "Eine Datei lange drücken, um mehrere auszuwählen.",
+    "tx_files_tip_swipe": "Eine Datei lange drücken, um mehrere auszuwählen. Eine Zeile zur Seite wischen für schnelle Aktionen (in den Einstellungen änderbar).",
+    "tx_files_tip_ok": "Verstanden",
+    "tx_files_s_show": "Anzeige",
+    "tx_files_s_home": "Startseite",
+    "tx_files_s_gestures": "Gesten",
+    "tx_files_s_files": "Papierkorb und Archive",
+    "tx_files_s_keys": "Tastenkürzel",
+    "tx_files_keys_clip": "Kopieren, Ausschneiden, Einfügen",
+    "tx_files_keys_up": "Übergeordneter Ordner"
   }
 }

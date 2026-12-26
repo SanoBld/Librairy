@@ -134,3 +134,10 @@ expect fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>>
 
 /** The connection to Google Drive and OneDrive. */
 expect fun cloudHttpClient(): HttpClient
+
+/** Android can put a file or a folder on the home screen. */
+expect val canPin: Boolean
+expect fun pin(path: String, label: String, dir: Boolean): Boolean
+
+/** What a long press on the icon of the app offers: these folders. */
+expect fun publishShortcuts(folders: List<Pair<String, String>>)

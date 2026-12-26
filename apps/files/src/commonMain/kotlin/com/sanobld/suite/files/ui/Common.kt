@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import kotlinx.coroutines.Job
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.AnimationSpec
 import com.sanobld.suite.ui.settings.is24Hours
 import com.sanobld.suite.ui.components.M3BubbleMenu
 import androidx.compose.material3.LocalContentColor
@@ -201,16 +206,19 @@ fun FileBadge(entry: Entry, size: Dp = 48.dp, selected: Boolean = false) {
     }
 }
 
+/** One side of a swipe: what shows under the finger, and what letting go past the line does. */
+class SwipeAction(val icon: ImageVector, val label: String, val destructive: Boolean = false, val leaves: Boolean = false, val run: () -> Unit)
+
 /**
- * A row that follows the finger. Toward the start: the red side opens, and past the line the row leaves and
- * [onDelete] runs. Toward the end: [onSelect]. A row let go before the line springs back.
+ * A row that follows the finger. Under it, the icon and the name of what will happen; once far enough the colour
+ * turns full and the phone ticks. Letting go before that, or bringing the finger back, does nothing.
+ * [start] is what a swipe toward the start does (left, in French), [end] the other way.
  */
 @Composable
 fun SwipeRow(
     enabled: Boolean,
-    deleteLabel: String,
-    onDelete: () -> Unit,
-    onSelect: () -> Unit,
+    start: SwipeAction?,
+    end: SwipeAction?,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -220,73 +228,90 @@ fun SwipeRow(
     val motion = LocalStyleMotion.current
     val still = LocalNoAnimations.current || LocalReducedMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val offset = remember { Animatable(0f) }
+    // Negative is toward the start, whatever the writing direction. Read and written at once: the finger is followed exactly
+    var offset by remember { mutableFloatStateOf(0f) }
     val height = remember { Animatable(1f) }
     var width by remember { mutableStateOf(1) }
     var armed by remember { mutableStateOf(false) }
+    var settling by remember { mutableStateOf<Job?>(null) }
     val line = width * 0.4f
-    // Negative is toward the start, whatever the writing direction
     val drag = rememberDraggableState { delta ->
-        val next = (offset.value + if (rtl) -delta else delta).coerceIn(-width.toFloat(), width * 0.22f)
-        scope.launch { offset.snapTo(next) }
-        val past = -next > line
+        val low = if (start != null) -width.toFloat() else 0f
+        val high = if (end != null) width.toFloat() else 0f
+        offset = (offset + if (rtl) -delta else delta).coerceIn(low, high)
+        val past = abs(offset) > line
         if (past != armed) {
             armed = past
-            haptic(M3Haptic.Light)
+            haptic(M3Haptic.Medium)
         }
     }
+    suspend fun slide(to: Float, spec: AnimationSpec<Float>) = animate(offset, to, animationSpec = spec) { value, _ -> offset = value }
     Box(
         Modifier
             .fillMaxWidth()
             .onSizeChanged { width = it.width.coerceAtLeast(1) }
             .graphicsLayer { alpha = height.value }
             .collapse { height.value }
-            .semantics { if (enabled) customActions = listOf(CustomAccessibilityAction(deleteLabel) { onDelete(); true }) }
+            .semantics {
+                if (enabled) customActions = listOfNotNull(start, end).map { a -> CustomAccessibilityAction(a.label) { a.run(); true } }
+            }
             .draggable(
                 drag,
                 Orientation.Horizontal,
                 enabled = enabled,
+                onDragStarted = { settling?.cancel() },
                 onDragStopped = { velocity ->
                     val speed = if (rtl) -velocity else velocity
-                    when {
-                        armed || (speed < -2200 && offset.value < -width * 0.15f) -> {
-                            armed = false
-                            offset.animateTo(-width.toFloat(), tween(if (still) 0 else 180, easing = motion.easing))
+                    val action = if (offset < 0) start else end
+                    // A quick flick counts too, but only well on its way and in the same direction
+                    val flicked = abs(speed) > 2200 && speed * offset > 0 && abs(offset) > width * 0.2f
+                    val done = action != null && (abs(offset) > line || flicked)
+                    armed = false
+                    settling = scope.launch {
+                        if (done && action!!.leaves) {
+                            slide(if (offset < 0) -width.toFloat() else width.toFloat(), tween(if (still) 0 else 180, easing = motion.easing))
                             height.animateTo(0f, tween(if (still) 0 else 220, easing = motion.easing))
-                            onDelete()
+                            action.run()
                             // The row comes back when the file could not be deleted
                             kotlinx.coroutines.delay(1500)
-                            offset.snapTo(0f)
+                            offset = 0f
                             height.snapTo(1f)
-                        }
-                        else -> {
-                            if (offset.value > width * 0.14f) onSelect()
-                            offset.animateTo(0f, if (still) tween(0) else androidx.compose.animation.core.spring(if (dots) 0.9f else 0.65f, 500f))
+                        } else {
+                            if (done) action!!.run()
+                            slide(0f, if (still) tween(0) else spring(if (dots) 0.9f else 0.75f, 500f))
                         }
                     }
                 },
             ),
     ) {
-        val open = -offset.value
-        if (open > 1f) {
+        val open = abs(offset)
+        val action = if (offset < 0) start else end
+        if (open > 1f && action != null) {
+            // The side the row uncovers, on the screen
+            val atRight = (offset < 0) != rtl
+            val full = if (action.destructive) scheme.error else scheme.primary
+            val soft = if (action.destructive) scheme.errorContainer else scheme.secondaryContainer
+            val on = when {
+                armed -> if (action.destructive) scheme.onError else scheme.onPrimary
+                else -> if (action.destructive) scheme.onErrorContainer else scheme.onSecondaryContainer
+            }
             Box(
                 Modifier.matchParentSize().padding(horizontal = 8.dp, vertical = 2.dp).drawBehind {
                     val w = open.coerceAtMost(size.width)
-                    val x = if (rtl) 0f else size.width - w
+                    val x = if (atRight) size.width - w else 0f
                     val radius = androidx.compose.ui.geometry.CornerRadius(if (dots) size.height / 2 else 20.dp.toPx())
-                    drawRoundRect(if (armed) scheme.error else scheme.errorContainer, Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height), radius)
+                    drawRoundRect(if (armed) full else soft, Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height), radius)
                 },
-                contentAlignment = Alignment.CenterEnd,
+                contentAlignment = androidx.compose.ui.AbsoluteAlignment.run { if (atRight) CenterRight else CenterLeft },
             ) {
-                val grow by animateFloatAsState(if (armed) 1.25f else 1f, label = "bin")
-                Icon(
-                    Icons.Rounded.Delete, null,
-                    tint = if (armed) scheme.onError else scheme.onErrorContainer,
-                    modifier = Modifier.padding(end = 20.dp).graphicsLayer { scaleX = grow; scaleY = grow },
-                )
+                val grow by animateFloatAsState(if (armed) 1.2f else 1f, label = "swipe")
+                Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(action.icon, null, tint = on, modifier = Modifier.graphicsLayer { scaleX = grow; scaleY = grow })
+                    if (open > width * 0.22f) Text(action.label, color = on, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                }
             }
         }
-        Box(Modifier.offset { IntOffset((if (rtl) -offset.value else offset.value).roundToInt(), 0) }) { content() }
+        Box(Modifier.offset { IntOffset((if (rtl) -offset else offset).roundToInt(), 0) }) { content() }
     }
 }
 

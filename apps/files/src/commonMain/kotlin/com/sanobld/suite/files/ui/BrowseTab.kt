@@ -1,5 +1,12 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.FileCopy
+import com.sanobld.suite.files.data.archiveBaseName
+import com.sanobld.suite.files.publishShortcuts
+import com.sanobld.suite.files.pin
+import com.sanobld.suite.files.canPin
+import com.sanobld.suite.files.SwipeKind
 import com.sanobld.suite.ui.settings.SettingsSection
 import com.sanobld.suite.ui.components.settingsRowContainerColor
 import com.sanobld.suite.ui.components.segmentedGroupShape
@@ -280,6 +287,17 @@ private fun Home(explorer: Explorer) {
             explorer.engine.newest(places().map { it.path }, 8)
         }
     }
+    val showCategories by explorer.settings.collectAsState(FilesPrefs.homeCategories)
+    val showPlaces by explorer.settings.collectAsState(FilesPrefs.homePlaces)
+    val showCloud by explorer.settings.collectAsState(FilesPrefs.homeCloud)
+    val showRecents by explorer.settings.collectAsState(FilesPrefs.homeRecents)
+    val showNewest by explorer.settings.collectAsState(FilesPrefs.homeNewest)
+    // A long press on the icon of the app: the downloads, then the favorite folders
+    val downloads = placeName("downloads")
+    LaunchedEffect(favorites, downloads) {
+        val first = shortcuts.firstOrNull { it.id == "downloads" }?.let { it.path to downloads }
+        publishShortcuts(listOfNotNull(first) + favorites.filter { it.dir }.map { it.path to it.name })
+    }
     TabPage(
         tx("files_app"),
         actions = { ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null) } },
@@ -289,7 +307,7 @@ private fun Home(explorer: Explorer) {
             itemsIndexed(disks, key = { _, v -> "v" + v.path }) { i, v ->
                 VolumeCard(explorer, v, segmentedGroupShape(i == 0, i == disks.lastIndex, false)) { explorer.open(v.path, v.path) }
             }
-            item("categories") {
+            if (showCategories) item("categories") {
                 SectionTitle(tx("files_categories"))
                 Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (row in categories.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -297,7 +315,7 @@ private fun Home(explorer: Explorer) {
                     }
                 }
             }
-            if (shortcuts.isNotEmpty()) {
+            if (showPlaces && shortcuts.isNotEmpty()) {
                 item("places") {
                     SectionTitle(tx("files_places"))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -305,7 +323,7 @@ private fun Home(explorer: Explorer) {
                     }
                 }
             }
-            item("cloud") {
+            if (showCloud) item("cloud") {
                 SettingsSection(tx("files_cl_title"), Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
                     for (kind in CloudKind.entries) row {
                         val cloud = explorer.cloud(kind)
@@ -321,7 +339,7 @@ private fun Home(explorer: Explorer) {
                 item("favorites") { SectionTitle(tx("files_favorites")) }
                 items(favorites, key = { "f" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
             }
-            if (recents.isNotEmpty()) {
+            if (showRecents && recents.isNotEmpty()) {
                 item("recents") {
                     SectionTitle(tx("files_recent")) {
                         M3LabelButton(tx("files_clear"), { explorer.clearRecents() }, kind = M3ButtonKind.Text, height = 40.dp)
@@ -329,7 +347,7 @@ private fun Home(explorer: Explorer) {
                 }
                 items(recents, key = { "r" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
             }
-            if (newest.isNotEmpty()) {
+            if (showNewest && newest.isNotEmpty()) {
                 item("newest") { SectionTitle(tx("files_newest")) }
                 items(newest, key = { "n" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e, newest) }) }
             }
@@ -450,7 +468,14 @@ private fun Folder(explorer: Explorer, at: Location) {
     // At the top of a storage the path below already names it, and its name would be cut here
     val title = if (at.path == at.root) tx("files_app") else name
 
-    var naming by remember { mutableStateOf<String?>(null) } // "folder", "file", "rename", "zip"
+    var naming by remember { mutableStateOf<String?>(null) } // "folder", "file", "rename", "zip", "extract"
+    var confirmTrash by remember { mutableStateOf<List<String>?>(null) }
+    val askTrash by settings.collectAsState(FilesPrefs.confirmTrash)
+    val left by settings.collectAsState(FilesPrefs.swipeLeft)
+    val right by settings.collectAsState(FilesPrefs.swipeRight)
+    val tipSeen by settings.collectAsState(FilesPrefs.tipSeen)
+    val extractTrash by settings.collectAsState(FilesPrefs.extractTrash)
+    fun trash(paths: List<String>) = if (askTrash) confirmTrash = paths else explorer.trash(paths)
     var confirmDelete by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<List<Entry>?>(null) }
 
@@ -484,7 +509,7 @@ private fun Folder(explorer: Explorer, at: Location) {
             command && event.key == Key.V && explorer.clip != null -> { explorer.paste(at.path); true }
             command && event.key == Key.F -> { openSearch(nav, null, at.path); true }
             command && event.isShiftPressed && event.key == Key.N -> { naming = "folder"; true }
-            event.key == Key.Delete && picked.isNotEmpty() -> { if (event.isShiftPressed) confirmDelete = true else explorer.trash(picked); true }
+            event.key == Key.Delete && picked.isNotEmpty() -> { if (event.isShiftPressed) confirmDelete = true else trash(picked); true }
             event.key == Key.F2 && picked.size == 1 -> { naming = "rename"; true }
             event.key == Key.Backspace -> { explorer.up(); true }
             event.key == Key.Escape && picked.isNotEmpty() -> { explorer.selection = emptySet(); true }
@@ -503,6 +528,8 @@ private fun Folder(explorer: Explorer, at: Location) {
     ) {
         Column(Modifier.fillMaxSize()) {
             Breadcrumb(explorer, at, root)
+            // Said once, to whoever opens a folder for the first time
+            if (!tipSeen && entries.isNotEmpty() && explorer.pick == null) Tip(swipe && !grid) { settings.put(FilesPrefs.tipSeen, true) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val bottom = PaddingValues(bottom = LocalBottomBarSpace.current + 88.dp)
                 val saved = explorer.scrolls[at.path]
@@ -525,12 +552,17 @@ private fun Folder(explorer: Explorer, at: Location) {
                         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = bottom) {
                             items(entries, key = { it.path }) { e ->
                                 Box(Modifier.animateItem()) {
-                                    SwipeRow(
-                                        enabled = swipe && !selecting && explorer.pick == null,
-                                        deleteLabel = tx("files_delete"),
-                                        onDelete = { explorer.trash(listOf(e.path)) },
-                                        onSelect = { long(e) },
-                                    ) {
+                                    val starred = e.path in explorer.decodePaths(favoritesText)
+                                    val words = listOf(tx("files_delete"), tx("files_select"), tx(if (starred) "files_unfavorite" else "files_favorite"), tx("files_share"))
+                                    fun action(id: String): SwipeAction? = when (SwipeKind.entries.firstOrNull { it.id == id }) {
+                                        // With a question first, the row stays until the answer
+                                        SwipeKind.Delete -> SwipeAction(Icons.Rounded.Delete, words[0], destructive = true, leaves = !askTrash) { trash(listOf(e.path)) }
+                                        SwipeKind.Select -> SwipeAction(Icons.Rounded.CheckBox, words[1]) { long(e) }
+                                        SwipeKind.Favorite -> SwipeAction(if (starred) Icons.Rounded.StarOutline else Icons.Rounded.Star, words[2]) { explorer.toggleFavorite(e.path) }
+                                        SwipeKind.Share -> if (canShare && !e.dir) SwipeAction(Icons.Rounded.Share, words[3]) { if (!shareFiles(listOf(e.path))) M3Overlay.toast(tx("files_no_app")) } else null
+                                        else -> null
+                                    }
+                                    SwipeRow(enabled = swipe && !selecting && explorer.pick == null, start = action(left), end = action(right)) {
                                         FileRow(explorer, e, selected = e.path in explorer.selection, onClick = { click(e) }, onLong = { long(e) })
                                     }
                                 }
@@ -545,7 +577,7 @@ private fun Folder(explorer: Explorer, at: Location) {
             AnimatedVisibility(selecting && explorer.pick == null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 SelectionBar(
                     explorer, selected, entries, favoritesText.let { explorer.decodePaths(it) }, bars,
-                    onRename = { naming = "rename" }, onZip = { naming = "zip" }, onDeleteForever = { confirmDelete = true }, onDetails = { details = selected },
+                    onRename = { naming = "rename" }, onZip = { naming = "zip" }, onExtract = { naming = "extract" }, onTrash = ::trash, onDeleteForever = { confirmDelete = true }, onDetails = { details = selected },
                 )
             }
             AnimatedVisibility(!selecting && explorer.clip != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -572,7 +604,13 @@ private fun Folder(explorer: Explorer, at: Location) {
             naming = null
             safely { explorer.engine.createFile(at.path, it) }
         }
-        "rename" -> selected.singleOrNull()?.let { e ->
+        "rename" -> if (selected.size > 1) {
+            // Several at once: one name, then a number each
+            NameDialog(tx("files_rename"), name, tx("files_rename"), { false }, { naming = null }) {
+                naming = null
+                explorer.renameAll(selected.map { e -> e.path }, it)
+            }
+        } else selected.singleOrNull()?.let { e ->
             NameDialog(tx("files_rename"), e.name, tx("files_rename"), { !it.equals(e.name, ignoreCase = true) && taken(it) }, { naming = null }) {
                 naming = null
                 explorer.selection = emptySet()
@@ -582,10 +620,17 @@ private fun Folder(explorer: Explorer, at: Location) {
                 }
             }
         }
-        "zip" -> NameDialog(tx("files_compress"), (selected.singleOrNull()?.name?.substringBeforeLast('.') ?: name) + ".zip", tx("files_compress"), { false }, { naming = null }) {
+        "zip" -> ArchiveDialog(tx("files_compress"), (selected.singleOrNull()?.name?.substringBeforeLast('.') ?: name) + ".zip", tx("files_compress"), tx("files_zip_trash"), false, { naming = null }) { zip, trashAfter ->
             naming = null
-            explorer.compress(selected.map { e -> e.path }, at.path, it)
+            explorer.compress(selected.map { e -> e.path }, at.path, zip.orEmpty(), trashAfter)
         }
+        "extract" -> ArchiveDialog(tx("files_extract"), selected.singleOrNull()?.let { archiveBaseName(it.name) }, tx("files_extract"), tx("files_extract_trash"), extractTrash, { naming = null }) { folder, trashAfter ->
+            naming = null
+            explorer.extract(selected.map { e -> e.path }, folder, trashAfter)
+        }
+    }
+    confirmTrash?.let { gone ->
+        ConfirmDialog(tx("files_delete"), tx("files_trash_confirm", mapOf("count" to "${gone.size}")), tx("files_delete"), onDismiss = { confirmTrash = null }) { explorer.trash(gone) }
     }
     if (confirmDelete) {
         ConfirmDialog(tx("files_delete_forever"), tx("files_delete_forever_s", mapOf("count" to "${explorer.selection.size}")), tx("files_delete"), onDismiss = { confirmDelete = false }) {
@@ -755,6 +800,8 @@ private fun SelectionBar(
     modifier: Modifier,
     onRename: () -> Unit,
     onZip: () -> Unit,
+    onExtract: () -> Unit,
+    onTrash: (List<String>) -> Unit,
     onDeleteForever: () -> Unit,
     onDetails: () -> Unit,
 ) {
@@ -776,7 +823,7 @@ private fun SelectionBar(
                 BarButton(Icons.AutoMirrored.Rounded.DriveFileMove, tx("files_move"), Modifier.weight(1f)) { take(true) }
                 BarButton(Icons.Rounded.Delete, tx("files_delete"), Modifier.weight(1f)) {
                     // Inside the trash there is nowhere softer to go
-                    if (paths.any { explorer.trash.contains(it) }) onDeleteForever() else explorer.trash(paths)
+                    if (paths.any { explorer.trash.contains(it) }) onDeleteForever() else onTrash(paths)
                 }
                 if (canShare && selected.none { it.dir }) {
                     BarButton(Icons.Rounded.Share, tx("files_share"), Modifier.weight(1f)) { if (!shareFiles(paths)) M3Overlay.toast(tx("files_no_app")) }
@@ -789,13 +836,18 @@ private fun SelectionBar(
                     val star = tx(if (starred) "files_unfavorite" else "files_favorite")
                     val copied = tx("files_path_copied")
                     val noApp = tx("files_no_app")
+                    val twice = tx("files_duplicate")
+                    val home = tx("files_pin")
                     ActionMenu(more, { more = false }, buildList {
                         if (one != null) {
                             add(MenuAction(words[0], Icons.Rounded.DriveFileRenameOutline) { onRename() })
                             if (!one.dir) add(MenuAction(words[1], Icons.AutoMirrored.Rounded.OpenInNew) { if (!openWith(one.path)) M3Overlay.toast(noApp) })
-                            if (!one.dir && canExtract(one.name)) add(MenuAction(words[2], Icons.Rounded.Unarchive) { explorer.extract(one.path) })
-                            add(MenuAction(words[3], Icons.Rounded.Link) { M3Overlay.copy(one.path, copied); explorer.selection = emptySet() })
+                                                        add(MenuAction(words[3], Icons.Rounded.Link) { M3Overlay.copy(one.path, copied); explorer.selection = emptySet() })
                         }
+                        if (selected.size > 1) add(MenuAction(words[0], Icons.Rounded.DriveFileRenameOutline) { onRename() })
+                        if (selected.all { !it.dir && canExtract(it.name) }) add(MenuAction(words[2], Icons.Rounded.Unarchive) { onExtract() })
+                        add(MenuAction(twice, Icons.Rounded.FileCopy) { explorer.duplicate(paths) })
+                        if (one != null && canPin) add(MenuAction(home, Icons.Rounded.AddToHomeScreen) { explorer.selection = emptySet(); if (!pin(one.path, one.name, one.dir)) M3Overlay.toast(noApp) })
                         add(MenuAction(star, if (starred) Icons.Rounded.StarOutline else Icons.Rounded.Star) {
                             paths.filter { starred || it !in favorites }.forEach(explorer::toggleFavorite)
                             explorer.selection = emptySet()
@@ -823,6 +875,18 @@ private fun PasteBar(explorer: Explorer, folder: String, modifier: Modifier, onN
             )
             ActionIcon(Icons.Rounded.CreateNewFolder, tx("files_new_folder"), onClick = onNewFolder)
             M3LabelButton(tx("files_paste"), { explorer.paste(folder) }, icon = Icons.Rounded.ContentPaste, height = 44.dp)
+        }
+    }
+}
+
+/** How the list is used, in one card. */
+@Composable
+private fun Tip(swipes: Boolean, onRead: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), shape = MaterialTheme.shapes.large, color = scheme.tertiaryContainer) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
+            Text(tx(if (swipes) "files_tip_swipe" else "files_tip"), style = MaterialTheme.typography.bodyMedium, color = scheme.onTertiaryContainer)
+            M3LabelButton(tx("files_tip_ok"), onRead, Modifier.align(Alignment.End), kind = M3ButtonKind.Text, height = 40.dp)
         }
     }
 }

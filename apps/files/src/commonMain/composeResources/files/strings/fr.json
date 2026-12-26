@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Envoi",
     "tx_files_cl_downloaded": "Enregistré dans {place}",
     "tx_files_cl_uploaded": "Envoyé",
-    "tx_files_cl_trash_confirm": "{name} ira dans la corbeille de {service}."
+    "tx_files_cl_trash_confirm": "{name} ira dans la corbeille de {service}.",
+    "tx_files_select": "Sélectionner",
+    "tx_files_nothing": "Rien",
+    "tx_files_duplicate": "Dupliquer",
+    "tx_files_pin": "Ajouter à l'écran d'accueil",
+    "tx_files_zip_trash": "Mettre les originaux à la corbeille ensuite",
+    "tx_files_extract_trash": "Mettre l'archive à la corbeille après extraction",
+    "tx_files_trash_confirm": "Mettre {count} élément(s) à la corbeille ?",
+    "tx_files_confirm_trash": "Demander avant de mettre à la corbeille",
+    "tx_files_swipe_to_left": "Glisser vers la gauche",
+    "tx_files_swipe_to_right": "Glisser vers la droite",
+    "tx_files_tip": "Appuyez longuement sur un fichier pour en sélectionner plusieurs.",
+    "tx_files_tip_swipe": "Appuyez longuement sur un fichier pour en sélectionner plusieurs. Glissez une ligne sur le côté pour agir vite (réglable dans les réglages).",
+    "tx_files_tip_ok": "Compris",
+    "tx_files_s_show": "Affichage",
+    "tx_files_s_home": "Page d'accueil",
+    "tx_files_s_gestures": "Gestes",
+    "tx_files_s_files": "Corbeille et archives",
+    "tx_files_s_keys": "Raccourcis clavier",
+    "tx_files_keys_clip": "Copier, couper, coller",
+    "tx_files_keys_up": "Dossier parent"
   }
 }

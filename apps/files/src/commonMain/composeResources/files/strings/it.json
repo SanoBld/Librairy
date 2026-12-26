@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Caricamento",
     "tx_files_cl_downloaded": "Salvato in {place}",
     "tx_files_cl_uploaded": "Caricato",
-    "tx_files_cl_trash_confirm": "{name} andrà nel cestino di {service}."
+    "tx_files_cl_trash_confirm": "{name} andrà nel cestino di {service}.",
+    "tx_files_select": "Seleziona",
+    "tx_files_nothing": "Niente",
+    "tx_files_duplicate": "Duplica",
+    "tx_files_pin": "Aggiungi alla schermata Home",
+    "tx_files_zip_trash": "Poi sposta gli originali nel cestino",
+    "tx_files_extract_trash": "Sposta l'archivio nel cestino dopo l'estrazione",
+    "tx_files_trash_confirm": "Spostare {count} elemento/i nel cestino?",
+    "tx_files_confirm_trash": "Chiedi prima di spostare nel cestino",
+    "tx_files_swipe_to_left": "Scorri a sinistra",
+    "tx_files_swipe_to_right": "Scorri a destra",
+    "tx_files_tip": "Tieni premuto un file per selezionarne diversi.",
+    "tx_files_tip_swipe": "Tieni premuto un file per selezionarne diversi. Scorri una riga di lato per agire in fretta (modificabile nelle impostazioni).",
+    "tx_files_tip_ok": "Ho capito",
+    "tx_files_s_show": "Visualizzazione",
+    "tx_files_s_home": "Pagina iniziale",
+    "tx_files_s_gestures": "Gesti",
+    "tx_files_s_files": "Cestino e archivi",
+    "tx_files_s_keys": "Scorciatoie da tastiera",
+    "tx_files_keys_clip": "Copia, taglia, incolla",
+    "tx_files_keys_up": "Cartella superiore"
   }
 }

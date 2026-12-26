@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Uploading",
     "tx_files_cl_downloaded": "Saved to {place}",
     "tx_files_cl_uploaded": "Uploaded",
-    "tx_files_cl_trash_confirm": "{name} will go to the trash of {service}."
+    "tx_files_cl_trash_confirm": "{name} will go to the trash of {service}.",
+    "tx_files_select": "Select",
+    "tx_files_nothing": "Nothing",
+    "tx_files_duplicate": "Duplicate",
+    "tx_files_pin": "Add to home screen",
+    "tx_files_zip_trash": "Move the originals to the trash afterwards",
+    "tx_files_extract_trash": "Move the archive to the trash after extracting",
+    "tx_files_trash_confirm": "Move {count} item(s) to the trash?",
+    "tx_files_confirm_trash": "Ask before moving to the trash",
+    "tx_files_swipe_to_left": "Swipe left",
+    "tx_files_swipe_to_right": "Swipe right",
+    "tx_files_tip": "Press and hold a file to select several.",
+    "tx_files_tip_swipe": "Press and hold a file to select several. Swipe a line sideways to act fast (you can change this in the settings).",
+    "tx_files_tip_ok": "Got it",
+    "tx_files_s_show": "Display",
+    "tx_files_s_home": "Home page",
+    "tx_files_s_gestures": "Gestures",
+    "tx_files_s_files": "Trash and archives",
+    "tx_files_s_keys": "Keyboard shortcuts",
+    "tx_files_keys_clip": "Copy, cut, paste",
+    "tx_files_keys_up": "Parent folder"
   }
 }

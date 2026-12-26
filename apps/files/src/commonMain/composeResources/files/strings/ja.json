@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "アップロード中",
     "tx_files_cl_downloaded": "{place} に保存しました",
     "tx_files_cl_uploaded": "アップロードしました",
-    "tx_files_cl_trash_confirm": "{name} は {service} のゴミ箱に移動します。"
+    "tx_files_cl_trash_confirm": "{name} は {service} のゴミ箱に移動します。",
+    "tx_files_select": "選択",
+    "tx_files_nothing": "なし",
+    "tx_files_duplicate": "複製",
+    "tx_files_pin": "ホーム画面に追加",
+    "tx_files_zip_trash": "完了後に元のファイルをゴミ箱へ",
+    "tx_files_extract_trash": "展開後にアーカイブをゴミ箱へ",
+    "tx_files_trash_confirm": "{count} 件をゴミ箱に移動しますか？",
+    "tx_files_confirm_trash": "ゴミ箱に移動する前に確認",
+    "tx_files_swipe_to_left": "左にスワイプ",
+    "tx_files_swipe_to_right": "右にスワイプ",
+    "tx_files_tip": "ファイルを長押しすると複数選択できます。",
+    "tx_files_tip_swipe": "ファイルを長押しすると複数選択できます。行を横にスワイプするとすばやく操作できます（設定で変更可能）。",
+    "tx_files_tip_ok": "OK",
+    "tx_files_s_show": "表示",
+    "tx_files_s_home": "ホーム画面",
+    "tx_files_s_gestures": "ジェスチャー",
+    "tx_files_s_files": "ゴミ箱とアーカイブ",
+    "tx_files_s_keys": "キーボードショートカット",
+    "tx_files_keys_clip": "コピー、切り取り、貼り付け",
+    "tx_files_keys_up": "上のフォルダ"
   }
 }

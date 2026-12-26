@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Enviando",
     "tx_files_cl_downloaded": "Salvo em {place}",
     "tx_files_cl_uploaded": "Enviado",
-    "tx_files_cl_trash_confirm": "{name} irá para a lixeira do {service}."
+    "tx_files_cl_trash_confirm": "{name} irá para a lixeira do {service}.",
+    "tx_files_select": "Selecionar",
+    "tx_files_nothing": "Nada",
+    "tx_files_duplicate": "Duplicar",
+    "tx_files_pin": "Adicionar à tela inicial",
+    "tx_files_zip_trash": "Mover os originais para a lixeira depois",
+    "tx_files_extract_trash": "Mover o arquivo para a lixeira após extrair",
+    "tx_files_trash_confirm": "Mover {count} item(ns) para a lixeira?",
+    "tx_files_confirm_trash": "Perguntar antes de mover para a lixeira",
+    "tx_files_swipe_to_left": "Deslizar para a esquerda",
+    "tx_files_swipe_to_right": "Deslizar para a direita",
+    "tx_files_tip": "Toque e segure um arquivo para selecionar vários.",
+    "tx_files_tip_swipe": "Toque e segure um arquivo para selecionar vários. Deslize uma linha para agir rápido (mude nas configurações).",
+    "tx_files_tip_ok": "Entendi",
+    "tx_files_s_show": "Exibição",
+    "tx_files_s_home": "Página inicial",
+    "tx_files_s_gestures": "Gestos",
+    "tx_files_s_files": "Lixeira e arquivos",
+    "tx_files_s_keys": "Atalhos de teclado",
+    "tx_files_keys_clip": "Copiar, recortar, colar",
+    "tx_files_keys_up": "Pasta acima"
   }
 }

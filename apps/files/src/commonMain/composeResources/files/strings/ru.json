@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Загрузка",
     "tx_files_cl_downloaded": "Сохранено в {place}",
     "tx_files_cl_uploaded": "Загружено",
-    "tx_files_cl_trash_confirm": "{name} попадёт в корзину {service}."
+    "tx_files_cl_trash_confirm": "{name} попадёт в корзину {service}.",
+    "tx_files_select": "Выбрать",
+    "tx_files_nothing": "Ничего",
+    "tx_files_duplicate": "Дублировать",
+    "tx_files_pin": "Добавить на главный экран",
+    "tx_files_zip_trash": "Затем переместить оригиналы в корзину",
+    "tx_files_extract_trash": "Переместить архив в корзину после распаковки",
+    "tx_files_trash_confirm": "Переместить {count} элем. в корзину?",
+    "tx_files_confirm_trash": "Спрашивать перед перемещением в корзину",
+    "tx_files_swipe_to_left": "Свайп влево",
+    "tx_files_swipe_to_right": "Свайп вправо",
+    "tx_files_tip": "Удерживайте файл, чтобы выбрать несколько.",
+    "tx_files_tip_swipe": "Удерживайте файл, чтобы выбрать несколько. Смахните строку в сторону для быстрого действия (меняется в настройках).",
+    "tx_files_tip_ok": "Понятно",
+    "tx_files_s_show": "Отображение",
+    "tx_files_s_home": "Главная страница",
+    "tx_files_s_gestures": "Жесты",
+    "tx_files_s_files": "Корзина и архивы",
+    "tx_files_s_keys": "Сочетания клавиш",
+    "tx_files_keys_clip": "Копировать, вырезать, вставить",
+    "tx_files_keys_up": "Папка выше"
   }
 }

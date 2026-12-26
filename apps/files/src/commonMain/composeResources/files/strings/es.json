@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "Subiendo",
     "tx_files_cl_downloaded": "Guardado en {place}",
     "tx_files_cl_uploaded": "Subido",
-    "tx_files_cl_trash_confirm": "{name} irá a la papelera de {service}."
+    "tx_files_cl_trash_confirm": "{name} irá a la papelera de {service}.",
+    "tx_files_select": "Seleccionar",
+    "tx_files_nothing": "Nada",
+    "tx_files_duplicate": "Duplicar",
+    "tx_files_pin": "Añadir a la pantalla de inicio",
+    "tx_files_zip_trash": "Enviar los originales a la papelera después",
+    "tx_files_extract_trash": "Enviar el archivo a la papelera tras extraer",
+    "tx_files_trash_confirm": "¿Enviar {count} elemento(s) a la papelera?",
+    "tx_files_confirm_trash": "Preguntar antes de enviar a la papelera",
+    "tx_files_swipe_to_left": "Deslizar a la izquierda",
+    "tx_files_swipe_to_right": "Deslizar a la derecha",
+    "tx_files_tip": "Mantén pulsado un archivo para seleccionar varios.",
+    "tx_files_tip_swipe": "Mantén pulsado un archivo para seleccionar varios. Desliza una línea para actuar rápido (se cambia en los ajustes).",
+    "tx_files_tip_ok": "Entendido",
+    "tx_files_s_show": "Visualización",
+    "tx_files_s_home": "Página de inicio",
+    "tx_files_s_gestures": "Gestos",
+    "tx_files_s_files": "Papelera y archivos",
+    "tx_files_s_keys": "Atajos de teclado",
+    "tx_files_keys_clip": "Copiar, cortar, pegar",
+    "tx_files_keys_up": "Carpeta superior"
   }
 }

@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "جارٍ الرفع",
     "tx_files_cl_downloaded": "حُفظ في {place}",
     "tx_files_cl_uploaded": "تم الرفع",
-    "tx_files_cl_trash_confirm": "سينتقل {name} إلى سلة مهملات {service}."
+    "tx_files_cl_trash_confirm": "سينتقل {name} إلى سلة مهملات {service}.",
+    "tx_files_select": "تحديد",
+    "tx_files_nothing": "لا شيء",
+    "tx_files_duplicate": "تكرار",
+    "tx_files_pin": "إضافة إلى الشاشة الرئيسية",
+    "tx_files_zip_trash": "ثم انقل الأصول إلى المهملات",
+    "tx_files_extract_trash": "انقل الأرشيف إلى المهملات بعد الاستخراج",
+    "tx_files_trash_confirm": "نقل {count} عنصر إلى المهملات؟",
+    "tx_files_confirm_trash": "اسأل قبل النقل إلى المهملات",
+    "tx_files_swipe_to_left": "السحب لليسار",
+    "tx_files_swipe_to_right": "السحب لليمين",
+    "tx_files_tip": "اضغط مطولًا على ملف لتحديد عدة ملفات.",
+    "tx_files_tip_swipe": "اضغط مطولًا على ملف لتحديد عدة ملفات. اسحب سطرًا جانبًا لإجراء سريع (يمكن تغييره في الإعدادات).",
+    "tx_files_tip_ok": "حسنًا",
+    "tx_files_s_show": "العرض",
+    "tx_files_s_home": "الصفحة الرئيسية",
+    "tx_files_s_gestures": "الإيماءات",
+    "tx_files_s_files": "المهملات والأرشيف",
+    "tx_files_s_keys": "اختصارات لوحة المفاتيح",
+    "tx_files_keys_clip": "نسخ، قص، لصق",
+    "tx_files_keys_up": "المجلد الأعلى"
   }
 }

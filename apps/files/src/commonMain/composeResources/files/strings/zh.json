@@ -211,6 +211,26 @@
     "tx_files_cl_uploading": "正在上传",
     "tx_files_cl_downloaded": "已保存到 {place}",
     "tx_files_cl_uploaded": "已上传",
-    "tx_files_cl_trash_confirm": "{name} 将移到 {service} 的回收站。"
+    "tx_files_cl_trash_confirm": "{name} 将移到 {service} 的回收站。",
+    "tx_files_select": "选择",
+    "tx_files_nothing": "无",
+    "tx_files_duplicate": "创建副本",
+    "tx_files_pin": "添加到主屏幕",
+    "tx_files_zip_trash": "完成后将原文件移到回收站",
+    "tx_files_extract_trash": "解压后将压缩包移到回收站",
+    "tx_files_trash_confirm": "将 {count} 项移到回收站？",
+    "tx_files_confirm_trash": "移到回收站前先询问",
+    "tx_files_swipe_to_left": "向左滑动",
+    "tx_files_swipe_to_right": "向右滑动",
+    "tx_files_tip": "长按文件可多选。",
+    "tx_files_tip_swipe": "长按文件可多选。左右滑动一行可快速操作（可在设置中更改）。",
+    "tx_files_tip_ok": "知道了",
+    "tx_files_s_show": "显示",
+    "tx_files_s_home": "主页",
+    "tx_files_s_gestures": "手势",
+    "tx_files_s_files": "回收站与压缩包",
+    "tx_files_s_keys": "键盘快捷键",
+    "tx_files_keys_clip": "复制、剪切、粘贴",
+    "tx_files_keys_up": "上级文件夹"
   }
 }

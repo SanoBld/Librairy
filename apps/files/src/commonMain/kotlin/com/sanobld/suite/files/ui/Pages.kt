@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.data.archiveBaseName
 import com.sanobld.suite.ui.components.M3LabelButton
 import com.sanobld.suite.ui.components.M3BarAction
 import androidx.compose.foundation.background
@@ -246,6 +247,13 @@ private fun ArchivePage(nav: NavController, e: Entry) {
             runCatching { Archives.contents(explorer.engine.fs, e.path, 2000) }.getOrElse { failed = true; emptyList() }
         }
     }
+    var asking by remember { mutableStateOf(false) }
+    val trashAfter = explorer.settings.get(FilesPrefs.extractTrash)
+    if (asking) ArchiveDialog(tx("files_extract"), archiveBaseName(e.name), tx("files_extract"), tx("files_extract_trash"), trashAfter, { asking = false }) { folder, away ->
+        asking = false
+        explorer.extract(listOf(e.path), folder, away)
+        nav.pop()
+    }
     PageScaffold(e.name, onBack = { nav.pop() }) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -267,7 +275,7 @@ private fun ArchivePage(nav: NavController, e: Entry) {
             }
             if (!failed) {
                 M3LabelButton(
-                    tx("files_extract_here"), { explorer.extract(e.path); nav.pop() },
+                    tx("files_extract_here"), { asking = true },
                     Modifier.navigationBarsPadding().padding(16.dp), icon = Icons.Rounded.Unarchive, expand = true,
                 )
             }

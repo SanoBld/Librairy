@@ -1,5 +1,8 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
 import com.sanobld.suite.ui.components.M3TonalButton
 import com.sanobld.suite.ui.components.M3LabelButton
 import com.sanobld.suite.ui.components.M3ButtonKind
@@ -223,5 +226,38 @@ fun WorkHost(explorer: Explorer) {
             }
         },
         confirmButton = { M3LabelButton(tx("files_stop"), { explorer.cancel() }, kind = M3ButtonKind.Text, height = 40.dp) },
+    )
+}
+
+/** Packing or unpacking: the name, and whether what was there before goes to the trash afterwards. */
+@Composable
+fun ArchiveDialog(
+    title: String,
+    /** Null when there is no name to choose (several archives at once). */
+    initial: String?,
+    confirm: String,
+    option: String,
+    optionOn: Boolean,
+    onDismiss: () -> Unit,
+    onDone: (String?, Boolean) -> Unit,
+) {
+    var value by remember { mutableStateOf(initial.orEmpty()) }
+    var on by remember { mutableStateOf(optionOn) }
+    val name = value.trim()
+    val problem = if (initial == null) null else nameProblem(name) { false }
+    val valid = initial == null || (problem == null && name.isNotEmpty())
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (initial != null) OutlinedTextField(value, { value = it }, Modifier.fillMaxWidth(), singleLine = true, isError = !valid)
+                Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { on = it }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(option, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Switch(on, null)
+                }
+            }
+        },
+        confirmButton = { M3DialogButtons(tx("files_cancel"), onDismiss, confirm, { onDone(if (initial == null) null else name, on) }, confirmEnabled = valid) },
     )
 }

@@ -1,5 +1,8 @@
 package com.sanobld.suite.files
 
+import android.graphics.drawable.Icon
+import android.content.pm.ShortcutManager
+import android.content.pm.ShortcutInfo
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.ClipData
@@ -56,6 +59,35 @@ actual fun Immersive(hidden: Boolean) {
 
 private const val HANDLED = "suite.files.handled"
 
+/** What the shortcuts of the home screen send back. */
+internal const val OPEN = "com.sanobld.suite.files.OPEN"
+internal const val OPEN_PATH = "path"
+
+private fun shortcut(path: String, label: String): ShortcutInfo {
+    val app = AndroidPlatform.app
+    val start = app.packageManager.getLaunchIntentForPackage(app.packageName)!!
+    val intent = Intent(OPEN).setComponent(start.component).putExtra(OPEN_PATH, path)
+    return ShortcutInfo.Builder(app, path)
+        .setShortLabel(label.ifBlank { File(path).name.ifBlank { "/" } })
+        .setIcon(Icon.createWithResource(app, app.applicationInfo.icon))
+        .setIntent(intent)
+        .build()
+}
+
+actual val canPin: Boolean
+    get() = AndroidPlatform.app.getSystemService(ShortcutManager::class.java)?.isRequestPinShortcutSupported == true
+
+actual fun pin(path: String, label: String, dir: Boolean): Boolean = runCatching {
+    AndroidPlatform.app.getSystemService(ShortcutManager::class.java).requestPinShortcut(shortcut(path, label), null)
+}.getOrDefault(false)
+
+actual fun publishShortcuts(folders: List<Pair<String, String>>) {
+    runCatching {
+        val manager = AndroidPlatform.app.getSystemService(ShortcutManager::class.java)
+        manager.dynamicShortcuts = folders.take(manager.maxShortcutCountPerActivity.coerceAtMost(4)).map { (path, label) -> shortcut(path, label) }
+    }
+}
+
 @Composable
 actual fun ReceiveRequests(onRequest: (Request) -> Unit) {
     val activity = LocalView.current.context as? ComponentActivity ?: return
@@ -83,6 +115,13 @@ actual fun ReceiveRequests(onRequest: (Request) -> Unit) {
 internal fun read(intent: Intent): Request? {
     val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).absolutePath
     return when (intent.action) {
+        OPEN -> intent.getStringExtra(OPEN_PATH)?.let { path ->
+            when {
+                File(path).isDirectory -> Request.Browse(path)
+                File(path).isFile -> Request.Show(path, copy = false)
+                else -> null
+            }
+        }
         Intent.ACTION_GET_CONTENT -> Request.Pick(intent.type ?: "*/*", intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
         DownloadManager.ACTION_VIEW_DOWNLOADS -> Request.Browse(downloads)
         Intent.ACTION_VIEW -> {

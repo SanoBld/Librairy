@@ -158,3 +158,7 @@ actual fun mediaFacts(path: String, kind: Kind): List<Pair<String, String>> = ru
 }.getOrDefault(emptyList())
 
 actual fun cloudHttpClient(): HttpClient = HttpClient(OkHttp)
+
+actual val canPin: Boolean = false
+actual fun pin(path: String, label: String, dir: Boolean): Boolean = false
+actual fun publishShortcuts(folders: List<Pair<String, String>>) {}
