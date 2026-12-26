@@ -365,9 +365,6 @@
   "tx_maps_convoy_invite": "Invite",
   "tx_maps_convoy_leave": "Leave",
   "tx_maps_convoy_note": "Being tested. Positions go from phone to phone; on some networks the link may fail. Do not touch the screen while driving.",
-  "tx_maps_live_here": "Share my position live",
-  "tx_maps_live_here_message": "Follow my position live:",
-  "tx_maps_live_here_note": "Being tested: the link may fail or drop. Whoever has it sees where you are until you stop, while Map stays open. Nothing is kept.",
   "tx_maps_reorder_hint": "Hold a button, then slide it to move it."
  }
 }

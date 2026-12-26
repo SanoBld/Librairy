@@ -842,10 +842,7 @@ fun MapsScreen() {
                         pinned = pinnedKinds,
                         order = homeOrder,
                         onOrder = { settings.put(MapsPrefs.order, it) },
-                        more = {
-                            LiveSection()
-                            ConvoySection(settings, units)
-                        },
+                        more = { ConvoySection(settings, units) },
                     )
                     Panel.Search -> {
                         val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } +

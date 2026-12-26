@@ -168,6 +168,8 @@ class MapRenderer(
     private val peopleFade = Fader<PinGroup> { it.pins.first().point }
     private val parkedFade = Fader<LatLon> { it }
     private val carsFade = Fader<CarPin> { it.id }
+    private val glide = Glide()
+    private val started = TimeSource.Monotonic.markNow()
     private val foundFade = Fader<LatLon> { it }
     private val stopsFade = Fader<Pair<Int, LatLon>> { it }
     private val eventsFade = Fader<Pair<LatLon, EventKind?>> { it }
@@ -177,7 +179,7 @@ class MapRenderer(
         private set
 
     /** Names are still appearing: draw another frame. */
-    val fading get() = names.fading || rising || peopleFade.fading || parkedFade.fading || carsFade.fading || foundFade.fading || stopsFade.fading || eventsFade.fading
+    val fading get() = names.fading || rising || peopleFade.fading || parkedFade.fading || carsFade.fading || glide.moving || foundFade.fading || stopsFade.fading || eventsFade.fading
 
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
@@ -245,7 +247,15 @@ class MapRenderer(
         val own = if (MapFilter.Mine in hidden || camera.zoom < 12.5) emptyList() else overlay.people.filter { here == null || (camera.toScreen(it.point, size, density) - here).getDistance() > 30f * density }
         people(camera, lens, area, own, colors, overlay.quiet)
         for ((p, a) in parkedFade.frame(listOfNotNull(overlay.parked))) show(p) { at -> faded(a, at, 60f * density) { parked(at, colors) } }
-        for ((car, a) in carsFade.frame(overlay.cars)) show(car.point) { at -> faded(a, at, 120f * density) { car(at, camera.toScreen(car.point, size, density), car, camera.bearing, colors, lens, overlay.puck, ::leaned) } }
+        val cars = carsFade.frame(overlay.cars)
+        glide.frame(cars.mapTo(HashSet()) { it.first.id })
+        val now = started.elapsedNow().inWholeMilliseconds
+        for ((told, a) in cars) {
+            // Where the other car is on its way to what it last told, unless the map is kept calm
+            val mark = if (solid) glide.at(told.id, told.point, told.heading, now) else Glide.Mark(told.point, told.heading)
+            val car = told.copy(point = mark.point, heading = mark.heading)
+            show(car.point) { at -> faded(a, at, 120f * density) { car(at, camera.toScreen(car.point, size, density), car, camera.bearing, colors, lens, overlay.puck, ::leaned) } }
+        }
         for ((p, a) in foundFade.frame(overlay.found)) show(p) { at -> faded(a, at, 30f * density) { dot(at, 7f * density, colors.route, Color.White) } }
         for ((stop, a) in stopsFade.frame(overlay.stops.mapIndexed { i, p -> i to p })) show(stop.second) { at -> faded(a, at, 30f * density) { dot(at, 9f * density, legShade(colors.route, stop.first), Color.White) } }
         overlay.destination?.let { p ->

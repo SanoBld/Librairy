@@ -353,26 +353,23 @@ private fun TripLine(trip: Trip.Driving) {
 
 /** The trip followed live by those given its link. Said plainly to be in testing. */
 @Composable
-internal fun LiveSection() {
+private fun LiveSection() {
     val navigator = Maps.navigator
     if (!navigator.canShareLive) return
     val sharing by navigator.sharing.collectAsState()
-    val trip by navigator.trip.collectAsState()
-    val driving = trip is Trip.Driving
-    val message = tx(if (driving) "maps_live_message" else "maps_live_here_message")
     Heading(tx("maps_live"))
     val now = sharing
     if (now == null) M3LabelButton(
-        tx(if (driving) "maps_live_start" else "maps_live_here"), { navigator.shareLive()?.let { shareText("$message $it") } },
+        tx("maps_live_start"), { navigator.shareLive()?.let { shareText(tx("maps_live_message") + " " + it) } },
         icon = Icons.Rounded.ShareLocation, expand = true,
     ) else {
         Text(tx("maps_live_viewers", mapOf("n" to now.viewers.toString())), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
         M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
-            Joined(0, 2, tx("maps_live_link"), Icons.Rounded.Share, { shareText("$message ${now.link}") }, main = true)
+            Joined(0, 2, tx("maps_live_link"), Icons.Rounded.Share, { shareText(tx("maps_live_message") + " " + now.link) }, main = true)
             Joined(1, 2, tx("maps_live_stop"), Icons.Rounded.Close, navigator::stopSharing)
         }
     }
-    SettingsNote(Icons.Rounded.Info, tx(if (driving) "maps_live_note" else "maps_live_here_note"), Modifier.padding(top = 8.dp), tone = 1)
+    SettingsNote(Icons.Rounded.Info, tx("maps_live_note"), Modifier.padding(top = 8.dp), tone = 1)
 }
 
 /** What is changed often while driving, a touch away. Everything else is in the settings. */

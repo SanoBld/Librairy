@@ -365,9 +365,6 @@
   "tx_maps_convoy_invite": "邀请",
   "tx_maps_convoy_leave": "退出",
   "tx_maps_convoy_note": "测试中。位置在手机之间直接传输，某些网络下可能连接失败。驾驶时请勿操作屏幕。",
-  "tx_maps_live_here": "实时共享我的位置",
-  "tx_maps_live_here_message": "实时查看我的位置：",
-  "tx_maps_live_here_note": "测试中：连接可能失败或中断。拿到链接的人在你停止之前（Map 保持打开时）都能看到你的位置。不会保存任何内容。",
   "tx_maps_reorder_hint": "长按按钮并拖动即可移动。"
  }
 }

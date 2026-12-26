@@ -365,9 +365,6 @@
   "tx_maps_convoy_invite": "Inviter",
   "tx_maps_convoy_leave": "Quitter",
   "tx_maps_convoy_note": "En test. Les positions vont de téléphone à téléphone ; sur certains réseaux la liaison peut échouer. Ne manipule pas l'écran en conduisant.",
-  "tx_maps_live_here": "Partager ma position en direct",
-  "tx_maps_live_here_message": "Suis ma position en direct :",
-  "tx_maps_live_here_note": "En test : la liaison peut échouer ou couper. Qui a le lien voit où vous êtes jusqu’à ce que vous arrêtiez, tant que Map reste ouvert. Rien n’est conservé.",
   "tx_maps_reorder_hint": "Maintenez un bouton puis glissez-le pour le déplacer."
  }
 }

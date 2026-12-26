@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.speedIn
+import com.sanobld.suite.maps.speedUnit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.sanobld.suite.maps.data.habitFor
@@ -113,13 +115,11 @@ class Navigator(
     val canShareLive: Boolean get() = live != null
     private var following: Job? = null
 
-    /**
-     * Opens the link and keeps those watching up to date, twelve hours at most: along the trip while guided,
-     * otherwise simply where one is.
-     */
+    /** Opens the link and keeps those watching up to date until the trip ends, twelve hours at most. */
     fun shareLive(): String? {
         _sharing.value?.let { return it.link }
         val link = live ?: return null
+        if (_trip.value !is Trip.Driving) return null
         val id = liveId()
         val address = "$LIVE_PAGE#$id"
         link.open(id) { n -> _sharing.update { it?.copy(viewers = n) } }
@@ -128,16 +128,15 @@ class Navigator(
             var sent: List<LatLon>? = null
             var ticks = 0
             while (ticks++ < 12 * 60 * 30) {
-                val t = _trip.value as? Trip.Driving
-                if (t != null && sent !== t.route.points) {
+                val t = _trip.value as? Trip.Driving ?: break
+                if (sent !== t.route.points) {
                     sent = t.route.points
                     link.route(liveRoute(t.route.points))
                 }
-                val at = _position.value?.point ?: t?.progress?.on
-                if (at != null) {
-                    val arrival = t?.let { Clock.System.now().toEpochMilliseconds() + (it.progress.secondsLeft * 1000).toLong() } ?: 0
-                    link.position(livePosition(at, t?.to?.name.orEmpty(), t?.progress?.remaining ?: 0.0, arrival))
-                }
+                val fix = _position.value
+                val units = settings.get(MapsPrefs.units)
+                val speed = fix?.speed?.let { "${speedIn(it * 3.6, units)} ${speedUnit(units)}" }.orEmpty()
+                link.position(livePosition(fix?.point ?: t.progress.on, t.to.name, t.progress.remaining, Clock.System.now().toEpochMilliseconds() + (t.progress.secondsLeft * 1000).toLong(), speed, t.progress.street))
                 delay(2_000)
             }
             stopSharing()
@@ -600,11 +599,8 @@ class Navigator(
     }
 
     fun stop() {
-        // A trip that ends takes its share with it; a share of the position alone goes on until stopped
-        if (_trip.value is Trip.Driving) {
-            keepCount()
-            stopSharing()
-        }
+        if (_trip.value is Trip.Driving) keepCount()
+        stopSharing()
         watching?.cancel()
         simulation?.cancel()
         rerouting?.cancel()

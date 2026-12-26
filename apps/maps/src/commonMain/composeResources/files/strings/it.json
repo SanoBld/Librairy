@@ -365,9 +365,6 @@
   "tx_maps_convoy_invite": "Invita",
   "tx_maps_convoy_leave": "Esci",
   "tx_maps_convoy_note": "In prova. Le posizioni vanno da telefono a telefono; su alcune reti il collegamento può fallire. Non toccare lo schermo mentre guidi.",
-  "tx_maps_live_here": "Condividi la mia posizione in diretta",
-  "tx_maps_live_here_message": "Segui la mia posizione in diretta:",
-  "tx_maps_live_here_note": "In prova: il collegamento può fallire o cadere. Chi ha il link vede dove sei finché non interrompi, con Map aperto. Non viene conservato nulla.",
   "tx_maps_reorder_hint": "Tieni premuto un pulsante e trascinalo per spostarlo."
  }
 }

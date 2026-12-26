@@ -19,7 +19,7 @@
 
 ### Nouveautés
 - Map : mode convoi (voir les autres voitures et leur trajet), voix naturelles dans toutes les langues de l’appli, consigne en phrase, compteur et limitation réunis, apparitions en fondu.
-- Map : lancement du guidage moins saccadé, voitures du convoi avec la même marque que la sienne, partage de position en direct sans trajet, boutons du panneau « Où allez-vous » déplaçables en les maintenant.
+- Map : lancement du guidage moins saccadé, voitures du convoi avec la même marque que la sienne et qui glissent d’une position à l’autre, vitesse et route en cours sur la page de suivi en direct, boutons du panneau « Où allez-vous » déplaçables en les maintenant.
 - Map : photos des lieux dans la recherche, position en relief redessinée, bâtiments 3D plus légers.
 - **Librairy :** l'application principale, qui installe les autres et les met à jour
 - **Calculatrice :** calcul exact, mode scientifique, historique, convertisseur d'unités et de devises, calcul de dates

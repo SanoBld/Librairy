@@ -34,19 +34,35 @@
     if (m.t !== 'pos') return;
     heard = Date.now();
     state(T.live);
-    // Without a destination, only where the phone is
-    if (!m.to) { $('eta').textContent = ''; $('more').textContent = ''; } else {
     $('eta').textContent = T.arrive + new Date(m.eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     $('more').textContent = T.to + m.to + ' · ' + (m.left >= 1000 ? (m.left / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km' : Math.round(m.left) + ' m') + T.left;
-    }
+    // The speed and the road one is on, on one line
+    $('now').textContent = [m.speed, m.road].filter(Boolean).join(' · ');
     if (!map) return;
     var at = [m.lon, m.lat];
     if (!marker) {
       var dot = document.createElement('div');
       dot.className = 'me';
       marker = new maplibregl.Marker({ element: dot }).setLngLat(at).addTo(map);
-    } else marker.setLngLat(at);
-    if (first) { map.jumpTo({ center: at, zoom: 14 }); first = false; } else map.easeTo({ center: at, duration: 1500 });
+      shown = at;
+    } else glide(at);
+    if (first) { map.jumpTo({ center: at, zoom: 14 }); first = false; } else map.easeTo({ center: at, duration: 2000, easing: function (t) { return t; } });
+  }
+
+  // From one position to the next without a jump: the way takes as long as the wait before it
+  var shown = null, last = 0, frame = 0;
+  function glide(to) {
+    var from = shown, start = performance.now();
+    var far = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]) > 0.008;
+    var time = far ? 0 : Math.max(300, Math.min(last ? start - last : 2000, 4000));
+    last = start;
+    cancelAnimationFrame(frame);
+    (function step(now) {
+      var t = time ? Math.max(0, Math.min((now - start) / time, 1)) : 1;
+      shown = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+      marker.setLngLat(shown);
+      if (t < 1) frame = requestAnimationFrame(step);
+    })(start);
   }
 
   var peer = new Peer();
