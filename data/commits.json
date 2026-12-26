@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-26T12:31:47Z",
+  "updated": "2026-12-26T12:44:02Z",
   "commits": [
+    {
+      "sha": "6978c85348bca83897e0b35be1feb7557ade27ce",
+      "message": "Show every app and the published version on the site (#17)\n\n* Show every app and the published version on the site\n\nAn app of the repository that content.py does not describe is listed too. The pages show the current\nversion, each release becomes a piece of news, the download window says when an app is not in the\nlatest version yet, and the text of Fichiers matches the app.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Keep the colours of the app logos in the Nothing look\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-26T12:43:48Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6978c85348bca83897e0b35be1feb7557ade27ce",
+      "tags": []
+    },
     {
       "sha": "f312fb10fab4da823518cc96c466cd9c6a0aa462",
       "message": "Older versions of every app (#12)\n\nLibrairy lists all the versions of each app, and each app's updates page lists its own.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
