@@ -28,7 +28,7 @@
 - **Dictaphone :** option pour nommer l'enregistrement dès qu'on l'arrête
 - **Météo du matin :** la journée en une notification, sur Android (à activer)
 - **Deux styles dans chaque application :** Material You ou Nothing
-- **Police « journal » :** dans le style Nothing, grands chiffres et titres avec une police à empattements, au choix
+- **Police « journal » :** dans le style Nothing, grands chiffres et titres avec une police à empattements, au choix ; la calculatrice l'applique aussi à ses touches
 - **Supprimer d'un glissement :** le même geste partout, avec « Annuler » ; un petit mouvement ne supprime rien
 - **Dix langues**
 - **Mises à jour intégrées :** chaque application cherche ses nouvelles versions, prend le fichier fait pour l'appareil et garde la liste des anciennes

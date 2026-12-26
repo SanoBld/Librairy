@@ -1,5 +1,6 @@
 package com.sanobld.suite.calculator.bill
 
+import com.sanobld.suite.calculator.ui.JournalType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,10 +52,13 @@ import com.sanobld.suite.ui.navigation.NavController
 private val TIPS = listOf(0, 5, 10, 15, 20)
 private const val MAX_PEOPLE = 50
 
+@Composable
+fun BillPage(nav: NavController) = JournalType { BillPageScreen(nav) }
+
 /** The bill of a meal: a tip, and what each person pays. The tip, the number of people and the rounding are kept. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BillPage(nav: NavController) {
+private fun BillPageScreen(nav: NavController) {
     val settings = SuiteContainer.instance.settings
     val style = rememberNumberStyle()
     var typed by rememberSaveable { mutableStateOf("") }

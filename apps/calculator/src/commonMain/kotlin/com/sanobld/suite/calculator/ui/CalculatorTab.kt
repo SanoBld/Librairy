@@ -135,9 +135,12 @@ private class Drawer(private val scope: kotlinx.coroutines.CoroutineScope, priva
     fun release(velocity: Float) = set(if (velocity > 1f) true else if (velocity < -1f) false else progress.value > 0.4f, velocity)
 }
 
+@Composable
+fun CalculatorTab() = JournalType { CalculatorTabScreen() }
+
 /** The one screen of the calculator. */
 @Composable
-fun CalculatorTab() {
+private fun CalculatorTabScreen() {
     val state = rememberCalculator()
     val style = rememberNumberStyle()
     val nav = currentNav()

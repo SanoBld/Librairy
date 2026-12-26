@@ -1,5 +1,7 @@
 package com.sanobld.suite.update
 
+import com.sanobld.suite.ui.settings.SettingsPageFrame
+import com.sanobld.suite.ui.navigation.NavController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,11 +60,21 @@ private fun updatesTab(others: Int) = SuiteTab(UPDATES_TAB, Icons.Outlined.Syste
 }) { UpdatesTab() }
 
 /** The tabs on screen: those of the app, then "Update", the same in every app of the suite. */
-internal val SuiteApp.shownTabs: List<SuiteTab> get() = if (Updater.supported) tabs + updatesTab(tabs.size) else tabs
+internal val SuiteApp.shownTabs: List<SuiteTab> get() = if (Updater.supported && updatesAsTab) tabs + updatesTab(tabs.size) else tabs
 
 /** The "Update" tab: the installed version, the new one, every version to choose from, and the options. */
 @Composable
 internal fun UpdatesTab() {
+    TabPage(tx("upd_tab")) {
+        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+            UpdatesContent(Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalBottomBarSpace.current))
+        }
+    }
+}
+
+/** What the tab shows; also the settings page of the apps that have no bar. */
+@Composable
+internal fun UpdatesContent(modifier: Modifier = Modifier) {
     val container = SuiteContainer.instance
     val settings = container.settings
     val scope = rememberCoroutineScope()
@@ -73,12 +85,7 @@ internal fun UpdatesTab() {
     val scheme = MaterialTheme.colorScheme
     // Opening the tab is asking: the versions are fetched once
     LaunchedEffect(Unit) { if (!state.checked) Updater.check() }
-    TabPage(tx("upd_tab")) {
-    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
-    Column(
-        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalBottomBarSpace.current),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         val release = state.release
         Card(
             Modifier.fillMaxWidth(),
@@ -161,6 +168,9 @@ internal fun UpdatesTab() {
             }
         }
     }
-    }
-    }
+}
+
+/** "Update" as a page, for an app without the tab. */
+internal fun NavController.openUpdatesPage() {
+    push("suite_updates") { nav -> SettingsPageFrame(nav, tx("upd_tab")) { UpdatesContent(Modifier.fillMaxWidth()) } }
 }
