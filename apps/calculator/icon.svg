@@ -11,9 +11,9 @@
     </radialGradient>
   </defs>
   <rect width="108" height="108" fill="#FFFFFF"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="9" d="M32,42L50,42M41,33L41,51M59,42L76,42"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M32.5,61.5L49.5,61.5M32.5,72.5L49.5,72.5"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M32.5,42L47.5,42M40,34.5L40,49.5M61,42L74,42"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M32.5,61.5L47.5,61.5M32.5,72.5L47.5,72.5"/>
   <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#FF6B2C" stroke-width="8" d="M61.5,61L73.5,73M73.5,61L61.5,73"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="9" d="M32,42L50,42M41,33L41,51M59,42L76,42"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M32.5,61.5L49.5,61.5M32.5,72.5L49.5,72.5"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M32.5,42L47.5,42M40,34.5L40,49.5M61,42L74,42"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M32.5,61.5L47.5,61.5M32.5,72.5L47.5,72.5"/>
 </svg>

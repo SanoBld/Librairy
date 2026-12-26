@@ -3,7 +3,7 @@
     <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="44" y1="27" x2="62" y2="81">
       <stop offset="0" stop-color="#FF7F92"/>
       <stop offset="0.5" stop-color="#FF4D55"/>
-      <stop offset="1" stop-color="#E02434"/>
+      <stop offset="1" stop-color="#FF9A2E"/>
     </linearGradient>
     <radialGradient id="shine" gradientUnits="userSpaceOnUse" cx="50" cy="38" r="20">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/>
