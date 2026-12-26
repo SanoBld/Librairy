@@ -90,7 +90,7 @@ internal fun ConvoySection(settings: SettingsStore, units: String) {
                 val far = other.point?.let { at -> here?.let { distanceText(distance(it, at), units) } }
                 val way = when {
                     other.way.size < 2 -> null
-                    sameWay(mine, other.way) -> tx("maps_convoy_same")
+                    remember(mine, other.way) { sameWay(mine, other.way) } -> tx("maps_convoy_same")
                     else -> tx("maps_convoy_other") + if (other.to.isNotEmpty()) " · " + other.to else ""
                 }
                 Text(listOfNotNull(far, way).joinToString(" · "), style = MaterialTheme.typography.bodySmall)

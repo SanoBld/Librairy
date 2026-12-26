@@ -814,6 +814,14 @@ class MapRenderer(
     private val pinGlyphs = HashMap<ImageVector, Path>()
 
     /** Those standing on one another are told as one, with how many more: "Léa +2". */
+    /** The names under people and cars, measured once rather than at each frame. */
+    private val tags = HashMap<Pair<String, Color>, TextLayoutResult>()
+
+    private fun tag(text: String, color: Color): TextLayoutResult {
+        if (tags.size > 60) tags.clear()
+        return tags.getOrPut(text to color) { measurer.measure(text, TextStyle(color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1) }
+    }
+
     private fun DrawScope.carWay(camera: Camera, car: CarPin) {
         val path = Path()
         car.way.forEachIndexed { i, p ->
@@ -847,7 +855,7 @@ class MapRenderer(
             scale(half / 12f, half / 12f, Offset.Zero)
         }) { drawPath(glyph, Color.White) }
         if (car.name.isNotEmpty()) {
-            val written = measurer.measure(car.name, TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            val written = tag(car.name, c.text)
             val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
             drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
             drawText(written, topLeft = corner)
@@ -890,7 +898,7 @@ class MapRenderer(
                 }) { drawPath(glyph, Color.White) }
                 val text = first.name + if (group.size > 1) " +${group.size - 1}" else ""
                 if (!quiet && camera.zoom >= 14.5 && text.isNotEmpty()) {
-                    val written = measurer.measure(text, TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                    val written = tag(text, c.text)
                     val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
                     drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
                     drawText(written, topLeft = corner)

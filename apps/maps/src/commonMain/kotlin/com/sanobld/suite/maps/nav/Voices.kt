@@ -49,6 +49,10 @@ interface VoicePacks {
     /** Says [text]; [otherwise] runs if this voice cannot after all. */
     fun speak(voice: VoiceModel, text: String, language: String, volume: Float, otherwise: () -> Unit)
     fun stop()
+    /** Loads the voice before it is needed. */
+    fun warm(voice: VoiceModel)
+    /** Stops and frees what the voice holds in memory. */
+    fun rest()
 }
 
 object Voices {

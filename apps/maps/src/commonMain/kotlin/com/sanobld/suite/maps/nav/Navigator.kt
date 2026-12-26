@@ -412,6 +412,8 @@ class Navigator(
 
     /** Starts the guidance on the chosen route. [simulated] drives along it without moving. */
     fun start(simulated: Boolean = false) {
+        // Loaded ahead, so that the first sentence is not late
+        if (settings.get(MapsPrefs.voice)) Voices.ready(settings.get(MapsPrefs.voiceModel), LocaleManager.code.value)?.let { Voices.packs?.warm(it) }
         val t = _trip.value as? Trip.Planning ?: return
         val route = t.routes.getOrNull(t.chosen) ?: return
         // Public transport is followed on its list of parts, not guided turn by turn
@@ -587,7 +589,8 @@ class Navigator(
         rerouting?.cancel()
         planning?.cancel()
         speaker?.stop()
-        Voices.packs?.stop()
+        // The voice and its memory are given back once the trip is over
+        Voices.packs?.rest()
         val wasSimulated = (_trip.value as? Trip.Driving)?.simulated == true
         _trip.value = Trip.None
         if (wasSimulated) {
@@ -615,7 +618,7 @@ class Navigator(
         val language = LocaleManager.code.value
         val chosen = Voices.ready(settings.get(MapsPrefs.voiceModel), language)
         if (chosen == null) speaker?.speak(text, language)
-        else Voices.packs?.speak(chosen, text, language, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(text, language) }
+        else Voices.packs?.speak(chosen, spokenNumbers(text, language), language, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(text, language) }
     }
 
     private var guided: TimeSource.Monotonic.ValueTimeMark? = null

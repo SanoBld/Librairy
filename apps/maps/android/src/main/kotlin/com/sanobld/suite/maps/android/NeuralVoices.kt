@@ -233,6 +233,15 @@ class NeuralVoices(private val context: Context) : VoicePacks {
         runCatching { track?.pause() }
     }
 
+    override fun warm(voice: VoiceModel) {
+        speaking.execute { runCatching { engine(voice.pack) } }
+    }
+
+    override fun rest() {
+        stop()
+        speaking.execute { release() }
+    }
+
     override fun stop() {
         turn.incrementAndGet()
         quiet()
