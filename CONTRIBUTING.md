@@ -10,7 +10,7 @@
 ## À ne jamais mettre dans le dépôt
 
 - Les polices Ndot et NType 82 : leur licence les réserve à Nothing.
-- Des clés d'API, mots de passe ou clés de signature. `debug.keystore` est une clé de test publique, faite pour être partagée : elle ne prouve pas l'origine d'un APK. Les versions publiées sont signées avec une clé privée ([docs/publier.md](docs/publier.md)).
+- Des clés d'API, mots de passe ou clés de signature. `debug.keystore` est une clé de test publique, faite pour être partagée : elle ne prouve pas l'origine d'un APK. Les versions publiées sont signées avec elle aussi ([docs/publier.md](docs/publier.md)).
 
 ## Publier
 

@@ -48,22 +48,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Releases are signed with the private key of the repository secrets. Without it (pull requests,
-      # pushes), the public test key of the repository is used.
-      - name: Private signing key
-        env:
-          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
-        run: |
-          if [ -n "$KEYSTORE" ]; then
-            echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.keystore"
-            echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-          fi
-
       # No version given = dev build: never claim to be a real release.
       - name: Build release APKs
         shell: bash
-        env:
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           set -o pipefail
           TASKS=()

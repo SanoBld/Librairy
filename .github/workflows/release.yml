@@ -48,7 +48,6 @@ jobs:
         env:
           IN_VERSION: ${{ inputs.version }}
           IN_PRERELEASE: ${{ inputs.prerelease }}
-          HAS_KEY: ${{ secrets.SIGNING_KEYSTORE != '' && secrets.SIGNING_PASSWORD != '' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           skip() { echo "::notice::$1"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0; }
@@ -70,9 +69,6 @@ jobs:
           # macOS and Linux packages cannot be numbered 0.x
           if [[ "$VERSION" == 0.* ]]; then echo "::error::The first version is 1.0.0, not $VERSION"; exit 1; fi
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > /dev/null 2>&1; then skip "v$VERSION is already published."; fi
-          if [ "$HAS_KEY" != "true" ]; then
-            echo "::error::No private signing key. Add the secrets SIGNING_KEYSTORE and SIGNING_PASSWORD (docs/publier.md)."; exit 1
-          fi
           if [[ "$VERSION" == *-* ]]; then PRE=true; else PRE=false; fi
           {
             echo "release=true"
@@ -91,7 +87,6 @@ jobs:
     needs: resolve
     if: needs.resolve.outputs.release == 'true'
     uses: ./.github/workflows/build-android.yml
-    secrets: inherit
     with:
       version: ${{ needs.resolve.outputs.version }}
       apps: ${{ needs.resolve.outputs.apps }}

@@ -2,36 +2,6 @@
 
 Toutes les applications sortent ensemble, avec un seul numéro, à partir de `1.0.0`.
 
-## Une seule fois : la clé de signature
-
-Android n'accepte une mise à jour que si elle est signée avec la même clé que l'application installée. La clé
-`debug.keystore` du dépôt est publique : n'importe qui pourrait s'en servir pour fabriquer une fausse mise à jour.
-Les versions publiées sont donc signées avec une clé privée, que seul le propriétaire du dépôt détient.
-
-1. Créer la clé. `keytool` est fourni avec Java (et avec Android Studio, dans son dossier `jbr/bin`) :
-
-   ```sh
-   keytool -genkeypair -keystore librairy.keystore -storetype PKCS12 -alias librairy -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Librairy"
-   ```
-
-   Il demande un mot de passe.
-
-2. La transformer en texte.
-
-   Windows (PowerShell) : `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\librairy.keystore")) | Set-Clipboard`
-
-   Linux et macOS : `base64 < librairy.keystore | tr -d '\n'`
-
-3. Sur GitHub, dans **Settings › Secrets and variables › Actions › New repository secret**, ajouter :
-   - `SIGNING_KEYSTORE` : le texte de l'étape 2 ;
-   - `SIGNING_PASSWORD` : le mot de passe de l'étape 1.
-
-4. **Garder `librairy.keystore` et son mot de passe en lieu sûr, hors du dépôt.** Sans eux, plus aucune mise à jour
-   n'est possible pour les applications déjà installées.
-
-Les APK d'essai installés avant la première version sont signés avec la clé publique : les désinstaller avant
-d'installer la version publiée.
-
 ## À chaque version
 
 1. Dans `CHANGELOG.md`, remplacer « ## Prochaine version » par le numéro, par exemple `## v1.0.0`
@@ -52,9 +22,15 @@ Une version déjà publiée n'est jamais republiée. Pour préparer la suivante,
 
 Dans les deux cas, les notes viennent de la section de `CHANGELOG.md` qui porte le même numéro.
 
+## La signature des APK
+
+Comme sur LastStats, les APK sont signés avec `debug.keystore`, qui est dans le dépôt : il n'y a rien à créer. Cette
+clé est publique, elle ne prouve donc pas d'où vient un APK. Ne télécharger les applications que depuis les versions
+de ce dépôt.
+
 ## Ce que ça coûte
 
-Rien. La clé se crée soi-même, le dépôt est public (les machines standard de GitHub Actions y sont gratuites), les
+Rien. Le dépôt est public (les machines standard de GitHub Actions y sont gratuites), les
 versions et le site sont hébergés par GitHub, et aucun compte Apple ou Microsoft n'est nécessaire (les fichiers
 iPhone et Windows ne sont pas signés).
 

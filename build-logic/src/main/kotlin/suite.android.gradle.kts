@@ -8,9 +8,6 @@ plugins {
 
 val info = appInfo
 
-// The private key of the releases, given by the workflow (docs/publier.md)
-val releaseStore = providers.environmentVariable("SIGNING_STORE_FILE").orNull?.takeIf { it.isNotBlank() }
-
 android {
     namespace = "${info.packageName}.android"
     compileSdk {
@@ -33,13 +30,6 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        if (releaseStore != null) create("release") {
-            val password = providers.environmentVariable("SIGNING_PASSWORD").get()
-            storeFile = file(releaseStore)
-            storePassword = password
-            keyAlias = "librairy"
-            keyPassword = password
-        }
     }
 
     buildTypes {
@@ -47,7 +37,7 @@ android {
             signingConfig = signingConfigs.getByName("shared")
         }
         release {
-            signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "shared")
+            signingConfig = signingConfigs.getByName("shared")
             // R8 shrinks code and resources. -Pr8=false turns it off, to compare when something breaks.
             val r8 = providers.gradleProperty("r8").map { it.toBoolean() }.getOrElse(true)
             isMinifyEnabled = r8
