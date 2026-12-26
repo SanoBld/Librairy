@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-26T12:44:02Z",
+  "updated": "2026-12-26T12:44:44Z",
   "commits": [
+    {
+      "sha": "49e17bd5bf0c3abeae81f7babe4e52a96a100815",
+      "message": "An Update tab, the same in every app (#13)\n\nThe updates page is now the last tab of each app, with the list of versions to choose from\non it. It replaces the row in the settings. From four tabs on, its label is shortened.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-26T12:44:33Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/49e17bd5bf0c3abeae81f7babe4e52a96a100815",
+      "tags": []
+    },
+    {
+      "sha": "e6530b5e978a7efd8f8317d6399816a87f0a3c3c",
+      "message": "Same style in every app: weather header, library list, written rules (#14)\n\n- Weather in Nothing uses the same header as every other screen\n- Librairy lists the apps as a connected group, like the other lists\n- docs/ajouter-une-appli.md says which shared component to use for what\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpRMpztkQEKuPqNDSsB\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-26T12:44:29Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e6530b5e978a7efd8f8317d6399816a87f0a3c3c",
+      "tags": []
+    },
     {
       "sha": "6978c85348bca83897e0b35be1feb7557ade27ce",
       "message": "Show every app and the published version on the site (#17)\n\n* Show every app and the published version on the site\n\nAn app of the repository that content.py does not describe is listed too. The pages show the current\nversion, each release becomes a piece of news, the download window says when an app is not in the\nlatest version yet, and the text of Fichiers matches the app.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Keep the colours of the app logos in the Nothing look\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
