@@ -111,7 +111,8 @@ internal fun UpdatesTab() {
                         tx(
                             when {
                                 release == null -> "upd_check"
-                                UpdatePlatform.selfKind() == PackageKind.None -> "upd_page"
+                                UpdatePlatform.selfKind() == PackageKind.None ->
+                                    if (release.asset(UpdatePlatform.fileName()?.let(UpdatePlatform::portableName)) != null) "upd_file" else "upd_page"
                                 else -> "upd_install"
                             },
                         ),

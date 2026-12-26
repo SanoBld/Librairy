@@ -23,6 +23,16 @@ android {
         manifestPlaceholders["appName"] = info.name
     }
 
+    // -PabiSplits=true (the workflows): one APK per processor, plus one that runs on all of them
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("abiSplits").isPresent
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     signingConfigs {
         create("shared") {
             storeFile = rootProject.file("debug.keystore")

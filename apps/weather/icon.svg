@@ -12,8 +12,7 @@
   </defs>
   <rect width="108" height="108" fill="#FFFFFF"/>
   <path fill="url(#body)" d="M41.5,62A11,11 0 0 1 39.6,40.2A15.5,15.5 0 0 1 69.6,39.4A11.4,11.4 0 0 1 67.5,62Z"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M42.5,71L42.5,75M54,71L54,80"/>
-  <path fill="#3A74FF" d="M60.9,72A4.6,4.6 0 1 1 70.1,72A4.6,4.6 0 1 1 60.9,72Z"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M42,71L42,74M54,71L54,80M66,71L66,74"/>
   <path fill="url(#shine)" d="M41.5,62A11,11 0 0 1 39.6,40.2A15.5,15.5 0 0 1 69.6,39.4A11.4,11.4 0 0 1 67.5,62Z"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M42.5,71L42.5,75M54,71L54,80"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M42,71L42,74M54,71L54,80M66,71L66,74"/>
 </svg>

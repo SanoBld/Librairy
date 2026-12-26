@@ -11,9 +11,9 @@
     </radialGradient>
   </defs>
   <rect width="108" height="108" fill="#FFFFFF"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="9" d="M75.15,47.94A22,22 0 1 1 60.06,32.85"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="9" d="M75.52,49.43A22,22 0 1 1 58.57,32.48"/>
   <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="7" d="M54,43.5L54,54M54,54L61,58.5"/>
   <path fill="#6A4DF5" d="M64.36,38.44A5.2,5.2 0 1 1 74.76,38.44A5.2,5.2 0 1 1 64.36,38.44Z"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="9" d="M75.15,47.94A22,22 0 1 1 60.06,32.85"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="9" d="M75.52,49.43A22,22 0 1 1 58.57,32.48"/>
   <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="7" d="M54,43.5L54,54M54,54L61,58.5"/>
 </svg>

@@ -1,6 +1,7 @@
 package com.sanobld.suite.update
 
 import com.sanobld.suite.core.appDataDirectory
+import com.sanobld.suite.core.platformKey
 import java.awt.Desktop
 import java.io.File
 import kotlin.system.exitProcess
@@ -28,6 +29,17 @@ actual object UpdatePlatform {
         File("/usr/bin/dpkg").exists() -> PackageKind.Deb
         File("/usr/bin/rpm").exists() -> PackageKind.Rpm
         else -> PackageKind.None
+    }
+
+    actual fun portableName(app: String): String? {
+        val arm = platformKey().endsWith("_arm64")
+        val suffix = if (arm) "-arm64" else ""
+        return when {
+            os.contains("win") -> "$app-windows$suffix.zip"
+            os.contains("mac") -> "$app-macos-${if (arm) "arm64" else "x64"}.zip"
+            System.getenv("APPIMAGE") != null -> "$app-linux$suffix.AppImage"
+            else -> "$app-linux$suffix.zip"
+        }
     }
 
     actual fun downloadDir(): String = File(appDataDirectory(), "update").absolutePath

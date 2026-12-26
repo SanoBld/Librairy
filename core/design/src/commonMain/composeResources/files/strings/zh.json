@@ -198,6 +198,7 @@
   "tx_upd_check": "立即检查",
   "tx_upd_install": "下载并安装",
   "tx_upd_page": "打开下载页面",
+  "tx_upd_file": "下载新版本",
   "tx_upd_see": "查看",
   "tx_upd_options": "选项",
   "tx_upd_auto": "自动检查",
