@@ -25,7 +25,7 @@
 - **Dictaphone :** enregistrement en arrière-plan, repères, coupe, et transcription faite sur l'appareil
 - **Deux styles dans chaque application :** Material You ou Nothing
 - **Dix langues**
-- **Mises à jour intégrées :** chaque application cherche ses nouvelles versions et garde la liste des anciennes
+- **Mises à jour intégrées :** chaque application cherche ses nouvelles versions, prend le fichier fait pour l'appareil et garde la liste des anciennes
 - **Cinq systèmes :** Android, Windows, Linux, macOS et iPhone
 
 ### Site

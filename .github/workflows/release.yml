@@ -139,10 +139,10 @@ jobs:
             URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG"
             for app in $APPS; do
               N="${app##*:}"
-              echo "| **$N** | [APK]($URL/$N-android.apk) | [x64]($URL/$N-Setup.exe) · [ARM]($URL/$N-Setup-arm64.exe) | [deb]($URL/$N-linux.deb) · [rpm]($URL/$N-linux.rpm) · [AppImage]($URL/$N-linux.AppImage) | [Apple silicon]($URL/$N-macos-arm64.dmg) · [Intel]($URL/$N-macos-x64.dmg) | [ipa]($URL/$N-iphone.ipa) |"
+              echo "| **$N** | [ARM64]($URL/$N-android-arm64.apk) (most phones) · [all phones]($URL/$N-android.apk) | [x64]($URL/$N-Setup.exe) · [ARM]($URL/$N-Setup-arm64.exe) | [deb]($URL/$N-linux.deb) · [rpm]($URL/$N-linux.rpm) · [AppImage]($URL/$N-linux.AppImage) | [Apple silicon]($URL/$N-macos-arm64.dmg) · [Intel]($URL/$N-macos-x64.dmg) | [ipa]($URL/$N-iphone.ipa) |"
             done
             echo
-            echo 'Portable (.zip) and Linux ARM64 files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.'
+            echo 'Portable (.zip), Linux ARM64 and other Android files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.'
           } > notes.md
 
       - name: Create GitHub Release

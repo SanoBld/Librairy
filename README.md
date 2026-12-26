@@ -40,7 +40,7 @@ Le plus simple : installer **Librairy**, puis ajouter les autres applications de
 
 | Système | Fichier (remplacer `Librairy` par le nom de l'application) |
 |---|---|
-| Android 8 ou plus | [`Librairy-android.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android.apk) |
+| Android 8 ou plus | [`Librairy-android-arm64.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android-arm64.apk) (la plupart des téléphones), `-android-armv7.apk` (anciens téléphones 32 bits), `-android-x86_64.apk`, ou [`Librairy-android.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android.apk) qui marche partout |
 | Windows | [`Librairy-Setup.exe`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-Setup.exe) (x64), `Librairy-Setup-arm64.exe` (ARM64), ou le `.zip` sans installation |
 | macOS | `Librairy-macos-arm64.dmg` (Apple silicon) ou `Librairy-macos-x64.dmg` (Intel) |
 | Linux | `Librairy-linux.AppImage`, `.deb`, `.rpm` ou `.zip` ; les mêmes noms avec `-arm64` pour ARM64 |

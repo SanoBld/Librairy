@@ -39,6 +39,8 @@ actual object UpdatePlatform {
 
     actual fun systemKind(): PackageKind = PackageKind.Apk
 
+    actual fun portableName(app: String): String? = null
+
     actual fun downloadDir(): String = File(app.cacheDir, "update").absolutePath
 
     actual fun install(path: String, kind: PackageKind, update: Boolean, self: Boolean): InstallResult = try {

@@ -51,5 +51,7 @@ class LibraryTest {
         assertEquals("Horloge-Setup-arm64.exe", Releases.assetName("Horloge", "windows_arm64", PackageKind.WindowsSetup))
         assertEquals("Horloge-linux-arm64.deb", Releases.assetName("Horloge", "linux_arm64", PackageKind.Deb))
         assertNull(Releases.assetName("Horloge", "ios_arm64", PackageKind.None))
+        assertEquals("Horloge-android-arm64.apk", Releases.assetName("Horloge", "android_arm64", PackageKind.Apk))
+        assertEquals("Horloge-android.apk", Releases.assetName("Horloge", "android_other", PackageKind.Apk))
     }
 }

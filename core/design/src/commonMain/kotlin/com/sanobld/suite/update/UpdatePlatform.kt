@@ -22,6 +22,9 @@ expect object UpdatePlatform {
     /** What this system installs for another app of the suite. */
     fun systemKind(): PackageKind
 
+    /** The release file like this copy, when it cannot replace itself (portable zip, AppImage, iPhone). */
+    fun portableName(app: String): String?
+
     fun downloadDir(): String
 
     /**

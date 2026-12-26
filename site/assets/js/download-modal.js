@@ -52,8 +52,13 @@
     {
       id: 'android', label: 'Android',
       icon: '<svg width="18" height="18" viewBox="0 0 512 512"><path d="M433 320a184 184 0 011 8H74a181 181 0 011-10 180 180 0 0118-54 180 180 0 0113-21 182 182 0 0120-23 182 182 0 0132-26l-11-19-18-32a17 17 0 01-2-13 16 16 0 018-10 16 16 0 017-2 17 17 0 0116 8 10000 10000 0 008 13l11 18 11 19 1 2 6-2a180 180 0 0158-10h2c22 0 44 4 64 11l2 1 1-2 11-19 11-18 8-13a17 17 0 0110-8 17 17 0 016 0 17 17 0 017 2 16 16 0 016 6 17 17 0 012 14l-1 3a9000 9000 0 01-8 13l-11 18-11 19a181 181 0 0132 25 181 181 0 0120 23 182 182 0 0113 21 180 180 0 0118 54v2Z" fill="#34a853"/><path d="M350 276c7-5 8-16 2-25s-17-12-24-7-8 16-2 25 17 12 24 7m-163-7c6-9 5-20-2-25s-18-1-24 7c-6 9-5 20 2 25s18 1 24-7" fill="#202124"/></svg>',
-      archs: null,
-      files: [f('apk', '-android.apk')],
+      // One APK per processor, and one for all of them
+      archs: [
+        { id: 'arm64', label: 'ARM64 (arm64-v8a)', subKey: 'dlArchArm64', files: [f('apk', '-android-arm64.apk')] },
+        { id: 'armv7', label: 'ARM32 (armeabi-v7a)', subKey: 'dlArchArmv7', files: [f('apk', '-android-armv7.apk')] },
+        { id: 'x86_64', label: 'x86_64', subKey: 'dlArchX86', files: [f('apk', '-android-x86_64.apk')] },
+        { id: 'universal', label: 'Universelle / Universal', subKey: 'dlArchUniversal', files: [f('apk', '-android.apk')] },
+      ],
     },
     {
       id: 'macos', label: 'macOS',
@@ -148,17 +153,18 @@
       else if (/Mac/i.test(plat) || /Mac OS X/.test(ua)) os = 'macos';
       else if (/Linux|X11/i.test(plat + ' ' + ua)) os = 'linux';
       if (!os) return null;
-      let cpu = '';
+      let cpu = '', bits = '';
       try {
         if (uad && uad.getHighEntropyValues) {
-          const h = await uad.getHighEntropyValues(['architecture']);
-          cpu = h.architecture || '';
+          const h = await uad.getHighEntropyValues(['architecture', 'bitness']);
+          cpu = h.architecture || ''; bits = h.bitness || '';
         }
       } catch (e) {}
       let arch = null;
       if (os === 'windows') arch = cpu === 'arm' ? 'arm64' : 'x64';
       else if (os === 'linux') arch = cpu === 'arm' || /aarch64|arm64/i.test(ua) ? 'arm64' : 'x64';
       else if (os === 'macos') arch = cpu === 'x86' ? 'x64' : cpu === 'arm' ? 'arm64' : macArchFromGpu();
+      else if (os === 'android') arch = /x86_64|x86/i.test(ua) ? 'x86_64' : bits === '32' || /armv7|armv8l/i.test(ua) ? 'armv7' : 'arm64';
       return { os, arch };
     })().catch(() => null);
     return devicePromise;

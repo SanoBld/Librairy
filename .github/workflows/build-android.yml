@@ -1,7 +1,7 @@
 name: Build Android
 
 # Reusable: called by build-all.yml / release.yml, also runnable manually.
-# One APK per app. They hold almost no native code, so no APK per CPU type is needed.
+# As in LastStats: for each app, one APK per processor and one that runs on all of them (the plain name).
 on:
   workflow_call:
     inputs:
@@ -57,7 +57,7 @@ jobs:
           for app in $APPS; do
             TASKS+=(":apps:${app%%:*}:android:assembleRelease")
           done
-          ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" --no-daemon --stacktrace 2>&1 | tee build.log
+          ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" -PabiSplits=true --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Show errors
         if: failure()
@@ -69,7 +69,11 @@ jobs:
         run: |
           mkdir -p dist
           for app in $APPS; do
-            cp "apps/${app%%:*}/android/build/outputs/apk/release/android-release.apk" "dist/${app##*:}-android.apk"
+            OUT="apps/${app%%:*}/android/build/outputs/apk/release"; NAME="${app##*:}"
+            cp "$OUT/android-universal-release.apk"    "dist/$NAME-android.apk"
+            cp "$OUT/android-arm64-v8a-release.apk"   "dist/$NAME-android-arm64.apk"
+            cp "$OUT/android-armeabi-v7a-release.apk" "dist/$NAME-android-armv7.apk"
+            cp "$OUT/android-x86_64-release.apk"      "dist/$NAME-android-x86_64.apk"
           done
           ls -la dist
 
