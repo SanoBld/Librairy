@@ -23,6 +23,7 @@
 - **Horloge :** alarmes, horloge mondiale de plus de 4 400 villes, minuteurs, chronomètre et widgets Android
 - **Météo :** prévisions sur 16 jours, pluie des deux prochaines heures, qualité de l'air, pollens, alertes et radar
 - **Dictaphone :** enregistrement en arrière-plan, repères, coupe, et transcription faite sur l'appareil
+- **Fichiers :** explorateur avec corbeille, archives, recherche, analyse de l'espace, visionneuses de documents, images et vidéos, Google Drive et OneDrive
 - **Deux styles dans chaque application :** Material You ou Nothing
 - **Dix langues**
 - **Mises à jour intégrées :** chaque application cherche ses nouvelles versions, prend le fichier fait pour l'appareil et garde la liste des anciennes
