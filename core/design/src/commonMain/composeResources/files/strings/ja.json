@@ -194,6 +194,7 @@
   "tx_upd_check": "今すぐ確認",
   "tx_upd_install": "ダウンロードしてインストール",
   "tx_upd_page": "ダウンロードページを開く",
+  "tx_upd_file": "新しいバージョンをダウンロード",
   "tx_upd_see": "表示",
   "tx_upd_options": "オプション",
   "tx_upd_auto": "自動で確認",

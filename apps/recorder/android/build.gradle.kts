@@ -15,7 +15,8 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+        // Gradle refuses this list next to the one of the APKs split by processor (suite.android)
+        if (!providers.gradleProperty("abiSplits").isPresent) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild {
             cmake { arguments += listOf("-DANDROID_STL=c++_shared", "-DPROCESSOR_LIBS=${processorLibs.invariantSeparatorsPath}") }
         }
