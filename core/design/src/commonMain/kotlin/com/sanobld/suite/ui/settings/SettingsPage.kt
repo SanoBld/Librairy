@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +84,10 @@ fun SettingsPage(nav: NavController) {
             ) { nav.push("settings_battery") { BatterySaverPage(it) } }
         }
         SettingsGroup(tx("set_grp_about")) {
-            PageRow(Icons.Rounded.Info, L.settingsAbout, "${app.name()} ${app.version}", first = true, last = true) {
+            PageRow(Icons.Rounded.SettingsBackupRestore, tx("bk_title"), tx("bk_row_s"), first = true, last = false) {
+                nav.push("settings_backup") { BackupPage(it) }
+            }
+            PageRow(Icons.Rounded.Info, L.settingsAbout, "${app.name()} ${app.version}", first = false, last = true) {
                 nav.push("settings_about") { AboutPage(it) }
             }
         }

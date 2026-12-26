@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- No window of another app may cover the question of BackupActivity -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
     <!-- Updates of the app: ask GitHub, download the APK, open the installer, notify once a day if wanted -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -46,6 +48,20 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Saving and restoring asked by the Librairy app. Open to it, and nothing happens without the person's yes. -->
+        <activity
+            android:name="com.sanobld.suite.data.BackupActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.Suite">
+            <intent-filter>
+                <action android:name="com.sanobld.suite.action.BACKUP" />
+                <action android:name="com.sanobld.suite.action.RESTORE" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

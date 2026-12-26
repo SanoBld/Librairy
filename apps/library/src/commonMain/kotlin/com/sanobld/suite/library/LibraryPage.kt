@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -77,7 +78,11 @@ fun LibraryPage(state: Library = library) {
     LaunchedEffect(visible) { if (visible) state.readInstalled() }
     LaunchedEffect(Unit) { if (!state.data.value.answered) state.refresh() }
 
+    val nav = currentNav()
     TabPage("Librairy", actions = {
+        IconButton(onClick = { nav.push("suite_backup") { SuiteBackupPage(it) } }) {
+            Icon(Icons.Rounded.SettingsBackupRestore, tx("bk_all_title"))
+        }
         IconButton(onClick = { scope.launch { state.readInstalled(); state.refresh() } }, enabled = !data.loading) {
             Icon(Icons.Rounded.Refresh, tx("upd_check"))
         }

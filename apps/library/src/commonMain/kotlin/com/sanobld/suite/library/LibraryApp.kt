@@ -3,7 +3,9 @@ package com.sanobld.suite.library
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import com.sanobld.suite.SuiteApp
+import com.sanobld.suite.SuiteSettingsPage
 import com.sanobld.suite.SuiteTab
 import com.sanobld.suite.core.SUITE_VERSION
 import com.sanobld.suite.core.tx
@@ -17,5 +19,8 @@ val LibraryApp = SuiteApp(
     name = { "Librairy" },
     version = SUITE_VERSION,
     tabs = listOf(SuiteTab("apps", Icons.Outlined.Apps, Icons.Rounded.Apps, { tx("lib_tab") }) { LibraryPage() }),
+    settingsPages = listOf(
+        SuiteSettingsPage("suite_backup", Icons.Rounded.SettingsBackupRestore, { tx("bk_all_title") }, { tx("bk_all_s") }) { SuiteBackupPage(it) },
+    ),
     strings = { code -> Res.readBytes("files/strings/$code.json") },
 )

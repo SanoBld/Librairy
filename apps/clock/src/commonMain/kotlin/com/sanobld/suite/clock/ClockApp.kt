@@ -28,6 +28,7 @@ import com.sanobld.suite.clock.ui.TimersTab
 import com.sanobld.suite.clock.ui.WorldTab
 import com.sanobld.suite.core.SUITE_VERSION
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.data.BackupSpec
 
 /** What this app gives to the common base (see SuiteApp). */
 val ClockApp = SuiteApp(
@@ -50,4 +51,6 @@ val ClockApp = SuiteApp(
     overlay = SuiteOverlay(ClockEngine.isRinging) { RingOverlay() },
     onStart = { ClockEngine.start(it) },
     keepsRunning = ClockEngine.busy,
+    // The imported sounds; after a restore the alarms must be planned again
+    backup = BackupSpec(folders = listOf("sounds"), onRestored = { ClockEngine.start(it) }),
 )
