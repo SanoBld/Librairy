@@ -3,7 +3,7 @@
     <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="44" y1="27" x2="62" y2="81">
       <stop offset="0" stop-color="#FF7F92"/>
       <stop offset="0.5" stop-color="#FF4D55"/>
-      <stop offset="1" stop-color="#FF9A2E"/>
+      <stop offset="1" stop-color="#E02434"/>
     </linearGradient>
     <radialGradient id="shine" gradientUnits="userSpaceOnUse" cx="50" cy="38" r="20">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/>
@@ -12,8 +12,7 @@
   </defs>
   <rect width="108" height="108" fill="#FFFFFF"/>
   <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="14" d="M54,34L54,49"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48"/>
-  <path fill="#FF3B3B" d="M48.6,80A5.4,5.4 0 1 1 59.4,80A5.4,5.4 0 1 1 48.6,80Z"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#body)" stroke-width="8" d="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48M54,67L54,76"/>
   <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="14" d="M54,34L54,49"/>
-  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#shine)" stroke-width="8" d="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48M54,67L54,76"/>
 </svg>

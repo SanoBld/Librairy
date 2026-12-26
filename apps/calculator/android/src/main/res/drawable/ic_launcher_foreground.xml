@@ -33,8 +33,11 @@
         </aapt:attr>
     </path>
     <path
-        android:pathData="M60.5,67A7,7 0 1 1 74.5,67A7,7 0 1 1 60.5,67Z"
-        android:fillColor="#FF6B2C" />
+        android:pathData="M61.5,61L73.5,73M73.5,61L61.5,73"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FF6B2C" />
     <path
         android:pathData="M32,42L50,42M41,33L41,51M59,42L76,42"
         android:strokeWidth="9"

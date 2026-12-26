@@ -1,17 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
-  <defs>
-    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="44" y1="27" x2="62" y2="81">
-      <stop offset="0" stop-color="#5EE6B5"/>
-      <stop offset="0.5" stop-color="#14B8A6"/>
-      <stop offset="1" stop-color="#3B82F6"/>
-    </linearGradient>
-    <radialGradient id="shine" gradientUnits="userSpaceOnUse" cx="50" cy="38" r="20">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.38"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
   <rect width="108" height="108" fill="#FFFFFF"/>
-  <path fill="url(#body)" d="M38,32L45,32A6,6 0 0 1 51,38L51,45A6,6 0 0 1 45,51L38,51A6,6 0 0 1 32,45L32,38A6,6 0 0 1 38,32ZM38,57L45,57A6,6 0 0 1 51,63L51,70A6,6 0 0 1 45,76L38,76A6,6 0 0 1 32,70L32,63A6,6 0 0 1 38,57ZM63,57L70,57A6,6 0 0 1 76,63L76,70A6,6 0 0 1 70,76L63,76A6,6 0 0 1 57,70L57,63A6,6 0 0 1 63,57Z"/>
-  <path fill="#0E9F90" d="M57.5,41.5A9,9 0 1 1 75.5,41.5A9,9 0 1 1 57.5,41.5Z"/>
-  <path fill="url(#shine)" d="M38,32L45,32A6,6 0 0 1 51,38L51,45A6,6 0 0 1 45,51L38,51A6,6 0 0 1 32,45L32,38A6,6 0 0 1 38,32ZM38,57L45,57A6,6 0 0 1 51,63L51,70A6,6 0 0 1 45,76L38,76A6,6 0 0 1 32,70L32,63A6,6 0 0 1 38,57ZM63,57L70,57A6,6 0 0 1 76,63L76,70A6,6 0 0 1 70,76L63,76A6,6 0 0 1 57,70L57,63A6,6 0 0 1 63,57Z"/>
+  <path fill="#8B5CF6" d="M38,32L45,32A6,6 0 0 1 51,38L51,45A6,6 0 0 1 45,51L38,51A6,6 0 0 1 32,45L32,38A6,6 0 0 1 38,32Z"/>
+  <path fill="#FFB020" d="M57.5,41.5A9,9 0 1 1 75.5,41.5A9,9 0 1 1 57.5,41.5Z"/>
+  <path fill="#2DBE60" d="M38,57L45,57A6,6 0 0 1 51,63L51,70A6,6 0 0 1 45,76L38,76A6,6 0 0 1 32,70L32,63A6,6 0 0 1 38,57Z"/>
+  <path fill="#FF4D55" d="M63,57L70,57A6,6 0 0 1 76,63L76,70A6,6 0 0 1 70,76L63,76A6,6 0 0 1 57,70L57,63A6,6 0 0 1 63,57Z"/>
 </svg>
