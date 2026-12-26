@@ -1,6 +1,7 @@
 package com.sanobld.suite.library
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -128,7 +129,10 @@ actual fun rememberSuiteBackup(done: (result: SuiteBackupResult?, problem: Strin
                 if (!current.restore) file.writeBytes(ByteArray(0))
                 val uri = FileProvider.getUriForFile(AndroidPlatform.app, BackupLink.authority(AndroidPlatform.app.packageName), file)
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or if (current.restore) 0 else Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                ask.launch(request(app, current.restore).setData(uri).addFlags(flags))
+                // In the clip data, not as the data of the intent: Android would then match it against the filter
+                val intent = request(app, current.restore).addFlags(flags)
+                intent.clipData = ClipData.newRawUri(null, uri)
+                ask.launch(intent)
             } catch (e: Exception) {
                 Log.w(TAG, "cannot ask ${app.id}", e)
                 run = current.next(left = appName(app.id))

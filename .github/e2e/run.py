@@ -147,7 +147,7 @@ snap("recorder-after")
 
 # One app alone, from its own settings
 # Nothing but the Librairy app may ask: a request from elsewhere is closed without a question
-adb("shell", "am", "start", "-a", "com.sanobld.suite.action.BACKUP", "-p", PKG["clock"], "-d", "content://com.sanobld.suite.library.suiteupdates/backup/x", check=False)
+adb("shell", "am", "start", "-a", "com.sanobld.suite.action.BACKUP", "-p", PKG["clock"], check=False)
 time.sleep(3)
 assert not [t for t in texts() if "wants to" in t]
 print("ALL GOOD")

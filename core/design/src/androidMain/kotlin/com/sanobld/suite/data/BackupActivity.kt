@@ -53,7 +53,7 @@ class BackupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val caller = callingPackage
-        val file = intent.data
+        val file = intent.clipData?.takeIf { it.itemCount == 1 }?.getItemAt(0)?.uri
         val restore = intent.action == BackupLink.RESTORE
         if (caller != BackupLink.LIBRARY_PACKAGE || file == null || file.scheme != "content" ||
             file.authority != BackupLink.authority(caller) || intent.action !in listOf(BackupLink.SAVE, BackupLink.RESTORE)
