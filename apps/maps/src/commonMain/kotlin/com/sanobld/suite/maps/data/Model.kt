@@ -86,6 +86,12 @@ data class RouteRequest(
     val language: String = "fr",
     /** Direction the car is facing, so that a new route does not ask to turn back at once. */
     val heading: Double? = null,
+    /** By bike: the quieter roads. */
+    val calm: Boolean = false,
+    /** By bike: fewer hills. */
+    val flat: Boolean = false,
+    /** On foot: no stairs. */
+    val noStairs: Boolean = false,
     /** Places passed through without stopping: what bends a route to the usual way. */
     val through: List<LatLon> = emptyList(),
     /** Places to go round: a jam, a closed road. */

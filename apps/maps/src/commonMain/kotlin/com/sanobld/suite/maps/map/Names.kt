@@ -49,7 +49,7 @@ enum class MapFilter(val key: String, vararg val kinds: PlaceKind) {
     Food("food", PlaceKind.Restaurant, PlaceKind.Cafe, PlaceKind.FastFood, PlaceKind.Bar, PlaceKind.Bakery),
     Shops("shops", PlaceKind.Supermarket, PlaceKind.Shop),
     Cars("cars", PlaceKind.Fuel, PlaceKind.Charging, PlaceKind.Parking, PlaceKind.Rest),
-    Transport("transport", PlaceKind.Airport, PlaceKind.Train, PlaceKind.Bus),
+    Transport("transport", PlaceKind.Airport, PlaceKind.Train, PlaceKind.Bus, PlaceKind.BikeShare),
     Sights("sights", PlaceKind.Attraction, PlaceKind.Museum, PlaceKind.Park, PlaceKind.Culture, PlaceKind.Hotel, PlaceKind.Sport),
     Health("health", PlaceKind.Hospital, PlaceKind.Pharmacy, PlaceKind.Doctor),
     Services("services", PlaceKind.Bank, PlaceKind.Post, PlaceKind.School, PlaceKind.Worship, PlaceKind.Public, PlaceKind.Toilets),

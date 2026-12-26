@@ -2,6 +2,16 @@
 
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.data.collectAsState
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.Canvas
+import com.sanobld.suite.maps.data.kcal
+import com.sanobld.suite.maps.data.Climb
+import com.sanobld.suite.maps.data.MapsPrefs
+import com.sanobld.suite.data.SettingsStore
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.FilterChip
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.height
@@ -128,6 +138,8 @@ internal fun RoutesContent(
     onRetry: () -> Unit,
     /** The sky at the destination when arriving. */
     weather: Weather? = null,
+    /** The relief of the chosen way, on foot or by bike. */
+    climb: Climb? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Group {
@@ -162,6 +174,7 @@ internal fun RoutesContent(
             if (travel == Travel.Car && best != null && best.metres < 1500) Text(tx("maps_walk_instead"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = scheme.tertiary)
             if (travel == Travel.Transit) Text(tx("maps_transit_credit"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             else if (best != null) {
+                if (climb != null) ClimbCard(climb, travel, best.seconds)
                 if (weather != null) Group(Modifier.padding(top = 8.dp)) { WeatherRow(weather, tx("maps_weather_arrival")) }
                 if (best.events.isNotEmpty()) Group(Modifier.padding(top = 8.dp)) { for (e in best.events.take(5)) EventRow(e, e.at, units) }
                 Steps(best, units)
@@ -295,5 +308,52 @@ private fun Waypoint(number: Int, name: String, first: Boolean = false, last: Bo
         }
         Text(name, Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
         end()
+    }
+}
+
+/** What a walker or a cyclist may ask of the way. */
+@Composable
+internal fun RouteOptions(settings: SettingsStore, travel: Travel, onChanged: () -> Unit) {
+    val options = when (travel) {
+        Travel.Bike -> listOf("maps_bike_calm" to MapsPrefs.bikeCalm, "maps_bike_flat" to MapsPrefs.bikeFlat)
+        Travel.Walk -> listOf("maps_walk_no_stairs" to MapsPrefs.walkNoStairs)
+        else -> return
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((key, pref) in options) {
+            val on by settings.collectAsState(pref)
+            FilterChip(on, { settings.put(pref, !on); onChanged() }, { Text(tx(key)) }, leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null)
+        }
+    }
+}
+
+/** The relief of the chosen way: its profile, what goes up and down, and the effort. */
+@Composable
+internal fun ClimbCard(climb: Climb, travel: Travel, seconds: Double) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(18.dp), color = scheme.surfaceContainerHigh) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text("↗ ${climb.up} m   ↘ ${climb.down} m   ≈ ${kcal(travel, seconds, climb.up)} kcal", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val line = scheme.primary
+            Canvas(Modifier.fillMaxWidth().height(44.dp).padding(top = 6.dp)) {
+                val low = climb.heights.min()
+                // A nearly flat way is not drawn as mountains
+                val span = maxOf(30.0, climb.heights.max() - low)
+                val path = Path()
+                climb.heights.forEachIndexed { i, h ->
+                    val x = size.width * i / (climb.heights.size - 1).coerceAtLeast(1)
+                    val y = size.height - (size.height * (h - low) / span).toFloat()
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                val under = Path().apply {
+                    addPath(path)
+                    lineTo(size.width, size.height)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(under, line.copy(alpha = 0.18f))
+                drawPath(path, line, style = Stroke(2.dp.toPx()))
+            }
+        }
     }
 }

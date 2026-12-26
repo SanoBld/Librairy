@@ -335,6 +335,10 @@
   "tx_maps_customise": "カスタマイズ",
   "tx_maps_usual_route": "いつものルート",
   "tx_maps_learn": "よく使う道を学習",
-  "tx_maps_learn_s": "2回通った道を提案します。端末内に保存"
+  "tx_maps_learn_s": "2回通った道を提案します。端末内に保存",
+  "tx_maps_kind_bikeshare": "シェアサイクル",
+  "tx_maps_bike_calm": "静かな道",
+  "tx_maps_bike_flat": "坂を避ける",
+  "tx_maps_walk_no_stairs": "階段を避ける"
  }
 }

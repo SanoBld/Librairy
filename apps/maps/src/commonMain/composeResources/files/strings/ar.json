@@ -335,6 +335,10 @@
   "tx_maps_customise": "تخصيص",
   "tx_maps_usual_route": "طريقك المعتاد",
   "tx_maps_learn": "تعلّم طرقي",
-  "tx_maps_learn_s": "يُقترح طريقك بعد سلوكه مرتين. يبقى على الجهاز"
+  "tx_maps_learn_s": "يُقترح طريقك بعد سلوكه مرتين. يبقى على الجهاز",
+  "tx_maps_kind_bikeshare": "دراجات للإيجار",
+  "tx_maps_bike_calm": "طرق هادئة",
+  "tx_maps_bike_flat": "بلا مرتفعات",
+  "tx_maps_walk_no_stairs": "بلا سلالم"
  }
 }

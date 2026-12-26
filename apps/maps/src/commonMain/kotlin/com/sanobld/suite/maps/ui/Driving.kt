@@ -559,9 +559,10 @@ internal fun ParkingOffer(trip: Trip.Driving, enabled: Boolean, onSee: () -> Uni
 /** What is most often looked for on the road, one touch away: the parking first when the end is near. */
 @Composable
 internal fun SuggestionChips(trip: Trip.Driving, onAround: (PlaceKind) -> Unit) {
-    if (trip.travel != Travel.Car) return
     val arriving = trip.progress.remaining < 3_000
-    val kinds = if (arriving) listOf(PlaceKind.Parking, PlaceKind.Fuel, PlaceKind.Supermarket, PlaceKind.Restaurant)
+    val kinds = if (trip.travel == Travel.Bike) listOf(PlaceKind.BikeShare, PlaceKind.Toilets, PlaceKind.Cafe, PlaceKind.Bakery)
+    else if (trip.travel == Travel.Walk) listOf(PlaceKind.Toilets, PlaceKind.Cafe, PlaceKind.Pharmacy, PlaceKind.BikeShare)
+    else if (arriving) listOf(PlaceKind.Parking, PlaceKind.Fuel, PlaceKind.Supermarket, PlaceKind.Restaurant)
     else listOf(PlaceKind.Fuel, PlaceKind.Parking, PlaceKind.Rest, PlaceKind.Supermarket, PlaceKind.Restaurant, PlaceKind.Charging)
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (kind in kinds) AssistChip(

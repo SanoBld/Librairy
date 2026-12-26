@@ -127,6 +127,7 @@ fun PlaceKind.color(): Color = Color(
         PlaceKind.Fuel, PlaceKind.Parking, PlaceKind.Rest -> 0xFF3D8BE0
         PlaceKind.Charging -> 0xFF12A37F
         PlaceKind.School, PlaceKind.Public, PlaceKind.Post, PlaceKind.Bank -> 0xFF8C7A6B
+        PlaceKind.BikeShare -> 0xFF0F9D45
         PlaceKind.Worship, PlaceKind.Toilets -> 0xFF7F8794
     },
 )

@@ -335,6 +335,10 @@
   "tx_maps_customise": "个性化",
   "tx_maps_usual_route": "你的常走路线",
   "tx_maps_learn": "学习我的路线",
-  "tx_maps_learn_s": "走过两次的路线会被推荐，仅存于本机"
+  "tx_maps_learn_s": "走过两次的路线会被推荐，仅存于本机",
+  "tx_maps_kind_bikeshare": "共享单车",
+  "tx_maps_bike_calm": "安静道路",
+  "tx_maps_bike_flat": "少爬坡",
+  "tx_maps_walk_no_stairs": "避开台阶"
  }
 }

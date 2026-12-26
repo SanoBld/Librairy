@@ -335,6 +335,10 @@
   "tx_maps_customise": "Customise",
   "tx_maps_usual_route": "Your usual way",
   "tx_maps_learn": "Learn my ways",
-  "tx_maps_learn_s": "A way taken twice is proposed. Stays on the device"
+  "tx_maps_learn_s": "A way taken twice is proposed. Stays on the device",
+  "tx_maps_kind_bikeshare": "Bike share",
+  "tx_maps_bike_calm": "Quiet roads",
+  "tx_maps_bike_flat": "Fewer hills",
+  "tx_maps_walk_no_stairs": "No stairs"
  }
 }

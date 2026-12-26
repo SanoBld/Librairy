@@ -325,6 +325,9 @@ class Navigator(
         avoidTolls = settings.get(MapsPrefs.avoidTolls),
         avoidHighways = settings.get(MapsPrefs.avoidHighways),
         avoidFerries = settings.get(MapsPrefs.avoidFerries),
+        calm = settings.get(MapsPrefs.bikeCalm),
+        flat = settings.get(MapsPrefs.bikeFlat),
+        noStairs = settings.get(MapsPrefs.walkNoStairs),
         language = LocaleManager.code.value,
         heading = heading,
     )

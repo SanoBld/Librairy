@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.map
 
+import androidx.compose.material.icons.rounded.PedalBike
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.BakeryDining
@@ -64,6 +65,7 @@ fun PlaceKind.icon(): ImageVector = when (this) {
     PlaceKind.Worship -> Icons.Rounded.Church
     PlaceKind.Public -> Icons.Rounded.AccountBalance
     PlaceKind.Toilets -> Icons.Rounded.Wc
+    PlaceKind.BikeShare -> Icons.Rounded.PedalBike
     PlaceKind.Rest -> Icons.Rounded.Weekend
     PlaceKind.Bus -> Icons.Rounded.DirectionsBus
     PlaceKind.Shop -> Icons.Rounded.LocalMall

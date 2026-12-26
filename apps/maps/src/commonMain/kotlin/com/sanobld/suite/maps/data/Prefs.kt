@@ -57,6 +57,9 @@ object MapsPrefs {
     /** Learn the ways actually taken, to propose them. Off until asked; stays on the device. */
     val learn = BoolPref("maps_learn", false)
     val habits = ListPref("maps_habits")
+    val bikeCalm = BoolPref("maps_bike_calm", false)
+    val bikeFlat = BoolPref("maps_bike_flat", false)
+    val walkNoStairs = BoolPref("maps_walk_no_stairs", false)
     val trafficKey = StringPref("maps_traffic_key")
     val trafficLayer = BoolPref("maps_traffic_layer", true)
     val events = BoolPref("maps_events", true)          // works and accidents on the routes

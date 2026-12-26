@@ -70,6 +70,7 @@ class FakeBackend : Backend {
     var routed: ((RouteRequest) -> List<Route>)? = null
     override suspend fun traffic(key: String, ahead: List<LatLon>) = jams
     var bumps: List<RoadEvent> = emptyList()
+    override suspend fun heights(points: List<LatLon>) = List(40) { 170.0 + 25 * kotlin.math.sin(it / 6.0) }
     override suspend fun calming(ahead: List<LatLon>) = bumps
     override suspend fun tileTemplate() = "{z}-{x}-{y}"
     override suspend fun tile(url: String): ByteArray? = folder?.let { File(it, "$url.pbf") }?.takeIf { it.exists() }?.readBytes()

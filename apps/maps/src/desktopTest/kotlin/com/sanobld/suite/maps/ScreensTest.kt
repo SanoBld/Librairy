@@ -585,4 +585,16 @@ class SizesTest {
         assertTrue((c.nav.trip.value as Trip.Driving).route.events.any { it.event.kind == EventKind.Bump })
         shot("driving-suggestions")
     }
+
+    /** On a bike: what the way may avoid, its relief and the effort. */
+    @Test
+    fun bikeRouteWithItsRelief() = mapsTest { c ->
+        ui { c.nav.settings.put(MapsPrefs.travel, "bike") }
+        ui { c.nav.plan(Goal, from = Start) }
+        onNodeWithText("Routes calmes").performClick()
+        settle()
+        assertTrue(c.backend.asked.last().calm)
+        onNodeWithText("kcal", substring = true).assertExists()
+        shot("bike-route")
+    }
 }

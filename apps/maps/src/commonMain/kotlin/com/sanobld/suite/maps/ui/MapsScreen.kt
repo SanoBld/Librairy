@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.data.climbOf
+import com.sanobld.suite.maps.data.Climb
 import androidx.compose.foundation.layout.Spacer
 import com.sanobld.suite.maps.canControlMusic
 import com.sanobld.suite.maps.StatusIcons
@@ -809,6 +811,7 @@ fun MapsScreen() {
                         Panel.Routes -> planning?.let { t ->
                             SheetTitle(t.to.name, "", navigator::stop)
                             TravelChoice(Travel.of(travelKey), navigator::travelBy)
+                            RouteOptions(settings, Travel.of(travelKey), navigator::replan)
                         }
                         Panel.Driving -> driving?.let {
                             DrivingHead(it, units, navigator::stop)
@@ -867,6 +870,13 @@ fun MapsScreen() {
                         }
                     }
                     Panel.Routes -> planning?.let { t ->
+                        var climb by remember { mutableStateOf<Climb?>(null) }
+                        val way = t.routes.getOrNull(t.chosen)?.takeIf { Travel.of(travelKey) == Travel.Walk || Travel.of(travelKey) == Travel.Bike }
+                        LaunchedEffect(way?.points) {
+                            climb = null
+                            val found = way?.let { navigator.backend.heights(it.points) }.orEmpty()
+                            if (found.size > 1) climb = climbOf(found)
+                        }
                         RoutesContent(
                             t, Travel.of(travelKey), units, navigator::choose,
                             onStop = {
@@ -881,6 +891,7 @@ fun MapsScreen() {
                             onRemoveStop = navigator::removeStop,
                             onRetry = navigator::replan,
                             weather = there,
+                            climb = climb,
                         )
                     }
                     Panel.Driving -> driving?.let { d ->

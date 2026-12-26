@@ -335,6 +335,10 @@
   "tx_maps_customise": "Оформление",
   "tx_maps_usual_route": "Ваш обычный путь",
   "tx_maps_learn": "Запоминать мои маршруты",
-  "tx_maps_learn_s": "Путь, пройденный дважды, предлагается. Остаётся на устройстве"
+  "tx_maps_learn_s": "Путь, пройденный дважды, предлагается. Остаётся на устройстве",
+  "tx_maps_kind_bikeshare": "Велопрокат",
+  "tx_maps_bike_calm": "Тихие улицы",
+  "tx_maps_bike_flat": "Меньше подъёмов",
+  "tx_maps_walk_no_stairs": "Без лестниц"
  }
 }

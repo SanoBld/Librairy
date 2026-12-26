@@ -59,6 +59,8 @@ interface Backend {
     suspend fun bytes(url: String): ByteArray? = null
     /** Speed bumps and level crossings along the road ahead; null when nobody answered. */
     suspend fun calming(ahead: List<LatLon>): List<RoadEvent>? = emptyList()
+    /** The heights along a route, in metres; empty when unknown. */
+    suspend fun heights(points: List<LatLon>): List<Double> = emptyList()
     /** Works and accidents now on the national roads of France. */
     suspend fun events(): List<RoadEvent> = emptyList()
 
@@ -186,6 +188,7 @@ class OnlineBackend : Backend {
     }
 
     override suspend fun nearby(kind: PlaceKind, around: LatLon, fuel: Fuel): List<Poi> {
+        if (kind == PlaceKind.BikeShare) return bikes(around)
         // The official prices know the stations of France; elsewhere the map shows them
         if (kind == PlaceKind.Fuel) {
             val official = quietly {
@@ -300,6 +303,29 @@ class OnlineBackend : Backend {
             if (found != null) return found
         }
         return null
+    }
+
+    override suspend fun heights(points: List<LatLon>): List<Double> {
+        if (points.size < 2) return emptyList()
+        val step = maxOf(1, points.size / 150)
+        val shape = points.filterIndexed { i, _ -> i % step == 0 || i == points.lastIndex }
+        return quietly {
+            val json = buildJsonObject {
+                put("range", true)
+                putJsonArray("shape") { for (p in shape) addJsonObject { put("lat", p.lat); put("lon", p.lon) } }
+                put("resample_distance", 100)
+            }.toString()
+            parseHeights(valhalla("height", json))
+        }.orEmpty()
+    }
+
+    private var networks: String? = null
+
+    /** The bikes of the town, from CityBikes (300 requests an hour at most). */
+    private suspend fun bikes(around: LatLon): List<Poi> {
+        val all = networks ?: get("https://api.citybik.es/v2/networks", "fields" to "id,location").also { networks = it }
+        val id = parseBikeNetwork(all, around) ?: return emptyList()
+        return parseStations(get("https://api.citybik.es/v2/networks/$id"), around)
     }
 
     private val skies = HashMap<String, Pair<TimeSource.Monotonic.ValueTimeMark, List<Weather>>>()
@@ -492,6 +518,10 @@ fun valhallaRequest(r: RouteRequest): String = buildJsonObject {
                 if (r.avoidHighways) put("use_highways", 0)
             }
             if (r.avoidFerries) put("use_ferry", 0)
+            if (r.travel == Travel.Bike && r.calm) put("use_roads", 0.1)
+            if (r.travel == Travel.Bike && r.flat) put("use_hills", 0.1)
+            // Seconds added for each flight of stairs, so that a way round is preferred
+            if (r.travel == Travel.Walk && r.noStairs) put("step_penalty", 900)
         }
     }
     put("language", valhallaLanguage(r.language))

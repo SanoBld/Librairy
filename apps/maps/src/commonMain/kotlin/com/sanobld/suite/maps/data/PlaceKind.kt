@@ -33,6 +33,8 @@ enum class PlaceKind(val key: String, val importance: Int, vararg val classes: S
     Public("public", 4, "town_hall", "townhall", "police", "fire_station", "courthouse"),
     Toilets("toilets", 6, "toilets"),
     Rest("rest", 3, "rest_area", "services"),
+    /** Bikes to take in the street. */
+    BikeShare("bikeshare", 4, "bicycle_rental"),
     Bus("bus", 6, "bus", "bus_stop", "bus_station"),
     Shop("shop", 6, "shop", "clothing_store", "clothes", "hairdresser", "optician", "florist", "jewelry", "laundry", "car", "bicycle", "books", "toys", "electronics", "furniture", "butcher", "alcohol_shop", "hardware", "florist", "beauty");
 

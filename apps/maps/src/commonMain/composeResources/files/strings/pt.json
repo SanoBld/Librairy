@@ -335,6 +335,10 @@
   "tx_maps_customise": "Personalizar",
   "tx_maps_usual_route": "Seu caminho habitual",
   "tx_maps_learn": "Aprender meus trajetos",
-  "tx_maps_learn_s": "Um caminho feito duas vezes é sugerido. Fica no aparelho"
+  "tx_maps_learn_s": "Um caminho feito duas vezes é sugerido. Fica no aparelho",
+  "tx_maps_kind_bikeshare": "Bicicletas compartilhadas",
+  "tx_maps_bike_calm": "Vias calmas",
+  "tx_maps_bike_flat": "Menos subidas",
+  "tx_maps_walk_no_stairs": "Sem escadas"
  }
 }
