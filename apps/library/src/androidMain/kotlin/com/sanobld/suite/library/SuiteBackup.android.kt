@@ -2,6 +2,7 @@ package com.sanobld.suite.library
 
 import android.app.Activity
 import android.content.Intent
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -35,6 +36,8 @@ private class Run(val restore: Boolean, val queue: List<CatalogApp>, val done: L
 
     fun asked() = Run(restore, queue, done, left, asked = true)
 }
+
+private const val TAG = "SuiteBackup"
 
 private var run by mutableStateOf<Run?>(null)
 
@@ -126,7 +129,8 @@ actual fun rememberSuiteBackup(done: (result: SuiteBackupResult?, problem: Strin
                 val uri = FileProvider.getUriForFile(AndroidPlatform.app, BackupLink.authority(AndroidPlatform.app.packageName), file)
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or if (current.restore) 0 else Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 ask.launch(request(app, current.restore).setData(uri).addFlags(flags))
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.w(TAG, "cannot ask ${app.id}", e)
                 run = current.next(left = appName(app.id))
             }
         } else if (current.restore) {
@@ -155,6 +159,7 @@ actual fun rememberSuiteBackup(done: (result: SuiteBackupResult?, problem: Strin
             folder.mkdirs()
             val installed = Catalog.filter { Installed.version(it) != null }
             val (able, old) = installed.partition(::answers)
+            Log.i(TAG, "saving ${able.map { it.id }}, to update first ${old.map { it.id }}")
             run = Run(false, able, left = old.map { left(it.id, "bk_update_first") })
         }
     }

@@ -43,7 +43,8 @@ def wait(pattern, timeout=40):
         time.sleep(1)
     snap("missing")
     print("on screen:", texts())
-    print(adb("logcat", "-d", "-s", "AndroidRuntime:E", check=False)[-6000:])
+    print(adb("logcat", "-d", "-s", "AndroidRuntime:E", "SuiteBackup", "ActivityTaskManager", check=False)[-9000:])
+    print(adb("shell", "cmd", "package", "query-activities", "--brief", "-a", "com.sanobld.suite.action.BACKUP", check=False))
     sys.exit(f"not found: {pattern}")
 
 

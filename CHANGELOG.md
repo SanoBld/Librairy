@@ -18,6 +18,8 @@
 ## Prochaine version
 
 ### Nouveautés
+
+- Sauvegarde des données : chaque application enregistre et restaure ses données depuis ses réglages, et Librairy sauvegarde toute la suite d'un coup (Android et ordinateur).
 - **Librairy :** l'application principale, qui installe les autres et les met à jour
 - **Calculatrice :** calcul exact, mode scientifique, historique, convertisseur d'unités et de devises, calcul de dates
 - **Horloge :** alarmes, horloge mondiale de plus de 4 400 villes, minuteurs, chronomètre et widgets Android
