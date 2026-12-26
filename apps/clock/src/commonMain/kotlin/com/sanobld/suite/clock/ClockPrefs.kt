@@ -21,6 +21,8 @@ object ClockPrefs {
 
     val alarmSound = StringPref("clock_alarm_sound", "tone:dawn")
     val timerSound = StringPref("clock_timer_sound", "tone:pulse")
+    /** Timer lengths typed by hand, newest first, in ms, separated by commas. */
+    val recentTimers = StringPref("clock_recent_timers")
     val timerVibrate = BoolPref("clock_timer_vibrate", true)
     /** 0 to 100, on top of the alarm volume of the device. */
     val volume = IntPref("clock_volume", 80)

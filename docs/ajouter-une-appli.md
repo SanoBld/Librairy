@@ -22,6 +22,7 @@ Un onglet commence par `TabPage(titre) { ... }`. Sur la page :
 - **Style** : `LocalDesignStyle.current` dit lequel est choisi. Les composants du socle s'adaptent seuls ; ne tester le style que pour un dessin différent (cadran, courbe, clavier).
 - **Animations** : durées et ressorts viennent de `LocalStyleMotion` et de `MaterialTheme.motionScheme`. Respecter `LocalReducedMotion` et `LocalNoAnimations`.
 - **Grands chiffres** : utiliser les styles `display` de `MaterialTheme.typography`, en points dans le style Nothing.
+- **Supprimer d'un balayage** : toujours `SwipeRow` du socle, jamais `SwipeToDismissBox` (il efface au moindre geste), avec un message « Annuler » après.
 - **Économie** : `LocalPageActive` est faux quand l'écran est caché. Arrêter alors boucles, minuteries d'affichage et capteurs. `rememberLoop` le fait déjà.
 - **Code propre à un système** : `expect` / `actual` dans `androidMain`, `desktopMain`, `iosMain`, comme dans `core/design`.
 

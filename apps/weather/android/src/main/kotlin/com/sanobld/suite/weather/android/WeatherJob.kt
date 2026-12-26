@@ -89,13 +89,15 @@ class WeatherJob : JobService() {
             val (notices, told) = newNotices(
                 place, forecast, repo.now(), currentUnits(), settings.get(WeatherPrefs.notified),
                 alerts = settings.get(WeatherPrefs.notifyAlerts), rain = settings.get(WeatherPrefs.notifyRain),
+                morning = settings.get(WeatherPrefs.notifyMorning),
             )
             for (n in notices) {
-                val channel = if (n.rain) "rain" else "alerts"
+                val channel = if (n.morning) "morning" else if (n.rain) "rain" else "alerts"
+                val name = if (n.morning) "weather_notify_morning" else if (n.rain) "weather_notify_rain" else "weather_notify_alerts"
                 manager.createNotificationChannel(
                     NotificationChannel(
-                        channel, tx(if (n.rain) "weather_notify_rain" else "weather_notify_alerts"),
-                        if (n.rain) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH,
+                        channel, tx(name),
+                        if (n.rain || n.morning) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH,
                     ),
                 )
                 manager.notify(

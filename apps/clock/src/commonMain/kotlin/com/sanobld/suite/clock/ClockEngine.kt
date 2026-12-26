@@ -318,6 +318,11 @@ object ClockEngine {
         quiet(id)
     }
 
+    /** Undo of a deletion: the timer comes back at its place, still running if it was. */
+    fun restoreTimer(timer: TimerItem, at: Int) = change { d ->
+        if (d.timers.any { it.id == timer.id }) d else d.copy(timers = d.timers.toMutableList().apply { add(at.coerceIn(0, size), timer) })
+    }
+
     fun renameTimer(id: String, label: String) = timer(id) { it.copy(label = label) }
 
     // ── Stopwatch ────────────────────────────────────────────────────────────

@@ -31,6 +31,10 @@ object CalculatorPrefs {
     val unitAmount = StringPref("calculator_unit_amount", "1")
     val rates = StringPref("calculator_rates")
 
+    /** Sharing a bill: the tip in percent, the number of people, shares rounded up to a whole unit. */
+    val billTip = IntPref("calculator_bill_tip", 0)
+    val billPeople = IntPref("calculator_bill_people", 2)
+    val billRound = BoolPref("calculator_bill_round", false)
     val dateMode = StringPref("calculator_date_mode", "gap")
     val dateBack = BoolPref("calculator_date_back", false)
     /** "years,months,weeks,days" */

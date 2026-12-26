@@ -12,7 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material3.SnackbarResult
+import com.sanobld.suite.ui.components.SwipeAction
+import com.sanobld.suite.ui.components.SwipeRow
+import com.sanobld.suite.ui.theme.showApp
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -96,7 +102,11 @@ fun HistoryPanel(state: CalculatorState, style: NumberStyle, onPicked: () -> Uni
             val days = remember(state.history) { state.history.groupBy { dayOf(it.time) }.toList() }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, contentPadding = PaddingValues(vertical = 8.dp)) {
                 for ((day, entries) in days) {
-                    items(entries, key = { "${it.time} ${it.sum}" }) { Entry(it, state, style, onPicked, Modifier.animateItem()) }
+                    items(entries, key = { "${it.time} ${it.sum}" }) { entry ->
+                        // Swiped to either side, a line goes away, with a way back
+                        val delete = SwipeAction(Icons.Rounded.Delete, scheme.errorContainer, scheme.onErrorContainer, leaves = true) { delete(state, entry) }
+                        SwipeRow(delete, delete, Modifier.animateItem()) { Entry(entry, state, style, onPicked) }
+                    }
                     item(key = day.toString()) {
                         Text(
                             dayName(day),
@@ -125,8 +135,17 @@ fun HistoryPanel(state: CalculatorState, style: NumberStyle, onPicked: () -> Uni
     )
 }
 
+private fun delete(state: CalculatorState, entry: HistoryEntry) {
+    val restore = state.deleteEntry(entry)
+    val text = tx("calculator_history_deleted")
+    val undo = tx("calculator_undo")
+    SuiteContainer.instanceOrNull?.appScope?.launch {
+        if (M3Overlay.snackbar.showApp(text, undo) == SnackbarResult.ActionPerformed) restore()
+    }
+}
+
 @Composable
-private fun Entry(entry: HistoryEntry, state: CalculatorState, style: NumberStyle, onPicked: () -> Unit, modifier: Modifier) {
+private fun Entry(entry: HistoryEntry, state: CalculatorState, style: NumberStyle, onPicked: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     val nothing = LocalDesignStyle.current == DesignStyle.Nothing
@@ -135,7 +154,7 @@ private fun Entry(entry: HistoryEntry, state: CalculatorState, style: NumberStyl
     val sum = remember(entry, style) { render(restoreTokens(entry.sum), style).text }
     val result = remember(entry, style, digits) { Num.restore(entry.result)?.format(digits, style).orEmpty() }
     var menu by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), horizontalAlignment = Alignment.End) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp), horizontalAlignment = Alignment.End) {
         Text(
             sum,
             Modifier
@@ -164,7 +183,7 @@ private fun Entry(entry: HistoryEntry, state: CalculatorState, style: NumberStyl
                 onDismiss = { menu = false },
                 options = listOf("copy", "delete"),
                 selected = null,
-                onSelect = { if (it == "copy") M3Overlay.copy(result, tx("calculator_copied")) else state.deleteEntry(entry) },
+                onSelect = { if (it == "copy") M3Overlay.copy(result, tx("calculator_copied")) else delete(state, entry) },
                 label = { tx("calculator_$it") },
             )
         }

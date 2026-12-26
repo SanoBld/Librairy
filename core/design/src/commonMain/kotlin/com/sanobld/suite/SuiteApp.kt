@@ -19,6 +19,8 @@ class SuiteApp(
     val name: () -> String,
     val version: String,
     val tabs: List<SuiteTab>,
+    /** "Update" is a page of the settings. True would give it a tab of its own in the bar. */
+    val updatesAsTab: Boolean = false,
     /** Designs the app offers. With Material only, the choice is not shown. */
     val styles: Set<DesignStyle> = setOf(DesignStyle.Material, DesignStyle.Nothing),
     /** Strings of the app: gets a language code, returns the JSON file. Null when it has none. */
