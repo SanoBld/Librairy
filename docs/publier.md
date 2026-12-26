@@ -15,6 +15,16 @@ relancer avec **Re-run failed jobs**.
 Une version déjà publiée n'est jamais republiée. Pour préparer la suivante, ajouter une nouvelle section
 « ## Prochaine version » au-dessus.
 
+## Ce qui suit la publication
+
+- Le **site** se reconstruit tout seul à la fin du workflow (« Deploy site ») : les téléchargements et la page des
+  versions montrent la nouvelle version au bout de quelques minutes. Une pré-version apparaît dans la page des
+  versions, mais les boutons de téléchargement gardent la dernière version stable.
+- Les **applications** la trouvent à leur ouverture (au plus deux fois par jour) ou avec la recherche dans les
+  réglages, et Librairy la propose pour chaque application installée. Les pré-versions ne sont proposées qu'à ceux
+  qui les ont demandées.
+- Si Android refuse d'installer la première version par-dessus un APK d'essai, désinstaller l'essai une fois.
+
 ## Autres façons
 
 - Pousser une étiquette : `git tag v1.0.0 && git push origin v1.0.0`.
