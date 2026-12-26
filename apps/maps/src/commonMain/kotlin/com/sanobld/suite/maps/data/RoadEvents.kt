@@ -35,6 +35,7 @@ fun parseEvents(xml: String, now: Instant): List<RoadEvent> {
         val part = xml.substring(record.range.last, records.getOrNull(i + 1)?.range?.first ?: xml.length)
         val kind = when (record.groupValues[1]) {
             "Accident" -> EventKind.Accident
+            "AbnormalTraffic" -> EventKind.Jam
             "MaintenanceWorks", "ConstructionWorks" -> EventKind.Works
             "RoadOrCarriagewayOrLaneManagement" -> EventKind.Closure
             "VehicleObstruction", "GeneralObstruction", "AnimalPresenceObstruction", "InfrastructureDamageObstruction" -> EventKind.Obstacle

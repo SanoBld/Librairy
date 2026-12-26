@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.android
 
+import com.sanobld.suite.maps.distanceText
 import com.sanobld.suite.maps.data.MapsPrefs
 import android.util.Rational
 import android.os.Build
@@ -34,20 +35,26 @@ class MapsApplication : SuiteApplication(MapsApp) {
                     a.addOnPictureInPictureModeChangedListener { Maps.small.value = it.isInPictureInPictureMode }
                     // Before Android 12 the small window is asked for on leaving
                     if (Build.VERSION.SDK_INT < 31) a.addOnUserLeaveHintListener {
-                        if (guiding() && Maps.navigator.settings.get(MapsPrefs.smallWindow)) runCatching { a.enterPictureInPictureMode(window(false)) }
+                        if (guiding() && Maps.navigator.settings.get(MapsPrefs.away) == "window") runCatching { a.enterPictureInPictureMode(window(false)) }
                     }
                 }
                 // The service needs the app on screen to start; a trip begun from the car gets it now
                 if (Maps.navigator.trip.value is Trip.Driving) guide()
             }
 
-            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityStarted(activity: Activity) {
+                shown++
+                bubble.hide()
+            }
             override fun onActivityResumed(activity: Activity) {
                 front = activity
                 dress()
             }
             override fun onActivityPaused(activity: Activity) {}
-            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {
+                shown--
+                float()
+            }
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {
                 if (front === activity) {
@@ -63,6 +70,18 @@ class MapsApplication : SuiteApplication(MapsApp) {
                 dress()
             }
         }
+        // The pill follows the guidance while another app is on screen
+        scope.launch { Maps.navigator.trip.collect { float() } }
+    }
+
+    private var shown = 0
+    private val bubble by lazy { Bubble(this) }
+
+    private fun float() {
+        val trip = Maps.navigator.trip.value as? Trip.Driving
+        val settings = Maps.navigator.settings
+        if (shown > 0 || trip == null || settings.get(MapsPrefs.away) != "bubble") return bubble.hide()
+        bubble.show(distanceText(trip.progress.toNext, settings.get(MapsPrefs.units)))
     }
 
     private var front: Activity? = null
@@ -78,7 +97,7 @@ class MapsApplication : SuiteApplication(MapsApp) {
         val activity = front ?: return
         val driving = guiding()
         if (Build.VERSION.SDK_INT >= 27) activity.setShowWhenLocked(driving && Maps.navigator.settings.get(MapsPrefs.lockScreen))
-        if (Build.VERSION.SDK_INT >= 31) runCatching { activity.setPictureInPictureParams(window(driving && Maps.navigator.settings.get(MapsPrefs.smallWindow))) }
+        if (Build.VERSION.SDK_INT >= 31) runCatching { activity.setPictureInPictureParams(window(driving && Maps.navigator.settings.get(MapsPrefs.away) == "window")) }
     }
 
     internal fun open(intent: Intent?) {

@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.map.MapFilter
 import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.map.Sample
 import com.sanobld.suite.maps.map.Motion
@@ -217,6 +218,10 @@ fun MapView(
     speed: Double = 0.0,
     /** The route followed and the metres done on it. */
     guided: Pair<Route, Double>? = null,
+    /** Half the frames, to spare the battery. */
+    calm: Boolean = false,
+    raised: Boolean = true,
+    hidden: Set<MapFilter> = emptySet(),
 ) {
     val lean by animateFloatAsState(state.tilt, spring(dampingRatio = 1f, stiffness = 200f))
     val flight = state.flight
@@ -228,9 +233,12 @@ fun MapView(
         }
         if (state.flight === flight) state.flight = null
     }
-    LaunchedEffect(state.chasing) {
+    // Between two drawings when sparing the battery: every other frame of a 60 Hz screen
+    val gap = if (calm) 30_000_000L else 0L
+    LaunchedEffect(state.chasing, gap) {
         var last = -1L
         while (state.chasing) withFrameNanos { now ->
+            if (last >= 0 && now - last < gap) return@withFrameNanos
             state.step(if (last < 0) 1f / 60 else (now - last) / 1e9f)
             last = now
         }
@@ -254,8 +262,11 @@ fun MapView(
             return@LaunchedEffect
         }
         motion.take(sample)
+        var drawnAt = 0L
         do {
             withFrameNanos { nanos ->
+                if (nanos - drawnAt < gap) return@withFrameNanos
+                drawnAt = nanos
                 val pose = motion.at(nanos) ?: return@withFrameNanos
                 me = pose.point
                 facing = pose.heading
@@ -387,7 +398,7 @@ fun MapView(
         if (size.width > 0) {
             val lens = lens(lean)
             val shown = overlay.copy(me = me, heading = facing, drop = drop.value, ring = ring.value)
-            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow) }
+            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow, raised, hidden) }
             if (renderer.fading) again++
             // The far side of a leaned map fades into the sky
             if (lens != null) drawRect(

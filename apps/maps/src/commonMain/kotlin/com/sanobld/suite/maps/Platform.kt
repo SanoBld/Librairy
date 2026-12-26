@@ -34,6 +34,12 @@ expect fun platformSpeaker(): Speaker?
 /** The trip followed live from a web page; null where the system cannot hold such a link. */
 expect fun platformLiveLink(): LiveLink?
 
+/** Whether a pill can float over other apps on this system. */
+expect fun canBubble(): Boolean
+
+/** True when it is allowed already; otherwise opens the place where the person allows it. */
+expect fun allowBubble(): Boolean
+
 /** Keeps the screen on while guiding. */
 expect fun keepScreenOn(on: Boolean)
 

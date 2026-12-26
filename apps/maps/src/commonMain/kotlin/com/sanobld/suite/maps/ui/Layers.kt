@@ -1,5 +1,14 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.ui.settings.ChoiceOption
+import com.sanobld.suite.ui.settings.SettingChoiceRow
+import com.sanobld.suite.maps.map.MapFilter
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.sanobld.suite.ui.components.M3Overlay
 import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.foundation.BorderStroke
@@ -78,6 +87,31 @@ internal fun LayersContent(settings: SettingsStore, onDownload: () -> Unit) {
             if (key.isEmpty()) M3Overlay.toast(tx("maps_traffic_need_key")) else settings.put(MapsPrefs.trafficLayer, it)
         })
         toggle(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks)
-        toggle(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings)
+    }
+    Heading(tx("maps_show"))
+    BuildingsRow(settings)
+    FilterRows(settings)
+}
+
+/** Buildings standing, flat, or not at all. */
+@Composable
+internal fun BuildingsRow(settings: SettingsStore) {
+    val style by settings.collectAsState(MapsPrefs.buildings)
+    Group {
+        SettingChoiceRow(Icons.Rounded.Apartment, tx("maps_buildings"), listOf("3d", "flat", "off").map { ChoiceOption(it, tx("maps_buildings_$it")) }, style, { settings.put(MapsPrefs.buildings, it) })
+    }
+}
+
+/** What is written and marked on the map, kind by kind. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FilterRows(settings: SettingsStore) {
+    val off by settings.collectAsState(MapsPrefs.hidden)
+    FlowRow(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (f in MapFilter.entries) {
+            val on = f.key !in off
+            FilterChip(on, { settings.put(MapsPrefs.hidden, if (on) off + f.key else off - f.key) }, { Text(tx("maps_show_${f.key}")) },
+                leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null)
+        }
     }
 }

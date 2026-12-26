@@ -15,11 +15,17 @@ object MapsPrefs {
     val units = StringPref("maps_units", "km")        // km | mi
     val mapTheme = StringPref("maps_map_theme", "auto") // auto | light | dark
     val keepScreen = BoolPref("maps_keep_screen", true)
-    val buildings = BoolPref("maps_buildings", true)
+    /** 3d | flat | off */
+    val buildings = StringPref("maps_buildings_style", "3d")
+    /** Kinds of things left off the map, keys of MapFilter. */
+    val hidden = ListPref("maps_hidden")
+    /** Half the frames while guiding, to spare the battery. */
+    val saver = BoolPref("maps_saver", false)
     val mode = StringPref("maps_mode", "standard")      // a MapMode
-    val speedAlert = BoolPref("maps_speed_alert", true)
+    /** Above the limit: voice | sound | off */
+    val speedWarn = StringPref("maps_speed_warn", "voice")
     /** km/h above the limit before the voice speaks. */
-    val tolerance = StringPref("maps_tolerance", "5")  // 0 | 5 | 10
+    val tolerance = StringPref("maps_tolerance", "5")  // 0 | 5 | 10 | 20
     /** A soft sound before an alert is said. */
     val chime = BoolPref("maps_chime", true)
     /** Only alerts are said, not the turns. */
@@ -29,7 +35,8 @@ object MapsPrefs {
     /** Distance and time driven are added up, on the device only. */
     val keepStats = BoolPref("maps_keep_stats", true)
     val lockScreen = BoolPref("maps_lock_screen", true)
-    val smallWindow = BoolPref("maps_small_window", true)
+    /** When the app is left while guiding: window | bubble | off */
+    val away = StringPref("maps_away", "window")
     /** The person's own TomTom key, for live traffic. Stays on the device. */
     val trafficKey = StringPref("maps_traffic_key")
     val trafficLayer = BoolPref("maps_traffic_layer", true)

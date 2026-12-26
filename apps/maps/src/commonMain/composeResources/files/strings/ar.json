@@ -285,6 +285,27 @@
   "tx_maps_live_link": "الرابط",
   "tx_maps_live_stop": "إيقاف",
   "tx_maps_live_viewers": "المشاهدون الآن: {n}",
-  "tx_maps_live_note": "تجريبي: قد يفشل الاتصال أو ينقطع. من يملك الرابط يرى موقعك حتى الوصول. يربط PeerJS الجهازين ولا يُخزَّن شيء."
+  "tx_maps_live_note": "تجريبي: قد يفشل الاتصال أو ينقطع. من يملك الرابط يرى موقعك حتى الوصول. يربط PeerJS الجهازين ولا يُخزَّن شيء.",
+  "tx_maps_warn_voice": "صوت منطوق",
+  "tx_maps_warn_sound": "نغمة فقط",
+  "tx_maps_warn_off": "لا شيء",
+  "tx_maps_show": "ما يظهر على الخريطة",
+  "tx_maps_show_food": "مطاعم",
+  "tx_maps_show_shops": "متاجر",
+  "tx_maps_show_cars": "للسيارة",
+  "tx_maps_show_transport": "محطات ومطارات",
+  "tx_maps_show_sights": "معالم وترفيه",
+  "tx_maps_show_health": "صحة",
+  "tx_maps_show_services": "خدمات",
+  "tx_maps_show_streets": "أسماء الشوارع",
+  "tx_maps_buildings_3d": "ثلاثي الأبعاد",
+  "tx_maps_buildings_flat": "مسطّحة",
+  "tx_maps_buildings_off": "مخفية",
+  "tx_maps_away": "عند مغادرة التطبيق",
+  "tx_maps_away_window": "نافذة صغيرة",
+  "tx_maps_away_bubble": "فقاعة عائمة",
+  "tx_maps_away_off": "الإشعار فقط",
+  "tx_maps_away_allow": "اسمح بالعرض فوق التطبيقات، ثم ارجع",
+  "tx_maps_saver": "توفير البطارية (30 صورة/ث)"
  }
 }

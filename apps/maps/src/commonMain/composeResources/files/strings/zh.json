@@ -285,6 +285,27 @@
   "tx_maps_live_link": "链接",
   "tx_maps_live_stop": "停止",
   "tx_maps_live_viewers": "正在查看：{n}",
-  "tx_maps_live_note": "测试功能：连接可能失败或中断。持有链接者在您到达前可看到您的位置。PeerJS 仅用于建立连接，不保存任何数据。"
+  "tx_maps_live_note": "测试功能：连接可能失败或中断。持有链接者在您到达前可看到您的位置。PeerJS 仅用于建立连接，不保存任何数据。",
+  "tx_maps_warn_voice": "语音",
+  "tx_maps_warn_sound": "仅提示音",
+  "tx_maps_warn_off": "关闭",
+  "tx_maps_show": "地图上显示",
+  "tx_maps_show_food": "餐饮",
+  "tx_maps_show_shops": "商店",
+  "tx_maps_show_cars": "车辆服务",
+  "tx_maps_show_transport": "车站机场",
+  "tx_maps_show_sights": "休闲",
+  "tx_maps_show_health": "医疗",
+  "tx_maps_show_services": "服务",
+  "tx_maps_show_streets": "街道名",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "平面",
+  "tx_maps_buildings_off": "隐藏",
+  "tx_maps_away": "离开应用时",
+  "tx_maps_away_window": "小窗",
+  "tx_maps_away_bubble": "悬浮胶囊",
+  "tx_maps_away_off": "仅通知",
+  "tx_maps_away_allow": "请允许显示在其他应用上层后返回",
+  "tx_maps_saver": "省电（30帧）"
  }
 }

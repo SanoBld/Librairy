@@ -44,6 +44,18 @@ import kotlin.time.TimeSource
  * The names and the marks of the places. Which ones are written is chosen now and then, not at each frame: a
  * moving map stays steady and fast. Each text is drawn once into a small picture.
  */
+/** What can be left off the map: groups of places, and the names of the streets. */
+enum class MapFilter(val key: String, vararg val kinds: PlaceKind) {
+    Food("food", PlaceKind.Restaurant, PlaceKind.Cafe, PlaceKind.FastFood, PlaceKind.Bar, PlaceKind.Bakery),
+    Shops("shops", PlaceKind.Supermarket, PlaceKind.Shop),
+    Cars("cars", PlaceKind.Fuel, PlaceKind.Charging, PlaceKind.Parking, PlaceKind.Rest),
+    Transport("transport", PlaceKind.Airport, PlaceKind.Train, PlaceKind.Bus),
+    Sights("sights", PlaceKind.Attraction, PlaceKind.Museum, PlaceKind.Park, PlaceKind.Culture, PlaceKind.Hotel, PlaceKind.Sport),
+    Health("health", PlaceKind.Hospital, PlaceKind.Pharmacy, PlaceKind.Doctor),
+    Services("services", PlaceKind.Bank, PlaceKind.Post, PlaceKind.School, PlaceKind.Worship, PlaceKind.Public, PlaceKind.Toilets),
+    Streets("streets"),
+}
+
 internal class Names(private val measurer: TextMeasurer) {
     private class Label(val image: ImageBitmap, val width: Float, val height: Float)
 
@@ -100,7 +112,13 @@ internal class Names(private val measurer: TextMeasurer) {
         camera: Camera, lens: Lens?, area: Rect, held: List<Pair<TileId, TileData>>, c: MapColors, marks: Boolean,
         /** Where nothing is written: the position, the destination. */
         clear: List<Offset>, hits: MutableList<Pair<Rect, SpotHit>>,
+        hidden: Set<MapFilter> = emptySet(),
     ) {
+        if (hidden != left) {
+            left = hidden
+            chosenFor = null
+            ordered = null
+        }
         if (labelColors != c || labels.size > 700) {
             labels.clear()
             labelColors = c
@@ -283,6 +301,7 @@ internal class Names(private val measurer: TextMeasurer) {
         return out
     }
 
+    private var left: Set<MapFilter> = emptySet()
     private var ordered: Pair<List<Any>, Pair<List<Pair<Name, TileId>>, List<Pair<Spot, TileId>>>>? = null
 
     private fun order(held: List<Pair<TileId, TileData>>, zoom: Double, mode: MapMode, marks: Boolean): Pair<List<Pair<Name, TileId>>, List<Pair<Spot, TileId>>> {
@@ -300,9 +319,9 @@ internal class Names(private val measurer: TextMeasurer) {
                     NameKind.Peak -> 11.0
                     else -> 0.0
                 }
-                if (zoom >= from) all += name to id
+                if (zoom >= from && !(name.kind == NameKind.Street && MapFilter.Streets in left)) all += name to id
             }
-            if (marks) for (spot in tile.spots) if (zoom >= zoomFor(spot.kind, mode)) spots += spot to id
+            if (marks) for (spot in tile.spots) if (zoom >= zoomFor(spot.kind, mode) && left.none { spot.kind in it.kinds }) spots += spot to id
         }
         all.sortWith(compareBy({ it.first.kind }, { it.first.rank }))
         spots.sortWith(compareBy({ !(mode == MapMode.Transit && it.first.kind == PlaceKind.Train) }, { it.first.kind.importance > 1 }, { it.first.rank }, { it.first.kind.importance }))

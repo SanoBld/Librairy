@@ -285,6 +285,27 @@
   "tx_maps_live_link": "リンク",
   "tx_maps_live_stop": "停止",
   "tx_maps_live_viewers": "閲覧中: {n}",
-  "tx_maps_live_note": "テスト中のため接続に失敗したり切れたりすることがあります。リンクを持つ人は到着まで現在地を見られます。PeerJSは接続の仲介のみで何も保存しません。"
+  "tx_maps_live_note": "テスト中のため接続に失敗したり切れたりすることがあります。リンクを持つ人は到着まで現在地を見られます。PeerJSは接続の仲介のみで何も保存しません。",
+  "tx_maps_warn_voice": "音声",
+  "tx_maps_warn_sound": "音のみ",
+  "tx_maps_warn_off": "なし",
+  "tx_maps_show": "地図に表示",
+  "tx_maps_show_food": "飲食",
+  "tx_maps_show_shops": "お店",
+  "tx_maps_show_cars": "車向け",
+  "tx_maps_show_transport": "駅・空港",
+  "tx_maps_show_sights": "レジャー",
+  "tx_maps_show_health": "医療",
+  "tx_maps_show_services": "サービス",
+  "tx_maps_show_streets": "道路名",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "平面",
+  "tx_maps_buildings_off": "非表示",
+  "tx_maps_away": "アプリを離れたとき",
+  "tx_maps_away_window": "小窓",
+  "tx_maps_away_bubble": "フローティング",
+  "tx_maps_away_off": "通知のみ",
+  "tx_maps_away_allow": "他のアプリの上への表示を許可してください",
+  "tx_maps_saver": "省電力（30fps）"
  }
 }

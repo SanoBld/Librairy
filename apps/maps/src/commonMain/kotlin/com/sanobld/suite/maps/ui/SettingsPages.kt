@@ -1,5 +1,8 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.allowBubble
+import com.sanobld.suite.maps.canBubble
+import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material.icons.rounded.Lock
 import kotlinx.coroutines.launch
@@ -79,17 +82,29 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.Speed, "maps_speed_limit", MapsPrefs.speedLimit) }
             row { Switch(Icons.Rounded.Warning, "maps_dangers", MapsPrefs.dangers, changes = true) }
             row { Switch(Icons.Rounded.Construction, "maps_events", MapsPrefs.events, changes = true) }
-            row { Switch(Icons.Rounded.NotificationImportant, "maps_speed_alert", MapsPrefs.speedAlert) }
+            row {
+                val value by settings.collectAsState(MapsPrefs.speedWarn)
+                SettingChoiceRow(Icons.Rounded.NotificationImportant, tx("maps_speed_alert"), listOf("voice", "sound", "off").map { ChoiceOption(it, tx("maps_warn_$it")) }, value, { settings.put(MapsPrefs.speedWarn, it) })
+            }
             row {
                 val value by settings.collectAsState(MapsPrefs.tolerance)
-                SettingChoiceRow(Icons.Rounded.Speed, tx("maps_tolerance"), listOf("0", "5", "10").map { ChoiceOption(it, "+$it km/h") }, value, { settings.put(MapsPrefs.tolerance, it) })
+                SettingChoiceRow(Icons.Rounded.Speed, tx("maps_tolerance"), listOf("0", "5", "10", "20").map { ChoiceOption(it, "+$it km/h") }, value, { settings.put(MapsPrefs.tolerance, it) })
             }
             row { Switch(Icons.Rounded.Campaign, "maps_alerts_only", MapsPrefs.alertsOnly) }
             row { Switch(Icons.Rounded.MusicNote, "maps_chime", MapsPrefs.chime) }
             row { Switch(Icons.Rounded.LocalParking, "maps_parking_offer", MapsPrefs.parkingOffer) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
             row { Switch(Icons.Rounded.Lock, "maps_lock_screen", MapsPrefs.lockScreen) }
-            row { Switch(Icons.Rounded.PictureInPicture, "maps_small_window", MapsPrefs.smallWindow) }
+            row {
+                val value by settings.collectAsState(MapsPrefs.away)
+                val choices = listOfNotNull("window", "bubble".takeIf { canBubble() }, "off")
+                SettingChoiceRow(Icons.Rounded.PictureInPicture, tx("maps_away"), choices.map { ChoiceOption(it, tx("maps_away_$it")) }, value, {
+                    settings.put(MapsPrefs.away, it)
+                    // Android asks the person itself before anything may float over other apps
+                    if (it == "bubble" && !allowBubble()) M3Overlay.toast(tx("maps_away_allow"))
+                })
+            }
+            row { Switch(Icons.Rounded.BatterySaver, "maps_saver", MapsPrefs.saver) }
         }
         SettingsSection(tx("maps_traffic")) {
             row {
@@ -141,12 +156,15 @@ fun GuidancePage(nav: NavController) {
                 SettingChoiceRow(Icons.Rounded.Navigation, tx("maps_color_me"), LineColors.map { ChoiceOption(it, tx("maps_color_$it")) }, value, { settings.put(MapsPrefs.meColor, it) })
             }
             row { Switch(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted) }
-            row { Switch(Icons.Rounded.Apartment, "maps_buildings", MapsPrefs.buildings) }
             row { Switch(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks) }
             row {
                 val value by settings.collectAsState(MapsPrefs.fuel)
                 SettingChoiceRow(Icons.Rounded.LocalGasStation, tx("maps_my_fuel"), Fuel.entries.map { ChoiceOption(it.key, it.label) }, value, { settings.put(MapsPrefs.fuel, it) })
             }
+        }
+        BuildingsRow(settings)
+        SettingsSection(tx("maps_show")) {
+            row { FilterRows(settings) }
         }
         SettingsNote(Icons.Rounded.Info, tx("maps_no_radar"), tone = 1)
     }

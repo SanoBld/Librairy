@@ -285,6 +285,27 @@
   "tx_maps_live_link": "Le lien",
   "tx_maps_live_stop": "Arrêter",
   "tx_maps_live_viewers": "Personnes qui suivent : {n}",
-  "tx_maps_live_note": "En test : la liaison peut échouer ou couper. Qui a le lien voit où vous êtes jusqu’à l’arrivée. PeerJS met seulement les deux en relation ; rien n’est conservé."
+  "tx_maps_live_note": "En test : la liaison peut échouer ou couper. Qui a le lien voit où vous êtes jusqu’à l’arrivée. PeerJS met seulement les deux en relation ; rien n’est conservé.",
+  "tx_maps_warn_voice": "Voix",
+  "tx_maps_warn_sound": "Son seul",
+  "tx_maps_warn_off": "Rien",
+  "tx_maps_show": "Affiché sur la carte",
+  "tx_maps_show_food": "Restos",
+  "tx_maps_show_shops": "Commerces",
+  "tx_maps_show_cars": "Voiture",
+  "tx_maps_show_transport": "Gares et arrêts",
+  "tx_maps_show_sights": "Loisirs",
+  "tx_maps_show_health": "Santé",
+  "tx_maps_show_services": "Services",
+  "tx_maps_show_streets": "Noms des rues",
+  "tx_maps_buildings_3d": "En 3D",
+  "tx_maps_buildings_flat": "À plat",
+  "tx_maps_buildings_off": "Masqués",
+  "tx_maps_away": "Quand on quitte l’appli",
+  "tx_maps_away_window": "Petite fenêtre",
+  "tx_maps_away_bubble": "Pastille flottante",
+  "tx_maps_away_off": "Notification seule",
+  "tx_maps_away_allow": "Autorisez l’affichage par-dessus les autres applis, puis revenez",
+  "tx_maps_saver": "Économie de batterie (30 images/s)"
  }
 }

@@ -91,6 +91,8 @@ class FakeSpeaker : Speaker {
     val said = mutableListOf<String>()
     override fun speak(text: String, language: String) { said += text }
     override fun stop() {}
+    var chimes = 0
+    override fun chime() { chimes++ }
 }
 
 fun freshSettings(): SettingsStore {

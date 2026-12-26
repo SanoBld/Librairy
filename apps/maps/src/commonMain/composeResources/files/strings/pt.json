@@ -285,6 +285,27 @@
   "tx_maps_live_link": "Link",
   "tx_maps_live_stop": "Parar",
   "tx_maps_live_viewers": "Assistindo: {n}",
-  "tx_maps_live_note": "Em teste: a ligação pode falhar ou cair. Quem tiver o link vê onde você está até chegar. O PeerJS só conecta os dois; nada é guardado."
+  "tx_maps_live_note": "Em teste: a ligação pode falhar ou cair. Quem tiver o link vê onde você está até chegar. O PeerJS só conecta os dois; nada é guardado.",
+  "tx_maps_warn_voice": "Voz",
+  "tx_maps_warn_sound": "Só som",
+  "tx_maps_warn_off": "Nada",
+  "tx_maps_show": "Mostrar no mapa",
+  "tx_maps_show_food": "Comida",
+  "tx_maps_show_shops": "Lojas",
+  "tx_maps_show_cars": "Carro",
+  "tx_maps_show_transport": "Estações",
+  "tx_maps_show_sights": "Lazer",
+  "tx_maps_show_health": "Saúde",
+  "tx_maps_show_services": "Serviços",
+  "tx_maps_show_streets": "Nomes das ruas",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "Planos",
+  "tx_maps_buildings_off": "Ocultos",
+  "tx_maps_away": "Ao sair do app",
+  "tx_maps_away_window": "Janela",
+  "tx_maps_away_bubble": "Bolha",
+  "tx_maps_away_off": "Só notificação",
+  "tx_maps_away_allow": "Permita exibir sobre outros apps e volte",
+  "tx_maps_saver": "Poupar bateria (30 fps)"
  }
 }

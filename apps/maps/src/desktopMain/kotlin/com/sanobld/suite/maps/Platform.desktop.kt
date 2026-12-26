@@ -19,3 +19,7 @@ actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit = { onRe
 actual fun shareText(text: String) = M3Overlay.copy(text, tx("maps_copied"))
 
 actual fun platformLiveLink(): LiveLink? = null
+
+actual fun canBubble() = false
+
+actual fun allowBubble() = false

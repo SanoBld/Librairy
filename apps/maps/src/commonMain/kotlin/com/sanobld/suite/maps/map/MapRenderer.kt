@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.between
+import com.sanobld.suite.maps.data.project
 import com.sanobld.suite.maps.ui.icon
 import com.sanobld.suite.maps.data.EventKind
 import androidx.compose.ui.geometry.Offset
@@ -111,6 +113,9 @@ internal val cookiePath = Path().apply {
     close()
 }
 
+/** The most squares drawn at once; the stores of tiles hold more. */
+private const val MOST_CELLS = 90
+
 /**
  * Draws the map. Keeps the pictures of the ground and the names from one frame to the next. With a [scope], the
  * ground is drawn into its pictures away from the screen's thread, so that a move never waits for it.
@@ -147,6 +152,9 @@ class MapRenderer(
         lens: Lens? = null,
         /** Live speeds of the roads. */
         flow: TileStore<ImageBitmap>? = null,
+        /** Buildings stood up; flat otherwise. */
+        raised: Boolean = true,
+        hidden: Set<MapFilter> = emptySet(),
     ) {
         drawRect(colors.land)
         val area = lens?.area ?: Rect(0f, 0f, size.width, size.height)
@@ -162,12 +170,12 @@ class MapRenderer(
                 drawIntoCanvas { it.restore() }
             }
         }
-        val drawn = visibleCells(camera, area).map { id -> id to source(tiles, id) }
+        val drawn = visibleCells(camera, lens).map { id -> id to source(tiles, id) }
         leaned {
-            if (colors.mode == MapMode.Satellite && pictures != null) satellite(camera, pictures, area)
-            ground(camera, drawn, colors, buildings)
-            if (flow != null) satellite(camera, flow, area)
-            routes(camera, overlay, colors)
+            if (colors.mode == MapMode.Satellite && pictures != null) satellite(camera, pictures, lens)
+            ground(camera, drawn, colors, buildings, raised)
+            if (flow != null) satellite(camera, flow, lens)
+            routes(camera, overlay, colors, me)
             turnArrow(camera, overlay.turn)
         }
         fun seen(p: LatLon): Offset {
@@ -180,7 +188,7 @@ class MapRenderer(
             if (lens == null || area.inflate(64f).contains(flat)) block(lens?.project(flat) ?: flat)
         }
         hits.clear()
-        with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, listOfNotNull(me, overlay.destination).map(::seen), hits) }
+        with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, listOfNotNull(me, overlay.destination).map(::seen), hits, hidden) }
         for (p in overlay.saved) show(p) { dot(it, 7f * density, colors.marker, colors.halo) }
         overlay.parked?.let { p -> show(p) { parked(it, colors) } }
         for (p in overlay.found) show(p) { dot(it, 7f * density, colors.route, Color.White) }
@@ -196,9 +204,8 @@ class MapRenderer(
         me?.let { leaned { me(camera, it, overlay, colors) } }
     }
 
-    private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>, area: Rect) {
-        var waiting = false
-        for (cell in visibleCells(camera, area, (camera.zoom + 0.5).toInt().coerceIn(0, 18))) {
+    private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>, lens: Lens?) {
+        for (cell in visibleCells(camera, lens, (camera.zoom + 0.5).toInt().coerceIn(0, 18))) {
             var data = cell
             var image = store.get(data)
             // While it is on its way, the part of a picture above that covers the same ground
@@ -208,10 +215,8 @@ class MapRenderer(
                 up++
                 image = store.peek(data)
             }
-            if (image == null) {
-                waiting = true
-                continue
-            }
+            // Nothing yet: the ground stays in its flat colour
+            if (image == null) continue
             val n = (1 shl cell.z).toDouble()
             val side = (camera.worldSize(density) / n).toFloat()
             val part = image.width shr up
@@ -228,20 +233,60 @@ class MapRenderer(
                 drawImage(image, IntOffset(dx, dy), IntSize(part, part), IntOffset.Zero, IntSize(part, part), filterQuality = FilterQuality.Low)
             }
         }
-        if (waiting) drawRect(Color(0x22000000))
     }
 
-    /** The squares of the ground in [area]. Above the zoom of the data (14), a square is a part of a tile. */
-    private fun DrawScope.visibleCells(camera: Camera, area: Rect, z: Int = floor(camera.zoom - 0.3).toInt().coerceIn(0, 18)): List<TileId> {
-        val n = 1 shl z
-        val corners = listOf(area.topLeft, area.topRight, area.bottomLeft, area.bottomRight).map { camera.toWorld(it, size, density) }
-        val x0 = floor(corners.minOf { it.first } * n).toInt().coerceIn(0, n - 1)
-        val x1 = floor(corners.maxOf { it.first } * n).toInt().coerceIn(0, n - 1)
-        val y0 = floor(corners.minOf { it.second } * n).toInt().coerceIn(0, n - 1)
-        val y1 = floor(corners.maxOf { it.second } * n).toInt().coerceIn(0, n - 1)
-        val out = mutableListOf<TileId>()
-        for (x in x0..min(x1, x0 + 11)) for (y in y0..min(y1, y0 + 11)) out += TileId(z, x, y)
-        return out
+    /**
+     * The squares of the ground the screen shows, at zoom [z]. Far away on a leaned map they are one or two
+     * zooms coarser: they are squeezed there anyway, and asking for all the fine ones would never end.
+     */
+    private fun DrawScope.visibleCells(camera: Camera, lens: Lens?, z: Int = floor(camera.zoom - 0.3).toInt().coerceIn(0, 18)): List<TileId> {
+        val corners = listOf(Offset(0f, 0f), Offset(size.width, 0f), Offset(size.width, size.height), Offset(0f, size.height))
+            .map { camera.toWorld(lens?.unproject(it) ?: it, size, density) }
+        val quad = DoubleArray(8) { if (it % 2 == 0) corners[it / 2].first else corners[it / 2].second }
+        var target = z
+        while (true) {
+            val out = ArrayList<TileId>()
+            val top = (target - 5).coerceAtLeast(0)
+            val n = 1 shl top
+            fun range(values: List<Double>) = floor(values.min() * n).toInt().coerceIn(0, n - 1)..floor(values.max() * n).toInt().coerceIn(0, n - 1)
+            fun visit(cell: TileId) {
+                val side = 1.0 / (1 shl cell.z)
+                if (!overlaps(quad, cell.x * side, cell.y * side, side)) return
+                var wanted = target
+                if (lens != null) {
+                    // The nearest corner of the square decides how fine it must be
+                    var y = -Float.MAX_VALUE
+                    for (i in 0..1) for (j in 0..1) y = max(y, camera.toScreen((cell.x + i) * side, (cell.y + j) * side, size, density).y)
+                    val far = lens.depth(y)
+                    wanted -= if (far > 1.7f) 2 else if (far > 1.3f) 1 else 0
+                }
+                if (cell.z >= wanted) out += cell
+                else for (i in 0..1) for (j in 0..1) visit(TileId(cell.z + 1, cell.x * 2 + i, cell.y * 2 + j))
+            }
+            for (x in range(corners.map { it.first })) for (y in range(corners.map { it.second })) visit(TileId(top, x, y))
+            // Never more than the store holds: they would push each other out and flicker
+            if (out.size <= MOST_CELLS || target == 0) return out
+            target--
+        }
+    }
+
+    /** Whether the square meets the four-sided shape the screen covers on the ground. */
+    private fun overlaps(quad: DoubleArray, left: Double, top: Double, side: Double): Boolean {
+        var turn = 0.0
+        for (i in 0 until 4) {
+            val j = (i + 1) % 4
+            val k = (i + 2) % 4
+            val nx = -(quad[j * 2 + 1] - quad[i * 2 + 1])
+            val ny = quad[j * 2] - quad[i * 2]
+            turn = nx * (quad[k * 2] - quad[i * 2]) + ny * (quad[k * 2 + 1] - quad[i * 2 + 1])
+            // All four corners of the square beyond this side
+            var out = 0
+            for (cx in 0..1) for (cy in 0..1) if ((nx * (left + cx * side - quad[i * 2]) + ny * (top + cy * side - quad[i * 2 + 1])) * turn < 0) out++
+            if (out == 4) return false
+        }
+        val xs = DoubleArray(4) { quad[it * 2] }
+        val ys = DoubleArray(4) { quad[it * 2 + 1] }
+        return xs.max() >= left && xs.min() <= left + side && ys.max() >= top && ys.min() <= top + side
     }
 
     /** The tile of the square, or while it is on its way the part of a tile above it that covers the same ground. */
@@ -263,10 +308,10 @@ class MapRenderer(
     private val cells = LinkedHashMap<TileId, Picture>()
     private val making = HashSet<TileId>()
 
-    private fun DrawScope.ground(camera: Camera, wantedCells: List<Pair<TileId, Pair<TileId, TileData>?>>, colors: MapColors, buildings: Boolean) {
+    private fun DrawScope.ground(camera: Camera, wantedCells: List<Pair<TileId, Pair<TileId, TileData>?>>, colors: MapColors, buildings: Boolean, raised: Boolean) {
         val withBuildings = buildings && camera.zoom >= 14.5 && colors.mode != MapMode.Satellite
         // The height of the buildings goes up the screen: redrawn when the map has turned enough
-        val turn = if (withBuildings && camera.zoom >= 15.5) ((camera.bearing / 45).roundToInt() * 45 + 360) % 360 else -1
+        val turn = if (withBuildings && raised && camera.zoom >= 15.0) ((camera.bearing / 45).roundToInt() * 45 + 360) % 360 else -1
         val look = colors to withBuildings
         val world = camera.worldSize(density)
         ready // Drawn again when a picture is ready
@@ -303,7 +348,7 @@ class MapRenderer(
                 place(picture.image, at, side, camera.bearing)
             } else placeholder(cell, at, side, camera.bearing)
         }
-        while (cells.size > maxOf(32, wantedCells.size + 12)) cells.remove(cells.keys.first())
+        while (cells.size > maxOf(40, wantedCells.size + 16)) cells.remove(cells.keys.first())
     }
 
     private fun DrawScope.place(image: ImageBitmap, at: Offset, side: Float, bearing: Double, part: Int = 0, partX: Int = 0, partY: Int = 0) {
@@ -329,12 +374,18 @@ class MapRenderer(
             return
         }
         val a = -bearing * kotlin.math.PI / 180
-        val half = side / 2
-        for (dx in 0..1) for (dy in 0..1) {
-            val held = cells[TileId(cell.z + 1, cell.x * 2 + dx, cell.y * 2 + dy)] ?: continue
-            val x = dx * half
-            val y = dy * half
-            place(held.image, at + Offset((x * kotlin.math.cos(a) - y * kotlin.math.sin(a)).toFloat(), (x * kotlin.math.sin(a) + y * kotlin.math.cos(a)).toFloat()), half, bearing)
+        for (down in 1..2) {
+            val across = 1 shl down
+            val piece = side / across
+            var found = false
+            for (dx in 0 until across) for (dy in 0 until across) {
+                val held = cells[TileId(cell.z + down, cell.x * across + dx, cell.y * across + dy)] ?: continue
+                found = true
+                val x = dx * piece
+                val y = dy * piece
+                place(held.image, at + Offset((x * kotlin.math.cos(a) - y * kotlin.math.sin(a)).toFloat(), (x * kotlin.math.sin(a) + y * kotlin.math.cos(a)).toFloat()), piece, bearing)
+            }
+            if (found) return
         }
     }
 
@@ -386,7 +437,7 @@ class MapRenderer(
         val walls = Path()
         val roof = Path()
         for (b in seen) {
-            val h = min(b.height * perMetre, 22f * density) / scale
+            val h = min(b.height * perMetre, 36f * density) / scale
             val ox = ux * h
             val oy = uy * h
             val r = b.ring
@@ -487,7 +538,9 @@ class MapRenderer(
         }
     }
 
-    private fun DrawScope.routes(camera: Camera, overlay: Overlay, c: MapColors) {
+    private var overlayCut = 0
+
+    private fun DrawScope.routes(camera: Camera, overlay: Overlay, c: MapColors, me: LatLon?) {
         fun path(points: List<LatLon>, from: Int, to: Int): Path {
             val path = Path()
             var last = Offset.Zero
@@ -520,10 +573,37 @@ class MapRenderer(
         }
         val points = overlay.routes.getOrNull(overlay.chosen)?.takeIf { it.size > 1 } ?: return
         for (zone in overlay.zones) if (zone.size > 1) drawPath(path(zone, 0, zone.lastIndex), Color(0xCCF08A00), style = stroke(22f * density))
-        val from = overlay.passed.coerceIn(0, points.lastIndex)
-        if (from > 0) drawPath(path(points, 0, from), c.routeOther, style = stroke(6f * density))
+        var from = overlay.passed.coerceIn(0, points.lastIndex)
+        // Where the arrow is now, between two points of the route
+        var cut: LatLon? = null
+        if (overlay.arrow && me != null) {
+            var best = 40.0
+            for (i in (from - 60).coerceAtLeast(0) until (from + 60).coerceAtMost(points.lastIndex)) {
+                val (off, t) = project(me, points[i], points[i + 1])
+                if (off < best) {
+                    best = off
+                    cut = between(points[i], points[i + 1], t)
+                    overlayCut = i
+                }
+            }
+        }
+        if (cut != null) from = overlayCut
+        fun joined(a: Int, b: Int) = path(points, a, b).also { line ->
+            val at = cut ?: return@also
+            val on = camera.toScreen(at, size, density)
+            line.lineTo(on.x, on.y)
+        }
+        fun after(a: Int, b: Int): Path {
+            val at = cut?.takeIf { a == from } ?: return path(points, a, b)
+            val on = camera.toScreen(at, size, density)
+            return Path().apply {
+                moveTo(on.x, on.y)
+                for (i in a + 1..b) camera.toScreen(points[i], size, density).let { lineTo(it.x, it.y) }
+            }
+        }
+        if (from > 0 || cut != null) drawPath(joined(0, from), c.routeOther, style = stroke(6f * density))
         if (from < points.lastIndex) {
-            val ahead = path(points, from, points.lastIndex)
+            val ahead = after(from, points.lastIndex)
             drawPath(ahead, c.routeCasing, style = stroke(11f * density))
             drawPath(ahead, c.route, style = stroke(7f * density))
         }
@@ -531,7 +611,7 @@ class MapRenderer(
         var start = 0
         overlay.cuts.forEachIndexed { leg, end ->
             val first = maxOf(start, from)
-            if (leg % 3 != 0 && first < end && end <= points.lastIndex) drawPath(path(points, first, end), legShade(c.route, leg), style = stroke(7f * density))
+            if (leg % 3 != 0 && first < end && end <= points.lastIndex) drawPath(after(first, end), legShade(c.route, leg), style = stroke(7f * density))
             start = end
         }
         for (jam in overlay.jams) if (jam.size > 1) drawPath(path(jam, 0, jam.lastIndex), Color(0xFFD32F2F), style = stroke(7f * density))

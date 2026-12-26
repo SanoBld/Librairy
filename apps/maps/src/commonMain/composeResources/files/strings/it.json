@@ -285,6 +285,27 @@
   "tx_maps_live_link": "Link",
   "tx_maps_live_stop": "Ferma",
   "tx_maps_live_viewers": "Stanno guardando: {n}",
-  "tx_maps_live_note": "In prova: il collegamento può fallire o interrompersi. Chi ha il link vede dove sei fino all’arrivo. PeerJS li mette solo in contatto; nulla viene salvato."
+  "tx_maps_live_note": "In prova: il collegamento può fallire o interrompersi. Chi ha il link vede dove sei fino all’arrivo. PeerJS li mette solo in contatto; nulla viene salvato.",
+  "tx_maps_warn_voice": "Voce",
+  "tx_maps_warn_sound": "Solo suono",
+  "tx_maps_warn_off": "Niente",
+  "tx_maps_show": "Mostra sulla mappa",
+  "tx_maps_show_food": "Ristoro",
+  "tx_maps_show_shops": "Negozi",
+  "tx_maps_show_cars": "Auto",
+  "tx_maps_show_transport": "Stazioni",
+  "tx_maps_show_sights": "Svago",
+  "tx_maps_show_health": "Salute",
+  "tx_maps_show_services": "Servizi",
+  "tx_maps_show_streets": "Nomi delle vie",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "Piatti",
+  "tx_maps_buildings_off": "Nascosti",
+  "tx_maps_away": "Uscendo dall’app",
+  "tx_maps_away_window": "Finestrella",
+  "tx_maps_away_bubble": "Pillola fluttuante",
+  "tx_maps_away_off": "Solo notifica",
+  "tx_maps_away_allow": "Consenti la visualizzazione sopra le app e torna",
+  "tx_maps_saver": "Risparmio batteria (30 fps)"
  }
 }

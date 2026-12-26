@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps
 
+import android.net.Uri
+import android.provider.Settings
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -217,4 +219,15 @@ actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit {
 actual fun shareText(text: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     AndroidPlatform.app.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+actual fun canBubble() = true
+
+actual fun allowBubble(): Boolean {
+    val app = AndroidPlatform.app
+    if (Settings.canDrawOverlays(app)) return true
+    runCatching {
+        app.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + app.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+    return false
 }

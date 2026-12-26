@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.runtime.collectAsState
 import com.sanobld.suite.maps.Maps
 import com.sanobld.suite.ui.settings.SettingsNote
@@ -374,6 +375,13 @@ private fun QuickOptions(settings: SettingsStore) {
                 settings.put(MapsPrefs.voice, value.first)
                 settings.put(MapsPrefs.alertsOnly, value.second)
             }, main = chosen == i)
+        }
+    }
+    val warn by settings.collectAsState(MapsPrefs.speedWarn)
+    Heading(tx("maps_speed_alert"))
+    M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+        listOf("voice" to Icons.Rounded.VolumeUp, "sound" to Icons.Rounded.MusicNote, "off" to Icons.Rounded.VolumeOff).forEachIndexed { i, (key, icon) ->
+            Joined(i, 3, tx("maps_warn_$key"), icon, { settings.put(MapsPrefs.speedWarn, key) }, main = warn == key)
         }
     }
     Group {

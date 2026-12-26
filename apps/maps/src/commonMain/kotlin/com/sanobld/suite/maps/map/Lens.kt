@@ -42,6 +42,9 @@ class Lens(degrees: Float, private val screen: Size, anchorY: Float, anchorX: Fl
         Rect(minOf(left.x, 0f), left.y, maxOf(right.x, screen.width), bottom.y)
     }
 
+    /** How many times smaller across the point at [y] of the flat map is seen: 1 at the pivot. */
+    fun depth(y: Float): Float = 1 - (y - pivot.y) * s / d
+
     /** The same as [project], for a canvas. */
     val matrix: Matrix = Matrix().also { m ->
         val k1 = -s / d

@@ -38,6 +38,8 @@ class TileStore<T : Any>(
     private val extension: String = "pbf",
     /** The squares downloaded on purpose, looked at first and never pruned. */
     private val downloaded: String? = null,
+    /** Tiles kept in memory: more than a screen can show. */
+    private val held: Int = 140,
 ) {
     private val memory = LinkedHashMap<TileId, T>()
     private val asked = mutableSetOf<TileId>()
@@ -54,7 +56,7 @@ class TileStore<T : Any>(
         }
         if (id in asked || failed[id]?.let { it.elapsedNow().inWholeSeconds < 20 } == true) return null
         // A fast scroll asks for many tiles: the ones still waiting are asked again if still on screen
-        if (asked.size > 48) return null
+        if (asked.size > 64) return null
         asked += id
         scope.launch(screen) {
             try {
@@ -63,7 +65,7 @@ class TileStore<T : Any>(
                     failed[id] = TimeSource.Monotonic.markNow()
                 } else {
                     memory[id] = tile
-                    while (memory.size > 96) memory.remove(memory.keys.first())
+                    while (memory.size > held) memory.remove(memory.keys.first())
                     changes.value++
                 }
             } finally {

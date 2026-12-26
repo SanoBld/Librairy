@@ -227,6 +227,26 @@ class ScreensTest {
         assertTrue(c.live.closed && c.nav.sharing.value == null)
     }
 
+    @Test
+    fun speedWithOnlyTheSound() = mapsTest { c ->
+        c.nav.settings.put(MapsPrefs.speedWarn, "sound")
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[2], speed = 40.0, accuracy = 5f)) }
+        assertEquals(1, c.voice.chimes)
+        assertTrue("Attention, vitesse." !in c.voice.said, "${c.voice.said}")
+    }
+
+    @Test
+    fun whatTheMapShows() = mapsTest { c ->
+        ui { c.nav.settings.put(MapsPrefs.hidden, listOf("food", "shops", "streets")) }
+        settle()
+        shot("filtered")
+        ui { c.nav.settings.put(MapsPrefs.buildings, "flat") }
+        settle()
+    }
+
     /** Pulled up while guiding: a stop searched by hand, the turns, what is avoided, the works ahead. */
     @Test
     fun drivingSheet() = mapsTest { c ->

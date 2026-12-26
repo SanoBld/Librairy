@@ -598,7 +598,11 @@ class Navigator(
     private fun warn(route: Route, p: Progress, kmh: Double) {
         val limit = route.speedAt(p.index)
         if (limit != null && kmh > limit + (settings.get(MapsPrefs.tolerance).toIntOrNull() ?: 5)) {
-            if (!speeding && settings.get(MapsPrefs.speedAlert)) alert(tx("maps_slow_down"))
+            if (!speeding) when (settings.get(MapsPrefs.speedWarn)) {
+                "voice" -> alert(tx("maps_slow_down"))
+                // Only the soft sound, even with the voice off
+                "sound" -> speaker?.chime()
+            }
             speeding = true
         } else if (limit == null || kmh <= limit) speeding = false
         route.events.firstOrNull { it.at - p.done in 0.0..1_000.0 }?.let {

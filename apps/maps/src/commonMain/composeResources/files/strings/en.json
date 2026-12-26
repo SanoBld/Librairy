@@ -285,6 +285,27 @@
   "tx_maps_live_link": "Send link",
   "tx_maps_live_stop": "Stop",
   "tx_maps_live_viewers": "Watching: {n}",
-  "tx_maps_live_note": "In testing: the link may fail or drop. Whoever has it sees where you are until you arrive. PeerJS only introduces the two sides; nothing is stored."
+  "tx_maps_live_note": "In testing: the link may fail or drop. Whoever has it sees where you are until you arrive. PeerJS only introduces the two sides; nothing is stored.",
+  "tx_maps_warn_voice": "Voice",
+  "tx_maps_warn_sound": "Sound only",
+  "tx_maps_warn_off": "Off",
+  "tx_maps_show": "Shown on the map",
+  "tx_maps_show_food": "Food",
+  "tx_maps_show_shops": "Shops",
+  "tx_maps_show_cars": "Car",
+  "tx_maps_show_transport": "Stations",
+  "tx_maps_show_sights": "Leisure",
+  "tx_maps_show_health": "Health",
+  "tx_maps_show_services": "Services",
+  "tx_maps_show_streets": "Street names",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "Flat",
+  "tx_maps_buildings_off": "Hidden",
+  "tx_maps_away": "When you leave the app",
+  "tx_maps_away_window": "Small window",
+  "tx_maps_away_bubble": "Floating pill",
+  "tx_maps_away_off": "Notification only",
+  "tx_maps_away_allow": "Allow display over other apps, then come back",
+  "tx_maps_saver": "Save battery (30 fps)"
  }
 }

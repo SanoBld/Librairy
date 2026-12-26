@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.map.MapFilter
 import com.sanobld.suite.maps.durationText
 import com.sanobld.suite.maps.map.legEnds
 import kotlinx.coroutines.delay
@@ -161,7 +162,11 @@ fun MapsScreen() {
     val units by settings.collectAsState(MapsPrefs.units)
     val theme by settings.collectAsState(MapsPrefs.mapTheme)
     val mode by settings.collectAsState(MapsPrefs.mode)
-    val buildings by settings.collectAsState(MapsPrefs.buildings)
+    val style by settings.collectAsState(MapsPrefs.buildings)
+    val buildings = style != "off"
+    val off by settings.collectAsState(MapsPrefs.hidden)
+    val hidden = remember(off) { MapFilter.entries.filter { it.key in off }.toSet() }
+    val saver by settings.collectAsState(MapsPrefs.saver)
     val marks by settings.collectAsState(MapsPrefs.marks)
     val voice by settings.collectAsState(MapsPrefs.voice)
     val view by settings.collectAsState(MapsPrefs.view)
@@ -521,7 +526,7 @@ fun MapsScreen() {
     val small by Maps.small.collectAsState()
     if (small && driving != null) {
         Box(Modifier.fillMaxSize()) {
-            MapView(map, navigator.tiles, colors, overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false,
+            MapView(map, navigator.tiles, colors, overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false, raised = style == "3d", hidden = hidden, calm = saver,
                 speed = fix?.speed ?: 0.0, guided = driving.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done })
             SmallBanner(driving, units, Modifier.align(Alignment.TopCenter))
         }
@@ -541,6 +546,9 @@ fun MapsScreen() {
             modifier = Modifier.fillMaxSize(),
             pictures = navigator.pictures,
             flow = navigator.flow.takeIf { trafficLayer && trafficKey.isNotEmpty() },
+            raised = style == "3d",
+            hidden = hidden,
+            calm = saver && driving != null,
             marks = marks && driving == null,
             speed = fix?.speed ?: 0.0,
             guided = driving?.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done },

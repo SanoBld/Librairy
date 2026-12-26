@@ -285,6 +285,27 @@
   "tx_maps_live_link": "Link",
   "tx_maps_live_stop": "Beenden",
   "tx_maps_live_viewers": "Zuschauer: {n}",
-  "tx_maps_live_note": "Im Test: Die Verbindung kann scheitern oder abbrechen. Wer den Link hat, sieht deine Position bis zur Ankunft. PeerJS vermittelt nur, nichts wird gespeichert."
+  "tx_maps_live_note": "Im Test: Die Verbindung kann scheitern oder abbrechen. Wer den Link hat, sieht deine Position bis zur Ankunft. PeerJS vermittelt nur, nichts wird gespeichert.",
+  "tx_maps_warn_voice": "Ansage",
+  "tx_maps_warn_sound": "Nur Ton",
+  "tx_maps_warn_off": "Aus",
+  "tx_maps_show": "Auf der Karte zeigen",
+  "tx_maps_show_food": "Essen",
+  "tx_maps_show_shops": "Geschäfte",
+  "tx_maps_show_cars": "Auto",
+  "tx_maps_show_transport": "Bahnhöfe",
+  "tx_maps_show_sights": "Freizeit",
+  "tx_maps_show_health": "Gesundheit",
+  "tx_maps_show_services": "Dienste",
+  "tx_maps_show_streets": "Straßennamen",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "Flach",
+  "tx_maps_buildings_off": "Aus",
+  "tx_maps_away": "Beim Verlassen der App",
+  "tx_maps_away_window": "Kleines Fenster",
+  "tx_maps_away_bubble": "Schwebende Pille",
+  "tx_maps_away_off": "Nur Mitteilung",
+  "tx_maps_away_allow": "Erlaube „Über anderen Apps“ und kehre zurück",
+  "tx_maps_saver": "Akku sparen (30 B/s)"
  }
 }

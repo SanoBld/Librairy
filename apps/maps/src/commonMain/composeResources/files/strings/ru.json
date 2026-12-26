@@ -285,6 +285,27 @@
   "tx_maps_live_link": "Ссылка",
   "tx_maps_live_stop": "Стоп",
   "tx_maps_live_viewers": "Смотрят: {n}",
-  "tx_maps_live_note": "Тестовая функция: связь может не установиться или прерваться. У кого есть ссылка, видит вас до прибытия. PeerJS только соединяет; ничего не хранится."
+  "tx_maps_live_note": "Тестовая функция: связь может не установиться или прерваться. У кого есть ссылка, видит вас до прибытия. PeerJS только соединяет; ничего не хранится.",
+  "tx_maps_warn_voice": "Голос",
+  "tx_maps_warn_sound": "Только звук",
+  "tx_maps_warn_off": "Выкл.",
+  "tx_maps_show": "Показывать на карте",
+  "tx_maps_show_food": "Еда",
+  "tx_maps_show_shops": "Магазины",
+  "tx_maps_show_cars": "Для авто",
+  "tx_maps_show_transport": "Вокзалы",
+  "tx_maps_show_sights": "Досуг",
+  "tx_maps_show_health": "Здоровье",
+  "tx_maps_show_services": "Услуги",
+  "tx_maps_show_streets": "Названия улиц",
+  "tx_maps_buildings_3d": "3D",
+  "tx_maps_buildings_flat": "Плоские",
+  "tx_maps_buildings_off": "Скрыты",
+  "tx_maps_away": "При выходе из приложения",
+  "tx_maps_away_window": "Окошко",
+  "tx_maps_away_bubble": "Плавающая метка",
+  "tx_maps_away_off": "Только уведомление",
+  "tx_maps_away_allow": "Разрешите показ поверх приложений и вернитесь",
+  "tx_maps_saver": "Экономия батареи (30 к/с)"
  }
 }
