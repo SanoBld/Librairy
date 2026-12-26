@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-26T12:59:23Z",
+  "updated": "2026-12-26T14:47:44Z",
   "commits": [
+    {
+      "sha": "5ba104167fe451e1eba000ad3b4f81fdc68210c9",
+      "message": "Publish a version by pushing its changelog (#15)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-26T14:47:28Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/5ba104167fe451e1eba000ad3b4f81fdc68210c9",
+      "tags": []
+    },
     {
       "sha": "673ee3a1eb70e125a66a45cac5e247603f5fe9ed",
       "message": "Better logos, one colour per app (#16)\n\n* New details and one colour per app for the logos\n\nCalculator: the lone dot becomes a multiplication sign. Recorder: a mic stand\ninstead of the floating dot. Weather: three even drops. Clock: more air around\nthe dot. Library and site icon take the colours of the apps.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNf3X33g9e4T3zq8U1\n\n* Logos, second pass: books for Librairy, room between + and -, first gradients back\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNf3X33g9e4T3zq8U1\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
