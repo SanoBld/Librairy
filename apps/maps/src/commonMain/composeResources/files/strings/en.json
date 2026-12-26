@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Play or pause",
   "tx_maps_music_next": "Next",
   "tx_maps_puck": "Shape of your position",
-  "tx_maps_puck_arrow": "Arrow",
-  "tx_maps_puck_chevron": "Large arrow",
+  "tx_maps_puck_arrow": "Classic",
+  "tx_maps_puck_chevron": "Arrow",
   "tx_maps_puck_car": "Car",
   "tx_maps_puck_dot": "Dot",
   "tx_maps_cruise": "Follow me when moving",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Bike share",
   "tx_maps_bike_calm": "Quiet roads",
   "tx_maps_bike_flat": "Fewer hills",
-  "tx_maps_walk_no_stairs": "No stairs"
+  "tx_maps_walk_no_stairs": "No stairs",
+  "tx_maps_voice_choice": "Voice",
+  "tx_maps_voice_phone": "Voice of the phone",
+  "tx_maps_voice_female": "Female",
+  "tx_maps_voice_male": "Male",
+  "tx_maps_voice_ready": "On the phone, works offline",
+  "tx_maps_voice_download": "Download ({n} MB)",
+  "tx_maps_voice_failed": "Download failed",
+  "tx_maps_voice_remove": "Remove downloaded voices",
+  "tx_maps_voice_sample": "In two hundred meters, turn right."
  }
 }

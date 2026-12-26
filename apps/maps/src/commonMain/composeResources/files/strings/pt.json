@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Tocar ou pausar",
   "tx_maps_music_next": "Próxima",
   "tx_maps_puck": "Forma da sua posição",
-  "tx_maps_puck_arrow": "Seta",
-  "tx_maps_puck_chevron": "Seta grande",
+  "tx_maps_puck_arrow": "Clássica",
+  "tx_maps_puck_chevron": "Seta",
   "tx_maps_puck_car": "Carro",
   "tx_maps_puck_dot": "Ponto",
   "tx_maps_cruise": "Seguir quando em movimento",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Bicicletas compartilhadas",
   "tx_maps_bike_calm": "Vias calmas",
   "tx_maps_bike_flat": "Menos subidas",
-  "tx_maps_walk_no_stairs": "Sem escadas"
+  "tx_maps_walk_no_stairs": "Sem escadas",
+  "tx_maps_voice_choice": "Voz",
+  "tx_maps_voice_phone": "Voz do telefone",
+  "tx_maps_voice_female": "Mulher",
+  "tx_maps_voice_male": "Homem",
+  "tx_maps_voice_ready": "No aparelho, sem rede",
+  "tx_maps_voice_download": "Baixar ({n} MB)",
+  "tx_maps_voice_failed": "Falha ao baixar",
+  "tx_maps_voice_remove": "Apagar vozes baixadas",
+  "tx_maps_voice_sample": "Em duzentos metros, vire à direita."
  }
 }

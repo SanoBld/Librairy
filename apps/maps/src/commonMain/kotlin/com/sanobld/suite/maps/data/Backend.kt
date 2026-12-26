@@ -59,6 +59,8 @@ interface Backend {
     suspend fun bytes(url: String): ByteArray? = null
     /** Speed bumps and level crossings along the road ahead; null when nobody answered. */
     suspend fun calming(ahead: List<LatLon>): List<RoadEvent>? = emptyList()
+    /** A small picture of a known place, from Wikipedia; null when there is none. */
+    suspend fun thumbnail(place: Poi, language: String): ByteArray? = null
     /** The heights along a route, in metres; empty when unknown. */
     suspend fun heights(points: List<LatLon>): List<Double> = emptyList()
     /** Works and accidents now on the national roads of France. */
@@ -303,6 +305,25 @@ class OnlineBackend : Backend {
             if (found != null) return found
         }
         return null
+    }
+
+    private val thumbnails = HashMap<String, ByteArray?>()
+
+    override suspend fun thumbnail(place: Poi, language: String): ByteArray? {
+        val key = "${place.name}|${place.point.lat}|${place.point.lon}"
+        if (key in thumbnails) return thumbnails[key]
+        val lang = language.take(2).takeIf { it in listOf("fr", "en", "de", "es", "it", "pt", "ru", "ja", "zh", "ar") } ?: "en"
+        val found = quietly {
+            val json = get(
+                "https://$lang.wikipedia.org/w/api.php", "action" to "query", "format" to "json", "generator" to "geosearch",
+                "ggscoord" to "${place.point.lat}|${place.point.lon}", "ggsradius" to 400, "ggslimit" to 20,
+                "prop" to "pageimages", "piprop" to "thumbnail", "pithumbsize" to 160, "pilimit" to 20,
+            )
+            parseThumbnail(json, place.name)?.let { bytes(it) }
+        }
+        if (thumbnails.size > 60) thumbnails.clear()
+        thumbnails[key] = found
+        return found
     }
 
     override suspend fun heights(points: List<LatLon>): List<Double> {

@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Riproduci o pausa",
   "tx_maps_music_next": "Successivo",
   "tx_maps_puck": "Forma della posizione",
-  "tx_maps_puck_arrow": "Freccia",
-  "tx_maps_puck_chevron": "Freccia grande",
+  "tx_maps_puck_arrow": "Classica",
+  "tx_maps_puck_chevron": "Freccia",
   "tx_maps_puck_car": "Auto",
   "tx_maps_puck_dot": "Punto",
   "tx_maps_cruise": "Seguimi in movimento",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Bike sharing",
   "tx_maps_bike_calm": "Strade tranquille",
   "tx_maps_bike_flat": "Meno salite",
-  "tx_maps_walk_no_stairs": "Senza scale"
+  "tx_maps_walk_no_stairs": "Senza scale",
+  "tx_maps_voice_choice": "Voce",
+  "tx_maps_voice_phone": "Voce del telefono",
+  "tx_maps_voice_female": "Donna",
+  "tx_maps_voice_male": "Uomo",
+  "tx_maps_voice_ready": "Sul telefono, senza rete",
+  "tx_maps_voice_download": "Scarica ({n} MB)",
+  "tx_maps_voice_failed": "Download non riuscito",
+  "tx_maps_voice_remove": "Elimina le voci scaricate",
+  "tx_maps_voice_sample": "Tra duecento metri, svoltate a destra."
  }
 }

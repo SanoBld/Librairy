@@ -4,9 +4,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import com.sanobld.suite.maps.musicKey
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.AssistChip
 import com.sanobld.suite.maps.data.Step
 import com.sanobld.suite.maps.data.fixed
 import androidx.compose.material.icons.rounded.Train
@@ -430,7 +427,14 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
     TripLine(trip)
     LiveSection()
     Heading(tx("maps_stop_on_way"))
-    for (row in AroundKinds.take(8).chunked(4)) Row(Modifier.fillMaxWidth()) {
+    // What helps on this kind of trip; by car the parking comes first when the end is near
+    val kinds = when {
+        trip.travel == Travel.Bike -> listOf(PlaceKind.BikeShare, PlaceKind.Toilets, PlaceKind.Cafe, PlaceKind.Bakery)
+        trip.travel == Travel.Walk -> listOf(PlaceKind.Toilets, PlaceKind.Cafe, PlaceKind.Pharmacy, PlaceKind.BikeShare)
+        trip.progress.remaining < 3_000 -> listOf(PlaceKind.Parking) + (AroundKinds.take(8) - PlaceKind.Parking)
+        else -> AroundKinds.take(8)
+    }
+    for (row in kinds.chunked(4)) Row(Modifier.fillMaxWidth()) {
         for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
     }
     val done = trip.progress.done
@@ -553,22 +557,6 @@ internal fun ParkingOffer(trip: Trip.Driving, enabled: Boolean, onSee: () -> Uni
             Joined(0, 2, tx("maps_park_short"), Icons.Rounded.LocalParking, onSee, main = true)
             Joined(1, 2, tx("maps_close"), Icons.Rounded.Close, { refused = true }, width = 48.dp)
         }
-    }
-}
-
-/** What is most often looked for on the road, one touch away: the parking first when the end is near. */
-@Composable
-internal fun SuggestionChips(trip: Trip.Driving, onAround: (PlaceKind) -> Unit) {
-    val arriving = trip.progress.remaining < 3_000
-    val kinds = if (trip.travel == Travel.Bike) listOf(PlaceKind.BikeShare, PlaceKind.Toilets, PlaceKind.Cafe, PlaceKind.Bakery)
-    else if (trip.travel == Travel.Walk) listOf(PlaceKind.Toilets, PlaceKind.Cafe, PlaceKind.Pharmacy, PlaceKind.BikeShare)
-    else if (arriving) listOf(PlaceKind.Parking, PlaceKind.Fuel, PlaceKind.Supermarket, PlaceKind.Restaurant)
-    else listOf(PlaceKind.Fuel, PlaceKind.Parking, PlaceKind.Rest, PlaceKind.Supermarket, PlaceKind.Restaurant, PlaceKind.Charging)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (kind in kinds) AssistChip(
-            { onAround(kind) }, { Text(tx("maps_kind_${kind.key}")) },
-            leadingIcon = { Icon(kind.icon(), null, Modifier.size(18.dp), tint = kind.color()) },
-        )
     }
 }
 

@@ -1,5 +1,14 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.data.SettingsStore
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.runtime.collectAsState
+import com.sanobld.suite.core.LocaleManager
+import com.sanobld.suite.maps.nav.VoiceModels
+import com.sanobld.suite.maps.nav.Voices
 import com.sanobld.suite.maps.rememberContactsAsk
 import com.sanobld.suite.maps.canReadContacts
 import com.sanobld.suite.maps.canControlMusic
@@ -14,7 +23,10 @@ import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material.icons.rounded.Lock
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.ui.settings.SettingTextRow
 import androidx.compose.material.icons.rounded.NetworkCheck
@@ -117,6 +129,7 @@ fun GuidancePage(nav: NavController) {
             }
             row { Switch(Icons.Rounded.BatterySaver, "maps_saver", MapsPrefs.saver) }
         }
+        VoiceRows(settings)
         SettingsSection(tx("maps_traffic")) {
             row {
                 val key by settings.collectAsState(MapsPrefs.trafficKey)
@@ -169,7 +182,7 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted) }
             row {
                 val value by settings.collectAsState(MapsPrefs.puck)
-                SettingChoiceRow(Icons.Rounded.NearMe, tx("maps_puck"), listOf("arrow", "chevron", "car", "dot").map { ChoiceOption(it, tx("maps_puck_$it")) }, value, { settings.put(MapsPrefs.puck, it) })
+                SettingChoiceRow(Icons.Rounded.NearMe, tx("maps_puck"), listOf("arrow", "chevron", "dot").map { ChoiceOption(it, tx("maps_puck_$it")) }, value, { settings.put(MapsPrefs.puck, it) })
             }
             row { Switch(Icons.Rounded.Navigation, "maps_cruise", MapsPrefs.cruise) }
             if (canReadContacts()) row {
@@ -226,5 +239,46 @@ fun PrivacyPage(nav: NavController) {
                 })
             }
         }
+    }
+}
+
+/** The voices of the language of the app: the one of the phone, and neural ones to download. */
+@Composable
+internal fun VoiceRows(settings: SettingsStore) {
+    val packs = Voices.packs?.takeIf { it.capable() } ?: return
+    val language by LocaleManager.code.collectAsState()
+    val voices = VoiceModels.filter { it.language == language.take(2) }
+    if (voices.isEmpty()) return
+    val chosen by settings.collectAsState(MapsPrefs.voiceModel)
+    val loading by packs.progress.collectAsState()
+    // Which voices are on the phone is read from its files: read again after a removal
+    var removed by remember { mutableStateOf(0) }
+    Heading(tx("maps_voice_choice"))
+    Group {
+        removed
+        val system = voices.none { it.id == chosen && packs.installed(it) }
+        SettingActionRow(if (system) Icons.Rounded.CheckCircle else Icons.Rounded.PhoneAndroid, tx("maps_voice_phone"), onClick = { settings.put(MapsPrefs.voiceModel, "") })
+        for (v in voices) {
+            val here = packs.installed(v)
+            val on = v.id == chosen && here
+            val state = loading?.takeIf { it.first == v.id }?.let { "${(it.second * 100).toInt()} %" }
+                ?: if (here) tx("maps_voice_ready") else tx("maps_voice_download", mapOf("n" to "${v.megabytes}"))
+            SettingActionRow(
+                if (on) Icons.Rounded.CheckCircle else if (here) Icons.Rounded.RecordVoiceOver else Icons.Rounded.Download,
+                v.name + " · " + tx(if (v.female) "maps_voice_female" else "maps_voice_male"), subtitle = state,
+                onClick = {
+                    fun take() {
+                        settings.put(MapsPrefs.voiceModel, v.id)
+                        packs.speak(v, tx("maps_voice_sample"), 1f) {}
+                    }
+                    if (here) take() else if (loading == null) packs.install(v) { ok -> if (ok) take() else M3Overlay.toast(tx("maps_voice_failed")) }
+                },
+            )
+        }
+        if (voices.any { packs.installed(it) }) SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_voice_remove"), onClick = {
+            voices.forEach(packs::remove)
+            settings.put(MapsPrefs.voiceModel, "")
+            removed++
+        })
     }
 }

@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.parseThumbnail
 import com.sanobld.suite.maps.data.Habit
 import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.maps.data.learn
@@ -47,6 +48,14 @@ class HabitTest {
         runDesktopComposeUiTest { for (b in com.sanobld.suite.maps.map.Brands) assertTrue(!b.shape().isEmpty, b.names.first()) }
         assertTrue(answers("McDonald's", "mcdo"))
         assertTrue(answers("Intermarché", "intermarche"))
+    }
+
+    /** Only the page of the place itself lends it a picture. */
+    @Test
+    fun thumbnails() {
+        val json = """{"query":{"pages":{"1":{"title":"Tour Eiffel","thumbnail":{"source":"a.jpg"}},"2":{"title":"Champ-de-Mars","thumbnail":{"source":"b.jpg"}}}}}"""
+        assertEquals("a.jpg", parseThumbnail(json, "La Tour Eiffel"))
+        assertNull(parseThumbnail(json, "Boulangerie de la Tour"))
     }
 
     @Test

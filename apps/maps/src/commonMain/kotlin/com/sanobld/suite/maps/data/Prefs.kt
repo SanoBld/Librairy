@@ -60,6 +60,8 @@ object MapsPrefs {
     val bikeCalm = BoolPref("maps_bike_calm", false)
     val bikeFlat = BoolPref("maps_bike_flat", false)
     val walkNoStairs = BoolPref("maps_walk_no_stairs", false)
+    /** A neural voice downloaded on the device, a VoiceModel id; empty for the voice of the phone. */
+    val voiceModel = StringPref("maps_voice_model")
     val trafficKey = StringPref("maps_traffic_key")
     val trafficLayer = BoolPref("maps_traffic_layer", true)
     val events = BoolPref("maps_events", true)          // works and accidents on the routes

@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Wiedergabe/Pause",
   "tx_maps_music_next": "Weiter",
   "tx_maps_puck": "Form deiner Position",
-  "tx_maps_puck_arrow": "Pfeil",
-  "tx_maps_puck_chevron": "Großer Pfeil",
+  "tx_maps_puck_arrow": "Klassisch",
+  "tx_maps_puck_chevron": "Pfeil",
   "tx_maps_puck_car": "Auto",
   "tx_maps_puck_dot": "Punkt",
   "tx_maps_cruise": "Beim Fahren mitführen",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Leihräder",
   "tx_maps_bike_calm": "Ruhige Wege",
   "tx_maps_bike_flat": "Wenig Steigung",
-  "tx_maps_walk_no_stairs": "Ohne Treppen"
+  "tx_maps_walk_no_stairs": "Ohne Treppen",
+  "tx_maps_voice_choice": "Stimme",
+  "tx_maps_voice_phone": "Stimme des Telefons",
+  "tx_maps_voice_female": "Frau",
+  "tx_maps_voice_male": "Mann",
+  "tx_maps_voice_ready": "Auf dem Gerät, ohne Netz",
+  "tx_maps_voice_download": "Herunterladen ({n} MB)",
+  "tx_maps_voice_failed": "Download fehlgeschlagen",
+  "tx_maps_voice_remove": "Geladene Stimmen löschen",
+  "tx_maps_voice_sample": "In zweihundert Metern rechts abbiegen."
  }
 }

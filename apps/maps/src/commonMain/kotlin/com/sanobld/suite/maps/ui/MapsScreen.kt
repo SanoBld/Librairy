@@ -530,6 +530,7 @@ fun MapsScreen() {
         events = (driving?.route ?: chosenRoute)?.events?.map { it.point }.orEmpty(),
         // While guiding, the arrow points along the road when the sensor gives no direction
         puck = puck,
+        quiet = driving != null,
         heading = driving?.takeIf { (fix?.speed ?: 0.0) < 1 || fix?.heading == null }?.let {
             bearing(it.route.points[it.progress.index], it.route.points[it.progress.index + 1])
         } ?: pointing?.takeIf { driving == null && !cruising } ?: fix?.heading,
@@ -815,8 +816,6 @@ fun MapsScreen() {
                         }
                         Panel.Driving -> driving?.let {
                             DrivingHead(it, units, navigator::stop)
-                            // Not on a short screen, where the road needs the room
-                            if (screen > 600.dp) SuggestionChips(it, ::lookAround)
                         }
                         Panel.Arrived -> (trip as? Trip.Arrived)?.let { SheetTitle(tx("maps_arrived"), it.to.name, navigator::stop) }
                     }
@@ -840,7 +839,8 @@ fun MapsScreen() {
                         },
                     )
                     Panel.Search -> {
-                        val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } + recent.map { it to 3 }
+                        val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } +
+                            contacts.map { Poi(it.name, "", it.point) to 4 } + recent.map { it to 3 }
                         SearchResults(query, navigator, kept, units, ::chose, ::lookAround)
                     }
                     Panel.Around -> AroundContent(around, results?.let { if (driving != null && !moreAround) it.take(4) else it }, byPrice, { byPrice = it }, fuelKey, { settings.put(MapsPrefs.fuel, it) }, fix?.point ?: map.camera.center, units, ::choseAround).also {

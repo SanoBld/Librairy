@@ -321,8 +321,8 @@
   "tx_maps_music_play": "تشغيل أو إيقاف",
   "tx_maps_music_next": "التالي",
   "tx_maps_puck": "شكل موقعك",
-  "tx_maps_puck_arrow": "سهم",
-  "tx_maps_puck_chevron": "سهم كبير",
+  "tx_maps_puck_arrow": "كلاسيكي",
+  "tx_maps_puck_chevron": "سهم",
   "tx_maps_puck_car": "سيارة",
   "tx_maps_puck_dot": "نقطة",
   "tx_maps_cruise": "تتبّعني أثناء الحركة",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "دراجات للإيجار",
   "tx_maps_bike_calm": "طرق هادئة",
   "tx_maps_bike_flat": "بلا مرتفعات",
-  "tx_maps_walk_no_stairs": "بلا سلالم"
+  "tx_maps_walk_no_stairs": "بلا سلالم",
+  "tx_maps_voice_choice": "الصوت",
+  "tx_maps_voice_phone": "صوت الهاتف",
+  "tx_maps_voice_female": "امرأة",
+  "tx_maps_voice_male": "رجل",
+  "tx_maps_voice_ready": "على الهاتف، يعمل دون شبكة",
+  "tx_maps_voice_download": "تنزيل ({n} م.ب)",
+  "tx_maps_voice_failed": "تعذّر التنزيل",
+  "tx_maps_voice_remove": "حذف الأصوات المنزّلة",
+  "tx_maps_voice_sample": "بعد مئتي متر، انعطف يمينًا."
  }
 }

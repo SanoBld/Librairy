@@ -65,3 +65,17 @@ fun parseStations(json: String, around: LatLon): List<Poi> = runCatching {
         )
     }.sortedBy { distance(around, it.point) }.take(20)
 }.getOrDefault(emptyList())
+
+/** The picture of the page that bears the name of the place, among those of the pages around it. */
+fun parseThumbnail(json: String, name: String): String? = runCatching {
+    val wanted = words(name).filter { it.length > 2 }.toSet()
+    if (wanted.isEmpty()) return null
+    Json.parseToJsonElement(json).jsonObject["query"]!!.jsonObject["pages"]!!.jsonObject.values.mapNotNull { p ->
+        val o = p.jsonObject
+        val title = words(o["title"]!!.jsonPrimitive.content).filter { it.length > 2 }.toSet()
+        val picture = o["thumbnail"]?.jsonObject?.get("source")?.jsonPrimitive?.content ?: return@mapNotNull null
+        // Most of the words of the shorter one must be in the other: a street is not its monument
+        val shared = wanted.intersect(title).size.toDouble() / maxOf(wanted.size, title.size)
+        if (shared < 0.6) null else shared to picture
+    }.maxByOrNull { it.first }?.second
+}.getOrNull()

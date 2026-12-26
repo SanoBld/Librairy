@@ -64,6 +64,12 @@ incidents come from Bison Futé (Licence Ouverte), and live traffic, with a pers
 
 Shared bikes are told by [CityBikes](https://citybik.es), the relief by the Valhalla server of FOSSGIS.
 
+### Neural voices
+Map can download a voice that runs on the phone: the engine is [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
+(Apache 2.0, with ONNX Runtime, MIT, and espeak-ng, GPL-3.0), the voices are [Piper](https://github.com/rhasspy/piper)
+models. Only voices from free recordings are offered: LJ Speech and John (public domain), Thorsten, Kerstin, Dave,
+Faber and Dmitri (CC0), Siwis (CC BY 4.0), Pierre from the UPMC data (CC BY-SA 4.0), Claude (Apache 2.0).
+
 ### Brand logos
 Map draws the logos of well-known shops from [Simple Icons](https://simpleicons.org) (CC0 1.0 for the files).
 The names and logos remain trademarks of their owners; they only say which shop stands where, and imply no

@@ -321,8 +321,8 @@
   "tx_maps_music_play": "播放或暂停",
   "tx_maps_music_next": "下一首",
   "tx_maps_puck": "位置图标样式",
-  "tx_maps_puck_arrow": "箭头",
-  "tx_maps_puck_chevron": "大箭头",
+  "tx_maps_puck_arrow": "经典",
+  "tx_maps_puck_chevron": "箭头",
   "tx_maps_puck_car": "汽车",
   "tx_maps_puck_dot": "圆点",
   "tx_maps_cruise": "移动时跟随",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "共享单车",
   "tx_maps_bike_calm": "安静道路",
   "tx_maps_bike_flat": "少爬坡",
-  "tx_maps_walk_no_stairs": "避开台阶"
+  "tx_maps_walk_no_stairs": "避开台阶",
+  "tx_maps_voice_choice": "语音",
+  "tx_maps_voice_phone": "手机语音",
+  "tx_maps_voice_female": "女声",
+  "tx_maps_voice_male": "男声",
+  "tx_maps_voice_ready": "已在手机上，可离线",
+  "tx_maps_voice_download": "下载（{n} MB）",
+  "tx_maps_voice_failed": "下载失败",
+  "tx_maps_voice_remove": "删除已下载语音",
+  "tx_maps_voice_sample": "两百米后右转。"
  }
 }

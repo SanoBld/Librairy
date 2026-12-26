@@ -559,7 +559,7 @@ class SizesTest {
         onNodeWithText("Restos").performClick()
         settle()
         assertTrue("food" in c.nav.settings.get(MapsPrefs.hidden))
-        for (puck in listOf("arrow", "chevron", "car")) {
+        for (puck in listOf("arrow", "chevron", "dot")) {
             ui { c.nav.settings.put(MapsPrefs.puck, puck) }
             ui { c.gps.listener!!(Fix(Start.point, heading = 40.0, speed = 12.0, accuracy = 5f)) }
             settle()

@@ -321,8 +321,8 @@
   "tx_maps_music_play": "再生・一時停止",
   "tx_maps_music_next": "次の曲",
   "tx_maps_puck": "現在地の形",
-  "tx_maps_puck_arrow": "矢印",
-  "tx_maps_puck_chevron": "大きな矢印",
+  "tx_maps_puck_arrow": "クラシック",
+  "tx_maps_puck_chevron": "矢印",
   "tx_maps_puck_car": "車",
   "tx_maps_puck_dot": "点",
   "tx_maps_cruise": "移動中は追従する",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "シェアサイクル",
   "tx_maps_bike_calm": "静かな道",
   "tx_maps_bike_flat": "坂を避ける",
-  "tx_maps_walk_no_stairs": "階段を避ける"
+  "tx_maps_walk_no_stairs": "階段を避ける",
+  "tx_maps_voice_choice": "音声",
+  "tx_maps_voice_phone": "端末の音声",
+  "tx_maps_voice_female": "女性",
+  "tx_maps_voice_male": "男性",
+  "tx_maps_voice_ready": "端末内、オフラインで動作",
+  "tx_maps_voice_download": "ダウンロード（{n} MB）",
+  "tx_maps_voice_failed": "ダウンロードに失敗しました",
+  "tx_maps_voice_remove": "ダウンロードした音声を削除",
+  "tx_maps_voice_sample": "200メートル先を右折です。"
  }
 }

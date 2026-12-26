@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.android
 
+import com.sanobld.suite.maps.nav.Voices
 import com.sanobld.suite.maps.distanceText
 import com.sanobld.suite.maps.data.MapsPrefs
 import android.util.Rational
@@ -27,6 +28,7 @@ class MapsApplication : SuiteApplication(MapsApp) {
 
     override fun onCreate() {
         super.onCreate()
+        Voices.packs = NeuralVoices(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, state: Bundle?) {
                 if (state == null) open(activity.intent)

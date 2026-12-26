@@ -579,6 +579,7 @@ class Navigator(
         rerouting?.cancel()
         planning?.cancel()
         speaker?.stop()
+        Voices.packs?.stop()
         val wasSimulated = (_trip.value as? Trip.Driving)?.simulated == true
         _trip.value = Trip.None
         if (wasSimulated) {
@@ -602,7 +603,11 @@ class Navigator(
 
     private fun say(text: String) {
         speaker?.soft(settings.get(MapsPrefs.softVoice))
-        if (text.isNotEmpty() && settings.get(MapsPrefs.voice)) speaker?.speak(text, LocaleManager.code.value)
+        if (text.isEmpty() || !settings.get(MapsPrefs.voice)) return
+        val language = LocaleManager.code.value
+        val chosen = Voices.ready(settings.get(MapsPrefs.voiceModel), language)
+        if (chosen == null) speaker?.speak(text, language)
+        else Voices.packs?.speak(chosen, text, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(text, language) }
     }
 
     private var guided: TimeSource.Monotonic.ValueTimeMark? = null

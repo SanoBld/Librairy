@@ -128,6 +128,15 @@ private class AndroidSpeaker : Speaker {
         val tts = engine ?: return
         tts.language = Locale.forLanguageTag(language)
         audio?.requestAudioFocus(focus)
+        // The best voice of the phone that works without a network, rather than the first one
+        if (bettered != language) {
+            bettered = language
+            runCatching {
+                tts.voices?.filter { it.locale.language == tts.voice?.locale?.language && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features }
+                    ?.filter { it.locale.country == tts.voice?.locale?.country }
+                    ?.maxByOrNull { it.quality }?.takeIf { it.quality > (tts.voice?.quality ?: 0) }?.let { tts.voice = it }
+            }
+        }
         val how = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, if (quiet) 0.45f else 1f) }
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, how, "guidance")
     }
@@ -137,6 +146,7 @@ private class AndroidSpeaker : Speaker {
     }
 
     private var quiet = false
+    private var bettered = ""
     override fun soft(on: Boolean) {
         quiet = on
         bell?.setVolume(if (on) 0.4f else 1f)

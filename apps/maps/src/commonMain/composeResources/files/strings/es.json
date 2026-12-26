@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Reproducir o pausar",
   "tx_maps_music_next": "Siguiente",
   "tx_maps_puck": "Forma de tu posición",
-  "tx_maps_puck_arrow": "Flecha",
-  "tx_maps_puck_chevron": "Flecha grande",
+  "tx_maps_puck_arrow": "Clásica",
+  "tx_maps_puck_chevron": "Flecha",
   "tx_maps_puck_car": "Coche",
   "tx_maps_puck_dot": "Punto",
   "tx_maps_cruise": "Seguirme al moverme",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Bicis públicas",
   "tx_maps_bike_calm": "Vías tranquilas",
   "tx_maps_bike_flat": "Menos cuestas",
-  "tx_maps_walk_no_stairs": "Sin escaleras"
+  "tx_maps_walk_no_stairs": "Sin escaleras",
+  "tx_maps_voice_choice": "Voz",
+  "tx_maps_voice_phone": "Voz del teléfono",
+  "tx_maps_voice_female": "Mujer",
+  "tx_maps_voice_male": "Hombre",
+  "tx_maps_voice_ready": "En el teléfono, sin red",
+  "tx_maps_voice_download": "Descargar ({n} MB)",
+  "tx_maps_voice_failed": "No se pudo descargar",
+  "tx_maps_voice_remove": "Borrar voces descargadas",
+  "tx_maps_voice_sample": "A doscientos metros, gire a la derecha."
  }
 }

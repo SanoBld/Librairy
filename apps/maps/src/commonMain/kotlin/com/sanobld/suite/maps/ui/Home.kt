@@ -2,6 +2,9 @@
 
 package com.sanobld.suite.maps.ui
 
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.material.icons.rounded.Person
 import com.sanobld.suite.maps.data.answers
 import com.sanobld.suite.maps.data.folded
 import androidx.compose.foundation.layout.Arrangement
@@ -199,11 +202,24 @@ internal fun SearchResults(query: String, navigator: Navigator, saved: List<Pair
         }
     }
     val from = navigator.lastKnown()
+    // Pictures of the first places found, as they come
+    var pictures by remember { mutableStateOf(emptyMap<com.sanobld.suite.maps.data.LatLon, ImageBitmap>()) }
+    LaunchedEffect(found) {
+        val list = (found as? Found.Places)?.list ?: return@LaunchedEffect
+        for (p in list.take(5)) {
+            val bytes = navigator.backend.thumbnail(p, LocaleManager.code.value) ?: continue
+            runCatching { bytes.decodeToImageBitmap() }.getOrNull()?.let { pictures = pictures + (p.point to it) }
+        }
+    }
     // Kinds of places whose name starts with what is typed
     val typed = query.trim()
     val kinds = if (typed.length < 3) emptyList() else PlaceKind.entries.filter { folded(tx("maps_kind_${it.key}")).startsWith(folded(typed)) }
     // One's own places answer first, at once and without a network
-    val own = if (typed.length < 2) emptyList() else saved.distinctBy { it.first.point }.filter { answers(it.first.name, typed) || answers(it.first.detail, typed) }.take(4)
+    // "Domicile" and "Travail" answer too, though their place bears the name of its street
+    val words = listOf(tx("maps_home"), tx("maps_work"))
+    val own = if (typed.length < 2) emptyList() else saved.distinctBy { it.first.point }.filter { (p, type) ->
+        answers(p.name, typed) || answers(p.detail, typed) || (type < 2 && answers(words[type], typed))
+    }.take(4)
     if (own.isNotEmpty()) Group(Modifier.padding(bottom = 8.dp)) { for ((p, type) in own) PlaceRow(p, savedIcon(p, type), from?.let { distance(it, p.point) }, units) { onPick(p) } }
     for (kind in kinds.take(2)) Group(Modifier.padding(bottom = 8.dp)) {
         PlaceRow(Poi(tx("maps_kind_${kind.key}"), tx("maps_around"), from ?: com.sanobld.suite.maps.data.LatLon(0.0, 0.0), kind.key)) { onAround(kind) }
@@ -219,7 +235,7 @@ internal fun SearchResults(query: String, navigator: Navigator, saved: List<Pair
         Found.Busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { LoadingIndicator(Modifier.size(48.dp)) }
         Found.Offline -> Note(tx("maps_offline"))
         is Found.Places -> if (f.list.isEmpty() && own.isEmpty()) Note(tx("maps_nothing"))
-        else if (f.list.isNotEmpty()) Group { for (p in f.list.filter { p -> own.none { it.first.point == p.point } }) PlaceRow(p, metres = from?.let { distance(it, p.point) }, units = units) { onPick(p) } }
+        else if (f.list.isNotEmpty()) Group { for (p in f.list.filter { p -> own.none { it.first.point == p.point } }) PlaceRow(p, metres = from?.let { distance(it, p.point) }, units = units, picture = pictures[p.point]) { onPick(p) } }
     }
 }
 
@@ -228,5 +244,6 @@ private fun savedIcon(p: Poi, type: Int) = when (type) {
     0 -> Icons.Rounded.Home
     1 -> Icons.Rounded.Work
     2 -> PlaceMarks.icon(p.mark)
+    4 -> Icons.Rounded.Person
     else -> Icons.Rounded.History
 }

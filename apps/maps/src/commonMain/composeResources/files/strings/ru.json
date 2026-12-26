@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Пуск/пауза",
   "tx_maps_music_next": "Далее",
   "tx_maps_puck": "Значок позиции",
-  "tx_maps_puck_arrow": "Стрелка",
-  "tx_maps_puck_chevron": "Большая стрелка",
+  "tx_maps_puck_arrow": "Классический",
+  "tx_maps_puck_chevron": "Стрелка",
   "tx_maps_puck_car": "Машина",
   "tx_maps_puck_dot": "Точка",
   "tx_maps_cruise": "Следовать при движении",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Велопрокат",
   "tx_maps_bike_calm": "Тихие улицы",
   "tx_maps_bike_flat": "Меньше подъёмов",
-  "tx_maps_walk_no_stairs": "Без лестниц"
+  "tx_maps_walk_no_stairs": "Без лестниц",
+  "tx_maps_voice_choice": "Голос",
+  "tx_maps_voice_phone": "Голос телефона",
+  "tx_maps_voice_female": "Женский",
+  "tx_maps_voice_male": "Мужской",
+  "tx_maps_voice_ready": "На устройстве, без сети",
+  "tx_maps_voice_download": "Скачать ({n} МБ)",
+  "tx_maps_voice_failed": "Не удалось скачать",
+  "tx_maps_voice_remove": "Удалить скачанные голоса",
+  "tx_maps_voice_sample": "Через двести метров поверните направо."
  }
 }

@@ -1,5 +1,8 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.foundation.Canvas
@@ -113,11 +116,12 @@ fun Heading(text: String) {
 
 /** One place of a list. */
 @Composable
-fun PlaceRow(place: Poi, icon: ImageVector? = null, metres: Double? = null, units: String = "km", onClick: () -> Unit) {
+fun PlaceRow(place: Poi, icon: ImageVector? = null, metres: Double? = null, units: String = "km", picture: ImageBitmap? = null, onClick: () -> Unit) {
     val kind = PlaceKind.byKey(place.kind)
     Row(Modifier.fillMaxWidth().m3Clickable(onClick, shape = RoundedCornerShape(14.dp), bounce = false).padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         val brand = if (icon == null) brandOf(place.name, place.kind) else null
-        if (brand != null) Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White), Alignment.Center) {
+        if (picture != null) Image(picture, null, Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+        else if (brand != null) Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White), Alignment.Center) {
             Canvas(Modifier.size(22.dp)) { scale(size.width / 24f, pivot = Offset.Zero) { drawPath(brand.shape(), brand.ink) } }
         } else Mark(icon ?: kind?.icon() ?: defaultPlaceIcon, kind?.color() ?: MaterialTheme.colorScheme.primary, 34)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {

@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.map
 
+import kotlin.time.TimeSource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.translate
 import kotlin.math.abs
@@ -81,7 +82,9 @@ data class Overlay(
     val accuracy: Float = 0f,
     /** How much the circle of doubt shows, from 0 to 1. */
     val halo: Float = 1f,
-    /** The shape of the position while moving: arrow | chevron | dot | car */
+    /** While guiding: one's own places are only hinted at. */
+    val quiet: Boolean = false,
+    /** The shape of the position while moving: arrow | chevron | dot */
     val puck: String = "arrow",
     /** The position is drawn as an arrow, for guidance. */
     val arrow: Boolean = false,
@@ -160,7 +163,7 @@ class MapRenderer(
         private set
 
     /** Names are still appearing: draw another frame. */
-    val fading get() = names.fading
+    val fading get() = names.fading || rising
 
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
@@ -221,7 +224,11 @@ class MapRenderer(
         }
         hits.clear()
         with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, listOfNotNull(me, overlay.destination).map(::seen), hits, hidden) }
-        if (MapFilter.Mine !in hidden) people(camera, lens, area, overlay.people, colors)
+        // A place one is standing at would show through the position: left out while there
+        if (MapFilter.Mine !in hidden && camera.zoom >= 12.5) {
+            val here = me?.let { camera.toScreen(it, size, density) }
+            people(camera, lens, area, overlay.people.filter { here == null || (camera.toScreen(it.point, size, density) - here).getDistance() > 30f * density }, colors, overlay.quiet)
+        }
         overlay.parked?.let { p -> show(p) { parked(it, colors) } }
         for (p in overlay.found) show(p) { dot(it, 7f * density, colors.route, Color.White) }
         overlay.stops.forEachIndexed { i, p -> show(p) { dot(it, 9f * density, legShade(colors.route, i), Color.White) } }
@@ -236,6 +243,10 @@ class MapRenderer(
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
+    private var solidBudget = 400
+    private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
+    private var rising = false
+
     private class Solid(val ring: FloatArray, val height: Float, val near: Float)
 
     /**
@@ -247,9 +258,16 @@ class MapRenderer(
         val perMetre = (world / (40_075_016.0 * kotlin.math.cos(camera.center.lat * kotlin.math.PI / 180))).toFloat()
         // They rise as one comes closer rather than popping up
         val grown = ((camera.zoom - 15.0) / 0.6).coerceIn(0.0, 1.0).toFloat()
+        val began = TimeSource.Monotonic.markNow()
         val found = ArrayList<Solid>()
+        rising = false
+        if (arrivals.size > 200) arrivals.clear()
         for ((id, tile) in held) {
             if (id.z < 14 || tile.blocks.isEmpty()) continue
+            // A square of the map that has just arrived raises its buildings in half a second
+            val age = arrivals.getOrPut(id) { TimeSource.Monotonic.markNow() }.elapsedNow().inWholeMilliseconds
+            val arrival = (age / 500f).coerceIn(0.05f, 1f)
+            if (arrival < 1f) rising = true
             val n = (1 shl id.z).toDouble()
             val origin = camera.toScreen(id.x / n, id.y / n, size, density)
             val ex = (camera.toScreen((id.x + 1) / n, id.y / n, size, density) - origin) / EXTENT.toFloat()
@@ -258,18 +276,21 @@ class MapRenderer(
                 val r = b.ring
                 val x = origin.x + ex.x * r[0] + ey.x * r[1]
                 val y = origin.y + ex.y * r[0] + ey.y * r[1]
-                if (!area.contains(Offset(x, y)) || lens.depth(y) < 0.55f) continue
+                if (!area.contains(Offset(x, y))) continue
+                // Far off they sink into the ground, and rise from it as one comes: nothing pops
+                val near = ((lens.depth(y) - 0.6f) / 0.25f).coerceIn(0f, 1f)
+                if (near <= 0f) continue
                 val flat = FloatArray(r.size)
                 for (i in 0 until r.size - 1 step 2) {
                     flat[i] = origin.x + ex.x * r[i] + ey.x * r[i + 1]
                     flat[i + 1] = origin.y + ex.y * r[i] + ey.y * r[i + 1]
                 }
-                found += Solid(flat, b.height * perMetre * grown, y)
+                found += Solid(flat, b.height * perMetre * grown * near * arrival, y)
             }
         }
         // The nearest matter most
         found.sortBy { it.near }
-        val seen = if (found.size > MOST_SOLIDS) found.subList(found.size - MOST_SOLIDS, found.size) else found
+        val seen = if (found.size > solidBudget) found.subList(found.size - solidBudget, found.size) else found
         val eye = lens.eye
         val front = Path()
         val side = Path()
@@ -312,6 +333,9 @@ class MapRenderer(
             drawPath(roof, c.building, style = Fill)
             drawPath(roof, c.buildingEdge, style = stroke(1f * density))
         }
+        // As many as this phone draws without falling behind
+        val took = began.elapsedNow().inWholeMicroseconds
+        solidBudget = if (took > 7_000) maxOf(120, solidBudget * 85 / 100) else if (took < 3_500) minOf(MOST_SOLIDS, solidBudget + 25) else solidBudget
     }
 
     private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>, lens: Lens?) {
@@ -772,7 +796,7 @@ class MapRenderer(
     private val pinGlyphs = HashMap<ImageVector, Path>()
 
     /** Those standing on one another are told as one, with how many more: "Léa +2". */
-    private fun DrawScope.people(camera: Camera, lens: Lens?, area: Rect, pins: List<PersonPin>, c: MapColors) {
+    private fun DrawScope.people(camera: Camera, lens: Lens?, area: Rect, pins: List<PersonPin>, c: MapColors, quiet: Boolean) {
         if (pins.isEmpty()) return
         val groups = ArrayList<Pair<Offset, MutableList<PersonPin>>>()
         // Home first: it gives its sign to the group
@@ -785,7 +809,7 @@ class MapRenderer(
         }
         for ((at, group) in groups) {
             val first = group.first()
-            val r = 13f * density
+            val r = (if (quiet) 8f else 13f) * density
             cookie(at + Offset(0f, density), r + 2f * density, Color(0x33000000))
             cookie(at, r + 2f * density, Color.White)
             cookie(at, r, first.color ?: if (first.kind == PinKind.Contact) c.marker else c.route)
@@ -796,13 +820,13 @@ class MapRenderer(
                 PinKind.Contact -> Icons.Rounded.Person
             }
             val glyph = pinGlyphs.getOrPut(sign) { sign.outline() }
-            val half = 8f * density
+            val half = r * 0.62f
             withTransform({
                 translate(at.x - half, at.y - half)
                 scale(half / 12f, half / 12f, Offset.Zero)
             }) { drawPath(glyph, Color.White) }
             val text = first.name + if (group.size > 1) " +${group.size - 1}" else ""
-            if (camera.zoom >= 11 && text.isNotEmpty()) {
+            if (!quiet && camera.zoom >= 14.5 && text.isNotEmpty()) {
                 val written = measurer.measure(text, TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
                 val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
                 drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
@@ -869,82 +893,81 @@ class MapRenderer(
         }
         val at = lens?.project(flat) ?: flat
         val heading = overlay.heading?.let { (it - camera.bearing).toFloat() }
-        // It stands on the ground as Plans shows it: shortened like the map under it, with a thickness and a shadow
-        val squash = if (lens == null) 1f else 0.3f + 0.7f * lens.squash
-        val thick = (if (lens == null) 3.5f else 5.5f) * density
-
-        fun shadow(radius: Float) {
-            val centre = at + Offset(0f, thick * 1.6f)
-            scale(1f, squash * 0.85f + 0.1f, centre) {
-                drawCircle(Brush.radialGradient(listOf(Color(0x66000000), Color(0x00000000)), centre, radius * 1.35f), radius * 1.35f, centre)
-            }
-        }
-        /** A flat shape with sides: the same in a darker tone, stacked under it. */
-        fun slab(path: Path, turn: Float, height: Float, top: Color, side: Color, lift: Float = 0f) {
-            var y = height
-            while (y > 0f) {
-                translate(0f, y - lift) { scale(1f, squash, at) { rotate(turn, at) { drawPath(path, side) } } }
-                y -= density
-            }
-            translate(0f, -lift) { scale(1f, squash, at) { rotate(turn, at) { drawPath(path, top) } } }
-        }
+        // A thick token laid on the ground: shortened a little with the map, a soft shadow, a lit top
+        val squash = if (lens == null) 1f else 0.45f + 0.55f * lens.squash
+        val thick = (if (lens == null) 3f else 4.5f) * density
         fun light(color: Color, by: Float) = androidx.compose.ui.graphics.lerp(color, Color.White, by)
         fun shade(color: Color, by: Float) = androidx.compose.ui.graphics.lerp(color, Color.Black, by)
-        fun disc(radius: Float) = Path().apply { addOval(Rect(at, radius)) }
+        val edge = Color(0xFFC3C9DA)
 
-        /** An arrow folded along its middle: the two halves catch the light differently. */
-        fun arrow(s: Float, rim: Color?, left: Color, right: Color, turn: Float, height: Float, lift: Float) {
-            fun half(x: Float) = Path().apply {
-                moveTo(at.x, at.y - s * 1.15f)
-                lineTo(at.x + x * s * 0.82f, at.y + s * 0.82f)
-                lineTo(at.x, at.y + s * 0.3f)
-                close()
+        fun shadow(radius: Float) {
+            val centre = at + Offset(0f, thick + 3f * density)
+            scale(1f, squash, centre) {
+                drawCircle(Brush.radialGradient(0.55f to Color(0x55101830), 1f to Color(0x00101830), center = centre, radius = radius * 1.45f), radius * 1.45f, centre)
             }
+        }
+        /** The wavy shape of Material You (or a plain disc), lit from the top, on its own thickness. */
+        fun token(radius: Float, top: Color, bottom: Color, side: Color, depth: Float, wavy: Boolean) {
+            fun DrawScope.shape(dy: Float, brush: Brush) {
+                if (!wavy) drawCircle(brush, radius, at + Offset(0f, dy))
+                else withTransform({
+                    translate(at.x, at.y + dy)
+                    scale(radius, radius, Offset.Zero)
+                }) { drawPath(cookiePath, brush) }
+            }
+            scale(1f, squash, at) {
+                var y = depth / squash
+                while (y > 0f) {
+                    shape(y, androidx.compose.ui.graphics.SolidColor(side))
+                    y -= density
+                }
+                // In the units of the shape for the wavy one, of the screen for the disc
+                shape(0f, if (wavy) Brush.verticalGradient(listOf(top, bottom), -1f, 1f) else Brush.verticalGradient(listOf(top, bottom), at.y - radius, at.y + radius))
+            }
+        }
+        /** The pointer: rounded corners, two tones that meet along its middle. */
+        fun pointer(s: Float, left: Color, right: Color, side: Color, depth: Float, rim: Color?, round: Float) {
             val whole = Path().apply {
-                moveTo(at.x, at.y - s * 1.15f)
-                lineTo(at.x + s * 0.82f, at.y + s * 0.82f)
-                lineTo(at.x, at.y + s * 0.3f)
-                lineTo(at.x - s * 0.82f, at.y + s * 0.82f)
+                moveTo(at.x, at.y - s * 1.1f)
+                lineTo(at.x + s * 0.82f, at.y + s * 0.8f)
+                lineTo(at.x, at.y + s * 0.36f)
+                lineTo(at.x - s * 0.82f, at.y + s * 0.8f)
                 close()
             }
-            slab(whole, turn, height, left, shade(right, 0.3f), lift)
-            translate(0f, -lift) {
-                scale(1f, squash, at) {
-                    rotate(turn, at) {
-                        drawPath(half(1f), right)
-                        if (rim != null) drawPath(whole, rim, style = stroke(2.5f * density))
-                    }
+            val half = Path().apply {
+                moveTo(at.x, at.y - s * 1.1f)
+                lineTo(at.x + s * 0.82f, at.y + s * 0.8f)
+                lineTo(at.x, at.y + s * 0.36f)
+                close()
+            }
+            fun DrawScope.body(color: Color) {
+                drawPath(whole, color)
+                drawPath(whole, color, style = stroke(round))
+            }
+            var y = depth
+            while (y > 0f) {
+                translate(0f, y) { scale(1f, squash, at) { rotate(heading ?: 0f, at) { if (rim != null) drawPath(whole, edge, style = stroke(round + 5f * density)); body(side) } } }
+                y -= density
+            }
+            scale(1f, squash, at) {
+                rotate(heading ?: 0f, at) {
+                    if (rim != null) drawPath(whole, rim, style = stroke(round + 5f * density))
+                    body(left)
+                    drawPath(half, right)
                 }
             }
         }
 
         if (overlay.arrow && overlay.puck != "dot") {
-            val turn = heading ?: 0f
-            when (overlay.puck) {
-                // A large arrow alone, as on the older navigators
-                "chevron" -> {
-                    shadow(24f * density)
-                    arrow(25f * density, Color.White, light(c.me, 0.22f), shade(c.me, 0.08f), turn, thick * 1.3f, 0f)
-                }
-                "car" -> {
-                    shadow(22f * density)
-                    val w = 24f * density
-                    val h = 42f * density
-                    fun box(dx: Float, top: Float, bottom: Float, radius: Float) = Path().apply {
-                        addRoundRect(androidx.compose.ui.geometry.RoundRect(at.x - dx, at.y + top, at.x + dx, at.y + bottom, CornerRadius(radius)))
-                    }
-                    slab(box(w / 2, -h / 2, h / 2, 10f * density), turn, thick * 1.4f, c.me, shade(c.me, 0.35f))
-                    // The cabin stands on the body: windows all round, then its roof
-                    slab(box(w / 2 - 3f * density, -h / 6, h / 3, 6f * density), turn, 4f * density, c.onMe, shade(c.me, 0.55f), 4f * density)
-                    slab(box(w / 2 - 5f * density, -h / 6 + 8f * density, h / 3 - 4f * density, 4f * density), turn, 0f, light(c.me, 0.2f), c.me, 4f * density)
-                }
-                // The arrow of Material You on its thick white disc
-                else -> {
-                    shadow(27f * density)
-                    slab(disc(25f * density), 0f, thick, Color.White, Color(0xFFBFC3CC))
-                    scale(1f, squash, at) { drawCircle(Brush.verticalGradient(listOf(light(c.me, 0.25f), c.me), at.y - 21f * density, at.y + 21f * density), 21f * density, at) }
-                    arrow(13f * density, null, c.onMe, androidx.compose.ui.graphics.lerp(c.onMe, c.me, 0.22f), turn, 3f * density, 2.5f * density)
-                }
+            if (overlay.puck == "chevron") {
+                shadow(22f * density)
+                pointer(23f * density, light(c.me, 0.18f), c.me, shade(c.me, 0.3f), thick, Color.White, 5f * density)
+            } else {
+                // The classic one: the white wavy token, its coloured heart and the arrow
+                shadow(25f * density)
+                token(25f * density, Color.White, Color(0xFFEDF0F7), edge, thick, wavy = true)
+                token(20f * density, light(c.me, 0.3f), c.me, shade(c.me, 0.25f), 1.5f * density, wavy = true)
+                pointer(11.5f * density, c.onMe, androidx.compose.ui.graphics.lerp(c.onMe, c.me, 0.16f), shade(c.me, 0.3f), 2f * density, null, 2.6f * density)
             }
         } else {
             // Where one faces: a soft fan that fades away, on the ground
@@ -958,11 +981,8 @@ class MapRenderer(
                 }
             }
             shadow(13f * density)
-            slab(disc(12.5f * density), 0f, thick * 0.7f, Color.White, Color(0xFFBFC3CC))
-            // A small dome: lit from above
-            scale(1f, squash, at) {
-                drawCircle(Brush.radialGradient(listOf(light(c.me, 0.45f), c.me), at - Offset(2.5f * density, 3.5f * density), 13f * density), 9f * density, at)
-            }
+            token(12.5f * density, Color.White, Color(0xFFEDF0F7), edge, thick * 0.7f, wavy = true)
+            token(8.5f * density, light(c.me, 0.35f), c.me, shade(c.me, 0.25f), density, wavy = true)
         }
     }
 }

@@ -321,8 +321,8 @@
   "tx_maps_music_play": "Lecture ou pause",
   "tx_maps_music_next": "Suivant",
   "tx_maps_puck": "Forme de votre position",
-  "tx_maps_puck_arrow": "Flèche",
-  "tx_maps_puck_chevron": "Grande flèche",
+  "tx_maps_puck_arrow": "Classique",
+  "tx_maps_puck_chevron": "Flèche",
   "tx_maps_puck_car": "Voiture",
   "tx_maps_puck_dot": "Point",
   "tx_maps_cruise": "Me suivre quand je roule",
@@ -339,6 +339,15 @@
   "tx_maps_kind_bikeshare": "Vélos libre-service",
   "tx_maps_bike_calm": "Routes calmes",
   "tx_maps_bike_flat": "Moins de côtes",
-  "tx_maps_walk_no_stairs": "Sans escaliers"
+  "tx_maps_walk_no_stairs": "Sans escaliers",
+  "tx_maps_voice_choice": "Voix",
+  "tx_maps_voice_phone": "Voix du téléphone",
+  "tx_maps_voice_female": "Femme",
+  "tx_maps_voice_male": "Homme",
+  "tx_maps_voice_ready": "Sur le téléphone, marche sans réseau",
+  "tx_maps_voice_download": "Télécharger ({n} Mo)",
+  "tx_maps_voice_failed": "Le téléchargement a échoué",
+  "tx_maps_voice_remove": "Supprimer les voix téléchargées",
+  "tx_maps_voice_sample": "Dans deux cents mètres, tournez à droite."
  }
 }
