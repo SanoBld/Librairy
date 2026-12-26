@@ -231,6 +231,12 @@
     "tx_files_s_files": "Papelera y archivos",
     "tx_files_s_keys": "Atajos de teclado",
     "tx_files_keys_clip": "Copiar, cortar, pegar",
-    "tx_files_keys_up": "Carpeta superior"
+    "tx_files_keys_up": "Carpeta superior",
+    "tx_files_invert": "Invertir selección",
+    "tx_files_between": "Seleccionar el intervalo",
+    "tx_files_as_text": "Abrir como texto",
+    "tx_files_compact": "Lista compacta",
+    "tx_files_old": "Descargas antiguas",
+    "tx_files_checksum": "Calcular suma de control"
   }
 }

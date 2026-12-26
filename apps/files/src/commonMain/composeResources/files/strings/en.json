@@ -231,6 +231,12 @@
     "tx_files_s_files": "Trash and archives",
     "tx_files_s_keys": "Keyboard shortcuts",
     "tx_files_keys_clip": "Copy, cut, paste",
-    "tx_files_keys_up": "Parent folder"
+    "tx_files_keys_up": "Parent folder",
+    "tx_files_invert": "Invert selection",
+    "tx_files_between": "Select the whole range",
+    "tx_files_as_text": "Open as text",
+    "tx_files_compact": "Compact list",
+    "tx_files_old": "Old downloads",
+    "tx_files_checksum": "Compute checksum"
   }
 }

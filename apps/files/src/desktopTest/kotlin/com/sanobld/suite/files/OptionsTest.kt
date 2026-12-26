@@ -1,5 +1,6 @@
 package com.sanobld.suite.files
 
+import com.sanobld.suite.files.data.analyze
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -91,6 +92,20 @@ class OptionsTest {
         settle()
         await("Mettre 1 élément(s) à la corbeille ?")
         assertTrue(file.exists())
+    }
+
+    @Test
+    fun onlyOldDownloadsAreOffered() = filesTest { root, explorer ->
+        val long = System.currentTimeMillis() - 200L * 24 * 3600 * 1000
+        fun old(path: String) = File(root, path).apply { parentFile.mkdirs(); writeText(path); setLastModified(long) }
+        old("Download/last year.iso")
+        old("Documents/kept.txt")
+        File(root, "Download/today.txt").writeText("new")
+        val found = explorer.engine.analyze(root.path, { false }) {}
+        val names = found.old.map { it.name }
+        assertTrue("last year.iso" in names)
+        assertFalse("kept.txt" in names)
+        assertFalse("today.txt" in names)
     }
 
     @Test

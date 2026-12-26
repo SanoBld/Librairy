@@ -1,5 +1,9 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material.icons.rounded.FlipToBack
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.FileCopy
 import com.sanobld.suite.files.data.archiveBaseName
@@ -309,9 +313,12 @@ private fun Home(explorer: Explorer) {
             }
             if (showCategories) item("categories") {
                 SectionTitle(tx("files_categories"))
-                Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (row in categories.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (kind in row) Tile(iconOf(kind, !nothing), categoryName(kind), Modifier.weight(1f)) { openSearch(nav, kind) }
+                BoxWithConstraints(Modifier.padding(horizontal = 12.dp)) {
+                    val across = if (maxWidth >= 540.dp) 6 else 3
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (row in categories.chunked(across)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (kind in row) Tile(iconOf(kind, !nothing), categoryName(kind), Modifier.weight(1f)) { openSearch(nav, kind) }
+                        }
                     }
                 }
             }
@@ -401,9 +408,9 @@ private fun Tile(icon: ImageVector, label: String, modifier: Modifier, onClick: 
         color = if (dots) scheme.surfaceContainer else scheme.secondaryContainer,
         border = if (dots) androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant) else null,
     ) {
-        Column(Modifier.padding(vertical = 16.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(vertical = 16.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(icon, null, tint = if (dots) scheme.onSurface else scheme.onSecondaryContainer)
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }
@@ -577,7 +584,7 @@ private fun Folder(explorer: Explorer, at: Location) {
             AnimatedVisibility(selecting && explorer.pick == null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 SelectionBar(
                     explorer, selected, entries, favoritesText.let { explorer.decodePaths(it) }, bars,
-                    onRename = { naming = "rename" }, onZip = { naming = "zip" }, onExtract = { naming = "extract" }, onTrash = ::trash, onDeleteForever = { confirmDelete = true }, onDetails = { details = selected },
+                    onRename = { naming = "rename" }, onZip = { naming = "zip" }, onExtract = { naming = "extract" }, onOpenText = { openText(nav, it) }, onTrash = ::trash, onDeleteForever = { confirmDelete = true }, onDetails = { details = selected },
                 )
             }
             AnimatedVisibility(!selecting && explorer.clip != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -686,16 +693,17 @@ fun FileRow(
     trailing: @Composable () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
+    val compact by explorer.settings.collectAsState(FilesPrefs.compact)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)
             .m3Clickable(onClick, onLongClick = onLong, shape = MaterialTheme.shapes.medium)
             .background(if (selected) scheme.secondaryContainer else scheme.surface)
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .heightIn(min = if (compact) 48.dp else 64.dp)
+            .padding(horizontal = 12.dp, vertical = if (compact) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        FileBadge(e, selected = selected)
+        FileBadge(e, if (compact) 36.dp else 44.dp, selected = selected)
         Column(Modifier.weight(1f)) {
             Text(
                 e.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
@@ -801,6 +809,7 @@ private fun SelectionBar(
     onRename: () -> Unit,
     onZip: () -> Unit,
     onExtract: () -> Unit,
+    onOpenText: (Entry) -> Unit,
     onTrash: (List<String>) -> Unit,
     onDeleteForever: () -> Unit,
     onDetails: () -> Unit,
@@ -812,23 +821,31 @@ private fun SelectionBar(
         explorer.selection = emptySet()
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        BoxWithConstraints(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+          // Lying down, a phone has little height: the count and the buttons share one line
+          val wide = maxWidth >= 540.dp
+          val count = @Composable { grow: Modifier ->
+            Row(grow, verticalAlignment = Alignment.CenterVertically) {
                 ActionIcon(Icons.Rounded.Close, tx("files_cancel")) { explorer.selection = emptySet() }
-                Text(tx("files_selected", mapOf("count" to "${selected.size}")), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text(tx("files_selected", mapOf("count" to "${selected.size}")), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 M3LabelButton(tx("files_select_all"), { explorer.selection = all.map { it.path }.toSet() }, kind = M3ButtonKind.Text, height = 40.dp)
             }
-            Row {
-                BarButton(Icons.Rounded.ContentCopy, tx("files_copy"), Modifier.weight(1f)) { take(false) }
-                BarButton(Icons.AutoMirrored.Rounded.DriveFileMove, tx("files_move"), Modifier.weight(1f)) { take(true) }
-                BarButton(Icons.Rounded.Delete, tx("files_delete"), Modifier.weight(1f)) {
+          }
+          Column {
+            if (!wide) count(Modifier)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (wide) count(Modifier.weight(1f))
+                val each = if (wide) Modifier.width(72.dp) else Modifier.weight(1f)
+                BarButton(Icons.Rounded.ContentCopy, tx("files_copy"), each) { take(false) }
+                BarButton(Icons.AutoMirrored.Rounded.DriveFileMove, tx("files_move"), each) { take(true) }
+                BarButton(Icons.Rounded.Delete, tx("files_delete"), each) {
                     // Inside the trash there is nowhere softer to go
                     if (paths.any { explorer.trash.contains(it) }) onDeleteForever() else onTrash(paths)
                 }
                 if (canShare && selected.none { it.dir }) {
-                    BarButton(Icons.Rounded.Share, tx("files_share"), Modifier.weight(1f)) { if (!shareFiles(paths)) M3Overlay.toast(tx("files_no_app")) }
+                    BarButton(Icons.Rounded.Share, tx("files_share"), each) { if (!shareFiles(paths)) M3Overlay.toast(tx("files_no_app")) }
                 }
-                Box(Modifier.weight(1f)) {
+                Box(each) {
                     BarButton(Icons.Rounded.MoreVert, tx("files_more"), Modifier.fillMaxWidth()) { more = true }
                     val one = selected.singleOrNull()
                     val starred = paths.all { it in favorites }
@@ -838,6 +855,9 @@ private fun SelectionBar(
                     val noApp = tx("files_no_app")
                     val twice = tx("files_duplicate")
                     val home = tx("files_pin")
+                    val invert = tx("files_invert")
+                    val between = tx("files_between")
+                    val asText = tx("files_as_text")
                     ActionMenu(more, { more = false }, buildList {
                         if (one != null) {
                             add(MenuAction(words[0], Icons.Rounded.DriveFileRenameOutline) { onRename() })
@@ -846,6 +866,13 @@ private fun SelectionBar(
                         }
                         if (selected.size > 1) add(MenuAction(words[0], Icons.Rounded.DriveFileRenameOutline) { onRename() })
                         if (selected.all { !it.dir && canExtract(it.name) }) add(MenuAction(words[2], Icons.Rounded.Unarchive) { onExtract() })
+                        add(MenuAction(invert, Icons.Rounded.FlipToBack) { explorer.selection = all.map { it.path }.toSet() - explorer.selection })
+                        // Everything from the first picked to the last
+                        if (selected.size > 1) add(MenuAction(between, Icons.Rounded.UnfoldMore) {
+                            val places = all.indices.filter { all[it].path in explorer.selection }
+                            explorer.selection = all.subList(places.first(), places.last() + 1).map { it.path }.toSet()
+                        })
+                        if (one != null && !one.dir) add(MenuAction(asText, Icons.Rounded.Notes) { explorer.selection = emptySet(); onOpenText(one) })
                         add(MenuAction(twice, Icons.Rounded.FileCopy) { explorer.duplicate(paths) })
                         if (one != null && canPin) add(MenuAction(home, Icons.Rounded.AddToHomeScreen) { explorer.selection = emptySet(); if (!pin(one.path, one.name, one.dir)) M3Overlay.toast(noApp) })
                         add(MenuAction(star, if (starred) Icons.Rounded.StarOutline else Icons.Rounded.Star) {
@@ -858,6 +885,7 @@ private fun SelectionBar(
                     })
                 }
             }
+          }
         }
     }
 }
@@ -884,9 +912,20 @@ private fun PasteBar(explorer: Explorer, folder: String, modifier: Modifier, onN
 private fun Tip(swipes: Boolean, onRead: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), shape = MaterialTheme.shapes.large, color = scheme.tertiaryContainer) {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
-            Text(tx(if (swipes) "files_tip_swipe" else "files_tip"), style = MaterialTheme.typography.bodyMedium, color = scheme.onTertiaryContainer)
-            M3LabelButton(tx("files_tip_ok"), onRead, Modifier.align(Alignment.End), kind = M3ButtonKind.Text, height = 40.dp)
+        BoxWithConstraints(Modifier.padding(start = 16.dp, end = 8.dp)) {
+            val text = tx(if (swipes) "files_tip_swipe" else "files_tip")
+            val ok = tx("files_tip_ok")
+            if (maxWidth >= 540.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onTertiaryContainer)
+                    M3LabelButton(ok, onRead, kind = M3ButtonKind.Text, height = 40.dp)
+                }
+            } else {
+                Column(Modifier.padding(top = 12.dp)) {
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = scheme.onTertiaryContainer)
+                    M3LabelButton(ok, onRead, Modifier.align(Alignment.End), kind = M3ButtonKind.Text, height = 40.dp)
+                }
+            }
         }
     }
 }

@@ -231,6 +231,12 @@
     "tx_files_s_files": "المهملات والأرشيف",
     "tx_files_s_keys": "اختصارات لوحة المفاتيح",
     "tx_files_keys_clip": "نسخ، قص، لصق",
-    "tx_files_keys_up": "المجلد الأعلى"
+    "tx_files_keys_up": "المجلد الأعلى",
+    "tx_files_invert": "عكس التحديد",
+    "tx_files_between": "تحديد النطاق",
+    "tx_files_as_text": "فتح كنص",
+    "tx_files_compact": "قائمة مدمجة",
+    "tx_files_old": "تنزيلات قديمة",
+    "tx_files_checksum": "حساب المجموع الاختباري"
   }
 }

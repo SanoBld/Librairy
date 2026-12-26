@@ -231,6 +231,12 @@
     "tx_files_s_files": "Papierkorb und Archive",
     "tx_files_s_keys": "Tastenkürzel",
     "tx_files_keys_clip": "Kopieren, Ausschneiden, Einfügen",
-    "tx_files_keys_up": "Übergeordneter Ordner"
+    "tx_files_keys_up": "Übergeordneter Ordner",
+    "tx_files_invert": "Auswahl umkehren",
+    "tx_files_between": "Bereich auswählen",
+    "tx_files_as_text": "Als Text öffnen",
+    "tx_files_compact": "Kompakte Liste",
+    "tx_files_old": "Alte Downloads",
+    "tx_files_checksum": "Prüfsumme berechnen"
   }
 }

@@ -1,5 +1,9 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 import com.sanobld.suite.files.playerHasSkip
 import com.sanobld.suite.files.isAnimated
 import com.sanobld.suite.files.AnimatedPicture
@@ -175,7 +179,7 @@ private fun ViewerFrame(
             Column(
                 Modifier.fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
-                    .statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 GluedBar(listOf(Glued(Icons.AutoMirrored.Rounded.ArrowBack, tx("nav_back"), run = onClose)) + actions)

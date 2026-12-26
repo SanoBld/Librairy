@@ -231,6 +231,12 @@
     "tx_files_s_files": "Corbeille et archives",
     "tx_files_s_keys": "Raccourcis clavier",
     "tx_files_keys_clip": "Copier, couper, coller",
-    "tx_files_keys_up": "Dossier parent"
+    "tx_files_keys_up": "Dossier parent",
+    "tx_files_invert": "Inverser la sélection",
+    "tx_files_between": "Sélectionner tout l'intervalle",
+    "tx_files_as_text": "Ouvrir comme texte",
+    "tx_files_compact": "Liste compacte",
+    "tx_files_old": "Vieux téléchargements",
+    "tx_files_checksum": "Calculer l’empreinte"
   }
 }

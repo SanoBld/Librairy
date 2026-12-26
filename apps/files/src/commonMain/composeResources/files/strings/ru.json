@@ -231,6 +231,12 @@
     "tx_files_s_files": "Корзина и архивы",
     "tx_files_s_keys": "Сочетания клавиш",
     "tx_files_keys_clip": "Копировать, вырезать, вставить",
-    "tx_files_keys_up": "Папка выше"
+    "tx_files_keys_up": "Папка выше",
+    "tx_files_invert": "Инвертировать выбор",
+    "tx_files_between": "Выбрать диапазон",
+    "tx_files_as_text": "Открыть как текст",
+    "tx_files_compact": "Компактный список",
+    "tx_files_old": "Старые загрузки",
+    "tx_files_checksum": "Вычислить контрольную сумму"
   }
 }

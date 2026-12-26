@@ -231,6 +231,12 @@
     "tx_files_s_files": "回收站与压缩包",
     "tx_files_s_keys": "键盘快捷键",
     "tx_files_keys_clip": "复制、剪切、粘贴",
-    "tx_files_keys_up": "上级文件夹"
+    "tx_files_keys_up": "上级文件夹",
+    "tx_files_invert": "反选",
+    "tx_files_between": "选择区间",
+    "tx_files_as_text": "以文本打开",
+    "tx_files_compact": "紧凑列表",
+    "tx_files_old": "旧下载",
+    "tx_files_checksum": "计算校验值"
   }
 }

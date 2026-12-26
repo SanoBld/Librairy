@@ -49,6 +49,8 @@ import kotlin.time.Clock
 object FilesPrefs {
     val showHidden = BoolPref("files_show_hidden", false)
     val grid = BoolPref("files_grid", false)
+    /** Lower lines, to see more files at once. */
+    val compact = BoolPref("files_compact", false)
     val sort = StringPref("files_sort", "name")
     val ascending = BoolPref("files_sort_ascending", true)
     val foldersFirst = BoolPref("files_folders_first", true)

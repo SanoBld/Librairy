@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import okio.Path.Companion.toPath
+import okio.use
+import okio.buffer
+import okio.blackholeSink
+import okio.HashingSink
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.selection.toggleable
@@ -131,6 +136,7 @@ fun DetailsDialog(explorer: Explorer, entries: List<Entry>, onDismiss: () -> Uni
                         Fact(tx("files_d_place"), explorer.displayPath(explorer.engine.parent(one.path).orEmpty()))
                         if (one.modified > 0) Fact(tx("files_d_modified"), dateText(one.modified))
                         if (one.link) Fact(tx("files_d_type"), tx("files_d_link"))
+                        if (!one.dir) Checksum(explorer, one.path)
                     }
                 }
             }
@@ -260,4 +266,24 @@ fun ArchiveDialog(
         },
         confirmButton = { M3DialogButtons(tx("files_cancel"), onDismiss, confirm, { onDone(if (initial == null) null else name, on) }, confirmEnabled = valid) },
     )
+}
+
+/** The fingerprint of a file, to check that a download or a copy is the right one. Read only when asked. */
+@Composable
+private fun Checksum(explorer: Explorer, path: String) {
+    var asked by remember { mutableStateOf(false) }
+    if (!asked) {
+        M3LabelButton(tx("files_checksum"), { asked = true }, kind = M3ButtonKind.Tonal, height = 40.dp)
+        return
+    }
+    val sum by produceState("…", path) {
+        value = withContext(IoDispatcher) {
+            runCatching {
+                val sink = HashingSink.sha256(blackholeSink())
+                sink.buffer().use { out -> explorer.engine.fs.source(path.toPath()).use { out.writeAll(it) } }
+                sink.hash.hex()
+            }.getOrDefault("?")
+        }
+    }
+    Fact("SHA-256", sum)
 }

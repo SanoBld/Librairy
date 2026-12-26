@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.data
 
+import kotlin.time.Clock
 import okio.HashingSource
 import okio.Path.Companion.toPath
 import okio.blackholeSink
@@ -64,6 +65,8 @@ class Analysis(
     val duplicates: List<List<Entry>>,
     val emptyFolders: List<Entry>,
     val files: Int,
+    /** Downloads nobody has touched for three months. */
+    val old: List<Entry> = emptyList(),
 )
 
 fun FileEngine.analyze(root: String, isCancelled: () -> Boolean = { false }, onStep: (files: Int) -> Unit = {}): Analysis {
@@ -73,8 +76,11 @@ fun FileEngine.analyze(root: String, isCancelled: () -> Boolean = { false }, onS
     val folders = mutableListOf<Pair<Entry, Long>>()
     val empty = mutableListOf<Entry>()
     var files = 0
+    val old = mutableListOf<Entry>()
+    val before = Clock.System.now().toEpochMilliseconds() - 90L * 24 * 3600 * 1000
 
     fun add(e: Entry) {
+        if (!e.dir && e.modified in 1 until before && e.path.replace('\\', '/').let { "/Download/" in it || "/Downloads/" in it }) old += e
         files++
         byKind[e.kind] = (byKind[e.kind] ?: 0) + e.size
         largest += e
@@ -117,7 +123,7 @@ fun FileEngine.analyze(root: String, isCancelled: () -> Boolean = { false }, onS
         }
     }
     duplicates.sortByDescending { it.first().size * (it.size - 1) }
-    return Analysis(byKind, largest.sortedByDescending { it.size }.take(50), folders.sortedByDescending { it.second }, duplicates.take(100), empty, files)
+    return Analysis(byKind, largest.sortedByDescending { it.size }.take(50), folders.sortedByDescending { it.second }, duplicates.take(100), empty, files, old.sortedByDescending { it.size }.take(200))
 }
 
 private fun FileEngine.hash(path: String, limit: Long): String? = runCatching {

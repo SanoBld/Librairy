@@ -231,6 +231,12 @@
     "tx_files_s_files": "Lixeira e arquivos",
     "tx_files_s_keys": "Atalhos de teclado",
     "tx_files_keys_clip": "Copiar, recortar, colar",
-    "tx_files_keys_up": "Pasta acima"
+    "tx_files_keys_up": "Pasta acima",
+    "tx_files_invert": "Inverter seleção",
+    "tx_files_between": "Selecionar o intervalo",
+    "tx_files_as_text": "Abrir como texto",
+    "tx_files_compact": "Lista compacta",
+    "tx_files_old": "Downloads antigos",
+    "tx_files_checksum": "Calcular soma de verificação"
   }
 }

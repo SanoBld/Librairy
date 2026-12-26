@@ -231,6 +231,12 @@
     "tx_files_s_files": "Cestino e archivi",
     "tx_files_s_keys": "Scorciatoie da tastiera",
     "tx_files_keys_clip": "Copia, taglia, incolla",
-    "tx_files_keys_up": "Cartella superiore"
+    "tx_files_keys_up": "Cartella superiore",
+    "tx_files_invert": "Inverti selezione",
+    "tx_files_between": "Seleziona l'intervallo",
+    "tx_files_as_text": "Apri come testo",
+    "tx_files_compact": "Elenco compatto",
+    "tx_files_old": "Vecchi download",
+    "tx_files_checksum": "Calcola checksum"
   }
 }

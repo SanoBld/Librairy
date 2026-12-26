@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.calculateZoom
@@ -105,7 +110,7 @@ private fun DocumentPage(nav: NavController, e: Entry, from: From) {
     PlatformBackHandler(from.external && LocalPageActive.current) { close() }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.statusBarsPadding()) {
+        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).statusBarsPadding()) {
             AnimatedVisibility(bar, enter = expandVertically(), exit = shrinkVertically()) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val noApp = tx("files_no_app")
@@ -172,7 +177,7 @@ private fun Blocks(blocks: List<Block>, scale: Float, onZoom: (Float) -> Unit, o
     SelectionContainer {
         LazyColumn(
             // Two fingers change the size of the text, as in office readers; one finger scrolls
-            Modifier.fillMaxSize().navigationBarsPadding().pointerInput(Unit) {
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).navigationBarsPadding().pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     do {

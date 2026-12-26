@@ -231,6 +231,12 @@
     "tx_files_s_files": "ゴミ箱とアーカイブ",
     "tx_files_s_keys": "キーボードショートカット",
     "tx_files_keys_clip": "コピー、切り取り、貼り付け",
-    "tx_files_keys_up": "上のフォルダ"
+    "tx_files_keys_up": "上のフォルダ",
+    "tx_files_invert": "選択を反転",
+    "tx_files_between": "範囲をすべて選択",
+    "tx_files_as_text": "テキストとして開く",
+    "tx_files_compact": "コンパクト表示",
+    "tx_files_old": "古いダウンロード",
+    "tx_files_checksum": "チェックサムを計算"
   }
 }

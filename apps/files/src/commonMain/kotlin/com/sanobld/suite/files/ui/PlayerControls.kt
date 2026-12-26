@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
@@ -160,7 +165,7 @@ fun VideoControls(visible: Boolean, playback: Playback, onRotate: (() -> Unit)?,
                     RoundButton(Icons.Rounded.Forward10, tx("files_forward_10"), 56.dp, veil, Color.White) { touched { playback.seek(playback.position + 10_000) }() }
                 }
                 Column(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(veil).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(veil).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     SeekBar(playback, Color.White) { dragging = it }
@@ -239,7 +244,7 @@ fun MusicControls(
             modifier = Modifier.semantics { contentDescription = tx("files_speed") },
         ) { Text(speedText(playback.speed), Modifier.align(Alignment.Center), color = Color.White, style = MaterialTheme.typography.labelLarge) }
     }
-    BoxWithConstraints(modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 72.dp, bottom = 16.dp)) {
+    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).statusBarsPadding().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 72.dp, bottom = 16.dp)) {
         val spacing = Arrangement.spacedBy(16.dp)
         // On its side the cover goes beside the buttons, else it would have no room left
         if (maxWidth > maxHeight) Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {

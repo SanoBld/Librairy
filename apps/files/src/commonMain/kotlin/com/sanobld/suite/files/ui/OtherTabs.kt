@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.material.icons.rounded.DensitySmall
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material.icons.rounded.Swipe
@@ -157,7 +158,7 @@ fun AnalyzeTab() {
                     }
                     item("choose") {
                         androidx.compose.foundation.layout.FlowRow(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for ((id, label) in listOf("big" to tx("files_biggest"), "folders" to tx("files_folders"), "copies" to tx("files_copies"), "empty" to tx("files_empty_folders"))) {
+                            for ((id, label) in listOf("big" to tx("files_biggest"), "folders" to tx("files_folders"), "copies" to tx("files_copies"), "empty" to tx("files_empty_folders"), "old" to tx("files_old"))) {
                                 M3Chip(label, section == id, { section = id })
                             }
                         }
@@ -191,6 +192,10 @@ fun AnalyzeTab() {
                             }
                             nothingThere(found.duplicates.isEmpty())
                         }
+                        "old" -> {
+                            found.old.forEach { row(it, explorer.size(it.size), "o" + it.path) }
+                            nothingThere(found.old.isEmpty())
+                        }
                         else -> {
                             found.emptyFolders.forEach { row(it, "", "e" + it.path) }
                             nothingThere(found.emptyFolders.isEmpty())
@@ -210,6 +215,7 @@ fun AnalyzeTab() {
                 Analysis(
                     r.byKind, r.largest.filter { it.path != e.path }, r.folders.filter { it.first.path != e.path },
                     r.duplicates.map { g -> g.filter { it.path != e.path } }.filter { it.size > 1 }, r.emptyFolders.filter { it.path != e.path }, r.files,
+                    r.old.filter { it.path != e.path },
                 )
             }
         }
@@ -302,6 +308,10 @@ fun FilesSettingsPage(nav: NavController) {
         SettingsSection(tx("files_s_show")) {
             row { SettingSwitchRow(Icons.Rounded.Visibility, tx("files_hidden"), hidden, { settings.put(FilesPrefs.showHidden, it) }) }
             row { SettingSwitchRow(Icons.Rounded.Folder, tx("files_folders_first"), foldersFirst, { settings.put(FilesPrefs.foldersFirst, it) }) }
+            row {
+                val compact by settings.collectAsState(FilesPrefs.compact)
+                SettingSwitchRow(Icons.Rounded.DensitySmall, tx("files_compact"), compact, { settings.put(FilesPrefs.compact, it) })
+            }
             row { SettingHourFormatRow { explorer.refresh() } }
         }
         SettingsSection(tx("files_s_home")) {
