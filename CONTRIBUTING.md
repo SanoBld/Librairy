@@ -10,9 +10,10 @@
 ## À ne jamais mettre dans le dépôt
 
 - Les polices Ndot et NType 82 : leur licence les réserve à Nothing.
-- Des clés d'API, mots de passe ou clés de signature. `debug.keystore` est une clé de test publique, faite pour être partagée : elle ne prouve pas l'origine d'un APK et ne convient pas au Play Store.
+- Des clés d'API, mots de passe ou clés de signature. `debug.keystore` est une clé de test publique, faite pour être partagée : elle ne prouve pas l'origine d'un APK. Les versions publiées sont signées avec une clé privée ([docs/publier.md](docs/publier.md)).
 
 ## Publier
 
-1. Ajouter la section `## vX.Y.Z` en haut de `CHANGELOG.md`.
-2. Lancer « Release suite » dans l'onglet Actions, ou pousser l'étiquette `vX.Y.Z`. Toutes les applications sortent ensemble.
+Voir [docs/publier.md](docs/publier.md). En bref : donner son numéro à la section du haut de `CHANGELOG.md` (`## vX.Y.Z`) et pousser sur `main`. Toutes les applications sortent ensemble.
+
+Chaque changement visible s'ajoute à la section « Prochaine version » de `CHANGELOG.md`.
