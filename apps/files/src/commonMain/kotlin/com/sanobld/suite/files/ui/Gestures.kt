@@ -88,7 +88,7 @@ fun InfoSheet(e: Entry, onDismiss: () -> Unit) {
     }
 }
 
-private fun factName(key: String): String = when (key) {
+internal fun factName(key: String): String = when (key) {
     "size" -> tx("files_i_dimensions")
     "camera" -> tx("files_i_camera")
     "settings" -> tx("files_i_settings")

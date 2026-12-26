@@ -61,7 +61,7 @@
   "tx_files_unreadable": "このフォルダは読めません",
   "tx_files_unreadable_s": "システムがアクセスを制限しています。",
   "tx_files_empty": "空のフォルダ",
-  "tx_files_empty_s": "フォルダを作るかファイルを貼り付けてください。",
+  "tx_files_empty_s": "長押しでフォルダー作成やインポート",
   "tx_files_new": "新規",
   "tx_files_new_folder": "新しいフォルダ",
   "tx_files_new_file": "新しいテキスト",
@@ -197,7 +197,7 @@
     "tx_files_cl_id": "クライアント ID",
     "tx_files_cl_secret": "クライアント シークレット",
     "tx_files_cl_missing": "未入力",
-    "tx_files_cl_google_steps": "1. console.cloud.google.com でプロジェクトを作成します。\n2.「Google Drive API」を有効にします。\n3. 同意画面を設定します。種類は「外部」にし、自分のアドレスをテストユーザーに追加します。\n4. 種類「デスクトップ アプリ」の OAuth クライアントを作成します。\n5. ID とシークレットを下に入力します。\nテストモードでは 7 日ごとに再ログインが必要です。",
+    "tx_files_cl_google_steps": "1. console.cloud.google.com でプロジェクトを作成します。\n2.「Google Drive API」を有効にします。\n3. 同意画面を設定します。種類は「外部」にし、自分のアドレスをテストユーザーに追加します。\n4. 種類「デスクトップ アプリ」の OAuth クライアントを作成します。\n5. ID とシークレットを下に入力します。\nその後、同意画面で「アプリを公開」を押すと、7日ごとの再ログインが不要になります。",
     "tx_files_cl_ms_steps": "1. entra.microsoft.com で「個人用 Microsoft アカウント」向けのアプリを登録します。\n2.「認証」で「パブリック クライアント フローを許可する」をオンにします。\n3.「アプリケーション (クライアント) ID」を下に入力します。",
     "tx_files_cl_code": "Microsoft のページでこのコードを入力してください",
     "tx_files_cl_copy_open": "コードをコピーしてページを開く",
@@ -237,6 +237,18 @@
     "tx_files_as_text": "テキストとして開く",
     "tx_files_compact": "コンパクト表示",
     "tx_files_old": "古いダウンロード",
-    "tx_files_checksum": "チェックサムを計算"
+    "tx_files_checksum": "チェックサムを計算",
+    "tx_files_quick": "クイックアクセス",
+    "tx_files_customize": "ホームをカスタマイズ",
+    "tx_files_customize_s": "セクション、順序、ショートカット",
+    "tx_files_s_sections": "セクションと順序",
+    "tx_files_move_up": "上へ",
+    "tx_files_cl_add": "アカウントを追加",
+    "tx_files_preview": "プレビューウィンドウ",
+    "tx_files_preview_hint": "ファイルを選ぶとここに表示されます",
+    "tx_files_open": "開く",
+    "tx_files_folder_menu": "フォルダーメニュー",
+    "tx_files_cl_one_touch": "「接続」を押して {name} のアカウントを選び、許可するだけです。",
+    "tx_files_cl_open_console": "作成ページを開く"
   }
 }

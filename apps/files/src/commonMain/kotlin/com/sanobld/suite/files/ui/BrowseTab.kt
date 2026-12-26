@@ -1,5 +1,15 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import com.sanobld.suite.ui.navigation.NavStyle
+import com.sanobld.suite.data.Prefs
+import com.sanobld.suite.SuiteContainer
+import androidx.compose.material.icons.rounded.ViewSidebar
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.runtime.SideEffect
 import androidx.compose.material.icons.rounded.Notes
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.FlipToBack
@@ -103,7 +113,6 @@ import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -296,68 +305,86 @@ private fun Home(explorer: Explorer) {
     val showCloud by explorer.settings.collectAsState(FilesPrefs.homeCloud)
     val showRecents by explorer.settings.collectAsState(FilesPrefs.homeRecents)
     val showNewest by explorer.settings.collectAsState(FilesPrefs.homeNewest)
+    val orderText by explorer.settings.collectAsState(FilesPrefs.homeOrder)
+    val hiddenText by explorer.settings.collectAsState(FilesPrefs.homeHidden)
+    // Only the accounts that were added in the settings show here
+    val accounts = remember(explorer.revision, showCloud) { if (showCloud) CloudKind.entries.filter { explorer.cloud(it).connected } else emptyList() }
     // A long press on the icon of the app: the downloads, then the favorite folders
     val downloads = placeName("downloads")
     LaunchedEffect(favorites, downloads) {
         val first = shortcuts.firstOrNull { it.id == "downloads" }?.let { it.path to downloads }
         publishShortcuts(listOfNotNull(first) + favorites.filter { it.dir }.map { it.path to it.name })
     }
+    // Quick access: the folders of the system left in the settings, then the favorite folders
+    val hidden = hiddenText.split(',').toSet()
+    val quick = shortcuts.filter { it.id !in hidden }.map { it.path to placeName(it.id) } +
+        favorites.filter { f -> f.dir && shortcuts.none { it.path == f.path && it.id !in hidden } }.map { it.path to it.name }
+    val starred = favorites.filter { !it.dir }
     TabPage(
         tx("files_app"),
         actions = { ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null) } },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomBarSpace.current + 16.dp)) {
-            // One group of cards, joined like the rows of the settings
-            itemsIndexed(disks, key = { _, v -> "v" + v.path }) { i, v ->
-                VolumeCard(explorer, v, segmentedGroupShape(i == 0, i == disks.lastIndex, false)) { explorer.open(v.path, v.path) }
-            }
-            if (showCategories) item("categories") {
-                SectionTitle(tx("files_categories"))
-                BoxWithConstraints(Modifier.padding(horizontal = 12.dp)) {
-                    val across = if (maxWidth >= 540.dp) 6 else 3
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (row in categories.chunked(across)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (kind in row) Tile(iconOf(kind, !nothing), categoryName(kind), Modifier.weight(1f)) { openSearch(nav, kind) }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val across = if (maxWidth >= 540.dp) 6 else 3
+            val disksAcross = if (maxWidth >= 720.dp) 2 else 1
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomBarSpace.current + 16.dp)) {
+                // One group of cards, joined like the rows of the settings; two side by side on a wide screen
+                if (disksAcross == 1) itemsIndexed(disks, key = { _, v -> "v" + v.path }) { i, v ->
+                    VolumeCard(explorer, v, segmentedGroupShape(i == 0, i == disks.lastIndex, false)) { explorer.open(v.path, v.path) }
+                } else items(disks.chunked(2), key = { "v" + it.first().path }) { pair ->
+                    Row {
+                        for (v in pair) Box(Modifier.weight(1f)) { VolumeCard(explorer, v, MaterialTheme.shapes.large) { explorer.open(v.path, v.path) } }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                for (section in homeSections(orderText)) when (section) {
+                    HomeSection.Quick -> if (showPlaces && quick.isNotEmpty()) item(section.id) {
+                        SectionTitle(tx("files_quick"))
+                        TileGrid(quick, across) { (path, label), modifier -> Tile(iconOf(Kind.Folder, !nothing), label, modifier) { explorer.open(path) } }
+                    }
+                    HomeSection.Categories -> if (showCategories) item(section.id) {
+                        SectionTitle(tx("files_categories"))
+                        TileGrid(categories, across) { kind, modifier -> Tile(iconOf(kind, !nothing), categoryName(kind), modifier) { openSearch(nav, kind) } }
+                    }
+                    HomeSection.Cloud -> if (accounts.isNotEmpty()) item(section.id) {
+                        SettingsSection(tx("files_cl_title"), Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+                            for (kind in accounts) row { SettingActionRow(Icons.Rounded.Cloud, kind.title, onClick = { openCloud(nav, kind) }) }
                         }
                     }
+                    HomeSection.Favorites -> if (starred.isNotEmpty()) {
+                        item(section.id) { SectionTitle(tx("files_favorites")) }
+                        items(starred, key = { "f" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
+                    }
+                    HomeSection.Recents -> if (showRecents && recents.isNotEmpty()) {
+                        item(section.id) {
+                            SectionTitle(tx("files_recent")) {
+                                M3LabelButton(tx("files_clear"), { explorer.clearRecents() }, kind = M3ButtonKind.Text, height = 40.dp)
+                            }
+                        }
+                        items(recents.take(5), key = { "r" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
+                    }
+                    HomeSection.Newest -> if (showNewest && newest.isNotEmpty()) {
+                        item(section.id) { SectionTitle(tx("files_newest")) }
+                        items(newest, key = { "n" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e, newest) }) }
+                    }
                 }
-            }
-            if (showPlaces && shortcuts.isNotEmpty()) {
-                item("places") {
-                    SectionTitle(tx("files_places"))
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (p in shortcuts) Tile(iconOf(Kind.Folder, !nothing), placeName(p.id), Modifier.width(112.dp)) { explorer.open(p.path) }
+                item("customize") {
+                    Box(Modifier.fillMaxWidth().padding(top = 16.dp), contentAlignment = Alignment.Center) {
+                        M3LabelButton(tx("files_customize"), { openHomeSettings(nav) }, kind = M3ButtonKind.Text, height = 40.dp)
                     }
                 }
             }
-            if (showCloud) item("cloud") {
-                SettingsSection(tx("files_cl_title"), Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-                    for (kind in CloudKind.entries) row {
-                        val cloud = explorer.cloud(kind)
-                        SettingActionRow(
-                            Icons.Rounded.Cloud, kind.title,
-                            subtitle = tx(if (cloud.connected) "files_cl_connected" else "files_cl_not_connected"),
-                            onClick = { openCloud(nav, kind) },
-                        )
-                    }
-                }
-            }
-            if (favorites.isNotEmpty()) {
-                item("favorites") { SectionTitle(tx("files_favorites")) }
-                items(favorites, key = { "f" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
-            }
-            if (showRecents && recents.isNotEmpty()) {
-                item("recents") {
-                    SectionTitle(tx("files_recent")) {
-                        M3LabelButton(tx("files_clear"), { explorer.clearRecents() }, kind = M3ButtonKind.Text, height = 40.dp)
-                    }
-                }
-                items(recents, key = { "r" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e) }) }
-            }
-            if (showNewest && newest.isNotEmpty()) {
-                item("newest") { SectionTitle(tx("files_newest")) }
-                items(newest, key = { "n" + it.path }) { e -> FileRow(explorer, e, showPlace = true, onClick = { openEntry(explorer, nav, e, newest) }) }
-            }
+        }
+    }
+}
+
+/** Tiles in lines of [across], the last line keeping the same widths. */
+@Composable
+private fun <T> TileGrid(all: List<T>, across: Int, tile: @Composable (T, Modifier) -> Unit) {
+    Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (line in all.chunked(across)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (one in line) tile(one, Modifier.weight(1f))
+            repeat(across - line.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -484,6 +511,7 @@ private fun Folder(explorer: Explorer, at: Location) {
     val extractTrash by settings.collectAsState(FilesPrefs.extractTrash)
     fun trash(paths: List<String>) = if (askTrash) confirmTrash = paths else explorer.trash(paths)
     var confirmDelete by remember { mutableStateOf(false) }
+    var creating by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<List<Entry>?>(null) }
 
     val failed = tx("files_import_failed")
@@ -492,8 +520,19 @@ private fun Folder(explorer: Explorer, at: Location) {
         M3Overlay.toast(if (count < 0) failed else done)
         explorer.refresh()
     }
+    val previewOn by settings.collectAsState(FilesPrefs.preview)
+    var wide by remember { mutableStateOf(false) }
+    val pane = wide && previewOn && explorer.pick == null
+    var focused by remember(at.path) { mutableStateOf<String?>(null) }
+    val shown = entries.firstOrNull { it.path == focused }
+
     fun click(e: Entry) {
-        if (selecting) explorer.toggle(e.path) else openEntry(explorer, nav, e, entries)
+        when {
+            selecting -> explorer.toggle(e.path)
+            // With the pane open, a first touch shows the file there and a second one opens it, as on a computer
+            pane && !e.dir && focused != e.path -> focused = e.path
+            else -> openEntry(explorer, nav, e, entries)
+        }
     }
     fun long(e: Entry) {
         if (pickingOne) return click(e)
@@ -529,16 +568,28 @@ private fun Folder(explorer: Explorer, at: Location) {
         title,
         keys,
         actions = {
+            if (wide) ActionIcon(Icons.Rounded.ViewSidebar, tx("files_preview")) { settings.put(FilesPrefs.preview, !previewOn) }
             ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null, at.path) }
-            SortMenu(explorer)
+            FolderMenu(explorer, if (explorer.pick == null) newActions(import) { naming = it } else emptyList())
         },
     ) {
-        Column(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+          val room = maxWidth >= 720.dp
+          SideEffect { wide = room }
+          Row(Modifier.fillMaxSize()) {
+          Column(Modifier.weight(1f).fillMaxHeight()) {
             Breadcrumb(explorer, at, root)
             // Said once, to whoever opens a folder for the first time
             if (!tipSeen && entries.isNotEmpty() && explorer.pick == null) Tip(swipe && !grid) { settings.put(FilesPrefs.tipSeen, true) }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                val bottom = PaddingValues(bottom = LocalBottomBarSpace.current + 88.dp)
+            // The names of the columns, which also sort
+            if (wide && !grid && entries.isNotEmpty()) ColumnsHeader(explorer)
+            fun create() {
+                if (selecting || explorer.pick != null) return
+                haptic(M3Haptic.Medium)
+                creating = true
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().onRightClick { create() }.pointerInput(selecting) { detectTapGestures(onLongPress = { create() }) }) {
+                val bottom = PaddingValues(bottom = LocalBottomBarSpace.current + 16.dp)
                 val saved = explorer.scrolls[at.path]
                 when {
                     listing == null -> Loading()
@@ -549,7 +600,7 @@ private fun Folder(explorer: Explorer, at: Location) {
                         LaunchedEffect(state) { snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }.collect { explorer.scrolls[at.path] = it } }
                         LazyVerticalGrid(GridCells.Adaptive(108.dp), Modifier.fillMaxSize(), state, contentPadding = bottom) {
                             items(entries, key = { it.path }) { e ->
-                                GridItem(e, e.path in explorer.selection, Modifier.animateItem(), onClick = { click(e) }, onLong = { long(e) })
+                                GridItem(e, e.path in explorer.selection || (pane && e.path == focused), Modifier.animateItem().onRightClick { long(e) }, onClick = { click(e) }, onLong = { long(e) })
                             }
                         }
                     }
@@ -558,7 +609,7 @@ private fun Folder(explorer: Explorer, at: Location) {
                         LaunchedEffect(state) { snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }.collect { explorer.scrolls[at.path] = it } }
                         LazyColumn(Modifier.fillMaxSize(), state, contentPadding = bottom) {
                             items(entries, key = { it.path }) { e ->
-                                Box(Modifier.animateItem()) {
+                                Box(Modifier.animateItem().onRightClick { long(e) }) {
                                     val starred = e.path in explorer.decodePaths(favoritesText)
                                     val words = listOf(tx("files_delete"), tx("files_select"), tx(if (starred) "files_unfavorite" else "files_favorite"), tx("files_share"))
                                     fun action(id: String): SwipeAction? = when (SwipeKind.entries.firstOrNull { it.id == id }) {
@@ -570,16 +621,22 @@ private fun Folder(explorer: Explorer, at: Location) {
                                         else -> null
                                     }
                                     SwipeRow(enabled = swipe && !selecting && explorer.pick == null, start = action(left), end = action(right)) {
-                                        FileRow(explorer, e, selected = e.path in explorer.selection, onClick = { click(e) }, onLong = { long(e) })
+                                        FileRow(
+                                            explorer, e, selected = e.path in explorer.selection, focused = pane && e.path == focused,
+                                            columns = wide, onClick = { click(e) }, onLong = { long(e) },
+                                        )
                                     }
                                 }
                             }
                         }
                     }
                 }
-                if (!selecting && explorer.clip == null && explorer.pick == null) NewButton(import, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = LocalBottomBarSpace.current + 16.dp)) { naming = it }
+                Box(Modifier.align(Alignment.Center)) { ActionMenu(creating, { creating = false }, newActions(import) { naming = it }) }
             }
-            val bars = Modifier.padding(bottom = LocalBottomBarSpace.current)
+            // Over a floating tab bar, the bars of the selection float too
+            val floats = NavStyle.floats(NavStyle.resolve(SuiteContainer.instance.settings.collectAsState(Prefs.navStyle).value))
+            val card = if (floats) Modifier.padding(horizontal = 12.dp).clip(MaterialTheme.shapes.large) else Modifier
+            val bars = Modifier.padding(bottom = LocalBottomBarSpace.current).then(card)
             UndoBar(explorer, if (selecting || explorer.clip != null) Modifier else bars)
             AnimatedVisibility(selecting && explorer.pick == null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 SelectionBar(
@@ -590,6 +647,11 @@ private fun Folder(explorer: Explorer, at: Location) {
             AnimatedVisibility(!selecting && explorer.clip != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
                 PasteBar(explorer, at.path, bars) { naming = "folder" }
             }
+          }
+          AnimatedVisibility(pane, enter = expandHorizontally() + fadeIn(), exit = shrinkHorizontally() + fadeOut()) {
+              PreviewPane(explorer, if (selecting) selected else listOfNotNull(shown), entries, Modifier.width(320.dp).fillMaxHeight().padding(bottom = LocalBottomBarSpace.current)) { openEntry(explorer, nav, it, entries) }
+          }
+          }
         }
     }
 
@@ -688,6 +750,8 @@ fun FileRow(
     e: Entry,
     selected: Boolean = false,
     showPlace: Boolean = false,
+    focused: Boolean = false,
+    columns: Boolean = false,
     onClick: () -> Unit,
     onLong: (() -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
@@ -697,7 +761,7 @@ fun FileRow(
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)
             .m3Clickable(onClick, onLongClick = onLong, shape = MaterialTheme.shapes.medium)
-            .background(if (selected) scheme.secondaryContainer else scheme.surface)
+            .background(if (selected) scheme.secondaryContainer else if (focused) scheme.surfaceContainerHigh else scheme.surface)
             .heightIn(min = if (compact) 48.dp else 64.dp)
             .padding(horizontal = 12.dp, vertical = if (compact) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -709,7 +773,13 @@ fun FileRow(
                 e.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
                 color = if (e.hidden) scheme.onSurfaceVariant else scheme.onSurface,
             )
-            Text(entryDetail(explorer, e, showPlace), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+            if (!columns) Text(entryDetail(explorer, e, showPlace), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.StartEllipsis)
+        }
+        if (columns) {
+            val style = MaterialTheme.typography.bodyMedium
+            Text(dateText(e.modified), Modifier.width(DateColumn), style = style, color = scheme.onSurfaceVariant, maxLines = 1)
+            Text(typeName(e), Modifier.width(TypeColumn), style = style, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (e.dir) "" else explorer.size(e.size), Modifier.width(SizeColumn), style = style, color = scheme.onSurfaceVariant, maxLines = 1, textAlign = TextAlign.End)
         }
         trailing()
     }
@@ -738,8 +808,19 @@ private fun GridItem(e: Entry, selected: Boolean, modifier: Modifier, onClick: (
     }
 }
 
+/** What can be made or brought into the folder. */
 @Composable
-private fun SortMenu(explorer: Explorer) {
+private fun newActions(onImport: () -> Unit, onPick: (String) -> Unit): List<MenuAction> {
+    val words = listOf(tx("files_new_folder"), tx("files_new_file"), tx("files_import"))
+    return listOfNotNull(
+        MenuAction(words[0], Icons.Rounded.CreateNewFolder) { onPick("folder") },
+        MenuAction(words[1], Icons.Rounded.NoteAdd) { onPick("file") },
+        if (canImport) MenuAction(words[2], Icons.Rounded.Cloud) { onImport() } else null,
+    )
+}
+
+@Composable
+private fun FolderMenu(explorer: Explorer, create: List<MenuAction>) {
     val settings = explorer.settings
     var open by remember { mutableStateOf(false) }
     val sortId by settings.collectAsState(FilesPrefs.sort)
@@ -748,8 +829,9 @@ private fun SortMenu(explorer: Explorer) {
     val grid by settings.collectAsState(FilesPrefs.grid)
     val names = mapOf(SortKey.Name to tx("files_sort_name"), SortKey.Date to tx("files_sort_date"), SortKey.Size to tx("files_sort_size"), SortKey.Type to tx("files_sort_type"))
     Box {
-        ActionIcon(Icons.Rounded.Sort, tx("files_sort")) { open = true }
+        ActionIcon(Icons.Rounded.MoreVert, tx("files_folder_menu")) { open = true }
         ActionMenu(open, { open = false }, buildList {
+            addAll(create)
             add(MenuAction(if (grid) tx("files_as_list") else tx("files_as_grid"), if (grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView) { settings.put(FilesPrefs.grid, !grid) })
             for (key in SortKey.entries) {
                 val on = sortId == key.id
@@ -765,25 +847,6 @@ private fun SortMenu(explorer: Explorer) {
             add(MenuAction(tx("files_hidden"), if (showHidden) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank) { settings.put(FilesPrefs.showHidden, !showHidden) })
             add(MenuAction(tx("files_refresh"), Icons.Rounded.Refresh) { explorer.refresh() })
         })
-    }
-}
-
-@Composable
-private fun NewButton(onImport: () -> Unit, modifier: Modifier, onPick: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        ExtendedFloatingActionButton(
-            onClick = { open = true },
-            icon = { Icon(Icons.Rounded.Add, null) },
-            text = { Text(tx("files_new")) },
-            shape = if (nothing) CircleShape else MaterialTheme.shapes.large,
-        )
-        val words = listOf(tx("files_new_folder"), tx("files_new_file"), tx("files_import"))
-        ActionMenu(open, { open = false }, listOfNotNull(
-            MenuAction(words[0], Icons.Rounded.CreateNewFolder) { onPick("folder") },
-            MenuAction(words[1], Icons.Rounded.NoteAdd) { onPick("file") },
-            if (canImport) MenuAction(words[2], Icons.Rounded.Cloud) { onImport() } else null,
-        ))
     }
 }
 

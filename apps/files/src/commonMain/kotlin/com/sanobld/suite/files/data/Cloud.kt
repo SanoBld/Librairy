@@ -107,14 +107,17 @@ class Cloud(
 
     val connected: Boolean get() = store.get(kind, "refresh").isNotEmpty()
     var clientId: String
-        get() = store.get(kind, "client")
+        get() = store.get(kind, "client").ifEmpty { if (kind == CloudKind.Drive) CloudIds.GOOGLE else CloudIds.MICROSOFT }
         set(value) = store.put(kind, mapOf("client" to value.trim()))
     /** Google gives one even to apps installed on a device; Microsoft does not. */
     var secret: String
-        get() = store.get(kind, "secret")
+        get() = store.get(kind, "secret").ifEmpty { if (kind == CloudKind.Drive) CloudIds.GOOGLE_SECRET else "" }
         set(value) = store.put(kind, mapOf("secret" to value.trim()))
 
     val rootId: String get() = "root"
+
+    /** The app carries the identifiers of this service: connecting takes one touch. */
+    val ready: Boolean get() = if (kind == CloudKind.Drive) CloudIds.GOOGLE.isNotEmpty() && CloudIds.GOOGLE_SECRET.isNotEmpty() else CloudIds.MICROSOFT.isNotEmpty()
 
     fun signOut() {
         access = ""

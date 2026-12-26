@@ -61,7 +61,7 @@
   "tx_files_unreadable": "无法读取此文件夹",
   "tx_files_unreadable_s": "系统限制了访问。",
   "tx_files_empty": "空文件夹",
-  "tx_files_empty_s": "在此新建文件夹或粘贴文件。",
+  "tx_files_empty_s": "长按可新建文件夹或导入",
   "tx_files_new": "新建",
   "tx_files_new_folder": "新建文件夹",
   "tx_files_new_file": "新建文本文件",
@@ -197,7 +197,7 @@
     "tx_files_cl_id": "客户端 ID",
     "tx_files_cl_secret": "客户端密钥",
     "tx_files_cl_missing": "待填写",
-    "tx_files_cl_google_steps": "1. 在 console.cloud.google.com 创建一个项目。\n2. 启用“Google Drive API”。\n3. 设置同意屏幕：类型选“外部”，并把你的地址加入测试用户。\n4. 创建类型为“桌面应用”的 OAuth 客户端。\n5. 将其 ID 和密钥填到下面。\n测试模式下，Google 每 7 天要求重新登录。",
+    "tx_files_cl_google_steps": "1. 在 console.cloud.google.com 创建一个项目。\n2. 启用“Google Drive API”。\n3. 设置同意屏幕：类型选“外部”，并把你的地址加入测试用户。\n4. 创建类型为“桌面应用”的 OAuth 客户端。\n5. 将其 ID 和密钥填到下面。\n然后在权限请求页面点击“发布应用”，这样就不用每 7 天重新登录。",
     "tx_files_cl_ms_steps": "1. 在 entra.microsoft.com 为“个人 Microsoft 帐户”注册应用。\n2. 在“身份验证”中启用“允许公共客户端流”。\n3. 将“应用程序(客户端) ID”填到下面。",
     "tx_files_cl_code": "在 Microsoft 页面输入此代码",
     "tx_files_cl_copy_open": "复制代码并打开页面",
@@ -237,6 +237,18 @@
     "tx_files_as_text": "以文本打开",
     "tx_files_compact": "紧凑列表",
     "tx_files_old": "旧下载",
-    "tx_files_checksum": "计算校验值"
+    "tx_files_checksum": "计算校验值",
+    "tx_files_quick": "快速访问",
+    "tx_files_customize": "自定义主页",
+    "tx_files_customize_s": "栏目、顺序和快捷方式",
+    "tx_files_s_sections": "栏目和顺序",
+    "tx_files_move_up": "上移",
+    "tx_files_cl_add": "添加账户",
+    "tx_files_preview": "预览窗格",
+    "tx_files_preview_hint": "选择文件即可在此预览",
+    "tx_files_open": "打开",
+    "tx_files_folder_menu": "文件夹菜单",
+    "tx_files_cl_one_touch": "点按“连接”，选择您的 {name} 账户并允许即可。",
+    "tx_files_cl_open_console": "打开创建页面"
   }
 }

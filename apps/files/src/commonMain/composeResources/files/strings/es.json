@@ -61,7 +61,7 @@
   "tx_files_unreadable": "No se puede leer la carpeta",
   "tx_files_unreadable_s": "El sistema restringe el acceso.",
   "tx_files_empty": "Carpeta vacía",
-  "tx_files_empty_s": "Crea una carpeta o pega archivos aquí.",
+  "tx_files_empty_s": "Mantén pulsado para crear una carpeta o importar",
   "tx_files_new": "Nuevo",
   "tx_files_new_folder": "Nueva carpeta",
   "tx_files_new_file": "Nuevo archivo de texto",
@@ -197,7 +197,7 @@
     "tx_files_cl_id": "ID de cliente",
     "tx_files_cl_secret": "Secreto de cliente",
     "tx_files_cl_missing": "Por completar",
-    "tx_files_cl_google_steps": "1. En console.cloud.google.com, crea un proyecto.\n2. Activa «Google Drive API».\n3. Configura la pantalla de consentimiento: tipo Externo, y añade tu dirección a los usuarios de prueba.\n4. Crea un cliente OAuth de tipo «Aplicación de escritorio».\n5. Copia abajo su ID y su secreto.\nEn modo de prueba, Google pide iniciar sesión cada 7 días.",
+    "tx_files_cl_google_steps": "1. En console.cloud.google.com, crea un proyecto.\n2. Activa «Google Drive API».\n3. Configura la pantalla de consentimiento: tipo Externo, y añade tu dirección a los usuarios de prueba.\n4. Crea un cliente OAuth de tipo «Aplicación de escritorio».\n5. Copia abajo su ID y su secreto.\nDespués pulsa «Publicar aplicación» (pantalla de consentimiento) para no tener que volver a entrar cada 7 días.",
     "tx_files_cl_ms_steps": "1. En entra.microsoft.com, registra una aplicación para «cuentas personales de Microsoft».\n2. En Autenticación, activa «Permitir flujos de clientes públicos».\n3. Copia abajo su «Id. de aplicación (cliente)».",
     "tx_files_cl_code": "Escribe este código en la página de Microsoft",
     "tx_files_cl_copy_open": "Copiar el código y abrir la página",
@@ -237,6 +237,18 @@
     "tx_files_as_text": "Abrir como texto",
     "tx_files_compact": "Lista compacta",
     "tx_files_old": "Descargas antiguas",
-    "tx_files_checksum": "Calcular suma de control"
+    "tx_files_checksum": "Calcular suma de control",
+    "tx_files_quick": "Acceso rápido",
+    "tx_files_customize": "Personalizar inicio",
+    "tx_files_customize_s": "Secciones, orden y accesos",
+    "tx_files_s_sections": "Secciones y orden",
+    "tx_files_move_up": "Subir",
+    "tx_files_cl_add": "Añadir una cuenta",
+    "tx_files_preview": "Panel de vista previa",
+    "tx_files_preview_hint": "Selecciona un archivo para verlo aquí",
+    "tx_files_open": "Abrir",
+    "tx_files_folder_menu": "Menú de carpeta",
+    "tx_files_cl_one_touch": "Toca Conectar, elige tu cuenta de {name} y acepta. Eso es todo.",
+    "tx_files_cl_open_console": "Abrir la página de creación"
   }
 }

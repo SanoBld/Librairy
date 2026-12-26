@@ -1,5 +1,7 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.data.CloudKind
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DensitySmall
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Unarchive
@@ -314,17 +316,18 @@ fun FilesSettingsPage(nav: NavController) {
             }
             row { SettingHourFormatRow { explorer.refresh() } }
         }
-        SettingsSection(tx("files_s_home")) {
-            for ((pref, label, icon) in listOf(
-                Triple(FilesPrefs.homeCategories, "files_categories", Icons.Rounded.Category),
-                Triple(FilesPrefs.homePlaces, "files_places", Icons.Rounded.Bookmark),
-                Triple(FilesPrefs.homeCloud, "files_cl_title", Icons.Rounded.Cloud),
-                Triple(FilesPrefs.homeRecents, "files_recent", Icons.Rounded.History),
-                Triple(FilesPrefs.homeNewest, "files_newest", Icons.Rounded.NewReleases),
-            )) row {
-                val on by settings.collectAsState(pref)
-                SettingSwitchRow(icon, tx(label), on, { settings.put(pref, it) })
+        SettingsSection(tx("files_cl_title")) {
+            for (kind in CloudKind.entries) row {
+                val connected = remember(explorer.revision) { explorer.cloud(kind).connected }
+                SettingActionRow(
+                    Icons.Rounded.Cloud, kind.title,
+                    subtitle = tx(if (connected) "files_cl_connected" else "files_cl_add"),
+                    onClick = { openCloud(nav, kind) },
+                )
             }
+        }
+        SettingsSection(tx("files_s_home")) {
+            row { SettingActionRow(Icons.Rounded.Dashboard, tx("files_customize"), subtitle = tx("files_customize_s"), onClick = { openHomeSettings(nav) }) }
         }
         SettingsSection(tx("files_s_gestures")) {
             row { SettingSwitchRow(Icons.Rounded.Swipe, tx("files_swipe"), swipe, { settings.put(FilesPrefs.swipe, it) }) }

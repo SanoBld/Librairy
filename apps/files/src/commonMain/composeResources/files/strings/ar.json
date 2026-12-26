@@ -61,7 +61,7 @@
   "tx_files_unreadable": "تعذرت قراءة المجلد",
   "tx_files_unreadable_s": "يقيّد النظام الوصول إليه.",
   "tx_files_empty": "مجلد فارغ",
-  "tx_files_empty_s": "أنشئ مجلدًا أو الصق ملفات هنا.",
+  "tx_files_empty_s": "اضغط مطولًا لإنشاء مجلد أو الاستيراد",
   "tx_files_new": "جديد",
   "tx_files_new_folder": "مجلد جديد",
   "tx_files_new_file": "ملف نصي جديد",
@@ -197,7 +197,7 @@
     "tx_files_cl_id": "معرّف العميل",
     "tx_files_cl_secret": "سر العميل",
     "tx_files_cl_missing": "يجب ملؤه",
-    "tx_files_cl_google_steps": "1. في console.cloud.google.com أنشئ مشروعًا.\n2. فعّل «Google Drive API».\n3. اضبط شاشة الموافقة: النوع «خارجي»، وأضف عنوانك إلى مستخدمي الاختبار.\n4. أنشئ عميل OAuth من نوع «تطبيق سطح المكتب».\n5. انسخ معرّفه وسره أدناه.\nفي وضع الاختبار يطلب Google تسجيل الدخول كل 7 أيام.",
+    "tx_files_cl_google_steps": "1. في console.cloud.google.com أنشئ مشروعًا.\n2. فعّل «Google Drive API».\n3. اضبط شاشة الموافقة: النوع «خارجي»، وأضف عنوانك إلى مستخدمي الاختبار.\n4. أنشئ عميل OAuth من نوع «تطبيق سطح المكتب».\n5. انسخ معرّفه وسره أدناه.\nثم اختر «نشر التطبيق» في شاشة الموافقة حتى لا يُطلب منك تسجيل الدخول كل 7 أيام.",
     "tx_files_cl_ms_steps": "1. في entra.microsoft.com سجّل تطبيقًا لـ«حسابات Microsoft الشخصية».\n2. من «المصادقة» فعّل «السماح بتدفقات العملاء العامة».\n3. انسخ «معرّف التطبيق (العميل)» أدناه.",
     "tx_files_cl_code": "أدخل هذا الرمز في صفحة Microsoft",
     "tx_files_cl_copy_open": "انسخ الرمز وافتح الصفحة",
@@ -237,6 +237,18 @@
     "tx_files_as_text": "فتح كنص",
     "tx_files_compact": "قائمة مدمجة",
     "tx_files_old": "تنزيلات قديمة",
-    "tx_files_checksum": "حساب المجموع الاختباري"
+    "tx_files_checksum": "حساب المجموع الاختباري",
+    "tx_files_quick": "وصول سريع",
+    "tx_files_customize": "تخصيص الرئيسية",
+    "tx_files_customize_s": "الأقسام والترتيب والاختصارات",
+    "tx_files_s_sections": "الأقسام والترتيب",
+    "tx_files_move_up": "نقل لأعلى",
+    "tx_files_cl_add": "إضافة حساب",
+    "tx_files_preview": "لوحة المعاينة",
+    "tx_files_preview_hint": "اختر ملفًا لمعاينته هنا",
+    "tx_files_open": "فتح",
+    "tx_files_folder_menu": "قائمة المجلد",
+    "tx_files_cl_one_touch": "المس «اتصال»، واختر حساب {name} ثم وافق. هذا كل شيء.",
+    "tx_files_cl_open_console": "فتح صفحة الإنشاء"
   }
 }

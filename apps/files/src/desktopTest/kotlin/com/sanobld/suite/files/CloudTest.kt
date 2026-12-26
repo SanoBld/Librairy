@@ -1,5 +1,6 @@
 package com.sanobld.suite.files
 
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.sanobld.suite.files.data.Cloud
@@ -139,7 +140,10 @@ class CloudTest {
     }
 
     @Test
-    fun theCloudPageAsksForTheIdentifiersThenShowsTheFiles() = filesTest { _, _ ->
+    fun theAccountsAreAddedFromTheSettingsNotTheHomeScreen() = filesTest { _, _ ->
+        // Nothing about online accounts on the home screen while none was added
+        assertTrue(onAllNodesWithText("Google Drive").fetchSemanticsNodes().isEmpty())
+        openFilesSettings()
         await("Google Drive")
         tap("Google Drive")
         await("Identifiant client")

@@ -65,7 +65,13 @@ object FilesPrefs {
     val homePlaces = BoolPref("files_home_places", true)
     val homeCloud = BoolPref("files_home_cloud", true)
     val homeRecents = BoolPref("files_home_recents", true)
-    val homeNewest = BoolPref("files_home_newest", true)
+    val homeNewest = BoolPref("files_home_newest", false)
+    /** The sections of the home screen, from the top. */
+    val homeOrder = StringPref("files_home_order", "")
+    /** The system folders taken off the quick access. */
+    val homeHidden = StringPref("files_home_hidden", "")
+    /** The pane beside the list on a wide screen. */
+    val preview = BoolPref("files_preview", true)
     /** The line that says how to use the list has been read. */
     val tipSeen = BoolPref("files_tip_seen", false)
     /** Days an item stays in the trash; 0 keeps it until the trash is emptied. */

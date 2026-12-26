@@ -61,7 +61,7 @@
   "tx_files_unreadable": "Dossier inaccessible",
   "tx_files_unreadable_s": "Le système en réserve l’accès.",
   "tx_files_empty": "Dossier vide",
-  "tx_files_empty_s": "Créez un dossier ou collez des fichiers ici.",
+  "tx_files_empty_s": "Appui long pour créer un dossier ou importer",
   "tx_files_new": "Nouveau",
   "tx_files_new_folder": "Nouveau dossier",
   "tx_files_new_file": "Nouveau fichier texte",
@@ -197,7 +197,7 @@
     "tx_files_cl_id": "Identifiant client",
     "tx_files_cl_secret": "Code secret du client",
     "tx_files_cl_missing": "À renseigner",
-    "tx_files_cl_google_steps": "1. Sur console.cloud.google.com, créez un projet.\n2. Activez « Google Drive API ».\n3. Configurez l'écran de consentement : type Externe, et ajoutez votre adresse aux utilisateurs tests.\n4. Créez un client OAuth de type « Application de bureau ».\n5. Copiez ci-dessous son identifiant et son code secret.\nEn mode test, Google redemande la connexion tous les 7 jours.",
+    "tx_files_cl_google_steps": "1. Sur console.cloud.google.com, créez un projet.\n2. Activez « Google Drive API ».\n3. Configurez l'écran de consentement : type Externe, et ajoutez votre adresse aux utilisateurs tests.\n4. Créez un client OAuth de type « Application de bureau ».\n5. Copiez ci-dessous son identifiant et son code secret.\nPuis « Publier l'application » (écran de consentement) pour ne pas avoir à vous reconnecter tous les 7 jours.",
     "tx_files_cl_ms_steps": "1. Sur entra.microsoft.com, inscrivez une application pour les « comptes Microsoft personnels ».\n2. Dans Authentification, activez « Autoriser les flux clients publics ».\n3. Copiez ci-dessous son « ID d'application (client) ».",
     "tx_files_cl_code": "Saisissez ce code sur la page de Microsoft",
     "tx_files_cl_copy_open": "Copier le code et ouvrir la page",
@@ -237,6 +237,18 @@
     "tx_files_as_text": "Ouvrir comme texte",
     "tx_files_compact": "Liste compacte",
     "tx_files_old": "Vieux téléchargements",
-    "tx_files_checksum": "Calculer l’empreinte"
+    "tx_files_checksum": "Calculer l’empreinte",
+    "tx_files_quick": "Accès rapide",
+    "tx_files_customize": "Personnaliser l'accueil",
+    "tx_files_customize_s": "Sections, ordre et raccourcis",
+    "tx_files_s_sections": "Sections et ordre",
+    "tx_files_move_up": "Monter",
+    "tx_files_cl_add": "Ajouter un compte",
+    "tx_files_preview": "Volet d'aperçu",
+    "tx_files_preview_hint": "Touchez un fichier pour l'apercevoir ici",
+    "tx_files_open": "Ouvrir",
+    "tx_files_folder_menu": "Menu du dossier",
+    "tx_files_cl_one_touch": "Touchez « Se connecter », choisissez votre compte {name} et acceptez. C'est tout.",
+    "tx_files_cl_open_console": "Ouvrir la page de création"
   }
 }

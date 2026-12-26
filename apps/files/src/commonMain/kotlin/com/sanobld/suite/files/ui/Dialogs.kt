@@ -167,14 +167,13 @@ fun UndoBar(explorer: Explorer, modifier: Modifier = Modifier) {
         Surface(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             shape = if (nothing) CircleShape else MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.inverseSurface,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ) {
             Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val message = if (last.size == 1) tx("files_trashed_one", mapOf("name" to last[0].name)) else tx("files_trashed", mapOf("count" to "${last.size}"))
                 Text(message, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-                M3TonalButton(onClick = { explorer.undoLast() }, color = MaterialTheme.colorScheme.inversePrimary, height = 40.dp) {
-                    Text(tx("files_undo"), style = MaterialTheme.typography.labelLarge)
-                }
+                M3LabelButton(tx("files_undo"), { explorer.undoLast() }, height = 40.dp)
             }
         }
     }
