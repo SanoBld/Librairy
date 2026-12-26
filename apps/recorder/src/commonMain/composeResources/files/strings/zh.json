@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "下载失败。请检查网络后重试。",
   "tx_recorder_err_speech": "转写失败。",
   "tx_recorder_starting": "{seconds} 秒后开始",
+  "tx_recorder_ask_name": "录音后命名",
+  "tx_recorder_ask_name_s": "停止后立即询问名称",
   "tx_recorder_countdown": "录音前倒计时",
   "tx_recorder_countdown_off": "无",
   "tx_recorder_seconds": "{seconds} 秒",

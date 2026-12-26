@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "فشل التنزيل. تحقق من الاتصال وأعد المحاولة.",
   "tx_recorder_err_speech": "فشل التفريغ.",
   "tx_recorder_starting": "يبدأ خلال {seconds}",
+  "tx_recorder_ask_name": "التسمية بعد التسجيل",
+  "tx_recorder_ask_name_s": "يُطلب الاسم فور التوقف",
   "tx_recorder_countdown": "عد تنازلي قبل التسجيل",
   "tx_recorder_countdown_off": "بدون",
   "tx_recorder_seconds": "{seconds} ث",

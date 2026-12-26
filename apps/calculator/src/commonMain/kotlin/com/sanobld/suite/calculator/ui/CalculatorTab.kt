@@ -77,6 +77,8 @@ import androidx.compose.ui.unit.min
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.calculator.CalculatorPrefs
 import com.sanobld.suite.calculator.CalculatorState
+import com.sanobld.suite.calculator.bill.BillPage
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import com.sanobld.suite.calculator.convert.ConverterPage
 import com.sanobld.suite.calculator.dates.DatesPage
 import com.sanobld.suite.calculator.math.MINUS
@@ -105,7 +107,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val STRIP = 44.dp
-private val TITLE_FROM = 400.dp
+private val TITLE_FROM = 448.dp
 private val SCIENCE_ROW = 44.dp
 
 /** Height of a scientific row next to a main one, when both have to give way. */
@@ -192,6 +194,7 @@ fun CalculatorTab() {
             }
             HeaderButton(Icons.Rounded.Straighten, tx("calculator_converter")) { nav.push("converter") { ConverterPage(it) } }
             HeaderButton(Icons.Rounded.CalendarMonth, tx("calculator_dates")) { nav.push("dates") { DatesPage(it) } }
+            HeaderButton(Icons.AutoMirrored.Rounded.ReceiptLong, tx("calculator_bill")) { nav.push("bill") { BillPage(it) } }
         }
         val body: @Composable () -> Unit = {
             Row(Modifier.fillMaxSize()) {

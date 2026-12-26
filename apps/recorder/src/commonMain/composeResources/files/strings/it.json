@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "Download non riuscito. Controlla la connessione e riprova.",
   "tx_recorder_err_speech": "Trascrizione non riuscita.",
   "tx_recorder_starting": "Inizio tra {seconds}",
+  "tx_recorder_ask_name": "Dai un nome alla fine",
+  "tx_recorder_ask_name_s": "Il nome viene chiesto appena ti fermi",
   "tx_recorder_countdown": "Conto alla rovescia prima di registrare",
   "tx_recorder_countdown_off": "Nessuno",
   "tx_recorder_seconds": "{seconds} s",

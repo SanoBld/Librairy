@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
   "tx_recorder_err_speech": "Die Transkription ist fehlgeschlagen.",
   "tx_recorder_starting": "Start in {seconds}",
+  "tx_recorder_ask_name": "Nach der Aufnahme benennen",
+  "tx_recorder_ask_name_s": "Beim Stoppen wird nach einem Namen gefragt",
   "tx_recorder_countdown": "Countdown vor der Aufnahme",
   "tx_recorder_countdown_off": "Keiner",
   "tx_recorder_seconds": "{seconds} s",

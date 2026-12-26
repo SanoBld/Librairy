@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "Le téléchargement a échoué. Vérifiez la connexion et réessayez.",
   "tx_recorder_err_speech": "La transcription a échoué.",
   "tx_recorder_starting": "Départ dans {seconds}",
+  "tx_recorder_ask_name": "Nommer après l'enregistrement",
+  "tx_recorder_ask_name_s": "Le nom est demandé dès que vous arrêtez",
   "tx_recorder_countdown": "Compte à rebours avant d'enregistrer",
   "tx_recorder_countdown_off": "Aucun",
   "tx_recorder_seconds": "{seconds} s",

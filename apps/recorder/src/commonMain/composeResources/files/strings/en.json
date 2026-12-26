@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "The download failed. Check the connection and try again.",
   "tx_recorder_err_speech": "The transcription failed.",
   "tx_recorder_starting": "Starting in {seconds}",
+  "tx_recorder_ask_name": "Name after recording",
+  "tx_recorder_ask_name_s": "You are asked for a name as soon as you stop",
   "tx_recorder_countdown": "Countdown before recording",
   "tx_recorder_countdown_off": "None",
   "tx_recorder_seconds": "{seconds} s",

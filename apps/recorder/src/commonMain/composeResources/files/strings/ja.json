@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "ダウンロードに失敗しました。接続を確認してもう一度お試しください。",
   "tx_recorder_err_speech": "文字起こしに失敗しました。",
   "tx_recorder_starting": "{seconds} 秒後に開始",
+  "tx_recorder_ask_name": "録音後に名前を付ける",
+  "tx_recorder_ask_name_s": "停止するとすぐに名前を尋ねます",
   "tx_recorder_countdown": "録音前のカウントダウン",
   "tx_recorder_countdown_off": "なし",
   "tx_recorder_seconds": "{seconds} 秒",

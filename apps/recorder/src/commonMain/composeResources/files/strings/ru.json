@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "Загрузка не удалась. Проверьте соединение и повторите.",
   "tx_recorder_err_speech": "Расшифровка не удалась.",
   "tx_recorder_starting": "Начало через {seconds}",
+  "tx_recorder_ask_name": "Называть после записи",
+  "tx_recorder_ask_name_s": "Название спрашивается сразу после остановки",
   "tx_recorder_countdown": "Отсчёт перед записью",
   "tx_recorder_countdown_off": "Нет",
   "tx_recorder_seconds": "{seconds} с",

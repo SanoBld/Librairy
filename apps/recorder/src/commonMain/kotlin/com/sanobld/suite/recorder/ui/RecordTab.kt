@@ -1,5 +1,7 @@
 package com.sanobld.suite.recorder.ui
 
+import androidx.compose.material.icons.rounded.Edit
+import com.sanobld.suite.recorder.data.Recording
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -106,10 +108,24 @@ fun RecordTab() {
     }
     DisposableEffect(Unit) { onDispose { countdown?.cancel() } }
 
+    var naming by remember { mutableStateOf<Recording?>(null) }
+    naming?.let { r ->
+        fun done() {
+            naming = null
+            nav.selectTab(LIBRARY_TAB)
+        }
+        TextDialog(Icons.Rounded.Edit, tx("recorder_rename"), r.title, ::done) { title ->
+            RecorderServices.instance.library.update(r.id) { it.copy(title = title) }
+        }
+    }
+
     // Read when pressed: a button can keep the function of an earlier drawing of the screen
     fun press() {
         haptic(M3Haptic.Medium)
-        if (engine.status.value != RecStatus.Idle) scope.launchSafely { if (engine.stop() != null) nav.selectTab(LIBRARY_TAB) }
+        if (engine.status.value != RecStatus.Idle) scope.launchSafely {
+            val done = engine.stop() ?: return@launchSafely
+            if (SuiteContainer.instance.settings.get(RecorderPrefs.askName)) naming = done else nav.selectTab(LIBRARY_TAB)
+        }
         else if (countdown?.isActive == true) {
             countdown?.cancel()
             waiting = 0

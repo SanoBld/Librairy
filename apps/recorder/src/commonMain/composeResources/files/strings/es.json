@@ -107,6 +107,8 @@
   "tx_recorder_err_download": "La descarga falló. Revisa la conexión e inténtalo de nuevo.",
   "tx_recorder_err_speech": "La transcripción falló.",
   "tx_recorder_starting": "Empieza en {seconds}",
+  "tx_recorder_ask_name": "Poner nombre al terminar",
+  "tx_recorder_ask_name_s": "Se pide un nombre al detener",
   "tx_recorder_countdown": "Cuenta atrás antes de grabar",
   "tx_recorder_countdown_off": "Ninguna",
   "tx_recorder_seconds": "{seconds} s",
