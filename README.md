@@ -50,7 +50,7 @@ Si Android bloque l'installation, autoriser « Installer des applications inconn
 
 ## Mises à jour
 
-Chaque application cherche ses nouvelles versions dans les releases GitHub (réglages, « Mises à jour ») et peut prévenir par une notification sur Android. Librairy installe aussi les autres. Sur iPhone, et pour les versions portables sur ordinateur, la page de téléchargement s'ouvre.
+Chaque application cherche ses nouvelles versions dans les [releases GitHub](https://github.com/SanoBld/Librairy/releases) (onglet « Mise à jour ») et peut prévenir par une notification sur Android. Elle prend le fichier fait pour l'appareil (processeur et type d'installation). Librairy installe aussi les autres. Sur iPhone, et pour les versions portables sur ordinateur, le navigateur télécharge le même type de fichier.
 
 ---
 

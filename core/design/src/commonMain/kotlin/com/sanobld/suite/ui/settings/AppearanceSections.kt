@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sanobld.suite.SuiteContainer
+import com.sanobld.suite.update.shownTabs
 import com.sanobld.suite.core.L
 import com.sanobld.suite.core.M3Haptic
 import com.sanobld.suite.core.rememberHaptics
@@ -68,7 +69,7 @@ internal fun AppearanceInterfaceSections() {
     val haptic by settings.collectAsState(Prefs.hapticFeedback)
     val blur by settings.collectAsState(Prefs.motionBlur)
 
-    val manyTabs = SuiteContainer.instance.app.tabs.size > 1
+    val manyTabs = SuiteContainer.instance.app.shownTabs.size > 1
     val nothing = LocalDesignStyle.current == DesignStyle.Nothing
 
     // An app with one screen has no bar

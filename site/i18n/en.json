@@ -121,5 +121,6 @@
  "news.info": "Info",
  "dlChooseApp": "Which app?",
  "dlSoonTitle": "Coming soon",
- "dlSoon": "The first version is not out yet. Downloads will open here as soon as it is."
+ "dlSoon": "The first version is not out yet. Downloads will open here as soon as it is.",
+ "dlSoonApp": "This app comes with the next version."
 }

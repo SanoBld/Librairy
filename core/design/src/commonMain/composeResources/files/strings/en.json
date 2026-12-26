@@ -211,6 +211,8 @@
   "tx_upd_here": "installed",
   "tx_upd_beta_tag": "beta",
   "tx_upd_notes": "What changed",
-  "tx_upd_downgrade": "To go back to an older version, Android asks to uninstall the app first, which erases its data."
+  "tx_upd_downgrade": "To go back to an older version, Android asks to uninstall the app first, which erases its data.",
+  "tx_upd_tab": "Update",
+  "tx_upd_tab_short": "Update"
  }
 }

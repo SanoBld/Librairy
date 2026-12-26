@@ -1,13 +1,18 @@
 package com.sanobld.suite.update
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Science
@@ -24,27 +29,40 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.sanobld.suite.SuiteApp
 import com.sanobld.suite.SuiteContainer
+import com.sanobld.suite.SuiteTab
 import com.sanobld.suite.core.AppConstants
 import com.sanobld.suite.core.platformKey
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.ui.components.M3Overlay
-import com.sanobld.suite.ui.navigation.NavController
+import com.sanobld.suite.ui.components.TabPage
+import com.sanobld.suite.ui.navigation.LocalBottomBarSpace
 import com.sanobld.suite.ui.settings.SettingActionRow
 import com.sanobld.suite.ui.settings.SettingSwitchRow
-import com.sanobld.suite.ui.settings.SettingsPageFrame
 import com.sanobld.suite.ui.settings.SettingsSection
 import kotlinx.coroutines.launch
 
-/** The installed version, the new one if there is one, and how the person wants to hear about it. */
+private const val UPDATES_TAB = "suite_updates"
+
+private fun updatesTab(others: Int) = SuiteTab(UPDATES_TAB, Icons.Outlined.SystemUpdate, Icons.Rounded.SystemUpdate, {
+    // With many tabs there is no room for the whole word on a phone
+    tx(if (others >= 4) "upd_tab_short" else "upd_tab")
+}) { UpdatesTab() }
+
+/** The tabs on screen: those of the app, then "Update", the same in every app of the suite. */
+internal val SuiteApp.shownTabs: List<SuiteTab> get() = if (Updater.supported) tabs + updatesTab(tabs.size) else tabs
+
+/** The "Update" tab: the installed version, the new one, every version to choose from, and the options. */
 @Composable
-fun UpdatesPage(nav: NavController) {
+internal fun UpdatesTab() {
     val container = SuiteContainer.instance
     val settings = container.settings
     val scope = rememberCoroutineScope()
@@ -53,7 +71,14 @@ fun UpdatesPage(nav: NavController) {
     val notify by settings.collectAsState(Prefs.updateNotify)
     val beta by settings.collectAsState(Prefs.updateBeta)
     val scheme = MaterialTheme.colorScheme
-    SettingsPageFrame(nav, tx("upd_title")) {
+    // Opening the tab is asking: the versions are fetched once
+    LaunchedEffect(Unit) { if (!state.checked) Updater.check() }
+    TabPage(tx("upd_tab")) {
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+    Column(
+        Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalBottomBarSpace.current),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         val release = state.release
         Card(
             Modifier.fillMaxWidth(),
@@ -96,6 +121,11 @@ fun UpdatesPage(nav: NavController) {
                 }
             }
         }
+        val versions = Releases.history(state.history, UpdatePlatform.fileName().orEmpty(), platformKey(), UpdatePlatform.selfKind())
+        if (versions.isNotEmpty()) {
+            Text(tx("upd_history"), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+            VersionList(versions, container.app.version, null, null) { Updater.install(it) }
+        }
         SettingsSection(tx("upd_options"), footer = tx("upd_privacy")) {
             row {
                 SettingSwitchRow(Icons.Rounded.Refresh, tx("upd_auto"), auto, { settings.put(Prefs.updateAuto, it) }, subtitle = tx("upd_auto_s"))
@@ -125,33 +155,12 @@ fun UpdatesPage(nav: NavController) {
             }
             row {
                 SettingActionRow(
-                    Icons.Rounded.History, tx("upd_history"),
-                    onClick = { nav.push("settings_versions") { VersionsPage(it) } },
-                )
-            }
-            row {
-                SettingActionRow(
                     Icons.AutoMirrored.Rounded.OpenInNew, tx("upd_releases"),
                     onClick = { M3Overlay.openUrl("${AppConstants.REPO_URL}/releases") },
                 )
             }
         }
     }
-}
-
-/** Every version of this app that can still be downloaded. */
-@Composable
-internal fun VersionsPage(nav: NavController) {
-    val container = SuiteContainer.instance
-    val state by Updater.state.collectAsState()
-    LaunchedEffect(Unit) { if (state.history.isEmpty()) Updater.check() }
-    SettingsPageFrame(nav, tx("upd_history")) {
-        val versions = Releases.history(state.history, UpdatePlatform.fileName().orEmpty(), platformKey(), UpdatePlatform.selfKind())
-        when {
-            versions.isNotEmpty() -> VersionList(versions, container.app.version, state.progress, state.problem) { Updater.install(it) }
-            state.checking -> Text(tx("upd_checking"))
-            state.problem != null -> Text(tx(state.problem!!))
-            else -> Text(tx("upd_nothing"))
-        }
+    }
     }
 }

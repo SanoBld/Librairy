@@ -211,6 +211,8 @@
   "tx_upd_here": "instalada",
   "tx_upd_beta_tag": "beta",
   "tx_upd_notes": "Novedades",
-  "tx_upd_downgrade": "Para volver a una versión anterior, Android exige desinstalar antes la aplicación, lo que borra sus datos."
+  "tx_upd_downgrade": "Para volver a una versión anterior, Android exige desinstalar antes la aplicación, lo que borra sus datos.",
+  "tx_upd_tab": "Actualizar",
+  "tx_upd_tab_short": "Versión"
  }
 }

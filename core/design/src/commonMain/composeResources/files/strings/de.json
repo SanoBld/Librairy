@@ -211,6 +211,8 @@
   "tx_upd_here": "installiert",
   "tx_upd_beta_tag": "Beta",
   "tx_upd_notes": "Neuerungen",
-  "tx_upd_downgrade": "Für eine ältere Version verlangt Android, die App zuerst zu deinstallieren. Ihre Daten gehen verloren."
+  "tx_upd_downgrade": "Für eine ältere Version verlangt Android, die App zuerst zu deinstallieren. Ihre Daten gehen verloren.",
+  "tx_upd_tab": "Update",
+  "tx_upd_tab_short": "Update"
  }
 }

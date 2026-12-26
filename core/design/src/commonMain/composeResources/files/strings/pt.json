@@ -211,6 +211,8 @@
   "tx_upd_here": "instalada",
   "tx_upd_beta_tag": "beta",
   "tx_upd_notes": "Novidades",
-  "tx_upd_downgrade": "Para voltar a uma versão antiga, o Android exige desinstalar o app antes, o que apaga os dados."
+  "tx_upd_downgrade": "Para voltar a uma versão antiga, o Android exige desinstalar o app antes, o que apaga os dados.",
+  "tx_upd_tab": "Atualizar",
+  "tx_upd_tab_short": "Versão"
  }
 }
