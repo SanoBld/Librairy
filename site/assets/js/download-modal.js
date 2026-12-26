@@ -319,8 +319,23 @@
   function renderFirstStep() {
     const step = app ? renderPlatformStep : renderAppStep;
     step();
+    if (app) checkPublished();
+    else fetchLatestRelease().then((release) => { if (!release) soon('dlSoon', null); }).catch(() => {});
+  }
+
+  function soon(key, back) {
+    if (modal) renderStatus('soon', t('dlSoonTitle', 'Bientôt disponible'), `<p>${t(key, '')}</p>`, back);
+  }
+
+  // Nothing published at all, or nothing for this app in the latest version
+  function checkPublished() {
+    const chosen = app;
+    const back = fixedApp ? null : () => go(renderAppStep, -1);
     fetchLatestRelease().then((release) => {
-      if (!release && modal) renderStatus('soon', t('dlSoonTitle', 'Bientôt disponible'), `<p>${t('dlSoon', 'La première version n’est pas encore publiée.')}</p>`, null);
+      if (app !== chosen) return;
+      const prefix = (chosen.file + '-').toLowerCase();
+      if (!release) soon('dlSoon', back);
+      else if (!(release.assets || []).some((a) => a.name.toLowerCase().startsWith(prefix))) setTimeout(() => soon('dlSoonApp', back), 250);
     }).catch(() => {});
   }
 
@@ -329,7 +344,7 @@
     content.innerHTML = hero(ms('download'), t('dlTitle', 'Télécharger'), t('dlChooseApp', 'Quelle application ?'))
       + '<div class="dl-options" id="dl-app-list"></div>';
     const list = content.querySelector('#dl-app-list');
-    APPS.forEach((a) => list.appendChild(optionButton(appIcon(a), appName(a), '', () => { app = a; go(renderPlatformStep, 1); })));
+    APPS.forEach((a) => list.appendChild(optionButton(appIcon(a), appName(a), '', () => { app = a; go(renderPlatformStep, 1); checkPublished(); })));
     setBack(null);
   }
 

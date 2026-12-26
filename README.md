@@ -18,7 +18,7 @@ Chaque application, sauf Map, existe dans deux styles, au choix dans ses réglag
 
 ## Mises à jour
 
-Chaque application cherche ses nouvelles versions dans les [releases GitHub](https://github.com/SanoBld/Librairy/releases) (réglages, « Mises à jour ») et peut prévenir par une notification sur Android. Librairy installe aussi les autres. Sur iPhone, et pour les versions portables sur ordinateur, la page de téléchargement s'ouvre.
+Chaque application cherche ses nouvelles versions dans les [releases GitHub](https://github.com/SanoBld/Librairy/releases) (onglet « Mise à jour ») et peut prévenir par une notification sur Android. Librairy installe aussi les autres. Sur iPhone, et pour les versions portables sur ordinateur, la page de téléchargement s'ouvre.
 
 ## Site de téléchargement
 
