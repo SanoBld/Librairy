@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -51,6 +51,8 @@ import com.sanobld.suite.core.platformKey
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.library.resources.Res
 import com.sanobld.suite.ui.components.TabPage
+import com.sanobld.suite.ui.components.segmentedGroupShape
+import com.sanobld.suite.ui.components.settingsRowContainerColor
 import com.sanobld.suite.ui.navigation.LocalBottomBarSpace
 import com.sanobld.suite.ui.navigation.NavController
 import com.sanobld.suite.ui.navigation.currentNav
@@ -84,7 +86,7 @@ fun LibraryPage(state: Library = library) {
             LazyColumn(
                 Modifier.widthIn(max = 760.dp).fillMaxWidth(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalBottomBarSpace.current),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 item {
                     val updates = Catalog.count { data.hasUpdate(it) }
@@ -99,12 +101,12 @@ fun LibraryPage(state: Library = library) {
                     }
                     Text(
                         text,
-                        Modifier.padding(horizontal = 8.dp),
+                        Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                items(Catalog, key = { it.id }) { app -> AppCard(app, data, state) }
+                itemsIndexed(Catalog, key = { _, app -> app.id }) { i, app -> AppCard(app, data, state, i == 0, i == Catalog.lastIndex) }
             }
         }
     }
@@ -112,7 +114,7 @@ fun LibraryPage(state: Library = library) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AppCard(app: CatalogApp, data: LibraryData, state: Library) {
+private fun AppCard(app: CatalogApp, data: LibraryData, state: Library, first: Boolean, last: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val icon by produceState<ImageBitmap?>(null, app.id) {
         value = runCatching { Res.readBytes("files/icons/${app.id}.png").decodeToImageBitmap() }.getOrNull()
@@ -122,8 +124,9 @@ private fun AppCard(app: CatalogApp, data: LibraryData, state: Library) {
     val update = data.hasUpdate(app)
     Card(
         Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = if (update) scheme.primaryContainer else scheme.surfaceContainerHigh),
+        // Grouped like every list of the suite
+        shape = segmentedGroupShape(first, last, pressed = false),
+        colors = CardDefaults.cardColors(containerColor = if (update) scheme.primaryContainer else scheme.settingsRowContainerColor()),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

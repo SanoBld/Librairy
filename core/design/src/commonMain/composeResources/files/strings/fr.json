@@ -210,6 +210,8 @@
   "tx_upd_here": "installée",
   "tx_upd_beta_tag": "bêta",
   "tx_upd_notes": "Nouveautés",
-  "tx_upd_downgrade": "Pour revenir à une ancienne version, Android demande de désinstaller d'abord l'application, ce qui efface ses données."
+  "tx_upd_downgrade": "Pour revenir à une ancienne version, Android demande de désinstaller d'abord l'application, ce qui efface ses données.",
+  "tx_upd_tab": "Mise à jour",
+  "tx_upd_tab_short": "Màj"
  }
 }
