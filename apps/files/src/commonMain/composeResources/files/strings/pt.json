@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "Selecione um arquivo para vê-lo aqui",
     "tx_files_open": "Abrir",
     "tx_files_folder_menu": "Menu da pasta",
-    "tx_files_cl_one_touch": "Toque em Conectar, escolha sua conta {name} e permita. Só isso.",
-    "tx_files_cl_open_console": "Abrir a página de criação"
+    "tx_files_cl_open_console": "Abrir a página de criação",
+    "tx_files_sync_title": "Pastas sincronizadas",
+    "tx_files_sync_keep": "Manter também na nuvem",
+    "tx_files_sync_keep_s": "Os arquivos continuam neste aparelho e também na nuvem. O que é novo ou alterado vai nos dois sentidos. Nada é apagado.",
+    "tx_files_sync_now": "Sincronizar agora",
+    "tx_files_sync_stop": "Parar de sincronizar",
+    "tx_files_sync_with": "Também no {name}",
+    "tx_files_sync_running": "Sincronizando",
+    "tx_files_sync_done": "Em dia: {sent} enviados, {received} recebidos"
   }
 }

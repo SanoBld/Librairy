@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "Выберите файл для просмотра",
     "tx_files_open": "Открыть",
     "tx_files_folder_menu": "Меню папки",
-    "tx_files_cl_one_touch": "Нажмите «Подключить», выберите аккаунт {name} и разрешите доступ.",
-    "tx_files_cl_open_console": "Открыть страницу создания"
+    "tx_files_cl_open_console": "Открыть страницу создания",
+    "tx_files_sync_title": "Синхронизируемые папки",
+    "tx_files_sync_keep": "Хранить и в облаке",
+    "tx_files_sync_keep_s": "Файлы остаются на устройстве и есть в облаке. Новое и изменённое передаётся в обе стороны. Ничего не удаляется.",
+    "tx_files_sync_now": "Синхронизировать",
+    "tx_files_sync_stop": "Не синхронизировать",
+    "tx_files_sync_with": "Также в {name}",
+    "tx_files_sync_running": "Синхронизация",
+    "tx_files_sync_done": "Готово: отправлено {sent}, получено {received}"
   }
 }

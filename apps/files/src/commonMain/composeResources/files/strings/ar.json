@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "اختر ملفًا لمعاينته هنا",
     "tx_files_open": "فتح",
     "tx_files_folder_menu": "قائمة المجلد",
-    "tx_files_cl_one_touch": "المس «اتصال»، واختر حساب {name} ثم وافق. هذا كل شيء.",
-    "tx_files_cl_open_console": "فتح صفحة الإنشاء"
+    "tx_files_cl_open_console": "فتح صفحة الإنشاء",
+    "tx_files_sync_title": "المجلدات المتزامنة",
+    "tx_files_sync_keep": "الاحتفاظ به في السحابة أيضًا",
+    "tx_files_sync_keep_s": "تبقى الملفات على الجهاز وتوجد في السحابة أيضًا. ينتقل الجديد والمعدّل في الاتجاهين، ولا يُحذف شيء أبدًا.",
+    "tx_files_sync_now": "مزامنة الآن",
+    "tx_files_sync_stop": "إيقاف المزامنة",
+    "tx_files_sync_with": "محفوظ أيضًا في {name}",
+    "tx_files_sync_running": "جارٍ المزامنة",
+    "tx_files_sync_done": "محدَّث: أُرسل {sent} واستُلم {received}"
   }
 }

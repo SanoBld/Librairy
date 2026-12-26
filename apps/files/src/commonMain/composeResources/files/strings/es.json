@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "Selecciona un archivo para verlo aquí",
     "tx_files_open": "Abrir",
     "tx_files_folder_menu": "Menú de carpeta",
-    "tx_files_cl_one_touch": "Toca Conectar, elige tu cuenta de {name} y acepta. Eso es todo.",
-    "tx_files_cl_open_console": "Abrir la página de creación"
+    "tx_files_cl_open_console": "Abrir la página de creación",
+    "tx_files_sync_title": "Carpetas sincronizadas",
+    "tx_files_sync_keep": "Guardar también en la nube",
+    "tx_files_sync_keep_s": "Los archivos siguen en este dispositivo y también en la nube. Lo nuevo y lo modificado va en ambos sentidos. Nunca se borra nada.",
+    "tx_files_sync_now": "Sincronizar ahora",
+    "tx_files_sync_stop": "Dejar de sincronizar",
+    "tx_files_sync_with": "También en {name}",
+    "tx_files_sync_running": "Sincronizando",
+    "tx_files_sync_done": "Al día: {sent} enviados, {received} recibidos"
   }
 }

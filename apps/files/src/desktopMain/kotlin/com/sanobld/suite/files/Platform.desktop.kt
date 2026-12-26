@@ -32,6 +32,16 @@ actual fun volumes(): List<Volume> {
                 .forEach { found += volume(it, VolumeKind.Drive, it.name) }
         }
     }
+    // The folders that the programs of the online services keep on this computer: nothing to sign in to
+    val kept = File(home).listFiles().orEmpty().filter { f ->
+        f.name.startsWith("OneDrive") || f.name in setOf("Google Drive", "My Drive", "Dropbox", "Nextcloud", "iCloudDrive")
+    } + File(home, "Library/CloudStorage").listFiles().orEmpty() +
+        listOfNotNull(File(home, "Library/Mobile Documents/com~apple~CloudDocs").takeIf { os.contains("mac") })
+    for (folder in kept.filter { it.isDirectory }) {
+        // Its size is that of the disk, which would say nothing about the account: none is shown
+        val label = if (folder.name == "com~apple~CloudDocs") "iCloud Drive" else folder.name
+        found += Volume(folder.absolutePath, VolumeKind.Cloud, label, 0, 0)
+    }
     return found
 }
 

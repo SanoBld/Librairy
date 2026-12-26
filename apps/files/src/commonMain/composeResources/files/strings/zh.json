@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "选择文件即可在此预览",
     "tx_files_open": "打开",
     "tx_files_folder_menu": "文件夹菜单",
-    "tx_files_cl_one_touch": "点按“连接”，选择您的 {name} 账户并允许即可。",
-    "tx_files_cl_open_console": "打开创建页面"
+    "tx_files_cl_open_console": "打开创建页面",
+    "tx_files_sync_title": "同步的文件夹",
+    "tx_files_sync_keep": "同时保存到云端",
+    "tx_files_sync_keep_s": "文件保留在本设备，同时也在云端。新增和修改会双向同步，绝不删除任何内容。",
+    "tx_files_sync_now": "立即同步",
+    "tx_files_sync_stop": "停止同步",
+    "tx_files_sync_with": "同时保存在 {name}",
+    "tx_files_sync_running": "正在同步",
+    "tx_files_sync_done": "已同步：发送 {sent}，接收 {received}"
   }
 }

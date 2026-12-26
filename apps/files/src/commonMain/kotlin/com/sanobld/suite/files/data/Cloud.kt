@@ -107,17 +107,15 @@ class Cloud(
 
     val connected: Boolean get() = store.get(kind, "refresh").isNotEmpty()
     var clientId: String
-        get() = store.get(kind, "client").ifEmpty { if (kind == CloudKind.Drive) CloudIds.GOOGLE else CloudIds.MICROSOFT }
+        get() = store.get(kind, "client")
         set(value) = store.put(kind, mapOf("client" to value.trim()))
     /** Google gives one even to apps installed on a device; Microsoft does not. */
     var secret: String
-        get() = store.get(kind, "secret").ifEmpty { if (kind == CloudKind.Drive) CloudIds.GOOGLE_SECRET else "" }
+        get() = store.get(kind, "secret")
         set(value) = store.put(kind, mapOf("secret" to value.trim()))
 
     val rootId: String get() = "root"
 
-    /** The app carries the identifiers of this service: connecting takes one touch. */
-    val ready: Boolean get() = if (kind == CloudKind.Drive) CloudIds.GOOGLE.isNotEmpty() && CloudIds.GOOGLE_SECRET.isNotEmpty() else CloudIds.MICROSOFT.isNotEmpty()
 
     fun signOut() {
         access = ""
@@ -311,17 +309,20 @@ class Cloud(
     }
 
     /** Sends a file in pieces, so that a large one is never held whole in memory. */
-    suspend fun upload(folder: String, name: String, fs: FileSystem, source: String, onProgress: (Long) -> Unit = {}) {
+    suspend fun upload(folder: String, name: String, fs: FileSystem, source: String, replace: String? = null, onProgress: (Long) -> Unit = {}) {
         val total = fs.metadata(source.toPath()).size ?: 0
         if (total == 0L) {
-            if (kind == CloudKind.Drive) answer(DRIVE, HttpMethod.Post, driveMeta(name, folder))
+            if (kind == CloudKind.Drive && replace != null) call("$DRIVE_UPLOAD/${replace.encodeURLPathPart()}?uploadType=media", HttpMethod.Patch) { setBody(ByteArray(0)) }
+            else if (kind == CloudKind.Drive) answer(DRIVE, HttpMethod.Post, driveMeta(name, folder))
             else call("${item(folder)}:/${name.encodeURLPathPart()}:/content", HttpMethod.Put) { setBody(ByteArray(0)) }
             return
         }
-        val session = if (kind == CloudKind.Drive) {
+        val session = if (kind == CloudKind.Drive && replace != null) {
+            call("$DRIVE_UPLOAD/${replace.encodeURLPathPart()}?uploadType=resumable", HttpMethod.Patch, buildJsonObject {}).headers[HttpHeaders.Location].orEmpty()
+        } else if (kind == CloudKind.Drive) {
             call("$DRIVE_UPLOAD?uploadType=resumable", HttpMethod.Post, driveMeta(name, folder)).headers[HttpHeaders.Location].orEmpty()
         } else {
-            val body = buildJsonObject { putJsonObject("item") { put("@microsoft.graph.conflictBehavior", "rename") } }
+            val body = buildJsonObject { putJsonObject("item") { put("@microsoft.graph.conflictBehavior", if (replace != null) "replace" else "rename") } }
             answer("${item(folder)}:/${name.encodeURLPathPart()}:/createUploadSession", HttpMethod.Post, body).text("uploadUrl")
         }
         if (!session.startsWith("https://")) throw CloudException("upload")

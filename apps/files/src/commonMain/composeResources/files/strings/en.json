@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "Select a file to preview it here",
     "tx_files_open": "Open",
     "tx_files_folder_menu": "Folder menu",
-    "tx_files_cl_one_touch": "Tap Connect, pick your {name} account and allow. That is all.",
-    "tx_files_cl_open_console": "Open the creation page"
+    "tx_files_cl_open_console": "Open the creation page",
+    "tx_files_sync_title": "Synced folders",
+    "tx_files_sync_keep": "Keep in the cloud too",
+    "tx_files_sync_keep_s": "Files stay on this device and are in the cloud too. New and changed files go both ways. Nothing is ever deleted.",
+    "tx_files_sync_now": "Sync now",
+    "tx_files_sync_stop": "Stop syncing",
+    "tx_files_sync_with": "Also kept in {name}",
+    "tx_files_sync_running": "Syncing",
+    "tx_files_sync_done": "Up to date: {sent} sent, {received} received"
   }
 }

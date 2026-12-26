@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "ファイルを選ぶとここに表示されます",
     "tx_files_open": "開く",
     "tx_files_folder_menu": "フォルダーメニュー",
-    "tx_files_cl_one_touch": "「接続」を押して {name} のアカウントを選び、許可するだけです。",
-    "tx_files_cl_open_console": "作成ページを開く"
+    "tx_files_cl_open_console": "作成ページを開く",
+    "tx_files_sync_title": "同期フォルダー",
+    "tx_files_sync_keep": "クラウドにも保存",
+    "tx_files_sync_keep_s": "ファイルは端末に残り、クラウドにも保存されます。追加と変更は双方向に反映され、削除はされません。",
+    "tx_files_sync_now": "今すぐ同期",
+    "tx_files_sync_stop": "同期をやめる",
+    "tx_files_sync_with": "{name} にも保存",
+    "tx_files_sync_running": "同期中",
+    "tx_files_sync_done": "最新です：送信 {sent}、受信 {received}"
   }
 }

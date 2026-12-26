@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "Datei wählen, um sie hier zu sehen",
     "tx_files_open": "Öffnen",
     "tx_files_folder_menu": "Ordnermenü",
-    "tx_files_cl_one_touch": "Auf Verbinden tippen, {name}-Konto wählen, erlauben. Fertig.",
-    "tx_files_cl_open_console": "Seite zum Erstellen öffnen"
+    "tx_files_cl_open_console": "Seite zum Erstellen öffnen",
+    "tx_files_sync_title": "Synchronisierte Ordner",
+    "tx_files_sync_keep": "Auch in der Cloud behalten",
+    "tx_files_sync_keep_s": "Dateien bleiben auf dem Gerät und liegen auch in der Cloud. Neues und Geändertes geht in beide Richtungen. Nichts wird gelöscht.",
+    "tx_files_sync_now": "Jetzt synchronisieren",
+    "tx_files_sync_stop": "Nicht mehr synchronisieren",
+    "tx_files_sync_with": "Auch in {name}",
+    "tx_files_sync_running": "Synchronisierung",
+    "tx_files_sync_done": "Aktuell: {sent} gesendet, {received} empfangen"
   }
 }

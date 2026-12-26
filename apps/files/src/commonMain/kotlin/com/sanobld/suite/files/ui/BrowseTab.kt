@@ -1,5 +1,7 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.syncPairs
+import com.sanobld.suite.files.syncNow
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import com.sanobld.suite.ui.navigation.NavStyle
@@ -262,6 +264,7 @@ fun volumeName(v: Volume): String = when (v.kind) {
     VolumeKind.Home -> tx("files_home_folder")
     VolumeKind.Root -> tx("files_computer")
     VolumeKind.Drive -> v.label
+    VolumeKind.Cloud -> v.label
 }
 
 private fun volumeIcon(kind: VolumeKind): ImageVector = when (kind) {
@@ -269,6 +272,7 @@ private fun volumeIcon(kind: VolumeKind): ImageVector = when (kind) {
     VolumeKind.Card -> Icons.Rounded.SdStorage
     VolumeKind.Usb -> Icons.Rounded.Usb
     VolumeKind.Home -> Icons.Rounded.Home
+    VolumeKind.Cloud -> Icons.Rounded.Cloud
     else -> Icons.Rounded.Storage
 }
 
@@ -512,6 +516,16 @@ private fun Folder(explorer: Explorer, at: Location) {
     fun trash(paths: List<String>) = if (askTrash) confirmTrash = paths else explorer.trash(paths)
     var confirmDelete by remember { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
+    var choosing by remember { mutableStateOf(false) }
+    val syncText by settings.collectAsState(FilesPrefs.sync)
+    val pair = remember(syncText, at.path) { explorer.syncPairs().firstOrNull { it.local == at.path } }
+    // Opening a folder kept online brings it up to date, at most every five minutes
+    LaunchedEffect(pair) {
+        if (pair != null && explorer.now - (explorer.syncedAt[at.path] ?: 0) > 300_000 && explorer.work == null) {
+            explorer.syncedAt[at.path] = explorer.now
+            explorer.syncNow(pair)
+        }
+    }
     var details by remember { mutableStateOf<List<Entry>?>(null) }
 
     val failed = tx("files_import_failed")
@@ -570,7 +584,7 @@ private fun Folder(explorer: Explorer, at: Location) {
         actions = {
             if (wide) ActionIcon(Icons.Rounded.ViewSidebar, tx("files_preview")) { settings.put(FilesPrefs.preview, !previewOn) }
             ActionIcon(Icons.Rounded.Search, tx("files_search")) { openSearch(nav, null, at.path) }
-            FolderMenu(explorer, if (explorer.pick == null) newActions(import) { naming = it } else emptyList())
+            FolderMenu(explorer, if (explorer.pick == null) newActions(import) { naming = it } + syncActions(explorer, pair, at.path != at.root) { choosing = true } else emptyList())
         },
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -579,6 +593,7 @@ private fun Folder(explorer: Explorer, at: Location) {
           Row(Modifier.fillMaxSize()) {
           Column(Modifier.weight(1f).fillMaxHeight()) {
             Breadcrumb(explorer, at, root)
+            if (pair != null) SyncLine(pair) { explorer.syncNow(pair) }
             // Said once, to whoever opens a folder for the first time
             if (!tipSeen && entries.isNotEmpty() && explorer.pick == null) Tip(swipe && !grid) { settings.put(FilesPrefs.tipSeen, true) }
             // The names of the columns, which also sort
@@ -707,6 +722,7 @@ private fun Folder(explorer: Explorer, at: Location) {
         }
     }
     details?.let { DetailsDialog(explorer, it) { details = null } }
+    if (choosing) SyncDialog(explorer, nav, at.path, name) { choosing = false }
 }
 
 @Composable

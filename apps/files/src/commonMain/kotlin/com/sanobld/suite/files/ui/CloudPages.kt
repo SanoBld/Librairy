@@ -1,5 +1,7 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.syncPairs
+import com.sanobld.suite.files.stopSync
 import com.sanobld.suite.ui.components.M3ButtonKind
 import com.sanobld.suite.ui.settings.SettingsSection
 import androidx.compose.foundation.layout.Arrangement
@@ -150,20 +152,16 @@ private fun CloudSetup(nav: NavController, explorer: Explorer, cloud: Cloud, onC
                 Text(tx("files_cl_ios"), style = MaterialTheme.typography.bodyLarge)
                 return@Column
             }
-            if (cloud.ready) {
-                Text(tx("files_cl_one_touch", mapOf("name" to cloud.kind.title)), style = MaterialTheme.typography.bodyLarge)
-            } else {
-                SelectionContainer { Text(tx(if (drive) "files_cl_google_steps" else "files_cl_ms_steps"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                // Straight to the right page, not to the front door of the console
-                M3LabelButton(
-                    tx("files_cl_open_console"),
-                    { M3Overlay.openUrl(if (drive) "https://console.cloud.google.com/auth/clients/create" else "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/CreateApplicationBlade") },
-                    kind = M3ButtonKind.Tonal, expand = true,
-                )
-                SettingsSection(cloud.kind.title) {
-                    row { SettingTextRow(Icons.Rounded.Key, tx("files_cl_id"), tx("files_cl_missing"), id, { id = it.trim(); cloud.clientId = id }) }
-                    if (drive) row { SettingTextRow(Icons.Rounded.Password, tx("files_cl_secret"), tx("files_cl_missing"), secret, { secret = it.trim(); cloud.secret = secret }) }
-                }
+            SelectionContainer { Text(tx(if (drive) "files_cl_google_steps" else "files_cl_ms_steps"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            // Straight to the right page, not to the front door of the console
+            M3LabelButton(
+                tx("files_cl_open_console"),
+                { M3Overlay.openUrl(if (drive) "https://console.cloud.google.com/auth/clients/create" else "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/CreateApplicationBlade") },
+                kind = M3ButtonKind.Tonal, expand = true,
+            )
+            SettingsSection(cloud.kind.title) {
+                row { SettingTextRow(Icons.Rounded.Key, tx("files_cl_id"), tx("files_cl_missing"), id, { id = it.trim(); cloud.clientId = id }) }
+                if (drive) row { SettingTextRow(Icons.Rounded.Password, tx("files_cl_secret"), tx("files_cl_missing"), secret, { secret = it.trim(); cloud.secret = secret }) }
             }
             val asked = code
             if (asked != null) {
@@ -234,6 +232,7 @@ private fun CloudFolder(nav: NavController, cloud: Cloud, folder: String, title:
             M3BarAction(Icons.Rounded.Refresh, tx("files_refresh"), { again++ })
             if (top) M3BarAction(Icons.AutoMirrored.Rounded.Logout, tx("files_cl_disconnect"), {
                 cloud.signOut()
+                explorer.syncPairs().filter { it.kind == cloud.kind }.forEach(explorer::stopSync)
                 explorer.clearCloudCache(cloud)
                 explorer.refresh()
                 onSignedOut()

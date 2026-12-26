@@ -7,7 +7,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.sanobld.suite.files.data.Kind
 import okio.FileSystem
 
-enum class VolumeKind { Internal, Card, Usb, Home, Root, Drive }
+/** [Cloud] is the folder that the program of an online service keeps on a computer. */
+enum class VolumeKind { Internal, Card, Usb, Home, Root, Drive, Cloud }
 
 /** A storage, or a place that stands for one (the home folder of a computer). [total] is 0 when unknown. */
 data class Volume(val path: String, val kind: VolumeKind, val label: String, val total: Long, val free: Long)

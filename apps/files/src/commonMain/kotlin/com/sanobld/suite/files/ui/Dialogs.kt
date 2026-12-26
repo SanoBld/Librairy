@@ -1,5 +1,6 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.syncNow
 import okio.Path.Companion.toPath
 import okio.use
 import okio.buffer
@@ -182,6 +183,13 @@ fun UndoBar(explorer: Explorer, modifier: Modifier = Modifier) {
 /** The card of a running task and the question of a name already taken. Every screen that starts work shows it. */
 @Composable
 fun WorkHost(explorer: Explorer) {
+    val next = explorer.syncAfter
+    LaunchedEffect(next, explorer.work == null) {
+        if (next != null && explorer.work == null) {
+            explorer.syncAfter = null
+            explorer.syncNow(next)
+        }
+    }
     val conflict = explorer.conflict
     if (conflict != null) {
         var all by remember(conflict) { mutableStateOf(false) }

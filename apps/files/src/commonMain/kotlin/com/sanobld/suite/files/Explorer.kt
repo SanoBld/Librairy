@@ -79,6 +79,8 @@ object FilesPrefs {
     val favorites = StringPref("files_favorites", "[]")
     val recents = StringPref("files_recents", "[]")
     val pages = StringPref("files_pages", "[]")
+    /** The folders kept in step with an online folder. */
+    val sync = StringPref("files_sync", "[]")
 }
 
 /** Files waiting to be pasted. */
@@ -116,6 +118,12 @@ class Explorer(
 
     fun cloud(kind: CloudKind): Cloud = clouds.getOrPut(kind) { Cloud(kind, cloudStore, http, clock) }
 
+    /** A folder just chosen to be kept online, synchronized as soon as the card of the previous step is gone. */
+    var syncAfter by mutableStateOf<com.sanobld.suite.files.data.SyncPair?>(null)
+    /** When each folder was last synchronized by opening it. */
+    val syncedAt = HashMap<String, Long>()
+    val now: Long get() = clock()
+
     /** A long task of another part of the app, with its card of progress. */
     fun task(title: String, block: suspend CoroutineScope.(progress: (String, Long, Long) -> Unit) -> Unit) =
         run(title) { block { name, done, total -> work = Work(title, name, done, total) } }
@@ -123,7 +131,7 @@ class Explorer(
     val trash = Trash(
         engine,
         // The system drive of a computer keeps its trash with the data of the app, not at its top
-        roots = { volumeList().filter { it.kind != VolumeKind.Root && it.kind != VolumeKind.Home && PlatformCaps.name != "ios" }.map { it.path } },
+        roots = { volumeList().filter { it.kind != VolumeKind.Root && it.kind != VolumeKind.Home && it.kind != VolumeKind.Cloud && PlatformCaps.name != "ios" }.map { it.path } },
         fallback = trashFallback,
         clock = clock,
     )
@@ -197,7 +205,7 @@ class Explorer(
 
     fun decodePaths(text: String): List<String> = runCatching { json.decodeFromString(ListSerializer(String.serializer()), text) }.getOrDefault(emptyList())
 
-    private fun save(pref: StringPref, list: List<String>) = settings.put(pref, json.encodeToString(ListSerializer(String.serializer()), list))
+    internal fun save(pref: StringPref, list: List<String>) = settings.put(pref, json.encodeToString(ListSerializer(String.serializer()), list))
 
     private fun leftPages() = paths(FilesPrefs.pages)
 

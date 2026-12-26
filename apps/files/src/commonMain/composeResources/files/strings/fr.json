@@ -248,7 +248,14 @@
     "tx_files_preview_hint": "Touchez un fichier pour l'apercevoir ici",
     "tx_files_open": "Ouvrir",
     "tx_files_folder_menu": "Menu du dossier",
-    "tx_files_cl_one_touch": "Touchez « Se connecter », choisissez votre compte {name} et acceptez. C'est tout.",
-    "tx_files_cl_open_console": "Ouvrir la page de création"
+    "tx_files_cl_open_console": "Ouvrir la page de création",
+    "tx_files_sync_title": "Dossiers synchronisés",
+    "tx_files_sync_keep": "Garder aussi dans le cloud",
+    "tx_files_sync_keep_s": "Les fichiers restent sur cet appareil et sont aussi dans le cloud. Les ajouts et les modifications passent dans les deux sens. Rien n'est jamais supprimé.",
+    "tx_files_sync_now": "Synchroniser maintenant",
+    "tx_files_sync_stop": "Ne plus synchroniser",
+    "tx_files_sync_with": "Gardé aussi dans {name}",
+    "tx_files_sync_running": "Synchronisation",
+    "tx_files_sync_done": "À jour : {sent} envoyé(s), {received} reçu(s)"
   }
 }

@@ -1,5 +1,10 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.files.syncPairs
+import com.sanobld.suite.files.syncNow
+import com.sanobld.suite.files.stopSync
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Sync
 import com.sanobld.suite.files.data.CloudKind
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DensitySmall
@@ -301,6 +306,7 @@ fun FilesSettingsPage(nav: NavController) {
     val right by settings.collectAsState(FilesPrefs.swipeRight)
     val confirm by settings.collectAsState(FilesPrefs.confirmTrash)
     val extract by settings.collectAsState(FilesPrefs.extractTrash)
+    if (LocalPageActive.current) WorkHost(explorer)
     SettingsPageFrame(nav, tx("files_settings")) {
         if (canBeDefault) {
             SettingsSection(tx("files_default")) {
@@ -323,6 +329,19 @@ fun FilesSettingsPage(nav: NavController) {
                     Icons.Rounded.Cloud, kind.title,
                     subtitle = tx(if (connected) "files_cl_connected" else "files_cl_add"),
                     onClick = { openCloud(nav, kind) },
+                )
+            }
+        }
+        val syncText by settings.collectAsState(FilesPrefs.sync)
+        val pairs = remember(syncText) { explorer.syncPairs() }
+        if (pairs.isNotEmpty()) SettingsSection(tx("files_sync_title")) {
+            for (pair in pairs) row {
+                val stop = tx("files_sync_stop")
+                SettingActionRow(
+                    Icons.Rounded.Sync, pair.local.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\'),
+                    subtitle = pair.kind.title + "  ·  " + explorer.displayPath(pair.local),
+                    onClick = { explorer.syncNow(pair) },
+                    trailing = { ActionIcon(Icons.Rounded.Close, stop) { explorer.stopSync(pair) } },
                 )
             }
         }
