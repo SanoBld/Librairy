@@ -14,6 +14,7 @@ Tout part de `apps/<id>/src/commonMain/.../<Nom>App.kt`, un objet `SuiteApp` :
 | `overlay` | un écran qui couvre toute l'application tant qu'il est visible (une alarme qui sonne) |
 | `onStart` | du travail lancé à chaque démarrage du processus, même sans écran |
 | `keepsRunning` | sur ordinateur : tant que c'est vrai, fermer la fenêtre laisse l'application ouverte en fond (zone de notification) |
+| `backup` | ce que la sauvegarde contient en plus des réglages : voir « Sauvegarde » |
 
 Le socle s'occupe du reste : thème, barre d'onglets ou volet latéral, transitions, retour, réglages, langues, mode allégé.
 
@@ -30,6 +31,23 @@ Une permission Android se déclare dans `apps/<id>/android/src/main/AndroidManif
 ```
 iosInfo.NSMicrophoneUsageDescription=Used to record your voice.
 ```
+
+## Sauvegarde
+
+Chaque application a une page « Sauvegarde » dans ses réglages, et Librairy sait tout sauvegarder d'un coup. Les réglages sont toujours pris. Une application ne déclare que le reste :
+
+```kotlin
+backup = BackupSpec(
+    folders = listOf("recordings"),           // dossiers de appDataDirectory() à sauvegarder
+    exclude = setOf("maps_offline_areas"),    // réglages propres à l'appareil
+    busy = { /* un enregistrement en cours */ false },
+    onRestored = { /* reprogrammer les alarmes */ },
+)
+```
+
+Seuls les dossiers listés sortent de l'application : un jeton de connexion rangé dans un fichier à part, un cache ou un modèle téléchargé n'est jamais copié. Les réglages dont le nom finit par `_key` ou contient `token`, `secret` ou `password` sont laissés de côté, et une restauration ne les efface pas. Ne rien garder ailleurs que dans les réglages ou un dossier déclaré (pas de `SharedPreferences` pour des données de la personne).
+
+Le fichier n'est pas chiffré. Sur Android, les clés de signature étant publiques, une autre application n'obtient les données qu'après un « Autoriser » de la personne (`BackupActivity`) : ne pas ouvrir d'autre accès.
 
 ## Un même style partout
 

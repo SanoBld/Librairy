@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="update" path="update/" />
+    <!-- Librairy only: the files lent to the other apps while saving or restoring everything -->
+    <cache-path name="backup" path="backup/" />
 </paths>

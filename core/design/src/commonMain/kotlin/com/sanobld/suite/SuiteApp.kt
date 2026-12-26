@@ -2,6 +2,7 @@ package com.sanobld.suite
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.sanobld.suite.data.BackupSpec
 import com.sanobld.suite.ui.navigation.NavController
 import com.sanobld.suite.ui.theme.DesignStyle
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +40,8 @@ class SuiteApp(
      * and only one copy of the app runs. Null: closing always quits.
      */
     val keepsRunning: StateFlow<Boolean>? = null,
+    /** What the backup of the app holds, on top of its settings. */
+    val backup: BackupSpec = BackupSpec(),
 )
 
 /** Content drawn above the pages while [visible] is true. It is always composed, so it can play its exit. */
