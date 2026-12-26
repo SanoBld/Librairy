@@ -314,8 +314,6 @@
   "tx_maps_short_exit": "{n}. Ausfahrt",
   "tx_maps_park_short": "Parken",
   "tx_maps_more": "Mehr anzeigen",
-  "tx_maps_pinned": "Oben angeheftet",
-  "tx_maps_unpinned": "Nicht mehr angeheftet",
   "tx_maps_music": "Musiktasten bei der Führung",
   "tx_maps_music_previous": "Zurück",
   "tx_maps_music_play": "Wiedergabe/Pause",
@@ -366,6 +364,10 @@
   "tx_maps_convoy_ways": "Strecken",
   "tx_maps_convoy_invite": "Einladen",
   "tx_maps_convoy_leave": "Verlassen",
-  "tx_maps_convoy_note": "In Erprobung. Die Positionen gehen von Handy zu Handy; in manchen Netzen kann die Verbindung scheitern. Beim Fahren nicht bedienen."
+  "tx_maps_convoy_note": "In Erprobung. Die Positionen gehen von Handy zu Handy; in manchen Netzen kann die Verbindung scheitern. Beim Fahren nicht bedienen.",
+  "tx_maps_live_here": "Meinen Standort live teilen",
+  "tx_maps_live_here_message": "Folge meinem Standort live:",
+  "tx_maps_live_here_note": "In Erprobung: Die Verbindung kann scheitern oder abbrechen. Wer den Link hat, sieht deinen Standort, bis du beendest, solange Map offen ist. Nichts wird gespeichert.",
+  "tx_maps_reorder_hint": "Taste gedrückt halten und ziehen, um sie zu verschieben."
  }
 }

@@ -1,6 +1,5 @@
 package com.sanobld.suite.maps.map
 
-import androidx.compose.material.icons.rounded.DirectionsCar
 import kotlin.time.TimeSource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.translate
@@ -246,7 +245,7 @@ class MapRenderer(
         val own = if (MapFilter.Mine in hidden || camera.zoom < 12.5) emptyList() else overlay.people.filter { here == null || (camera.toScreen(it.point, size, density) - here).getDistance() > 30f * density }
         people(camera, lens, area, own, colors, overlay.quiet)
         for ((p, a) in parkedFade.frame(listOfNotNull(overlay.parked))) show(p) { at -> faded(a, at, 60f * density) { parked(at, colors) } }
-        for ((car, a) in carsFade.frame(overlay.cars)) show(car.point) { at -> faded(a, at, 120f * density) { car(at, car, camera.bearing, colors) } }
+        for ((car, a) in carsFade.frame(overlay.cars)) show(car.point) { at -> faded(a, at, 120f * density) { car(at, camera.toScreen(car.point, size, density), car, camera.bearing, colors, lens, overlay.puck, ::leaned) } }
         for ((p, a) in foundFade.frame(overlay.found)) show(p) { at -> faded(a, at, 30f * density) { dot(at, 7f * density, colors.route, Color.White) } }
         for ((stop, a) in stopsFade.frame(overlay.stops.mapIndexed { i, p -> i to p })) show(stop.second) { at -> faded(a, at, 30f * density) { dot(at, 9f * density, legShade(colors.route, stop.first), Color.White) } }
         overlay.destination?.let { p ->
@@ -261,7 +260,8 @@ class MapRenderer(
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
-    private var solidBudget = 400
+    // Few at first: the first frame of a trip has everything else to draw too, then as many as the phone follows
+    private var solidBudget = 150
     private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
     private var rising = false
 
@@ -832,31 +832,13 @@ class MapRenderer(
         drawPath(path, car.color, style = Stroke(5.5f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 
-    /** A disc of the colour of the car, its point towards where it goes, the name under it. */
-    private fun DrawScope.car(at: Offset, car: CarPin, bearing: Double, c: MapColors) {
-        val r = 13f * density
-        car.heading?.let { heading ->
-            rotate((heading - bearing).toFloat(), at) {
-                drawPath(Path().apply {
-                    moveTo(at.x, at.y - r - 9f * density)
-                    lineTo(at.x + 7f * density, at.y - r + 1f * density)
-                    lineTo(at.x - 7f * density, at.y - r + 1f * density)
-                    close()
-                }, car.color)
-            }
-        }
-        drawCircle(Color(0x33000000), r + 2.5f * density, at + Offset(0f, density))
-        drawCircle(Color.White, r + 2f * density, at)
-        drawCircle(car.color, r, at)
-        val glyph = pinGlyphs.getOrPut(Icons.Rounded.DirectionsCar) { Icons.Rounded.DirectionsCar.outline() }
-        val half = r * 0.66f
-        withTransform({
-            translate(at.x - half, at.y - half)
-            scale(half / 12f, half / 12f, Offset.Zero)
-        }) { drawPath(glyph, Color.White) }
+    /** The same mark as one's own, smaller and in the colour of the car, the name under it. */
+    private fun DrawScope.car(at: Offset, flat: Offset, car: CarPin, bearing: Double, c: MapColors, lens: Lens?, puck: String, leaned: (DrawScope.() -> Unit) -> Unit) {
+        val heading = car.heading?.let { (it - bearing).toFloat() }
+        scale(0.74f, at) { standing(at, flat, heading, car.color, Color.White, heading != null, puck, lens) { } }
         if (car.name.isNotEmpty()) {
             val written = tag(car.name, c.text)
-            val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
+            val corner = Offset(at.x - written.size.width / 2f, at.y + 22f * density)
             drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
             drawText(written, topLeft = corner)
         }
@@ -965,6 +947,14 @@ class MapRenderer(
         }
         val at = lens?.project(flat) ?: flat
         val heading = overlay.heading?.let { (it - camera.bearing).toFloat() }
+        standing(at, flat, heading, c.me, c.onMe, overlay.arrow, overlay.puck, lens, leaned)
+    }
+
+    /** The mark of one who is there: the position, and smaller and in their colour, the other cars of a convoy. */
+    private fun DrawScope.standing(
+        at: Offset, flat: Offset, heading: Float?, tint: Color, onTint: Color, arrow: Boolean, puck: String, lens: Lens?,
+        leaned: (DrawScope.() -> Unit) -> Unit,
+    ) {
         // A thick token laid on the ground: shortened a little with the map, a soft shadow, a lit top
         val squash = if (lens == null) 1f else 0.45f + 0.55f * lens.squash
         val thick = (if (lens == null) 3f else 4.5f) * density
@@ -1030,16 +1020,16 @@ class MapRenderer(
             }
         }
 
-        if (overlay.arrow && overlay.puck != "dot") {
-            if (overlay.puck == "chevron") {
+        if (arrow && puck != "dot") {
+            if (puck == "chevron") {
                 shadow(22f * density)
-                pointer(23f * density, light(c.me, 0.18f), c.me, shade(c.me, 0.3f), thick, Color.White, 5f * density)
+                pointer(23f * density, light(tint, 0.18f), tint, shade(tint, 0.3f), thick, Color.White, 5f * density)
             } else {
                 // The classic one: the white wavy token, its coloured heart and the arrow
                 shadow(25f * density)
                 token(25f * density, Color.White, Color(0xFFEDF0F7), edge, thick, wavy = true)
-                token(20f * density, light(c.me, 0.3f), c.me, shade(c.me, 0.25f), 1.5f * density, wavy = true)
-                pointer(11.5f * density, c.onMe, androidx.compose.ui.graphics.lerp(c.onMe, c.me, 0.16f), shade(c.me, 0.3f), 2f * density, null, 2.6f * density)
+                token(20f * density, light(tint, 0.3f), tint, shade(tint, 0.25f), 1.5f * density, wavy = true)
+                pointer(11.5f * density, onTint, androidx.compose.ui.graphics.lerp(onTint, tint, 0.16f), shade(tint, 0.3f), 2f * density, null, 2.6f * density)
             }
         } else {
             // Where one faces: a soft fan that fades away, on the ground
@@ -1047,14 +1037,14 @@ class MapRenderer(
                 val reach = 46f * density
                 leaned {
                     drawArc(
-                        Brush.radialGradient(listOf(c.me.copy(alpha = 0.6f), c.me.copy(alpha = 0f)), flat, reach),
+                        Brush.radialGradient(listOf(tint.copy(alpha = 0.6f), tint.copy(alpha = 0f)), flat, reach),
                         heading - 90f - 32f, 64f, useCenter = true, Offset(flat.x - reach, flat.y - reach), Size(reach * 2, reach * 2),
                     )
                 }
             }
             shadow(13f * density)
             token(12.5f * density, Color.White, Color(0xFFEDF0F7), edge, thick * 0.7f, wavy = true)
-            token(8.5f * density, light(c.me, 0.35f), c.me, shade(c.me, 0.25f), density, wavy = true)
+            token(8.5f * density, light(tint, 0.35f), tint, shade(tint, 0.25f), density, wavy = true)
         }
     }
 }

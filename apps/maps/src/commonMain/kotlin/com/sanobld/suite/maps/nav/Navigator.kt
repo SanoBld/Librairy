@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.nav
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import com.sanobld.suite.maps.data.habitFor
 import com.sanobld.suite.maps.data.keep
 import com.sanobld.suite.maps.data.habits
@@ -100,6 +102,8 @@ class Navigator(
     private val live: LiveLink? = null,
     /** A second link, for a convoy. */
     private val newLink: () -> LiveLink? = { null },
+    /** Where the long sums are made, so that the screen does not wait for them. */
+    private val heavy: CoroutineContext = Dispatchers.Default,
 ) {
     /** The trip shared live: its address and how many are watching. */
     data class Sharing(val link: String, val viewers: Int = 0)
@@ -109,11 +113,13 @@ class Navigator(
     val canShareLive: Boolean get() = live != null
     private var following: Job? = null
 
-    /** Opens the link and keeps those watching up to date until the trip ends, twelve hours at most. */
+    /**
+     * Opens the link and keeps those watching up to date, twelve hours at most: along the trip while guided,
+     * otherwise simply where one is.
+     */
     fun shareLive(): String? {
         _sharing.value?.let { return it.link }
         val link = live ?: return null
-        if (_trip.value !is Trip.Driving) return null
         val id = liveId()
         val address = "$LIVE_PAGE#$id"
         link.open(id) { n -> _sharing.update { it?.copy(viewers = n) } }
@@ -122,13 +128,16 @@ class Navigator(
             var sent: List<LatLon>? = null
             var ticks = 0
             while (ticks++ < 12 * 60 * 30) {
-                val t = _trip.value as? Trip.Driving ?: break
-                if (sent !== t.route.points) {
+                val t = _trip.value as? Trip.Driving
+                if (t != null && sent !== t.route.points) {
                     sent = t.route.points
                     link.route(liveRoute(t.route.points))
                 }
-                val at = _position.value?.point ?: t.progress.on
-                link.position(livePosition(at, t.to.name, t.progress.remaining, Clock.System.now().toEpochMilliseconds() + (t.progress.secondsLeft * 1000).toLong()))
+                val at = _position.value?.point ?: t?.progress?.on
+                if (at != null) {
+                    val arrival = t?.let { Clock.System.now().toEpochMilliseconds() + (it.progress.secondsLeft * 1000).toLong() } ?: 0
+                    link.position(livePosition(at, t?.to?.name.orEmpty(), t?.progress?.remaining ?: 0.0, arrival))
+                }
                 delay(2_000)
             }
             stopSharing()
@@ -155,14 +164,16 @@ class Navigator(
     /** The route with its zones de danger, for those who drive. */
     private suspend fun withZones(route: Route, travel: Travel): Route {
         if (travel != Travel.Car || !settings.get(MapsPrefs.dangers)) return route.copy(zones = emptyList())
+        // Reading the list and laying the zones on a long route take a moment: never on the thread of the screen
         val all = zones ?: try {
-            DangerZones(cameras()).also { zones = it }
+            val list = cameras()
+            withContext(heavy) { DangerZones(list) }.also { zones = it }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             return route
         }
-        return route.copy(zones = all.on(route))
+        return withContext(heavy) { route.copy(zones = all.on(route)) }
     }
 
     val offline = OfflineMaps(backend, folder?.let { "$it-offline" }, settings, scope)
@@ -371,7 +382,16 @@ class Navigator(
                 t.copy(routes = emptyList(), busy = false, problem = if (e is NoRouteException) Problem.NoRoute else Problem.Offline)
             }
             loadEvents()
+            // Loaded while the routes are read, so that nothing is left to load when setting off
+            warmVoice()
         }
+    }
+
+    private fun warmVoice() {
+        if (!settings.get(MapsPrefs.voice)) return
+        val language = LocaleManager.code.value
+        val neural = Voices.ready(settings.get(MapsPrefs.voiceModel), language)
+        if (neural != null) Voices.packs?.warm(neural) else speaker?.warm(language)
     }
 
     // ── Guidance ──────────────────────────────────────────────────────────
@@ -412,8 +432,6 @@ class Navigator(
 
     /** Starts the guidance on the chosen route. [simulated] drives along it without moving. */
     fun start(simulated: Boolean = false) {
-        // Loaded ahead, so that the first sentence is not late
-        if (settings.get(MapsPrefs.voice)) Voices.ready(settings.get(MapsPrefs.voiceModel), LocaleManager.code.value)?.let { Voices.packs?.warm(it) }
         val t = _trip.value as? Trip.Planning ?: return
         val route = t.routes.getOrNull(t.chosen) ?: return
         // Public transport is followed on its list of parts, not guided turn by turn
@@ -582,8 +600,11 @@ class Navigator(
     }
 
     fun stop() {
-        if (_trip.value is Trip.Driving) keepCount()
-        stopSharing()
+        // A trip that ends takes its share with it; a share of the position alone goes on until stopped
+        if (_trip.value is Trip.Driving) {
+            keepCount()
+            stopSharing()
+        }
         watching?.cancel()
         simulation?.cancel()
         rerouting?.cancel()
@@ -602,12 +623,12 @@ class Navigator(
 
     private fun loadSpeeds(route: Route) {
         scope.launch {
-            val speeds = backend.speeds(route, travel)
+            val speeds = withContext(heavy) { backend.speeds(route, travel) }
             if (speeds.isEmpty()) return@launch
             // With the limits of the road known, the zones of motorways are as long as they must be
             val faster = withZones(route.copy(speeds = speeds), travel)
             _trip.update { t ->
-                if (t is Trip.Driving && t.route.points === route.points) t.copy(route = t.route.copy(speeds = speeds)) else t
+                if (t is Trip.Driving && t.route.points === route.points) t.copy(route = t.route.copy(speeds = speeds, zones = faster.zones)) else t
             }
         }
     }

@@ -314,8 +314,6 @@
   "tx_maps_short_exit": "{n}番目の出口",
   "tx_maps_park_short": "駐車",
   "tx_maps_more": "もっと見る",
-  "tx_maps_pinned": "先頭に固定しました",
-  "tx_maps_unpinned": "固定を解除しました",
   "tx_maps_music": "案内中の音楽ボタン",
   "tx_maps_music_previous": "前の曲",
   "tx_maps_music_play": "再生・一時停止",
@@ -366,6 +364,10 @@
   "tx_maps_convoy_ways": "ルート",
   "tx_maps_convoy_invite": "招待",
   "tx_maps_convoy_leave": "退出",
-  "tx_maps_convoy_note": "テスト中です。位置はスマホ同士で直接送られ、ネットワークによっては接続できないことがあります。運転中は画面を操作しないでください。"
+  "tx_maps_convoy_note": "テスト中です。位置はスマホ同士で直接送られ、ネットワークによっては接続できないことがあります。運転中は画面を操作しないでください。",
+  "tx_maps_live_here": "現在地をリアルタイムで共有",
+  "tx_maps_live_here_message": "私の現在地をリアルタイムで見る:",
+  "tx_maps_live_here_note": "テスト中です。接続できない、または切れることがあります。リンクを持つ人は、停止するまで(Mapを開いている間)あなたの位置を見られます。何も保存されません。",
+  "tx_maps_reorder_hint": "ボタンを長押ししてドラッグすると移動できます。"
  }
 }

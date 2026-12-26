@@ -314,8 +314,6 @@
   "tx_maps_short_exit": "{n}ᵉ sortie",
   "tx_maps_park_short": "Se garer",
   "tx_maps_more": "Voir plus",
-  "tx_maps_pinned": "Épinglé en premier",
-  "tx_maps_unpinned": "Désépinglé",
   "tx_maps_music": "Boutons de musique en guidage",
   "tx_maps_music_previous": "Précédent",
   "tx_maps_music_play": "Lecture ou pause",
@@ -366,6 +364,10 @@
   "tx_maps_convoy_ways": "Trajets",
   "tx_maps_convoy_invite": "Inviter",
   "tx_maps_convoy_leave": "Quitter",
-  "tx_maps_convoy_note": "En test. Les positions vont de téléphone à téléphone ; sur certains réseaux la liaison peut échouer. Ne manipule pas l'écran en conduisant."
+  "tx_maps_convoy_note": "En test. Les positions vont de téléphone à téléphone ; sur certains réseaux la liaison peut échouer. Ne manipule pas l'écran en conduisant.",
+  "tx_maps_live_here": "Partager ma position en direct",
+  "tx_maps_live_here_message": "Suis ma position en direct :",
+  "tx_maps_live_here_note": "En test : la liaison peut échouer ou couper. Qui a le lien voit où vous êtes jusqu’à ce que vous arrêtiez, tant que Map reste ouvert. Rien n’est conservé.",
+  "tx_maps_reorder_hint": "Maintenez un bouton puis glissez-le pour le déplacer."
  }
 }

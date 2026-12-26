@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps
 
+import android.os.HandlerThread
+import android.os.Handler
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import android.provider.ContactsContract
@@ -106,37 +108,62 @@ private class AndroidSpeaker : Speaker {
     private var waiting: Pair<String, String>? = null
     private var engine: TextToSpeech? = null
 
+    /**
+     * The speech engine of the phone answers slowly the first time it is asked for its voices: it has its own
+     * thread, so that the screen never waits for it.
+     */
+    private val own = Handler(HandlerThread("voice").apply { start() }.looper)
+
     override fun speak(text: String, language: String) {
-        val tts = engine ?: TextToSpeech(AndroidPlatform.app) { status ->
+        own.post {
+            val tts = engine ?: make()
+            if (ready) say(text, language) else waiting = text to language
+        }
+    }
+
+    override fun warm(language: String) {
+        own.post {
+            if (engine == null) make()
+            if (ready) better(language)
+        }
+    }
+
+    private fun make(): TextToSpeech = TextToSpeech(AndroidPlatform.app) { status ->
+        own.post {
             ready = status == TextToSpeech.SUCCESS
             if (ready) waiting?.let { say(it.first, it.second) }
             waiting = null
-        }.also { made ->
-            engine = made
-            made.setAudioAttributes(attributes)
-            made.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {}
-                override fun onDone(id: String?) = release()
-                @Deprecated("Deprecated in Java")
-                override fun onError(id: String?) = release()
-            })
         }
-        if (ready) say(text, language) else waiting = text to language
+    }.also { made ->
+        engine = made
+        made.setAudioAttributes(attributes)
+        made.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onDone(id: String?) = release()
+            @Deprecated("Deprecated in Java")
+            override fun onError(id: String?) = release()
+        })
+    }
+
+    /** The best voice of the phone that works without a network, rather than the first one. */
+    private fun better(language: String) {
+        val tts = engine ?: return
+        if (bettered == language) return
+        bettered = language
+        runCatching {
+            tts.language = Locale.forLanguageTag(language)
+            tts.voices?.filter { it.locale.language == tts.voice?.locale?.language && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features }
+                ?.filter { it.locale.country == tts.voice?.locale?.country }
+                ?.maxByOrNull { it.quality }?.takeIf { it.quality > (tts.voice?.quality ?: 0) }?.let { best -> chosen = best }
+        }
     }
 
     private fun say(text: String, language: String) {
         val tts = engine ?: return
         tts.language = Locale.forLanguageTag(language)
+        better(language)
+        chosen?.takeIf { it.locale.language == tts.voice?.locale?.language }?.let { tts.voice = it }
         audio?.requestAudioFocus(focus)
-        // The best voice of the phone that works without a network, rather than the first one
-        if (bettered != language) {
-            bettered = language
-            runCatching {
-                tts.voices?.filter { it.locale.language == tts.voice?.locale?.language && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features }
-                    ?.filter { it.locale.country == tts.voice?.locale?.country }
-                    ?.maxByOrNull { it.quality }?.takeIf { it.quality > (tts.voice?.quality ?: 0) }?.let { tts.voice = it }
-            }
-        }
         val how = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, if (quiet) 0.45f else 1f) }
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, how, "guidance")
     }
@@ -147,6 +174,7 @@ private class AndroidSpeaker : Speaker {
 
     private var quiet = false
     private var bettered = ""
+    private var chosen: android.speech.tts.Voice? = null
     override fun soft(on: Boolean) {
         quiet = on
         bell?.setVolume(if (on) 0.4f else 1f)
@@ -176,8 +204,11 @@ private class AndroidSpeaker : Speaker {
     }
 
     override fun stop() {
-        engine?.stop()
-        release()
+        waiting = null
+        own.post {
+            engine?.stop()
+            release()
+        }
     }
 }
 

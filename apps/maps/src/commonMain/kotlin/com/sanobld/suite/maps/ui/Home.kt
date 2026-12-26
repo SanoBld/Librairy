@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.LocaleManager
@@ -99,29 +100,34 @@ internal fun HomeContent(
     onSet: (Picking) -> Unit,
     onAround: (PlaceKind) -> Unit,
     onPark: () -> Unit,
-    /** Kinds held down: kept first. */
+    /** The buttons as the hand arranged them. */
+    order: List<String> = emptyList(),
+    onOrder: (List<String>) -> Unit = {},
+    /** Kinds pinned before the buttons could be moved: they still come first. */
     pinned: List<String> = emptyList(),
-    onPin: (PlaceKind) -> Unit = {},
     /** What stands below the places. */
     more: @Composable () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth()) {
-        MarkTile(Icons.Rounded.Home, Color(0xFF2F77D1), tx("maps_home"), Modifier.weight(1f), onLong = { onSet(Picking.Home) }) { if (home != null) onGo(home) else onSet(Picking.Home) }
-        MarkTile(Icons.Rounded.Work, Color(0xFF8C6A4F), tx("maps_work"), Modifier.weight(1f), onLong = { onSet(Picking.Work) }) { if (work != null) onGo(work) else onSet(Picking.Work) }
-        MarkTile(Icons.Rounded.LocalParking, Color(0xFF3D8BE0), tx(if (parked != null) "maps_my_car" else "maps_park"), Modifier.weight(1f)) {
-            if (parked != null) onPlace(parked) else onPark()
+    // One grid, in the order chosen by hand: hold a button and slide it
+    val places = listOf("home", "work", "park", "favorite")
+    val ids = arranged(order, places + pinned + AroundKinds.map { it.key }.filter { it !in pinned })
+    val label = MaterialTheme.typography.labelMedium.lineHeight
+    val cell = 78.dp + with(LocalDensity.current) { label.toDp() }
+    ReorderGrid(ids, 4, cell, onOrder, onHold = { if (it == "home") onSet(Picking.Home) else if (it == "work") onSet(Picking.Work) }) { id, modifier ->
+        when (id) {
+            "home" -> MarkTile(Icons.Rounded.Home, Color(0xFF2F77D1), tx("maps_home"), modifier) { if (home != null) onGo(home) else onSet(Picking.Home) }
+            "work" -> MarkTile(Icons.Rounded.Work, Color(0xFF8C6A4F), tx("maps_work"), modifier) { if (work != null) onGo(work) else onSet(Picking.Work) }
+            "park" -> MarkTile(Icons.Rounded.LocalParking, Color(0xFF3D8BE0), tx(if (parked != null) "maps_my_car" else "maps_park"), modifier) {
+                if (parked != null) onPlace(parked) else onPark()
+            }
+            "favorite" -> MarkTile(Icons.Rounded.Star, Color(0xFFE3A400), tx("maps_add_favorite"), modifier) { onSet(Picking.Favorite) }
+            else -> AroundKinds.firstOrNull { it.key == id }?.let { kind ->
+                MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), modifier) { onAround(kind) }
+            }
         }
-        MarkTile(Icons.Rounded.Star, Color(0xFFE3A400), tx("maps_add_favorite"), Modifier.weight(1f)) { onSet(Picking.Favorite) }
     }
-    Heading(tx("maps_around"))
-    // Those held down come first, in the order they were chosen
-    val ordered = pinned.mapNotNull { key -> AroundKinds.firstOrNull { it.key == key } }.let { first -> first + (AroundKinds - first.toSet()) }
-    for (row in ordered.chunked(4)) Row(Modifier.fillMaxWidth()) {
-        for (kind in row) MarkTile(
-            kind.icon(), kind.color(), (if (kind.key in pinned) "★ " else "") + tx("maps_kind_${kind.key}"), Modifier.weight(1f), onLong = { onPin(kind) },
-        ) { onAround(kind) }
-    }
+    Text(tx("maps_reorder_hint"), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
     if (favorites.isNotEmpty()) {
         Heading(tx("maps_favorites"))
         Group { for (p in favorites) PlaceRow(p, PlaceMarks.icon(p.mark), from?.let { distance(it, p.point) }, units) { onPlace(p) } }

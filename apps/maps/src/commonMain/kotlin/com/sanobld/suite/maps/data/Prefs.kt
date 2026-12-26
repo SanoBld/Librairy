@@ -54,6 +54,8 @@ object MapsPrefs {
     val contactPlaces = ListPref("maps_contact_places")
     /** Kinds of places kept first on the home panel. */
     val pinned = ListPref("maps_pinned")
+    /** The buttons of the home panel, as arranged by hand. */
+    val order = ListPref("maps_home_order")
     /** Learn the ways actually taken, to propose them. Off until asked; stays on the device. */
     val learn = BoolPref("maps_learn", false)
     val habits = ListPref("maps_habits")

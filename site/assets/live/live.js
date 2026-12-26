@@ -34,8 +34,11 @@
     if (m.t !== 'pos') return;
     heard = Date.now();
     state(T.live);
+    // Without a destination, only where the phone is
+    if (!m.to) { $('eta').textContent = ''; $('more').textContent = ''; } else {
     $('eta').textContent = T.arrive + new Date(m.eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     $('more').textContent = T.to + m.to + ' · ' + (m.left >= 1000 ? (m.left / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km' : Math.round(m.left) + ' m') + T.left;
+    }
     if (!map) return;
     var at = [m.lon, m.lat];
     if (!marker) {

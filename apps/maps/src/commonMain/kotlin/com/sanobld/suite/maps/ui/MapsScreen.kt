@@ -184,6 +184,7 @@ fun MapsScreen() {
     val fuelKey by settings.collectAsState(MapsPrefs.fuel)
     val reminded by settings.collectAsState(MapsPrefs.reminded)
     val pinnedKinds by settings.collectAsState(MapsPrefs.pinned)
+    val homeOrder by settings.collectAsState(MapsPrefs.order)
     val favoritesText by settings.collectAsState(MapsPrefs.favorites)
     val homeText by settings.collectAsState(MapsPrefs.home)
     val workText by settings.collectAsState(MapsPrefs.work)
@@ -839,12 +840,12 @@ fun MapsScreen() {
                         onAround = ::lookAround,
                         onPark = ::park,
                         pinned = pinnedKinds,
-                        onPin = { kind ->
-                            val on = kind.key !in pinnedKinds
-                            settings.put(MapsPrefs.pinned, if (on) pinnedKinds + kind.key else pinnedKinds - kind.key)
-                            M3Overlay.toast(tx(if (on) "maps_pinned" else "maps_unpinned"))
+                        order = homeOrder,
+                        onOrder = { settings.put(MapsPrefs.order, it) },
+                        more = {
+                            LiveSection()
+                            ConvoySection(settings, units)
                         },
-                        more = { ConvoySection(settings, units) },
                     )
                     Panel.Search -> {
                         val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } +

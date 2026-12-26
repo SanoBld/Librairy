@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps
 
+import kotlin.coroutines.EmptyCoroutineContext
 import com.sanobld.suite.maps.data.addTrip
 import kotlin.time.Duration.Companion.minutes
 import kotlin.test.assertEquals
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -99,7 +101,7 @@ private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891,
     val compass = FakeCompass()
     val voice = FakeSpeaker()
     val live = FakeLink()
-    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, live = live, newLink = { live }, cameras = {
+    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, live = live, newLink = { live }, heavy = EmptyCoroutineContext, cameras = {
         // One camera in the middle of the route of the tests
         lyon().first().points.let { it[it.size / 2] }.let { "${it.lat},${it.lon},50" }
     })
@@ -599,10 +601,28 @@ class SizesTest {
             shot("cruise-$puck")
         }
         ui { c.gps.listener!!(Fix(Start.point, heading = 40.0, speed = 0.0, accuracy = 5f)) }
-        ui { c.nav.settings.put(MapsPrefs.pinned, listOf("parking")) }
+    }
+
+    /** A button of the home panel held and slid takes another place, the four of the top row too. */
+    @Test
+    fun holdAndSlideToArrange() = mapsTest { c ->
         settle()
-        shot("home-pinned")
-        onNodeWithText("★ Parking", substring = true).assertExists()
+        val home = onNodeWithText("Domicile").fetchSemanticsNode().boundsInRoot
+        val parking = onNodeWithText("Me garer ici").fetchSemanticsNode().boundsInRoot
+        onNodeWithText("Domicile").performTouchInput { down(center) }
+        mainClock.advanceTimeBy(900)
+        onRoot().performTouchInput {
+            val way = parking.center - home.center
+            for (i in 1..8) moveBy(way / 8f)
+            up()
+        }
+        settle()
+        shot("home-arranged")
+        assertEquals(listOf("work", "park", "home", "favorite"), c.nav.settings.get(MapsPrefs.order).take(4))
+        // A press afterwards is still a press: it leads home
+        onNodeWithText("Domicile").performClick()
+        settle()
+        assertTrue(c.nav.trip.value is Trip.Planning)
     }
 
     /** While guiding: the suggestions, the music, a speed bump ahead. */

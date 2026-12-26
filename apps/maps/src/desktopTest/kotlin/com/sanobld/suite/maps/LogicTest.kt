@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import kotlin.coroutines.EmptyCoroutineContext
 import com.sanobld.suite.maps.data.EventKind
 import com.sanobld.suite.maps.data.RoadEvent
 import com.sanobld.suite.maps.data.parseEvents
@@ -76,7 +77,7 @@ class LogicTest {
     }
 
     private fun navigator(backend: FakeBackend, gps: FakePositioner, voice: FakeSpeaker) =
-        Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), folder = null)
+        Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), folder = null, heavy = EmptyCoroutineContext)
 
     @Test
     fun geography() {

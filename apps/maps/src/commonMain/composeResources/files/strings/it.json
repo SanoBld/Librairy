@@ -314,8 +314,6 @@
   "tx_maps_short_exit": "Uscita {n}",
   "tx_maps_park_short": "Parcheggia",
   "tx_maps_more": "Mostra altro",
-  "tx_maps_pinned": "Fissato in alto",
-  "tx_maps_unpinned": "Non più fissato",
   "tx_maps_music": "Tasti musica in navigazione",
   "tx_maps_music_previous": "Precedente",
   "tx_maps_music_play": "Riproduci o pausa",
@@ -366,6 +364,10 @@
   "tx_maps_convoy_ways": "Percorsi",
   "tx_maps_convoy_invite": "Invita",
   "tx_maps_convoy_leave": "Esci",
-  "tx_maps_convoy_note": "In prova. Le posizioni vanno da telefono a telefono; su alcune reti il collegamento può fallire. Non toccare lo schermo mentre guidi."
+  "tx_maps_convoy_note": "In prova. Le posizioni vanno da telefono a telefono; su alcune reti il collegamento può fallire. Non toccare lo schermo mentre guidi.",
+  "tx_maps_live_here": "Condividi la mia posizione in diretta",
+  "tx_maps_live_here_message": "Segui la mia posizione in diretta:",
+  "tx_maps_live_here_note": "In prova: il collegamento può fallire o cadere. Chi ha il link vede dove sei finché non interrompi, con Map aperto. Non viene conservato nulla.",
+  "tx_maps_reorder_hint": "Tieni premuto un pulsante e trascinalo per spostarlo."
  }
 }

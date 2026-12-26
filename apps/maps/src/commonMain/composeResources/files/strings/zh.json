@@ -314,8 +314,6 @@
   "tx_maps_short_exit": "第{n}出口",
   "tx_maps_park_short": "停车",
   "tx_maps_more": "显示更多",
-  "tx_maps_pinned": "已置顶",
-  "tx_maps_unpinned": "已取消置顶",
   "tx_maps_music": "导航时显示音乐按钮",
   "tx_maps_music_previous": "上一首",
   "tx_maps_music_play": "播放或暂停",
@@ -366,6 +364,10 @@
   "tx_maps_convoy_ways": "路线",
   "tx_maps_convoy_invite": "邀请",
   "tx_maps_convoy_leave": "退出",
-  "tx_maps_convoy_note": "测试中。位置在手机之间直接传输，某些网络下可能连接失败。驾驶时请勿操作屏幕。"
+  "tx_maps_convoy_note": "测试中。位置在手机之间直接传输，某些网络下可能连接失败。驾驶时请勿操作屏幕。",
+  "tx_maps_live_here": "实时共享我的位置",
+  "tx_maps_live_here_message": "实时查看我的位置：",
+  "tx_maps_live_here_note": "测试中：连接可能失败或中断。拿到链接的人在你停止之前（Map 保持打开时）都能看到你的位置。不会保存任何内容。",
+  "tx_maps_reorder_hint": "长按按钮并拖动即可移动。"
  }
 }

@@ -314,8 +314,6 @@
   "tx_maps_short_exit": "{n}ª saída",
   "tx_maps_park_short": "Estacionar",
   "tx_maps_more": "Ver mais",
-  "tx_maps_pinned": "Fixado no topo",
-  "tx_maps_unpinned": "Desafixado",
   "tx_maps_music": "Botões de música na navegação",
   "tx_maps_music_previous": "Anterior",
   "tx_maps_music_play": "Tocar ou pausar",
@@ -366,6 +364,10 @@
   "tx_maps_convoy_ways": "Rotas",
   "tx_maps_convoy_invite": "Convidar",
   "tx_maps_convoy_leave": "Sair",
-  "tx_maps_convoy_note": "Em teste. As posições vão de telefone a telefone; em algumas redes a ligação pode falhar. Não toque na tela ao dirigir."
+  "tx_maps_convoy_note": "Em teste. As posições vão de telefone a telefone; em algumas redes a ligação pode falhar. Não toque na tela ao dirigir.",
+  "tx_maps_live_here": "Partilhar a minha posição em direto",
+  "tx_maps_live_here_message": "Segue a minha posição em direto:",
+  "tx_maps_live_here_note": "Em teste: a ligação pode falhar ou cair. Quem tiver o link vê onde está até parar, enquanto o Map estiver aberto. Nada é guardado.",
+  "tx_maps_reorder_hint": "Mantenha um botão premido e arraste-o para o mover."
  }
 }

@@ -15,6 +15,8 @@ interface Positioner {
 /** The voice of the system. */
 interface Speaker {
     fun speak(text: String, language: String)
+    /** Gets the voice ready before the first sentence. */
+    fun warm(language: String) {}
     fun stop()
     /** The soft sound of an alert, see [com.sanobld.suite.maps.nav.Chime]. */
     fun chime() {}
