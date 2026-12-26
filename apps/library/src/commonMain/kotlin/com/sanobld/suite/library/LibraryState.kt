@@ -78,7 +78,7 @@ class Library(
         if (release == null) return
         if (app.id in _data.value.progress) return
         val kind = UpdatePlatform.systemKind()
-        val asset = release.asset(Releases.assetName(app.fileName, platformKey(), kind))
+        val asset = release.file(app.fileName, platformKey(), kind)
         if (asset == null || kind == PackageKind.None) {
             M3Overlay.openUrl(release.pageUrl)
             return

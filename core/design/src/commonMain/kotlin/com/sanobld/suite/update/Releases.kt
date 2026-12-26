@@ -15,6 +15,10 @@ data class ReleaseAsset(val name: String, val url: String, val size: Long, val s
 /** One GitHub release. The whole suite is released together, with one version number. */
 data class Release(val version: String, val pageUrl: String, val notes: String, val beta: Boolean, val assets: List<ReleaseAsset>, val date: String = "") {
     fun asset(name: String?): ReleaseAsset? = assets.firstOrNull { it.name == name }
+
+    /** The file of [app] for this system and processor. Android falls back to the APK that runs on every phone. */
+    fun file(app: String, platform: String, kind: PackageKind): ReleaseAsset? =
+        asset(Releases.assetName(app, platform, kind)) ?: if (kind == PackageKind.Apk) asset("$app-android.apk") else null
 }
 
 /** The kind of file a system installs. [None]: nothing is installed here, the release page is opened. */
@@ -50,7 +54,7 @@ object Releases {
     /** Every release that has [app]'s file for this system (all of them where nothing installs), newest first. */
     fun history(releases: List<Release>, app: String, platform: String, kind: PackageKind): List<Release> {
         val name = assetName(app, platform, kind)
-        return releases.filter { name == null || it.asset(name) != null }.sortedWith { a, b -> compare(b.version, a.version) }
+        return releases.filter { name == null || it.file(app, platform, kind) != null }.sortedWith { a, b -> compare(b.version, a.version) }
     }
 
     /** Compares "1.2.3" versions. A pre-release ("1.2.3-beta") is lower than its release. */
@@ -76,7 +80,12 @@ object Releases {
     fun assetName(app: String, platform: String, kind: PackageKind): String? {
         val arm = platform.endsWith("_arm64")
         return when (kind) {
-            PackageKind.Apk -> "$app-android.apk"
+            PackageKind.Apk -> when (platform) {
+                "android_arm64" -> "$app-android-arm64.apk"
+                "android_arm" -> "$app-android-armv7.apk"
+                "android_x64" -> "$app-android-x86_64.apk"
+                else -> "$app-android.apk"
+            }
             PackageKind.WindowsSetup -> if (arm) "$app-Setup-arm64.exe" else "$app-Setup.exe"
             PackageKind.Dmg -> if (arm) "$app-macos-arm64.dmg" else "$app-macos-x64.dmg"
             PackageKind.Deb -> if (arm) "$app-linux-arm64.deb" else "$app-linux.deb"

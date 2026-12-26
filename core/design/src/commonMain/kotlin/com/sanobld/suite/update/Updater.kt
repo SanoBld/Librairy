@@ -105,9 +105,11 @@ object Updater {
     fun install(release: Release? = _state.value.release) {
         if (release == null || _state.value.progress != null) return
         val kind = UpdatePlatform.selfKind()
-        val asset = UpdatePlatform.fileName()?.let { release.asset(Releases.assetName(it, platformKey(), kind)) }
+        val asset = UpdatePlatform.fileName()?.let { release.file(it, platformKey(), kind) }
         if (asset == null) {
-            M3Overlay.openUrl(release.pageUrl)
+            // A copy that cannot replace itself (portable, iPhone): the same kind of file, else the release page
+            val same = UpdatePlatform.fileName()?.let { release.asset(UpdatePlatform.portableName(it)) }
+            M3Overlay.openUrl(same?.url ?: release.pageUrl)
             return
         }
         // Android refuses to go back to an older version: the browser saves the file, to install after removing the app
