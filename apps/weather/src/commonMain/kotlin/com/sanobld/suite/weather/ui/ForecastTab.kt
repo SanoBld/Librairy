@@ -1,11 +1,5 @@
 package com.sanobld.suite.weather.ui
 
-import com.sanobld.suite.ui.navigation.SettingsButton
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.material.icons.rounded.NearMe
-import androidx.compose.material.icons.rounded.Menu
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,31 +151,9 @@ fun ForecastTab() {
             }
         }
     }
-    if (isNothing()) WeatherSurface {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            NothingHeader(place, refresh)
-            Box(Modifier.weight(1f).fillMaxWidth()) { pages() }
-        }
-    } else TabPage(placeName(place), actions = { refresh() }) { pages() }
-}
-
-/** The places on one side, the name of this one in the middle, as in Nothing Weather. */
-@Composable
-private fun NothingHeader(place: Place, refresh: @Composable () -> Unit) {
-    val nav = currentNav()
-    Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 4.dp)) {
-        if (!nav.wideLayout) AppTooltip(tx("weather_tab_places"), Modifier.align(Alignment.CenterStart)) {
-            IconButton(onClick = { nav.selectTab(TAB_PLACES) }) { Icon(Icons.Rounded.Menu, contentDescription = tx("weather_tab_places")) }
-        }
-        Row(Modifier.align(Alignment.Center).padding(horizontal = 100.dp).semantics { heading() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (place.here) Icon(Icons.Rounded.NearMe, contentDescription = null, Modifier.size(16.dp))
-            Text(placeName(place), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Row(Modifier.align(Alignment.CenterEnd)) {
-            refresh()
-            SettingsButton()
-        }
-    }
+    // The same header as every screen of the suite, in both designs
+    if (isNothing()) WeatherSurface { TabPage(placeName(place), actions = { refresh() }) { pages() } }
+    else TabPage(placeName(place), actions = { refresh() }) { pages() }
 }
 
 @Composable
