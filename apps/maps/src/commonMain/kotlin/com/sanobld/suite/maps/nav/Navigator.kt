@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.data.addTrip
+import kotlin.time.Clock
 import com.sanobld.suite.maps.data.RoadEvent
 import com.sanobld.suite.maps.data.EventKind
 import com.sanobld.suite.core.LocaleManager
@@ -72,7 +74,7 @@ sealed interface Trip {
         val faster: Faster? = null,
     ) : Trip
 
-    data class Arrived(val to: Poi) : Trip
+    data class Arrived(val to: Poi, val metres: Double = 0.0, val seconds: Double = 0.0) : Trip
 }
 
 /**
@@ -90,7 +92,51 @@ class Navigator(
     /** The public list of fixed cameras, to build the zones de danger. */
     private val cameras: suspend () -> String = { Res.readBytes("files/dangers.csv").decodeToString() },
     val compass: Compass? = null,
+    private val live: LiveLink? = null,
 ) {
+    /** The trip shared live: its address and how many are watching. */
+    data class Sharing(val link: String, val viewers: Int = 0)
+
+    private val _sharing = MutableStateFlow<Sharing?>(null)
+    val sharing: StateFlow<Sharing?> = _sharing
+    val canShareLive: Boolean get() = live != null
+    private var following: Job? = null
+
+    /** Opens the link and keeps those watching up to date until the trip ends, twelve hours at most. */
+    fun shareLive(): String? {
+        _sharing.value?.let { return it.link }
+        val link = live ?: return null
+        if (_trip.value !is Trip.Driving) return null
+        val id = liveId()
+        val address = "$LIVE_PAGE#$id"
+        link.open(id) { n -> _sharing.update { it?.copy(viewers = n) } }
+        _sharing.value = Sharing(address)
+        following = scope.launch {
+            var sent: List<LatLon>? = null
+            var ticks = 0
+            while (ticks++ < 12 * 60 * 30) {
+                val t = _trip.value as? Trip.Driving ?: break
+                if (sent !== t.route.points) {
+                    sent = t.route.points
+                    link.route(liveRoute(t.route.points))
+                }
+                val at = _position.value?.point ?: t.progress.on
+                link.position(livePosition(at, t.to.name, t.progress.remaining, Clock.System.now().toEpochMilliseconds() + (t.progress.secondsLeft * 1000).toLong()))
+                delay(2_000)
+            }
+            stopSharing()
+        }
+        return address
+    }
+
+    fun stopSharing() {
+        if (_sharing.value == null) return
+        _sharing.value = null
+        live?.close()
+        following?.cancel()
+        following = null
+    }
+
     private var zones: DangerZones? = null
 
     /** The route with its zones de danger, for those who drive. */
@@ -167,7 +213,38 @@ class Navigator(
         if (lat != null && lon != null) LatLon(lat, lon) else null
     }
 
+    // What the trip under way has covered, counted from the positions themselves
+    private var driven = 0.0
+    private var since: TimeSource.Monotonic.ValueTimeMark? = null
+    private var counted: LatLon? = null
+
+    private fun count(fix: Fix) {
+        val t = _trip.value as? Trip.Driving ?: return
+        if (t.simulated || fix.accuracy > 50f) return
+        val from = counted
+        // Standing still, a receiver wanders: only what is moved at some speed counts
+        if (from == null || fix.speed > 1) {
+            val step = from?.let { distance(it, fix.point) } ?: 0.0
+            if (step < 500) driven += step
+            counted = fix.point
+        }
+    }
+
+    /** Ends the count of the trip and adds it to the statistics. */
+    private fun keepCount(): Pair<Double, Double> {
+        val metres = driven
+        val seconds = since?.elapsedNow()?.inWholeSeconds?.toDouble() ?: 0.0
+        since = null
+        counted = null
+        driven = 0.0
+        if (metres > 100 && travel == Travel.Car && settings.get(MapsPrefs.keepStats)) {
+            settings.addTrip(Clock.System.now().toString().take(7), metres, seconds)
+        }
+        return metres to seconds
+    }
+
     fun onFix(fix: Fix) {
+        count(fix)
         // A standing car keeps its last direction, a moving one without a compass gets the direction it moved
         val before = _position.value
         val moved = before?.let { if (distance(it.point, fix.point) > 8) bearing(it.point, fix.point) else null }
@@ -290,6 +367,9 @@ class Navigator(
         guide(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
         turnedDown.clear()
+        driven = 0.0
+        counted = null
+        since = TimeSource.Monotonic.markNow()
         watchTraffic()
         // Asked again on leaving: the routes may have waited on the screen
         if (settings.get(MapsPrefs.trafficKey).isNotEmpty()) loadEvents()
@@ -431,6 +511,8 @@ class Navigator(
     }
 
     fun stop() {
+        if (_trip.value is Trip.Driving) keepCount()
+        stopSharing()
         watching?.cancel()
         simulation?.cancel()
         rerouting?.cancel()
@@ -495,7 +577,9 @@ class Navigator(
             guide(spokenInstruction(t.route.steps.lastOrNull(), null))
             simulation?.cancel()
             if (listening == 0) positioner?.stop()
-            _trip.value = Trip.Arrived(t.to)
+            stopSharing()
+            val (metres, seconds) = keepCount()
+            _trip.value = Trip.Arrived(t.to, metres, seconds)
             return
         }
         if (strayed >= 3) {

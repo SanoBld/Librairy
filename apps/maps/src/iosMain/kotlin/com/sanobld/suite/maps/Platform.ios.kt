@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.nav.LiveLink
 import com.sanobld.suite.maps.nav.Chime
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
@@ -147,3 +148,5 @@ actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit {
 }
 
 actual fun shareText(text: String) = M3Overlay.copy(text, tx("maps_copied"))
+
+actual fun platformLiveLink(): LiveLink? = null

@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.android
 
+import android.os.Bundle
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -94,6 +95,11 @@ class NavigationService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .apply {
+                if (t != null && t.route.length > 0) setProgress(1000, (t.progress.done / t.route.length * 1000).toInt().coerceIn(0, 1000), false)
+            }
+            // Android 16 and later: kept in sight on the lock screen and in the status bar
+            .addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
             .addAction(R.drawable.ic_navigation, tx("maps_stop"), stop)
             .extend(
                 CarAppExtender.Builder()

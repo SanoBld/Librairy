@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.nav.LiveLink
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.ui.components.M3Overlay
 import androidx.compose.runtime.Composable
@@ -16,3 +17,5 @@ actual fun keepScreenOn(on: Boolean) {}
 actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit = { onResult(false) }
 
 actual fun shareText(text: String) = M3Overlay.copy(text, tx("maps_copied"))
+
+actual fun platformLiveLink(): LiveLink? = null

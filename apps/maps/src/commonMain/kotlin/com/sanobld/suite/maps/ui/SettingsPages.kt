@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.PictureInPicture
+import androidx.compose.material.icons.rounded.Lock
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.sanobld.suite.maps.data.LatLon
@@ -86,6 +88,8 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.MusicNote, "maps_chime", MapsPrefs.chime) }
             row { Switch(Icons.Rounded.LocalParking, "maps_parking_offer", MapsPrefs.parkingOffer) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
+            row { Switch(Icons.Rounded.Lock, "maps_lock_screen", MapsPrefs.lockScreen) }
+            row { Switch(Icons.Rounded.PictureInPicture, "maps_small_window", MapsPrefs.smallWindow) }
         }
         SettingsSection(tx("maps_traffic")) {
             row {
@@ -163,7 +167,7 @@ fun PrivacyPage(nav: NavController) {
             }
             row {
                 SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_erase"), subtitle = tx("maps_erase_s"), onClick = {
-                    for (p in listOf(MapsPrefs.recent, MapsPrefs.favorites)) settings.put(p, emptyList())
+                    for (p in listOf(MapsPrefs.recent, MapsPrefs.favorites, com.sanobld.suite.maps.data.StatsPref)) settings.put(p, emptyList())
                     for (p in listOf(MapsPrefs.home, MapsPrefs.work, MapsPrefs.parked, MapsPrefs.lastPosition)) settings.remove(p)
                     Maps.navigator.tiles.clear()
                     Maps.navigator.pictures.clear()

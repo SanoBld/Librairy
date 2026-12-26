@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.nav.LiveLink
 import androidx.compose.runtime.Composable
 import com.sanobld.suite.maps.nav.Fix
 
@@ -29,6 +30,9 @@ expect fun platformPositioner(): Positioner?
 /** Null where there is none. */
 expect fun platformCompass(): Compass?
 expect fun platformSpeaker(): Speaker?
+
+/** The trip followed live from a web page; null where the system cannot hold such a link. */
+expect fun platformLiveLink(): LiveLink?
 
 /** Keeps the screen on while guiding. */
 expect fun keepScreenOn(on: Boolean)

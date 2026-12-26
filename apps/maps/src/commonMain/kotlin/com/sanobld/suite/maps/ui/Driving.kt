@@ -1,5 +1,18 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.runtime.collectAsState
+import com.sanobld.suite.maps.Maps
+import com.sanobld.suite.ui.settings.SettingsNote
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.ShareLocation
+import com.sanobld.suite.maps.map.legEnds
+import com.sanobld.suite.maps.map.legShade
+import com.sanobld.suite.ui.navigation.currentNav
+import com.sanobld.suite.ui.navigation.openSettings
+import com.sanobld.suite.ui.navigation.SettingsButton
+import androidx.compose.material.icons.rounded.NotificationImportant
+import androidx.compose.material.icons.rounded.Satellite
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Traffic
 import com.sanobld.suite.ui.settings.SettingSwitchRow
 import com.sanobld.suite.ui.components.M3PressRow
@@ -104,7 +117,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
     val step = p.next ?: return
     Surface(
         Modifier.animateContentSize(spring(dampingRatio = 0.8f, stiffness = 500f)),
-        shape = RoundedCornerShape(28.dp), color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer, shadowElevation = 6.dp,
+        shape = RoundedCornerShape(24.dp), color = scheme.primary, contentColor = scheme.onPrimary, shadowElevation = 6.dp,
     ) {
         AnimatedContent(
             step to trip.rerouting,
@@ -124,7 +137,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         Text(distanceText(p.toNext, units), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(shown.text, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(shown.text, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         val after = p.after
                         AnimatedVisibility(after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
                             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -135,6 +148,28 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** The road one is on, under the arrow as on the signs. */
+@Composable
+internal fun StreetName(name: String) {
+    AnimatedContent(name, Modifier.padding(start = 8.dp, bottom = 8.dp, end = 76.dp)) { street ->
+        if (street.isNotEmpty()) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
+            Text(street, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** The next turn in the small window: its arrow and how far. */
+@Composable
+internal fun SmallBanner(trip: Trip.Driving, units: String, modifier: Modifier = Modifier) {
+    val step = trip.progress.next ?: return
+    Surface(modifier.padding(6.dp).fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(step.turn.icon(), null, Modifier.size(26.dp))
+            Text(distanceText(trip.progress.toNext, units), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }
@@ -179,7 +214,7 @@ internal fun DangerSign(trip: Trip.Driving, units: String) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Warning, null, Modifier.size(22.dp))
                     Column(Modifier.padding(start = 8.dp)) {
-                        Text(tx("maps_danger_zone") + " · " + distanceText(zone.to - zone.from, units), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(tx("maps_danger_zone") + " · " + distanceText(zone.to - zone.from, units), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
                             if (inside) tx("maps_danger_left", mapOf("d" to distanceText(zone.to - done, units)))
                             else tx("maps_danger_in", mapOf("d" to distanceText(zone.from - done, units))),
@@ -259,15 +294,92 @@ private fun Rolling(value: Int, content: @Composable (Int) -> Unit) {
 internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary)
+        RoundButton(Icons.Rounded.Close, tx("maps_stop"), onClick = onStop)
+        Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(durationText(trip.progress.secondsLeft), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary, maxLines = 1)
             Text(
-                durationText(trip.progress.secondsLeft) + " · " + distanceText(trip.progress.remaining, units) +
+                distanceText(trip.progress.remaining, units) + " · " + arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()) +
                     if (trip.simulated) " · " + tx("maps_simulation") else "",
-                color = scheme.onSurfaceVariant, maxLines = 2,
+                style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        M3LabelButton(tx("maps_stop"), onStop, Modifier.padding(start = 8.dp), icon = Icons.Rounded.Close, kind = M3ButtonKind.Tonal, height = 48.dp)
+        SettingsButton()
+    }
+}
+
+/** The whole trip on one line: a stretch for each stop, in its own shade, filled as far as one has come. */
+@Composable
+private fun TripLine(trip: Trip.Driving) {
+    val scheme = MaterialTheme.colorScheme
+    val cuts = remember(trip.route.points, trip.via) { legEnds(trip.route, trip.via.map { it.point }) }
+    val done by animateFloatAsState(trip.progress.done.toFloat(), tween(900, easing = LinearEasing))
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        var from = 0.0
+        cuts.forEachIndexed { i, to ->
+            val length = (to - from).coerceAtLeast(1.0)
+            val shade = legShade(scheme.primary, i)
+            val filled = ((done - from) / length).toFloat().coerceIn(0f, 1f)
+            Box(Modifier.weight((length / trip.route.length.coerceAtLeast(1.0)).toFloat().coerceAtLeast(0.06f)).height(10.dp).clip(CircleShape).background(shade.copy(alpha = 0.3f))) {
+                Box(Modifier.fillMaxWidth(filled).height(10.dp).clip(CircleShape).background(shade))
+            }
+            from = to
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        (trip.via + trip.to).forEachIndexed { i, stop ->
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).background(legShade(scheme.primary, i), CircleShape))
+                Text(stop.name, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** The trip followed live by those given its link. Said plainly to be in testing. */
+@Composable
+private fun LiveSection() {
+    val navigator = Maps.navigator
+    if (!navigator.canShareLive) return
+    val sharing by navigator.sharing.collectAsState()
+    Heading(tx("maps_live"))
+    val now = sharing
+    if (now == null) M3LabelButton(
+        tx("maps_live_start"), { navigator.shareLive()?.let { shareText(tx("maps_live_message") + " " + it) } },
+        icon = Icons.Rounded.ShareLocation, expand = true,
+    ) else {
+        Text(tx("maps_live_viewers", mapOf("n" to now.viewers.toString())), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+            Joined(0, 2, tx("maps_live_link"), Icons.Rounded.Share, { shareText(tx("maps_live_message") + " " + now.link) }, main = true)
+            Joined(1, 2, tx("maps_live_stop"), Icons.Rounded.Close, navigator::stopSharing)
+        }
+    }
+    SettingsNote(Icons.Rounded.Info, tx("maps_live_note"), Modifier.padding(top = 8.dp), tone = 1)
+}
+
+/** What is changed often while driving, a touch away. Everything else is in the settings. */
+@Composable
+private fun QuickOptions(settings: SettingsStore) {
+    val voice by settings.collectAsState(MapsPrefs.voice)
+    val alerts by settings.collectAsState(MapsPrefs.alertsOnly)
+    val mode by settings.collectAsState(MapsPrefs.mode)
+    Heading(tx("maps_voice"))
+    M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+        val chosen = if (!voice) 2 else if (alerts) 1 else 0
+        listOf(
+            Triple("maps_sound_all", Icons.Rounded.VolumeUp, true to false),
+            Triple("maps_sound_alerts", Icons.Rounded.NotificationImportant, true to true),
+            Triple("maps_sound_off", Icons.Rounded.VolumeOff, false to false),
+        ).forEachIndexed { i, (key, icon, value) ->
+            Joined(i, 3, tx(key), icon, {
+                settings.put(MapsPrefs.voice, value.first)
+                settings.put(MapsPrefs.alertsOnly, value.second)
+            }, main = chosen == i)
+        }
+    }
+    Group {
+        SettingSwitchRow(Icons.Rounded.Satellite, tx("maps_mode_map_satellite"), mode == "satellite", {
+            settings.put(MapsPrefs.mode, if (it) "satellite" else "standard")
+        })
     }
 }
 
@@ -284,6 +396,8 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
             shareText(tx("maps_eta_message", mapOf("t" to arrivalText(trip.progress.secondsLeft, h24 = h24), "p" to trip.to.name)))
         })
     }
+    TripLine(trip)
+    LiveSection()
     Heading(tx("maps_stop_on_way"))
     for (row in AroundKinds.take(8).chunked(4)) Row(Modifier.fillMaxWidth()) {
         for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
@@ -307,6 +421,7 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
             }
         }
     }
+    QuickOptions(settings)
     if (trip.travel == Travel.Car) {
         Heading(tx("maps_avoid"))
         Group {
@@ -322,6 +437,8 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
             toggle(Icons.Rounded.AltRoute, "maps_avoid_highways", MapsPrefs.avoidHighways)
         }
     }
+    val nav = currentNav()
+    M3LabelButton(tx("maps_all_settings"), { nav.openSettings() }, Modifier.padding(top = 12.dp), icon = Icons.Rounded.Settings, kind = M3ButtonKind.Tonal, expand = true)
 }
 
 internal fun EventKind.icon() = when (this) {

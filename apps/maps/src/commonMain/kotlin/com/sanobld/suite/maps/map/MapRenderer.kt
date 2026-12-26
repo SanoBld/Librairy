@@ -80,6 +80,10 @@ data class Overlay(
     val zones: List<List<LatLon>> = emptyList(),
     /** Stretches of the route where traffic crawls. */
     val jams: List<List<LatLon>> = emptyList(),
+    /** Indices of the chosen route where each stretch ends, when there are stops. */
+    val cuts: List<Int> = emptyList(),
+    /** The time of each route offered, written on it. */
+    val labels: List<Pair<LatLon, String>> = emptyList(),
     /** The position is where the camera looks: it stays still while the map glides under it. */
     val meCentered: Boolean = false,
     /** Ends of the road events on the way. */
@@ -180,13 +184,14 @@ class MapRenderer(
         for (p in overlay.saved) show(p) { dot(it, 7f * density, colors.marker, colors.halo) }
         overlay.parked?.let { p -> show(p) { parked(it, colors) } }
         for (p in overlay.found) show(p) { dot(it, 7f * density, colors.route, Color.White) }
-        for (p in overlay.stops) show(p) { dot(it, 9f * density, colors.routeCasing, Color.White) }
+        overlay.stops.forEachIndexed { i, p -> show(p) { dot(it, 9f * density, legShade(colors.route, i), Color.White) } }
         overlay.destination?.let { p ->
             show(p) { at ->
                 if (overlay.ring < 1f) drawCircle(colors.marker.copy(alpha = 0.45f * (1f - overlay.ring)), (8f + 46f * overlay.ring) * density, at)
                 scale(overlay.drop, overlay.drop, at) { pin(at, colors) }
             }
         }
+        overlay.labels.forEachIndexed { i, (p, text) -> show(p) { label(it, text, i == overlay.chosen, colors) } }
         overlay.events.forEachIndexed { i, p -> show(p) { event(it, overlay.eventKinds.getOrNull(i)) } }
         me?.let { leaned { me(camera, it, overlay, colors) } }
     }
@@ -522,6 +527,13 @@ class MapRenderer(
             drawPath(ahead, c.routeCasing, style = stroke(11f * density))
             drawPath(ahead, c.route, style = stroke(7f * density))
         }
+        // Each stretch between two stops in its shade
+        var start = 0
+        overlay.cuts.forEachIndexed { leg, end ->
+            val first = maxOf(start, from)
+            if (leg % 3 != 0 && first < end && end <= points.lastIndex) drawPath(path(points, first, end), legShade(c.route, leg), style = stroke(7f * density))
+            start = end
+        }
         for (jam in overlay.jams) if (jam.size > 1) drawPath(path(jam, 0, jam.lastIndex), Color(0xFFD32F2F), style = stroke(7f * density))
     }
 
@@ -554,6 +566,17 @@ class MapRenderer(
         drawPath(line, Color.White, style = stroke(7f * density))
         drawPath(head, Color.White)
         drawPath(head, Color.White, style = stroke(2f * density))
+    }
+
+    /** A time on a route: filled for the one chosen. */
+    private fun DrawScope.label(at: Offset, text: String, chosen: Boolean, c: MapColors) {
+        val written = measurer.measure(text, TextStyle(color = if (chosen) Color.White else c.route, fontSize = 13.sp, fontWeight = FontWeight.Bold))
+        val pad = Offset(9f * density, 5f * density)
+        val box = Size(written.size.width + pad.x * 2, written.size.height + pad.y * 2)
+        val corner = at - Offset(box.width / 2, box.height + 6f * density)
+        drawRoundRect(Color(0x33000000), corner + Offset(0f, 1.5f * density), box, CornerRadius(12f * density))
+        drawRoundRect(if (chosen) c.route else Color.White, corner, box, CornerRadius(12f * density))
+        drawText(written, topLeft = corner + pad)
     }
 
     /** A mark of the road: its own sign, red when the way is slowed or shut, orange otherwise. */

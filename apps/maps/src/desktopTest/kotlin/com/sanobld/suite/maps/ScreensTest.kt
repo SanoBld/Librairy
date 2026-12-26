@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.addTrip
 import kotlin.time.Duration.Companion.minutes
 import kotlin.test.assertEquals
 import com.sanobld.suite.maps.data.EventKind
@@ -53,9 +54,24 @@ import kotlin.test.assertTrue
 import com.sanobld.suite.maps.data.decodeTile
 import com.sanobld.suite.maps.map.readTile
 
-private class Ctx(val nav: Navigator, val backend: FakeBackend, val gps: FakePositioner, val compass: FakeCompass, val voice: FakeSpeaker)
+private class Ctx(val nav: Navigator, val backend: FakeBackend, val gps: FakePositioner, val compass: FakeCompass, val voice: FakeSpeaker, val live: FakeLink)
 
-private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891, language: String = "fr", test: DesktopComposeUiTest.(Ctx) -> Unit) {
+private class FakeLink : com.sanobld.suite.maps.nav.LiveLink {
+    var id: String? = null
+    var closed = false
+    var watch: (Int) -> Unit = {}
+    val routes = mutableListOf<String>()
+    val positions = mutableListOf<String>()
+    override fun open(id: String, onViewers: (Int) -> Unit) {
+        this.id = id
+        watch = onViewers
+    }
+    override fun route(json: String) { routes += json }
+    override fun position(json: String) { positions += json }
+    override fun close() { closed = true }
+}
+
+private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891, language: String = "fr", fontScale: Float = 1f, test: DesktopComposeUiTest.(Ctx) -> Unit) {
     val settings = freshSettings()
     settings.put(Prefs.locale, language)
     settings.put(Prefs.accent, "blue")
@@ -71,16 +87,17 @@ private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891,
     val gps = FakePositioner()
     val compass = FakeCompass()
     val voice = FakeSpeaker()
-    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, cameras = {
+    val live = FakeLink()
+    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, live = live, cameras = {
         // One camera in the middle of the route of the tests
         lyon().first().points.let { it[it.size / 2] }.let { "${it.lat},${it.lon},50" }
     })
     Maps.install(nav)
     runDesktopComposeUiTest(width = width, height = height, testTimeout = 5.minutes) {
         mainClock.autoAdvance = false
-        setContent { CompositionLocalProvider(LocalDensity provides Density(1f)) { SuiteRoot() } }
+        setContent { CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) { SuiteRoot() } }
         settle()
-        test(Ctx(nav, backend, gps, compass, voice))
+        test(Ctx(nav, backend, gps, compass, voice, live))
     }
 }
 
@@ -148,9 +165,9 @@ class ScreensTest {
             assertIs<Trip.Driving>(c.nav.trip.value)
             val route = (c.nav.trip.value as Trip.Driving).route
             ui { for (p in route.points.take(route.points.size / 3)) c.gps.listener!!(Fix(p, speed = 12.0, accuracy = 5f)) }
-            onNodeWithText("Quitter").assertIsDisplayed()
+            onNodeWithContentDescription("Quitter").assertIsDisplayed()
             shot("driving-$suffix")
-            onNodeWithText("Quitter").performClick()
+            onNodeWithContentDescription("Quitter").performClick()
             settle()
             onNodeWithText("Où allez-vous ?").assertIsDisplayed()
         }
@@ -188,6 +205,28 @@ class ScreensTest {
         settle()
     }
 
+    @Test
+    fun liveSharing() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[2], speed = 10.0, accuracy = 5f)) }
+        onNodeWithContentDescription("Quitter").performTouchInput { swipe(Offset(200f, center.y), Offset(200f, center.y - 400f), 200) }
+        settle()
+        onNodeWithText("Partager mon trajet en direct").performClick()
+        settle()
+        val link = c.nav.sharing.value!!.link
+        assertTrue(Regex(".*/assets/live/#map-[0-9a-f]{32}").matches(link), link)
+        assertTrue(link.endsWith(c.live.id!!))
+        assertTrue(c.live.routes.single().startsWith("{\"t\":\"route\""))
+        assertTrue(c.live.positions.first().contains("\"eta\""))
+        ui { c.live.watch(2) }
+        onNodeWithText("Personnes qui suivent : 2").assertExists()
+        shot("driving-live")
+        ui { c.nav.stop() }
+        assertTrue(c.live.closed && c.nav.sharing.value == null)
+    }
+
     /** Pulled up while guiding: a stop searched by hand, the turns, what is avoided, the works ahead. */
     @Test
     fun drivingSheet() = mapsTest { c ->
@@ -197,7 +236,7 @@ class ScreensTest {
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[2], speed = 30.0, accuracy = 5f)) }
         assertTrue("Attention, vitesse." in c.voice.said, "${c.voice.said}")
-        onNodeWithText("Quitter").performTouchInput { swipe(Offset(-200f, center.y), Offset(-200f, center.y - 400f), 200) }
+        onNodeWithContentDescription("Quitter").performTouchInput { swipe(Offset(200f, center.y), Offset(200f, center.y - 400f), 200) }
         settle()
         onNodeWithText("Ajouter une étape").assertIsDisplayed()
         onNodeWithText("Partager l’arrivée").assertIsDisplayed()
@@ -449,5 +488,44 @@ class TurnTest {
         settle()
         shot("area")
         onNodeWithText("Télécharger").assertIsDisplayed()
+    }
+}
+
+/** The same screens on many shapes of screen: a small phone, large text, on its side, a tablet, a desktop. */
+class SizesTest {
+    private fun every(name: String, width: Int, height: Int, fontScale: Float = 1f, dark: Boolean = false) =
+        mapsTest(dark = dark, width = width, height = height, fontScale = fontScale) { c ->
+            ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
+            shot("size-$name-1home")
+            ui { c.nav.plan(Goal, from = Start) }
+            ui { c.nav.addStop(Poi("Parc de la Tête d’Or", "", LatLon(45.772, 4.852))) }
+            shot("size-$name-2routes")
+            ui { c.nav.start(simulated = false) }
+            val route = (c.nav.trip.value as Trip.Driving).route
+            val i = route.points.size / 2
+            ui { c.gps.listener!!(Fix(route.points[i - 1], speed = 14.0, accuracy = 5f)) }
+            ui { c.gps.listener!!(Fix(route.points[i], speed = 20.0, accuracy = 5f)) }
+            settle()
+            shot("size-$name-3driving")
+            onNodeWithContentDescription("Quitter").assertIsDisplayed()
+        }
+
+    @Test fun smallPhone() = every("small", 320, 568)
+    @Test fun largeText() = every("text", 360, 740, fontScale = 1.5f)
+    @Test fun sideways() = every("side", 740, 360)
+    @Test fun square() = every("square", 700, 700)
+    @Test fun tablet() = every("tablet", 800, 1280)
+    @Test fun desktop() = every("desktop", 1440, 900, dark = true)
+
+    @Test
+    fun statistics() = mapsTest { c ->
+        ui { c.nav.settings.addTrip("2026-11", 812_000.0, 36_000.0) }
+        ui { c.nav.settings.addTrip("2026-12", 214_500.0, 9_000.0) }
+        onNodeWithContentDescription("Paramètres").performClick()
+        settle()
+        onNodeWithText("Statistiques").performClick()
+        settle()
+        onNodeWithText("parcourus en voiture").assertIsDisplayed()
+        shot("stats")
     }
 }

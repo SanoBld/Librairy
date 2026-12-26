@@ -13,6 +13,7 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -55,7 +56,9 @@ private class AndroidPositioner : Positioner {
         stop()
         val manager = manager ?: return
         // The satellites when they may be used, else the network (approximate position only)
-        val provider = if (allowed(FINE) && LocationManager.GPS_PROVIDER in manager.allProviders) LocationManager.GPS_PROVIDER
+        // Android 12 and later mix satellites, Wi-Fi and motion: steadier between tall buildings
+        val provider = if (allowed(FINE) && Build.VERSION.SDK_INT >= 31 && LocationManager.FUSED_PROVIDER in manager.allProviders) LocationManager.FUSED_PROVIDER
+        else if (allowed(FINE) && LocationManager.GPS_PROVIDER in manager.allProviders) LocationManager.GPS_PROVIDER
         else LocationManager.NETWORK_PROVIDER.takeIf { it in manager.allProviders } ?: return
         fun tell(l: Location) = onFix(
             Fix(

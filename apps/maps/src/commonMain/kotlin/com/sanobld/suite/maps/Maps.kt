@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.maps.data.OnlineBackend
 import com.sanobld.suite.maps.nav.Navigator
@@ -9,6 +10,9 @@ import kotlinx.coroutines.SupervisorJob
 
 /** The parts of the app that live as long as it does. */
 object Maps {
+    /** The app is shown in a small window over another: only the map and the next turn fit. */
+    val small = MutableStateFlow(false)
+
     private var made: Navigator? = null
 
     /** Made at the first use, after SuiteBootstrap. Shared by the screens, the service and the car. */
@@ -17,6 +21,7 @@ object Maps {
             SuiteContainer.instance.settings, OnlineBackend(), platformPositioner(), platformSpeaker(),
             CoroutineScope(SupervisorJob() + Dispatchers.Main),
             compass = platformCompass(),
+            live = platformLiveLink(),
         ).also { made = it }
 
     /** The tests put their own. */

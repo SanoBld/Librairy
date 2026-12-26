@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.ui.StatsPage
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.rounded.Download
@@ -28,6 +30,7 @@ val MapsApp = SuiteApp(
     strings = { code -> Res.readBytes("files/strings/$code.json") },
     settingsPages = listOf(
         SuiteSettingsPage("guidance", Icons.Rounded.Navigation, { tx("maps_guidance") }, { tx("maps_guidance_s") }) { GuidancePage(it) },
+        SuiteSettingsPage("stats", Icons.Rounded.BarChart, { tx("maps_stats") }, { tx("maps_stats_s") }) { StatsPage(it) },
         SuiteSettingsPage("offline", Icons.Rounded.Download, { tx("maps_offline_maps") }, { tx("maps_offline_maps_s") }) { OfflinePage(it) },
         SuiteSettingsPage("privacy", Icons.Rounded.PrivacyTip, { tx("maps_privacy") }, { tx("maps_privacy_s") }) { PrivacyPage(it) },
     ),
@@ -40,6 +43,7 @@ val MapsApp = SuiteApp(
         "Open-Meteo, GeoNames (CC BY 4.0)" to "https://open-meteo.com",
         "Photon, Komoot (données OpenStreetMap)" to "https://photon.komoot.io",
         "OSRM, FOSSGIS e.V." to "https://routing.openstreetmap.de/about.html",
+        "PeerJS (MIT)" to "https://peerjs.com",
         "TomTom Traffic (clé personnelle)" to "https://developer.tomtom.com",
         "Transitous" to "https://transitous.org/sources",
         "Prix des carburants, data.economie.gouv.fr (Licence Ouverte)" to "https://data.economie.gouv.fr",

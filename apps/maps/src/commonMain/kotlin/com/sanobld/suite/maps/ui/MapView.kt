@@ -1,5 +1,8 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.data.Route
+import com.sanobld.suite.maps.map.Sample
+import com.sanobld.suite.maps.map.Motion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -81,6 +84,9 @@ class MapState(start: Camera) {
     internal class Flight(val to: Camera, val millis: Int, val steady: Boolean)
     internal var flight by mutableStateOf<Flight?>(null)
 
+    /** While the map follows, its centre is the arrow as drawn. */
+    internal var pin: LatLon? = null
+
     /** Whether the camera is following something that moves. */
     internal var chasing by mutableStateOf(false)
     private var chase: Chase? = null
@@ -103,6 +109,7 @@ class MapState(start: Camera) {
     internal fun step(dt: Float) {
         val c = chase ?: return
         camera = c.step(camera, dt)
+        pin?.let { camera = camera.copy(center = it) }
         if (c.done(camera)) chasing = false
     }
 
@@ -206,6 +213,10 @@ fun MapView(
     marks: Boolean = true,
     onSpot: (SpotHit) -> Unit = {},
     flow: TileStore<ImageBitmap>? = null,
+    /** Metres per second of the position. */
+    speed: Double = 0.0,
+    /** The route followed and the metres done on it. */
+    guided: Pair<Route, Double>? = null,
 ) {
     val lean by animateFloatAsState(state.tilt, spring(dampingRatio = 1f, stiffness = 200f))
     val flight = state.flight
@@ -231,20 +242,32 @@ fun MapView(
     val worker = remember { Dispatchers.Default.limitedParallelism(1) }
     val scope = rememberCoroutineScope()
     val renderer = remember(measurer) { MapRenderer(measurer, scope, worker) }
-    // The position glides from one fix to the next rather than jumping
+    // The position is carried forward at each frame between two fixes, and the map with it while it follows
+    val motion = remember { Motion() }
     var me by remember { mutableStateOf(overlay.me) }
     var facing by remember { mutableStateOf(overlay.heading) }
-    LaunchedEffect(overlay.me, overlay.heading) {
-        val from = me
-        val to = overlay.me
-        val start = facing
-        val end = overlay.heading
-        val turn = if (start != null && end != null) (end - start + 540) % 360 - 180 else 0.0
-        val near = from != null && to != null && distance(from, to) < 300
-        animate(0f, 1f, animationSpec = tween(if (near) 1_050 else 0, easing = LinearEasing)) { t, _ ->
-            me = if (near) LatLon(from!!.lat + (to!!.lat - from.lat) * t, from.lon + (to.lon - from.lon) * t) else to
-            facing = if (start != null && end != null) (start + turn * t + 360) % 360 else end
+    val sample = overlay.me?.let { Sample(it, overlay.heading, speed, guided?.first, guided?.second ?: 0.0) }
+    LaunchedEffect(sample) {
+        if (sample == null) {
+            me = null
+            state.pin = null
+            return@LaunchedEffect
         }
+        motion.take(sample)
+        do {
+            withFrameNanos { nanos ->
+                val pose = motion.at(nanos) ?: return@withFrameNanos
+                me = pose.point
+                facing = pose.heading
+            }
+        } while (!motion.still)
+    }
+    val pinned = overlay.meCentered
+    LaunchedEffect(me, pinned, state.follow) {
+        state.pin = me.takeIf { pinned && state.follow }
+        val at = state.pin ?: return@LaunchedEffect
+        // A glide towards the person ends before the map sticks to them
+        if (state.flight == null && distance(state.camera.center, at) < 200) state.camera = state.camera.copy(center = at)
     }
     val version by tiles.version.collectAsState()
     val tap by rememberUpdatedState(onTap)

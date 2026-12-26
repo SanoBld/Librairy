@@ -405,4 +405,41 @@ class LogicTest {
         )
         assertTrue("exclude_locations" in request, request)
     }
+
+    /** The arrow keeps up with the road between two positions, and goes on in a tunnel. */
+    @Test
+    fun motionFollowsTheRoad() {
+        val route = com.sanobld.suite.maps.data.Route((0..200).map { at(0.0, it * 10.0) }, emptyList(), 2000.0, 100.0)
+        val motion = com.sanobld.suite.maps.map.Motion()
+        var t = 1_000_000_000L
+        fun run(seconds: Double) = repeat((seconds * 60).toInt()) {
+            t += 16_666_667
+            motion.at(t)
+        }
+        fun metres() = (motion.at(t)!!.point.lat - 45.0) * 111_320.0
+        fun told(done: Double, speed: Double) = motion.take(com.sanobld.suite.maps.map.Sample(at(0.0, done), 0.0, speed, route, done))
+        // Positions every second at 20 m/s: the arrow is where the car is, not a second behind
+        for (s in 0..5) {
+            told(s * 20.0, 20.0)
+            run(1.0)
+        }
+        assertTrue(kotlin.math.abs(metres() - 120) < 12, "${metres()}")
+        // Nothing heard: a tunnel
+        run(10.0)
+        assertTrue(metres() in 290.0..330.0, "${metres()}")
+        // Stopped: it settles and asks for no more frames
+        told(330.0, 0.0)
+        run(3.0)
+        assertTrue(motion.still && kotlin.math.abs(metres() - 330) < 2, "${metres()} ${motion.still}")
+    }
+
+    @Test
+    fun legsAndMonths() {
+        val route = com.sanobld.suite.maps.data.Route((0..100).map { at(0.0, it * 10.0) }, emptyList(), 1000.0, 100.0)
+        val ends = com.sanobld.suite.maps.map.legEnds(route, listOf(at(3.0, 400.0)))
+        assertEquals(400.0, ends[0], 2.0)
+        assertEquals(1000.0, ends[1], 2.0)
+        val month = com.sanobld.suite.maps.data.MonthStat("2026-12", 1500.0, 90.0, 2, 1000.0)
+        assertEquals(month, com.sanobld.suite.maps.data.MonthStat.read(month.write()))
+    }
 }

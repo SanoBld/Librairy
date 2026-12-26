@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>/*PEERJS*/</script>
+<script>
+// The phone's side: it keeps the last state and hands it to whoever opens the link. Nothing is stored anywhere.
+var peer = null, viewers = [], route = null, last = null, ID = null, closed = false;
+function tell(name, value) { if (window.host && window.host[name]) window.host[name](value); }
+function count() { tell('viewers', viewers.filter(function (c) { return c.open; }).length); }
+function open(id) {
+  ID = id;
+  peer = new Peer(id);
+  peer.on('open', function () { tell('ready', 1); });
+  peer.on('connection', function (c) {
+    // A link passed around too far: no more than this many at once
+    if (viewers.length >= 8) { c.on('open', function () { c.close(); }); return; }
+    viewers.push(c);
+    c.on('open', function () { if (route) c.send(route); if (last) c.send(last); count(); });
+    c.on('close', function () { viewers = viewers.filter(function (v) { return v !== c; }); count(); });
+  });
+  peer.on('disconnected', function () { if (!closed) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
+  peer.on('error', function (e) { tell('problem', String(e.type)); if (!closed && peer.destroyed) setTimeout(function () { open(ID); }, 5000); });
+}
+function send(json) { viewers.forEach(function (c) { if (c.open) c.send(json); }); }
+function setRoute(json) { route = json; send(json); }
+function position(json) { last = json; send(json); }
+function end() {
+  closed = true;
+  send('{"t":"end"}');
+  setTimeout(function () { if (peer) peer.destroy(); }, 1500);
+}
+</script>

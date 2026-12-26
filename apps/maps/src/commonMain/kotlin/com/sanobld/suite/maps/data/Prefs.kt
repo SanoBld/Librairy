@@ -25,6 +25,11 @@ object MapsPrefs {
     /** Only alerts are said, not the turns. */
     val alertsOnly = BoolPref("maps_alerts_only", false)
     val parkingOffer = BoolPref("maps_parking_offer", true)
+    /** While guiding: shown over the lock screen, and in a small window when the app is left. */
+    /** Distance and time driven are added up, on the device only. */
+    val keepStats = BoolPref("maps_keep_stats", true)
+    val lockScreen = BoolPref("maps_lock_screen", true)
+    val smallWindow = BoolPref("maps_small_window", true)
     /** The person's own TomTom key, for live traffic. Stays on the device. */
     val trafficKey = StringPref("maps_traffic_key")
     val trafficLayer = BoolPref("maps_traffic_layer", true)

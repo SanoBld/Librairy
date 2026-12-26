@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.durationText
+import com.sanobld.suite.maps.map.legEnds
 import kotlinx.coroutines.delay
 import com.sanobld.suite.maps.data.EventKind
 import androidx.compose.foundation.horizontalScroll
@@ -477,7 +479,7 @@ fun MapsScreen() {
         found = if (around != null) results.orEmpty().map { it.point } else emptyList(),
         legs = chosenRoute?.legs?.map { leg -> leg.points to if (leg.walk) null else Color(0xFF000000 or (leg.color ?: 0x2F77D1).toLong()) }.orEmpty(),
         me = driving?.progress?.takeIf { it.off < 40 }?.on ?: fix?.point,
-        meCentered = driving != null && map.follow && driving.progress.off < 40,
+        meCentered = map.follow && (if (driving != null) driving.progress.off < 40 else panel == Panel.Home && trip is Trip.None),
         events = (driving?.route ?: chosenRoute)?.events?.map { it.point }.orEmpty(),
         // While guiding, the arrow points along the road when the sensor gives no direction
         heading = driving?.takeIf { (fix?.speed ?: 0.0) < 1 || fix?.heading == null }?.let {
@@ -488,6 +490,15 @@ fun MapsScreen() {
         zones = shownZones,
         jams = shownRoute?.let { r -> r.events.filter { it.event.kind == EventKind.Jam }.map { r.slice(Zone(it.at, it.until)) } }.orEmpty(),
         eventKinds = shownRoute?.events?.map { it.event.kind }.orEmpty(),
+        cuts = remember(shownRoute?.points, driving?.via, planning?.via) {
+            val stops = (driving?.via ?: planning?.via).orEmpty()
+            val route = shownRoute
+            if (route == null || stops.isEmpty()) emptyList() else legEnds(route, stops.map { it.point }).map { end -> route.along.indexOfFirst { it >= end }.coerceAtLeast(0) }
+        },
+        // Where the routes differ is where their times are best written
+        labels = planning?.routes?.takeIf { it.size > 1 }?.mapIndexed { i, r ->
+            r.points[(r.points.size * (0.35 + 0.15 * i)).toInt().coerceIn(0, r.points.lastIndex)] to durationText(r.expected)
+        }.orEmpty(),
         // The arrow of the next turn, drawn when it comes near
         turn = driving?.let { d ->
             val at = d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 400 }?.at ?: return@let null
@@ -506,6 +517,17 @@ fun MapsScreen() {
         }
     }
 
+    // In the small window over another app, only the road and the next turn
+    val small by Maps.small.collectAsState()
+    if (small && driving != null) {
+        Box(Modifier.fillMaxSize()) {
+            MapView(map, navigator.tiles, colors, overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false,
+                speed = fix?.speed ?: 0.0, guided = driving.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done })
+            SmallBanner(driving, units, Modifier.align(Alignment.TopCenter))
+        }
+        return
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > 700.dp
         val screen = maxHeight
@@ -520,6 +542,8 @@ fun MapsScreen() {
             pictures = navigator.pictures,
             flow = navigator.flow.takeIf { trafficLayer && trafficKey.isNotEmpty() },
             marks = marks && driving == null,
+            speed = fix?.speed ?: 0.0,
+            guided = driving?.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done },
             onSpot = { hit ->
                 if (driving == null) {
                     val kind = tx("maps_kind_${hit.kind.key}")
@@ -642,7 +666,10 @@ fun MapsScreen() {
                     }
                     val offerParking by settings.collectAsState(MapsPrefs.parkingOffer)
                     ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) }
-                    if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+                        StreetName(driving.progress.street)
+                    }
                 }
             }
         }
@@ -782,6 +809,9 @@ fun MapsScreen() {
                         )
                     }
                     Panel.Arrived -> {
+                        (trip as? Trip.Arrived)?.takeIf { it.metres > 100 }?.let {
+                            Note(distanceText(it.metres, units) + " · " + durationText(it.seconds))
+                        }
                         M3LabelButton(tx("maps_done"), navigator::stop, expand = true)
                         if (travelKey == Travel.Car.key) M3LabelButton(tx("maps_parking_near"), {
                             navigator.stop()
