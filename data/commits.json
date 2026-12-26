@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-26T12:45:02Z",
+  "updated": "2026-12-26T12:59:23Z",
   "commits": [
+    {
+      "sha": "673ee3a1eb70e125a66a45cac5e247603f5fe9ed",
+      "message": "Better logos, one colour per app (#16)\n\n* New details and one colour per app for the logos\n\nCalculator: the lone dot becomes a multiplication sign. Recorder: a mic stand\ninstead of the floating dot. Weather: three even drops. Clock: more air around\nthe dot. Library and site icon take the colours of the apps.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNf3X33g9e4T3zq8U1\n\n* Logos, second pass: books for Librairy, room between + and -, first gradients back\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNf3X33g9e4T3zq8U1\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-26T12:59:09Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/673ee3a1eb70e125a66a45cac5e247603f5fe9ed",
+      "tags": []
+    },
     {
       "sha": "49e17bd5bf0c3abeae81f7babe4e52a96a100815",
       "message": "An Update tab, the same in every app (#13)\n\nThe updates page is now the last tab of each app, with the list of versions to choose from\non it. It replaces the row in the settings. From four tabs on, its label is shortened.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
