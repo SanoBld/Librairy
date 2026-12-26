@@ -20,7 +20,7 @@
         </aapt:attr>
     </path>
     <path
-        android:pathData="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48"
+        android:pathData="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48M54,67L54,76"
         android:strokeWidth="8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round">
@@ -32,9 +32,6 @@
             </gradient>
         </aapt:attr>
     </path>
-    <path
-        android:pathData="M48.6,80A5.4,5.4 0 1 1 59.4,80A5.4,5.4 0 1 1 48.6,80Z"
-        android:fillColor="#FF3B3B" />
     <path
         android:pathData="M54,34L54,49"
         android:strokeWidth="14"
@@ -48,7 +45,7 @@
         </aapt:attr>
     </path>
     <path
-        android:pathData="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48"
+        android:pathData="M36.5,48V49A17.5,17.5 0 0 0 71.5,49V48M54,67L54,76"
         android:strokeWidth="8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round">

@@ -7,7 +7,7 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M75.15,47.94A22,22 0 1 1 60.06,32.85"
+        android:pathData="M75.52,49.43A22,22 0 1 1 58.57,32.48"
         android:strokeWidth="9"
         android:strokeLineCap="round"
         android:strokeLineJoin="round">
@@ -36,7 +36,7 @@
         android:pathData="M64.36,38.44A5.2,5.2 0 1 1 74.76,38.44A5.2,5.2 0 1 1 64.36,38.44Z"
         android:fillColor="#6A4DF5" />
     <path
-        android:pathData="M75.15,47.94A22,22 0 1 1 60.06,32.85"
+        android:pathData="M75.52,49.43A22,22 0 1 1 58.57,32.48"
         android:strokeWidth="9"
         android:strokeLineCap="round"
         android:strokeLineJoin="round">
