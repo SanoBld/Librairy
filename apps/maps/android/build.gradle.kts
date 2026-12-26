@@ -21,9 +21,17 @@ val sherpa = tasks.register("sherpa") {
     doLast {
         val file = into.get().asFile
         fun sum() = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
-        if (!file.exists() || sum() != expected) {
-            URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar")
-                .toURL().openStream().use { from -> file.outputStream().use { from.copyTo(it) } }
+        // GitHub now and then refuses a release file for a moment (403 seen in CI): asked again a few times
+        var tries = 0
+        while (!file.exists() || sum() != expected) {
+            try {
+                URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar")
+                    .toURL().openStream().use { from -> file.outputStream().use { from.copyTo(it) } }
+                break
+            } catch (e: java.io.IOException) {
+                if (++tries >= 4) throw e
+                Thread.sleep(tries * 10_000L)
+            }
         }
         check(sum() == expected) { "sherpa-onnx: unexpected file" }
     }
