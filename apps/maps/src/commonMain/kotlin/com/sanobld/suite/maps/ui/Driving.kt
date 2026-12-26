@@ -1,5 +1,16 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import com.sanobld.suite.maps.musicKey
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.AssistChip
+import com.sanobld.suite.maps.data.Step
+import com.sanobld.suite.maps.data.fixed
+import androidx.compose.material.icons.rounded.Train
+import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.runtime.collectAsState
 import com.sanobld.suite.maps.Maps
@@ -110,6 +121,16 @@ import com.sanobld.suite.maps.speedUnit
 import com.sanobld.suite.ui.components.M3ButtonKind
 import com.sanobld.suite.ui.components.M3LabelButton
 
+/**
+ * The instruction as the banner writes it: the arrow already tells the way, so the road taken says enough.
+ * The voice keeps the full sentence.
+ */
+internal fun shortText(step: Step, exit: (Int) -> String): String = when {
+    step.turn == Turn.Roundabout && step.exit > 0 -> exit(step.exit) + if (step.street.isNotEmpty()) " · " + step.street else ""
+    step.street.isNotEmpty() && step.turn != Turn.Arrive && step.turn != Turn.Depart && step.turn != Turn.Ferry -> step.street
+    else -> step.text.removeSuffix(".")
+}
+
 /** The next turn, big enough to read at a glance. A new instruction slides in from below, the old one leaves upwards. */
 @Composable
 internal fun Banner(trip: Trip.Driving, units: String) {
@@ -138,7 +159,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         Text(distanceText(p.toNext, units), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(shown.text, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                        Text(shortText(shown) { tx("maps_short_exit", mapOf("n" to it.toString())) }, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val after = p.after
                         AnimatedVisibility(after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
                             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -156,9 +177,11 @@ internal fun Banner(trip: Trip.Driving, units: String) {
 /** The road one is on, under the arrow as on the signs. */
 @Composable
 internal fun StreetName(name: String) {
-    AnimatedContent(name, Modifier.padding(start = 8.dp, bottom = 8.dp, end = 76.dp)) { street ->
+    AnimatedContent(name, Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) { street ->
+        Box(Modifier.fillMaxWidth(), Alignment.Center) {
         if (street.isNotEmpty()) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
             Text(street, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         }
     }
 }
@@ -451,6 +474,8 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
 
 internal fun EventKind.icon() = when (this) {
     EventKind.Jam -> Icons.Rounded.Traffic
+    EventKind.Bump -> Icons.Rounded.Waves
+    EventKind.Crossing -> Icons.Rounded.Train
     EventKind.Accident -> Icons.Rounded.CarCrash
     EventKind.Works -> Icons.Rounded.Construction
     EventKind.Closure -> Icons.Rounded.Block
@@ -477,7 +502,7 @@ internal fun EventRow(ahead: RoadAhead, metres: Double, units: String) {
 /** The next event of the road, when it is near. */
 @Composable
 internal fun EventSign(trip: Trip.Driving, units: String) {
-    Passing(trip.route.events.firstOrNull { it.at - trip.progress.done in 0.0..2_000.0 }) { next ->
+    Passing(trip.route.events.firstOrNull { it.at - trip.progress.done in 0.0..(if (it.event.kind.fixed) 200.0 else 2_000.0) }) { next ->
         Surface(
             Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(22.dp), shadowElevation = 4.dp,
             color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -524,9 +549,34 @@ internal fun ParkingOffer(trip: Trip.Driving, enabled: Boolean, onSee: () -> Uni
     var refused by remember(trip.to) { mutableStateOf(false) }
     val near = enabled && !refused && trip.travel == Travel.Car && trip.progress.remaining < 700 && trip.progress.done > 200
     Passing(trip.to.takeIf { near }) {
-        M3PressRow(Modifier.padding(bottom = 8.dp).width(300.dp), spacing = 3.dp) {
-            Joined(0, 2, tx("maps_parking_near"), Icons.Rounded.LocalParking, onSee, main = true)
-            Joined(1, 2, tx("maps_close"), Icons.Rounded.Close, { refused = true }, width = 56.dp)
+        M3PressRow(Modifier.padding(bottom = 8.dp).width(184.dp), spacing = 3.dp) {
+            Joined(0, 2, tx("maps_park_short"), Icons.Rounded.LocalParking, onSee, main = true)
+            Joined(1, 2, tx("maps_close"), Icons.Rounded.Close, { refused = true }, width = 48.dp)
         }
+    }
+}
+
+/** What is most often looked for on the road, one touch away: the parking first when the end is near. */
+@Composable
+internal fun SuggestionChips(trip: Trip.Driving, onAround: (PlaceKind) -> Unit) {
+    if (trip.travel != Travel.Car) return
+    val arriving = trip.progress.remaining < 3_000
+    val kinds = if (arriving) listOf(PlaceKind.Parking, PlaceKind.Fuel, PlaceKind.Supermarket, PlaceKind.Restaurant)
+    else listOf(PlaceKind.Fuel, PlaceKind.Parking, PlaceKind.Rest, PlaceKind.Supermarket, PlaceKind.Restaurant, PlaceKind.Charging)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (kind in kinds) AssistChip(
+            { onAround(kind) }, { Text(tx("maps_kind_${kind.key}")) },
+            leadingIcon = { Icon(kind.icon(), null, Modifier.size(18.dp), tint = kind.color()) },
+        )
+    }
+}
+
+/** The music of the phone, without leaving the road of the eyes. */
+@Composable
+internal fun MusicPill() {
+    M3PressRow(Modifier.padding(bottom = 8.dp).width(168.dp), spacing = 3.dp) {
+        Joined(0, 3, tx("maps_music_previous"), Icons.Rounded.SkipPrevious, { musicKey(0) }, width = 56.dp)
+        Joined(1, 3, tx("maps_music_play"), Icons.Rounded.PlayArrow, { musicKey(1) }, main = false, width = 56.dp)
+        Joined(2, 3, tx("maps_music_next"), Icons.Rounded.SkipNext, { musicKey(2) }, width = 56.dp)
     }
 }

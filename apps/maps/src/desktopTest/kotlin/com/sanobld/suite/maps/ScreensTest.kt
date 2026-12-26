@@ -466,9 +466,9 @@ class TurnTest {
         val i = route.along.indexOfFirst { it > route.length - 450 }
         ui { for (p in listOf(route.points[i / 2], route.points[i])) c.gps.listener!!(Fix(p, speed = 8.0, accuracy = 5f)) }
         settle()
-        onNodeWithText("Parkings à côté").assertIsDisplayed()
+        onNodeWithText("Se garer").assertIsDisplayed()
         shot("arriving")
-        onNodeWithText("Parkings à côté").performClick()
+        onNodeWithText("Se garer").performClick()
         settle()
         shot("arriving-parkings")
     }
@@ -513,8 +513,9 @@ class TurnTest {
 
 /** The same screens on many shapes of screen: a small phone, large text, on its side, a tablet, a desktop. */
 class SizesTest {
-    private fun every(name: String, width: Int, height: Int, fontScale: Float = 1f, dark: Boolean = false) =
+    private fun every(name: String, width: Int, height: Int, fontScale: Float = 1f, dark: Boolean = false, flat: Boolean = false) =
         mapsTest(dark = dark, width = width, height = height, fontScale = fontScale) { c ->
+            if (flat) c.nav.settings.put(MapsPrefs.view, "flat")
             ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
             shot("size-$name-1home")
             ui { c.nav.plan(Goal, from = Start) }
@@ -535,7 +536,8 @@ class SizesTest {
     @Test fun sideways() = every("side", 740, 360)
     @Test fun square() = every("square", 700, 700)
     @Test fun tablet() = every("tablet", 800, 1280)
-    @Test fun desktop() = every("desktop", 1440, 900, dark = true)
+    // Drawn without a graphics chip here: the large screen is checked flat
+    @Test fun desktop() = every("desktop", 1440, 900, dark = true, flat = true)
 
     @Test
     fun statistics() = mapsTest { c ->
@@ -547,5 +549,40 @@ class SizesTest {
         settle()
         onNodeWithText("parcourus en voiture").assertIsDisplayed()
         shot("stats")
+    }
+
+    /** Rolling without a route: followed from behind; the filters are buttons; a kind held down comes first. */
+    @Test
+    fun rollingFiltersAndPins() = mapsTest { c ->
+        ui { c.gps.listener!!(Fix(Start.point, heading = 40.0, accuracy = 80f)) }
+        shot("home-doubt")
+        onNodeWithText("Restos").performClick()
+        settle()
+        assertTrue("food" in c.nav.settings.get(MapsPrefs.hidden))
+        for (puck in listOf("arrow", "chevron", "car")) {
+            ui { c.nav.settings.put(MapsPrefs.puck, puck) }
+            ui { c.gps.listener!!(Fix(Start.point, heading = 40.0, speed = 12.0, accuracy = 5f)) }
+            settle()
+            shot("cruise-$puck")
+        }
+        ui { c.gps.listener!!(Fix(Start.point, heading = 40.0, speed = 0.0, accuracy = 5f)) }
+        ui { c.nav.settings.put(MapsPrefs.pinned, listOf("parking")) }
+        settle()
+        shot("home-pinned")
+        onNodeWithText("★ Parking", substring = true).assertExists()
+    }
+
+    /** While guiding: the suggestions, the music, a speed bump ahead. */
+    @Test
+    fun suggestionsAndBumps() = mapsTest { c ->
+        val points = lyon().first().points
+        c.backend.bumps = listOf(RoadEvent(EventKind.Bump, listOf(points[points.size / 3 + 2]), "", ""))
+        ui { c.nav.settings.put(MapsPrefs.music, true) }
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        ui { c.gps.listener!!(Fix(points[points.size / 3], speed = 12.0, accuracy = 5f)) }
+        settle()
+        assertTrue((c.nav.trip.value as Trip.Driving).route.events.any { it.event.kind == EventKind.Bump })
+        shot("driving-suggestions")
     }
 }

@@ -12,6 +12,9 @@ data class Poi(
     val kind: String = "",
     /** A figure to see at once: the price of the fuel. */
     val note: String = "",
+    /** The sign and the colour chosen for a kept place, keys of PlaceMarks; empty for the usual star. */
+    val mark: String = "",
+    val color: String = "",
 )
 
 /** How one travels. [valhalla] is the name of the routing service, [co2] the grams of CO2 for one km (estimate). */
@@ -59,6 +62,8 @@ data class Route(
     val zones: List<Zone> = emptyList(),
     /** Works, accidents... on the way. */
     val events: List<RoadAhead> = emptyList(),
+    /** The way the person usually takes, learnt from their drives. */
+    val usual: Boolean = false,
 ) {
     /** The time it takes with what slows the road now. */
     val expected: Double get() = seconds + events.sumOf { it.event.delay }
@@ -81,6 +86,8 @@ data class RouteRequest(
     val language: String = "fr",
     /** Direction the car is facing, so that a new route does not ask to turn back at once. */
     val heading: Double? = null,
+    /** Places passed through without stopping: what bends a route to the usual way. */
+    val through: List<LatLon> = emptyList(),
     /** Places to go round: a jam, a closed road. */
     val around: List<LatLon> = emptyList(),
 )

@@ -1,5 +1,8 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import com.sanobld.suite.ui.settings.ChoiceOption
 import com.sanobld.suite.ui.settings.SettingChoiceRow
 import com.sanobld.suite.maps.map.MapFilter
@@ -112,6 +115,24 @@ internal fun FilterRows(settings: SettingsStore) {
             val on = f.key !in off
             FilterChip(on, { settings.put(MapsPrefs.hidden, if (on) off + f.key else off - f.key) }, { Text(tx("maps_show_${f.key}")) },
                 leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null)
+        }
+    }
+}
+
+/** The filters of the map as buttons over it. */
+@Composable
+internal fun MapChips(settings: SettingsStore, modifier: Modifier = Modifier) {
+    val off by settings.collectAsState(MapsPrefs.hidden)
+    val scheme = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (f in MapFilter.entries) {
+            val on = f.key !in off
+            FilterChip(
+                on, { settings.put(MapsPrefs.hidden, if (on) off + f.key else off - f.key) }, { Text(tx("maps_show_${f.key}")) },
+                leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null,
+                elevation = FilterChipDefaults.filterChipElevation(elevation = 3.dp),
+                colors = FilterChipDefaults.filterChipColors(containerColor = scheme.surfaceContainerHigh, selectedContainerColor = scheme.secondaryContainer),
+            )
         }
     }
 }

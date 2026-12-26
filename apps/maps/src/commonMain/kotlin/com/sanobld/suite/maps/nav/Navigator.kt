@@ -1,5 +1,10 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.data.habitFor
+import com.sanobld.suite.maps.data.keep
+import com.sanobld.suite.maps.data.habits
+import com.sanobld.suite.maps.data.learn
+import com.sanobld.suite.maps.data.fixed
 import com.sanobld.suite.maps.data.addTrip
 import kotlin.time.Clock
 import com.sanobld.suite.maps.data.RoadEvent
@@ -284,6 +289,7 @@ class Navigator(
                 _trip.value = now.copy(via = via, route = route, progress = progress(route, from), rerouting = false, faster = null)
                 loadSpeeds(route)
                 loadEvents()
+                loadFixed()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -334,7 +340,20 @@ class Navigator(
             }
             val request = request(listOf(start) + t.via.map { it.point } + t.to.point)
             _trip.value = try {
-                t.copy(routes = backend.routes(request).map { withZones(it, request.travel) }, chosen = 0, busy = false, problem = null)
+                var found = backend.routes(request)
+                // The usual way first, once it has been taken twice
+                val habit = if (request.travel == Travel.Car && t.via.isEmpty() && settings.get(MapsPrefs.learn)) habitFor(settings.habits(), start, t.to.point) else null
+                if (habit != null && habit.times >= 2) {
+                    val mine = try {
+                        backend.routes(request.copy(through = habit.via)).firstOrNull()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (mine != null) found = listOf(mine.copy(usual = true)) + found
+                }
+                t.copy(routes = found.map { withZones(it, request.travel) }, chosen = 0, busy = false, problem = null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -347,6 +366,35 @@ class Navigator(
     // ── Guidance ──────────────────────────────────────────────────────────
 
     private var told = mutableSetOf<String>()
+    /** What the news said last, and the fixed things of the road: together they are the events of a route. */
+    private var lastNews: List<RoadEvent> = emptyList()
+    private var fixedThings: List<RoadEvent> = emptyList()
+    /** Where the car actually went on this drive, and what had been proposed at its start. */
+    private val trace = mutableListOf<LatLon>()
+    private var proposed: List<LatLon> = emptyList()
+    /** Metres of the route up to which speed bumps were asked. */
+    private var fixedTo = 0.0
+
+    private fun loadFixed() {
+        val t = _trip.value as? Trip.Driving ?: return
+        if (t.travel == Travel.Walk || !settings.get(MapsPrefs.bumps)) return
+        val done = t.progress.done
+        fixedTo = done + 25_000
+        scope.launch {
+            val ahead = t.route.points.drop(t.progress.index)
+            var found = backend.calming(ahead)
+            // The public servers are often busy: asked again a little later, while still on this route
+            var tries = 0
+            while (found == null && tries++ < 3) {
+                delay(30_000L * tries)
+                if ((_trip.value as? Trip.Driving)?.route?.points !== t.route.points) return@launch
+                found = backend.calming(ahead)
+            }
+            if (found.isNullOrEmpty()) return@launch
+            fixedThings = found
+            _trip.update { now -> if (now is Trip.Driving) now.copy(route = now.route.copy(events = eventsOn(now.route, lastNews + fixedThings))) else now }
+        }
+    }
     private var strayed = 0
     private var rerouted = TimeSource.Monotonic.markNow()
     private var rerouting: Job? = null
@@ -367,6 +415,11 @@ class Navigator(
         guide(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
         turnedDown.clear()
+        fixedThings = emptyList()
+        loadFixed()
+        trace.clear()
+        // A habit taken again is judged against the route the service would have given
+        proposed = (t.routes.firstOrNull { !it.usual } ?: route).points
         driven = 0.0
         counted = null
         since = TimeSource.Monotonic.markNow()
@@ -387,10 +440,11 @@ class Navigator(
                 else -> emptyList()
             }
             val news = key.takeIf { it.isNotEmpty() }?.let { backend.traffic(it, ahead) } ?: backend.events()
+            lastNews = news
             _trip.update { t ->
                 when (t) {
                     is Trip.Planning -> t.copy(routes = t.routes.map { it.copy(events = eventsOn(it, news)) })
-                    is Trip.Driving -> eventsOn(t.route, news).let { found ->
+                    is Trip.Driving -> eventsOn(t.route, news + fixedThings).let { found ->
                         val route = t.route.copy(events = found)
                         // The time of arrival counts the jam at once, without waiting for the next position
                         t.copy(route = route, progress = progress(route, t.progress.on, t.progress.index))
@@ -485,23 +539,27 @@ class Navigator(
             var done = (_trip.value as Trip.Driving).progress.done
             var route = (_trip.value as Trip.Driving).route
             var i = 0
+            var speed = 0.0
             while (true) {
                 val now = _trip.value as? Trip.Driving ?: break
                 if (now.route.points !== route.points) {
-                    route = now.route
                     done = 0.0
                     i = 0
                 }
+                // Taken again at each second: the speed limits come after the route itself
+                route = now.route
                 while (i < route.points.lastIndex - 1 && route.along[i + 1] <= done) i++
                 val a = route.points[i]
                 val b = route.points[i + 1]
                 val length = route.along[i + 1] - route.along[i]
                 val f = if (length > 0) ((done - route.along[i]) / length).coerceIn(0.0, 1.0) else 0.0
-                val speed = when (now.travel) {
-                    Travel.Car -> (route.speedAt(i) ?: 50) / 3.6
+                val wanted = when (now.travel) {
+                    Travel.Car -> route.drivingSpeed(i)
                     Travel.Bike -> 5.0
                     Travel.Walk, Travel.Transit -> 1.4
                 }
+                // Gathers speed and brakes as a car does, then holds the limit exactly
+                speed = if (speed == 0.0) wanted else speed + (wanted - speed).coerceIn(-4.0, 2.5)
                 onFix(Fix(com.sanobld.suite.maps.data.between(a, b, f), bearing(a, b), speed, 5f))
                 if (done >= route.length) break
                 delay(1000)
@@ -540,6 +598,7 @@ class Navigator(
     }
 
     private fun say(text: String) {
+        speaker?.soft(settings.get(MapsPrefs.softVoice))
         if (text.isNotEmpty() && settings.get(MapsPrefs.voice)) speaker?.speak(text, LocaleManager.code.value)
     }
 
@@ -556,6 +615,7 @@ class Navigator(
     private fun alert(text: String) {
         if (!settings.get(MapsPrefs.voice)) return
         if (!settings.get(MapsPrefs.chime)) return say(text)
+        speaker?.soft(settings.get(MapsPrefs.softVoice))
         speaker?.chime()
         scope.launch {
             delay(600)
@@ -566,6 +626,9 @@ class Navigator(
     }
 
     private fun drive(t: Trip.Driving, fix: Fix) {
+        if (!t.simulated && t.travel == Travel.Car && settings.get(MapsPrefs.learn) && fix.accuracy < 40f &&
+            (trace.isEmpty() || distance(trace.last(), fix.point) > 60) && trace.size < 3_000
+        ) trace += fix.point
         val p = progress(t.route, fix.point, t.progress.index)
         val tolerance = (if (t.travel == Travel.Walk) 35.0 else 50.0) + fix.accuracy.coerceAtMost(50f)
         // Going straight on where the road leaves: off and heading elsewhere is told sooner than a blurred position
@@ -578,6 +641,8 @@ class Navigator(
             simulation?.cancel()
             if (listening == 0) positioner?.stop()
             stopSharing()
+            if (trace.size > 5 && t.via.isEmpty()) settings.keep(learn(settings.habits(), trace, t.to.point, proposed))
+            trace.clear()
             val (metres, seconds) = keepCount()
             _trip.value = Trip.Arrived(t.to, metres, seconds)
             return
@@ -588,6 +653,7 @@ class Navigator(
             return
         }
         _trip.value = t.copy(progress = p, rerouting = false, faster = t.faster?.takeIf { p.done < it.until })
+        if (p.done > fixedTo - 5_000 && fixedTo < t.route.length) loadFixed()
         warn(t.route, p, fix.speed * 3.6)
         announce(t, p, fix.speed)
     }
@@ -605,8 +671,15 @@ class Navigator(
             }
             speeding = true
         } else if (limit == null || kmh <= limit) speeding = false
-        route.events.firstOrNull { it.at - p.done in 0.0..1_000.0 }?.let {
+        route.events.firstOrNull { !it.event.kind.fixed && it.at - p.done in 0.0..1_000.0 }?.let {
             if (told.add("event-${(it.at / 100).toInt()}")) alert(tx("maps_event_${it.event.kind.name.lowercase()}"))
+        }
+        // A speed bump is only worth a soft sound just before it, a level crossing its words
+        route.events.firstOrNull { it.event.kind.fixed && it.at - p.done in 0.0..120.0 }?.let {
+            if (told.add("fixed-${(it.at / 20).toInt()}")) {
+                if (it.event.kind == EventKind.Crossing) alert(tx("maps_event_crossing"))
+                else if (settings.get(MapsPrefs.voice)) speaker?.chime()
+            }
         }
         val zone = route.zones.firstOrNull { p.done >= it.from && p.done < it.to } ?: return
         if (told.add("zone-${(zone.from / 100).toInt()}")) alert(tx("maps_danger_zone"))
@@ -647,6 +720,7 @@ class Navigator(
                 _trip.value = current.copy(route = route, via = left, progress = progress(route, fix.point), rerouting = false, faster = null)
                 loadSpeeds(route)
                 loadEvents()
+                loadFixed()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -665,4 +739,10 @@ class Navigator(
         val kept = settings.get(MapsPrefs.recent).mapNotNull(::readPoi).filter { it.point != p.point }
         settings.put(MapsPrefs.recent, (listOf(p) + kept).take(20).map(::writePoi))
     }
+}
+
+/** The speed of the simulated car on the segment [i], in m/s: the limit, else the one before, else the average of the route. */
+internal fun Route.drivingSpeed(i: Int): Double {
+    val kmh = speedAt(i) ?: speeds.lastOrNull { it.to <= i }?.kmh
+    return if (kmh != null) kmh / 3.6 else (if (seconds > 0) metres / seconds else 13.9).coerceIn(8.0, 36.0)
 }

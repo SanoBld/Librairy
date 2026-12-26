@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.data.answers
+import com.sanobld.suite.maps.data.folded
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -94,23 +96,30 @@ internal fun HomeContent(
     onSet: (Picking) -> Unit,
     onAround: (PlaceKind) -> Unit,
     onPark: () -> Unit,
+    /** Kinds held down: kept first. */
+    pinned: List<String> = emptyList(),
+    onPin: (PlaceKind) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth()) {
-        MarkTile(Icons.Rounded.Home, Color(0xFF2F77D1), tx("maps_home"), Modifier.weight(1f)) { if (home != null) onGo(home) else onSet(Picking.Home) }
-        MarkTile(Icons.Rounded.Work, Color(0xFF8C6A4F), tx("maps_work"), Modifier.weight(1f)) { if (work != null) onGo(work) else onSet(Picking.Work) }
+        MarkTile(Icons.Rounded.Home, Color(0xFF2F77D1), tx("maps_home"), Modifier.weight(1f), onLong = { onSet(Picking.Home) }) { if (home != null) onGo(home) else onSet(Picking.Home) }
+        MarkTile(Icons.Rounded.Work, Color(0xFF8C6A4F), tx("maps_work"), Modifier.weight(1f), onLong = { onSet(Picking.Work) }) { if (work != null) onGo(work) else onSet(Picking.Work) }
         MarkTile(Icons.Rounded.LocalParking, Color(0xFF3D8BE0), tx(if (parked != null) "maps_my_car" else "maps_park"), Modifier.weight(1f)) {
             if (parked != null) onPlace(parked) else onPark()
         }
         MarkTile(Icons.Rounded.Star, Color(0xFFE3A400), tx("maps_add_favorite"), Modifier.weight(1f)) { onSet(Picking.Favorite) }
     }
     Heading(tx("maps_around"))
-    for (row in AroundKinds.chunked(4)) Row(Modifier.fillMaxWidth()) {
-        for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
+    // Those held down come first, in the order they were chosen
+    val ordered = pinned.mapNotNull { key -> AroundKinds.firstOrNull { it.key == key } }.let { first -> first + (AroundKinds - first.toSet()) }
+    for (row in ordered.chunked(4)) Row(Modifier.fillMaxWidth()) {
+        for (kind in row) MarkTile(
+            kind.icon(), kind.color(), (if (kind.key in pinned) "★ " else "") + tx("maps_kind_${kind.key}"), Modifier.weight(1f), onLong = { onPin(kind) },
+        ) { onAround(kind) }
     }
     if (favorites.isNotEmpty()) {
         Heading(tx("maps_favorites"))
-        Group { for (p in favorites) PlaceRow(p, Icons.Rounded.Star, from?.let { distance(it, p.point) }, units) { onPlace(p) } }
+        Group { for (p in favorites) PlaceRow(p, PlaceMarks.icon(p.mark), from?.let { distance(it, p.point) }, units) { onPlace(p) } }
     }
     if (recent.isNotEmpty()) {
         Heading(tx("maps_history"))
@@ -174,7 +183,7 @@ internal fun SearchField(query: String, onQuery: (String) -> Unit, picking: Pick
 internal fun SearchResults(query: String, navigator: Navigator, saved: List<Pair<Poi, Int>>, units: String, onPick: (Poi) -> Unit, onAround: (PlaceKind) -> Unit) {
     var found by remember { mutableStateOf<Found>(Found.Idle) }
     LaunchedEffect(query) {
-        if (query.trim().length < 3) {
+        if (query.trim().length < 2) {
             found = Found.Idle
             return@LaunchedEffect
         }
@@ -192,7 +201,10 @@ internal fun SearchResults(query: String, navigator: Navigator, saved: List<Pair
     val from = navigator.lastKnown()
     // Kinds of places whose name starts with what is typed
     val typed = query.trim()
-    val kinds = if (typed.length < 3) emptyList() else PlaceKind.entries.filter { tx("maps_kind_${it.key}").startsWith(typed, ignoreCase = true) }
+    val kinds = if (typed.length < 3) emptyList() else PlaceKind.entries.filter { folded(tx("maps_kind_${it.key}")).startsWith(folded(typed)) }
+    // One's own places answer first, at once and without a network
+    val own = if (typed.length < 2) emptyList() else saved.distinctBy { it.first.point }.filter { answers(it.first.name, typed) || answers(it.first.detail, typed) }.take(4)
+    if (own.isNotEmpty()) Group(Modifier.padding(bottom = 8.dp)) { for ((p, type) in own) PlaceRow(p, savedIcon(p, type), from?.let { distance(it, p.point) }, units) { onPick(p) } }
     for (kind in kinds.take(2)) Group(Modifier.padding(bottom = 8.dp)) {
         PlaceRow(Poi(tx("maps_kind_${kind.key}"), tx("maps_around"), from ?: com.sanobld.suite.maps.data.LatLon(0.0, 0.0), kind.key)) { onAround(kind) }
     }
@@ -200,14 +212,21 @@ internal fun SearchResults(query: String, navigator: Navigator, saved: List<Pair
         Found.Idle -> {
             if (saved.isNotEmpty()) Group {
                 for ((p, type) in saved.distinctBy { it.first.point }) {
-                    val icon = when (type) { 0 -> Icons.Rounded.Home; 1 -> Icons.Rounded.Work; 2 -> Icons.Rounded.Star; else -> Icons.Rounded.History }
-                    PlaceRow(p, icon) { onPick(p) }
+                    PlaceRow(p, savedIcon(p, type)) { onPick(p) }
                 }
             }
         }
         Found.Busy -> Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) { LoadingIndicator(Modifier.size(48.dp)) }
         Found.Offline -> Note(tx("maps_offline"))
-        is Found.Places -> if (f.list.isEmpty()) Note(tx("maps_nothing"))
-        else Group { for (p in f.list) PlaceRow(p, metres = from?.let { distance(it, p.point) }, units = units) { onPick(p) } }
+        is Found.Places -> if (f.list.isEmpty() && own.isEmpty()) Note(tx("maps_nothing"))
+        else if (f.list.isNotEmpty()) Group { for (p in f.list.filter { p -> own.none { it.first.point == p.point } }) PlaceRow(p, metres = from?.let { distance(it, p.point) }, units = units) { onPick(p) } }
     }
+}
+
+/** The sign of a place already known: home, work, the one chosen for a kept place, or the clock of a past search. */
+private fun savedIcon(p: Poi, type: Int) = when (type) {
+    0 -> Icons.Rounded.Home
+    1 -> Icons.Rounded.Work
+    2 -> PlaceMarks.icon(p.mark)
+    else -> Icons.Rounded.History
 }

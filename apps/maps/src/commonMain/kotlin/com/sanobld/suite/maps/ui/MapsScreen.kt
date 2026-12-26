@@ -2,6 +2,11 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.foundation.layout.Spacer
+import com.sanobld.suite.maps.canControlMusic
+import com.sanobld.suite.maps.StatusIcons
+import com.sanobld.suite.maps.map.PinKind
+import com.sanobld.suite.maps.map.PersonPin
 import com.sanobld.suite.maps.map.MapFilter
 import com.sanobld.suite.maps.durationText
 import com.sanobld.suite.maps.map.legEnds
@@ -175,6 +180,7 @@ fun MapsScreen() {
     val travelKey by settings.collectAsState(MapsPrefs.travel)
     val fuelKey by settings.collectAsState(MapsPrefs.fuel)
     val reminded by settings.collectAsState(MapsPrefs.reminded)
+    val pinnedKinds by settings.collectAsState(MapsPrefs.pinned)
     val favoritesText by settings.collectAsState(MapsPrefs.favorites)
     val homeText by settings.collectAsState(MapsPrefs.home)
     val workText by settings.collectAsState(MapsPrefs.work)
@@ -191,6 +197,7 @@ fun MapsScreen() {
     var around by remember { mutableStateOf<PlaceKind?>(null) }
     var results by remember { mutableStateOf<List<Poi>?>(null) }
     var byPrice by remember { mutableStateOf(false) }
+    var moreAround by remember { mutableStateOf(false) }
     var layers by remember { mutableStateOf(false) }
     var pendingStart by remember { mutableStateOf<Boolean?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -326,6 +333,7 @@ fun MapsScreen() {
         selected = null
         results = null
         byPrice = false
+        moreAround = false
         around = kind
     }
 
@@ -423,13 +431,32 @@ fun MapsScreen() {
         val at = fix?.point ?: return@LaunchedEffect
         map.fly(Camera(at, map.camera.zoom.coerceAtLeast(16.5), pointing ?: map.camera.bearing, anchorY = 0.55f), 300, density = density)
     }
+    // Moving without a route: followed from behind, with an arrow. Starts at a bicycle's pace, ends when stopped
+    val cruiseWanted by settings.collectAsState(MapsPrefs.cruise)
+    var rolling by remember { mutableStateOf(false) }
+    val speedNow = fix?.speed ?: 0.0
+    if (speedNow > 4.0) rolling = true else if (speedNow < 1.0) rolling = false
+    val cruising = cruiseWanted && rolling && trip is Trip.None && map.follow && !map.headingUp && selected == null && around == null && fix?.heading != null
+    var cruised by remember { mutableStateOf(false) }
+    LaunchedEffect(cruising) {
+        if (cruising) {
+            cruised = true
+            map.tilt = 45f
+        } else if (cruised) {
+            cruised = false
+            if (trip is Trip.None) {
+                map.tilt = 0f
+                map.fly(map.camera.copy(bearing = 0.0, anchorY = 0.4f), density = density)
+            }
+        }
+    }
     LaunchedEffect(fix, driving?.progress, map.follow, view, cameraStyle) {
         val seconds = pace.seconds()
         if (!map.follow || map.headingUp) return@LaunchedEffect
         if (driving != null) {
             val p = driving.progress
             val route = driving.route
-            val incoming = roadBearing(route, p.done)
+            val incoming = roadBearing(route, p.done, fix?.speed ?: 0.0)
             val to = guideView(
                 view, cameraStyle == "smart", driving.travel != Travel.Car, fix?.speed ?: 0.0, p.toNext, p.next?.turn, incoming,
                 p.next?.takeIf { it.at < route.points.lastIndex }?.let { bearingAfter(route, it) },
@@ -438,7 +465,9 @@ fun MapsScreen() {
             map.follow(Camera(p.on, to.zoom, to.bearing, to.anchorY, to.anchorX + beside()), seconds, density)
         } else {
             val at = fix?.point ?: return@LaunchedEffect
-            if (trip is Trip.None && selected == null && around == null) {
+            val course = fix?.heading
+            if (cruising && course != null) map.follow(Camera(at, 16.8, course, 0.66f, 0.5f + beside()), seconds, density)
+            else if (trip is Trip.None && selected == null && around == null) {
                 map.fly(Camera(at, if (map.camera.zoom < 10) 15.5 else map.camera.zoom, map.camera.bearing, anchorY = if (panelWidth() > 0) 0.5f else 0.4f, anchorX = 0.5f + beside()), density = density)
             }
         }
@@ -469,7 +498,18 @@ fun MapsScreen() {
         }
     }
 
-    val saved = remember(favorites, home, work) { (favorites + listOfNotNull(home, work)).map { it.point } }
+    val puck by settings.collectAsState(MapsPrefs.puck)
+    val showContacts by settings.collectAsState(MapsPrefs.contacts)
+    var contacts by remember { mutableStateOf(emptyList<PersonPin>()) }
+    LaunchedEffect(showContacts, active) {
+        if (active) contacts = if (showContacts) contactPins(settings, navigator.backend) else emptyList()
+    }
+    val pins = remember(favorites, home, work, contacts) {
+        listOfNotNull(
+            home?.let { PersonPin(tx("maps_home"), it.point, PinKind.Home) },
+            work?.let { PersonPin(tx("maps_work"), it.point, PinKind.Work) },
+        ) + favorites.map { PersonPin(it.name.substringBefore(',').take(18), it.point, PinKind.Favorite, PlaceMarks.icon(it.mark), PlaceMarks.color(it.color)) } + contacts
+    }
     val chosenRoute = planning?.routes?.getOrNull(planning.chosen)
     val shownRoute = driving?.route ?: chosenRoute
     val shownZones = remember(shownRoute?.points, shownRoute?.zones) { shownRoute?.let { r -> r.zones.map(r::slice) }.orEmpty() }
@@ -479,7 +519,7 @@ fun MapsScreen() {
         passed = driving?.progress?.index ?: 0,
         destination = selected?.point ?: driving?.to?.point ?: planning?.to?.point,
         stops = driving?.via?.map { it.point } ?: planning?.via?.map { it.point }.orEmpty(),
-        saved = saved,
+        people = pins,
         parked = parked?.point,
         found = if (around != null) results.orEmpty().map { it.point } else emptyList(),
         legs = chosenRoute?.legs?.map { leg -> leg.points to if (leg.walk) null else Color(0xFF000000 or (leg.color ?: 0x2F77D1).toLong()) }.orEmpty(),
@@ -487,11 +527,12 @@ fun MapsScreen() {
         meCentered = map.follow && (if (driving != null) driving.progress.off < 40 else panel == Panel.Home && trip is Trip.None),
         events = (driving?.route ?: chosenRoute)?.events?.map { it.point }.orEmpty(),
         // While guiding, the arrow points along the road when the sensor gives no direction
+        puck = puck,
         heading = driving?.takeIf { (fix?.speed ?: 0.0) < 1 || fix?.heading == null }?.let {
             bearing(it.route.points[it.progress.index], it.route.points[it.progress.index + 1])
-        } ?: pointing?.takeIf { driving == null } ?: fix?.heading,
+        } ?: pointing?.takeIf { driving == null && !cruising } ?: fix?.heading,
         accuracy = fix?.accuracy ?: 0f,
-        arrow = driving != null,
+        arrow = driving != null || cruising,
         zones = shownZones,
         jams = shownRoute?.let { r -> r.events.filter { it.event.kind == EventKind.Jam }.map { r.slice(Zone(it.at, it.until)) } }.orEmpty(),
         eventKinds = shownRoute?.events?.map { it.event.kind }.orEmpty(),
@@ -554,8 +595,8 @@ fun MapsScreen() {
             guided = driving?.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done },
             onSpot = { hit ->
                 if (driving == null) {
-                    val kind = tx("maps_kind_${hit.kind.key}")
-                    selected = Poi(hit.name.ifEmpty { kind }, kind, hit.point, hit.kind.key)
+                    val kind = hit.kind?.let { tx("maps_kind_${it.key}") }.orEmpty()
+                    selected = Poi(hit.name.ifEmpty { kind }, kind, hit.point, hit.kind?.key.orEmpty())
                     around = null
                     layers = false
                     closeSearch()
@@ -564,7 +605,10 @@ fun MapsScreen() {
         )
 
         // A veil under the clock and the battery, so that they stay readable over the map
-        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(colors.land.copy(alpha = 0.85f), colors.land.copy(alpha = 0f)))).statusBarsPadding().height(10.dp))
+        val darkGround = dark || mode == MapMode.Satellite.key
+        val veil = if (mode == MapMode.Satellite.key) Color.Black.copy(alpha = 0.55f) else colors.land.copy(alpha = 0.9f)
+        StatusIcons(if (active) darkGround else null)
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(veil, veil.copy(alpha = veil.alpha * 0.75f), veil.copy(alpha = 0f)))).statusBarsPadding().height(20.dp))
 
         var bannerHeight by remember { mutableIntStateOf(0) }
         if (driving != null) Column(
@@ -581,10 +625,16 @@ fun MapsScreen() {
             }
         }
 
+        // What the map shows, one touch each
+        val chips = panel == Panel.Home && !wide && detent != Detent.Full
+        AnimatedVisibility(chips, Modifier.align(Alignment.TopStart), enter = fadeIn(), exit = fadeOut()) {
+            MapChips(settings, Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)))
+        }
+
         // Right side: the faces of the map, the view, the position, the compass
         Column(
             Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End))
-                .padding(top = if (driving != null && !wide) with(LocalDensity.current) { bannerHeight.toDp() } + 24.dp else 12.dp, end = 12.dp),
+                .padding(top = if (driving != null && !wide) with(LocalDensity.current) { bannerHeight.toDp() } + 24.dp else if (chips) 60.dp else 12.dp, end = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (panel != Panel.Search || wide) {
@@ -662,22 +712,28 @@ fun MapsScreen() {
         val sky = here
         if (sky != null && panel == Panel.Home) WeatherChip(
             sky,
-            Modifier.align(if (wide) Alignment.BottomEnd else Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
+            Modifier.align(if (wide) Alignment.BottomEnd else Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp).padding(top = if (chips) 48.dp else 0.dp),
         )
 
         // What the drive says, above the panel or beside it; put away while the panel is opened wide
         val cluster: @Composable () -> Unit = {
             if (driving != null) AnimatedVisibility(wide || (detent == Detent.Low && panel == Panel.Driving), enter = fadeIn() + slideInVertically { it / 3 }, exit = fadeOut()) {
-                Column(Modifier.padding(start = 12.dp)) {
+                Column(Modifier.then(if (wide) Modifier.width(420.dp) else Modifier.fillMaxWidth()).padding(horizontal = 12.dp)) {
                     AnimatedVisibility(!map.follow, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
                         M3LabelButton(tx("maps_recenter"), { map.follow = true }, Modifier.padding(bottom = 8.dp), icon = Icons.Rounded.Navigation, height = 48.dp)
                     }
                     val offerParking by settings.collectAsState(MapsPrefs.parkingOffer)
-                    ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) }
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
-                        StreetName(driving.progress.street)
+                    val music by settings.collectAsState(MapsPrefs.music)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                        Column {
+                            if (music && canControlMusic()) MusicPill()
+                            if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) }
                     }
+                    // In the middle, above the panel, as on the signs
+                    StreetName(driving.progress.street)
                 }
             }
         }
@@ -754,7 +810,11 @@ fun MapsScreen() {
                             SheetTitle(t.to.name, "", navigator::stop)
                             TravelChoice(Travel.of(travelKey), navigator::travelBy)
                         }
-                        Panel.Driving -> driving?.let { DrivingHead(it, units, navigator::stop) }
+                        Panel.Driving -> driving?.let {
+                            DrivingHead(it, units, navigator::stop)
+                            // Not on a short screen, where the road needs the room
+                            if (screen > 600.dp) SuggestionChips(it, ::lookAround)
+                        }
                         Panel.Arrived -> (trip as? Trip.Arrived)?.let { SheetTitle(tx("maps_arrived"), it.to.name, navigator::stop) }
                     }
                 },
@@ -769,13 +829,31 @@ fun MapsScreen() {
                         },
                         onAround = ::lookAround,
                         onPark = ::park,
+                        pinned = pinnedKinds,
+                        onPin = { kind ->
+                            val on = kind.key !in pinnedKinds
+                            settings.put(MapsPrefs.pinned, if (on) pinnedKinds + kind.key else pinnedKinds - kind.key)
+                            M3Overlay.toast(tx(if (on) "maps_pinned" else "maps_unpinned"))
+                        },
                     )
                     Panel.Search -> {
                         val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } + recent.map { it to 3 }
                         SearchResults(query, navigator, kept, units, ::chose, ::lookAround)
                     }
-                    Panel.Around -> AroundContent(around, results, byPrice, { byPrice = it }, fuelKey, { settings.put(MapsPrefs.fuel, it) }, fix?.point ?: map.camera.center, units, ::choseAround)
-                    Panel.Place -> selected?.let { PlaceContent(it, navigator) }
+                    Panel.Around -> AroundContent(around, results?.let { if (driving != null && !moreAround) it.take(4) else it }, byPrice, { byPrice = it }, fuelKey, { settings.put(MapsPrefs.fuel, it) }, fix?.point ?: map.camera.center, units, ::choseAround).also {
+                        if (driving != null && !moreAround && (results?.size ?: 0) > 4) {
+                            M3LabelButton(tx("maps_more"), { moreAround = true }, Modifier.padding(top = 8.dp), expand = true, kind = M3ButtonKind.Tonal)
+                        }
+                    }
+                    Panel.Place -> selected?.let { p ->
+                        PlaceContent(p, navigator)
+                        favorites.firstOrNull { it.point == p.point }?.let { kept ->
+                            PlaceStyle(kept) { changed ->
+                                settings.put(MapsPrefs.favorites, favorites.map { writePoi(if (it.point == changed.point) changed else it) })
+                                selected = changed
+                            }
+                        }
+                    }
                     Panel.Layers -> LayersContent(settings) {
                         val size = map.size
                         val corners = listOf(Offset(0f, 0f), Offset(size.width, 0f), Offset(0f, size.height), Offset(size.width, size.height))

@@ -183,6 +183,7 @@ private fun PointRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 private fun RoadRoute(r: Route, travel: Travel, units: String) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        if (r.usual) Text(tx("maps_usual_route"), style = MaterialTheme.typography.labelLarge, color = scheme.primary)
         Text(durationText(r.expected), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(tx("maps_arrival_at", mapOf("t" to arrivalText(r.expected, h24 = rememberIs24Hours()))) + " · " + distanceText(r.metres, units), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
         val marks = listOfNotNull(

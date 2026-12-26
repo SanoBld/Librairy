@@ -38,6 +38,25 @@ object MapsPrefs {
     /** When the app is left while guiding: window | bubble | off */
     val away = StringPref("maps_away", "window")
     /** The person's own TomTom key, for live traffic. Stays on the device. */
+    /** Speed bumps and level crossings on the way. */
+    val bumps = BoolPref("maps_bumps", true)
+    /** A quieter voice and sound. */
+    val softVoice = BoolPref("maps_voice_soft", false)
+    /** The shape of the position: arrow | chevron | dot | car */
+    val puck = StringPref("maps_puck", "arrow")
+    /** Buttons for the music of the phone while guiding. */
+    val music = BoolPref("maps_music", false)
+    /** Moving without a route: the map follows from behind. */
+    val cruise = BoolPref("maps_cruise", true)
+    /** Contacts with an address shown on the map. */
+    val contacts = BoolPref("maps_contacts", false)
+    /** Where each address of a contact is, "address|lat|lon". */
+    val contactPlaces = ListPref("maps_contact_places")
+    /** Kinds of places kept first on the home panel. */
+    val pinned = ListPref("maps_pinned")
+    /** Learn the ways actually taken, to propose them. Off until asked; stays on the device. */
+    val learn = BoolPref("maps_learn", false)
+    val habits = ListPref("maps_habits")
     val trafficKey = StringPref("maps_traffic_key")
     val trafficLayer = BoolPref("maps_traffic_layer", true)
     val events = BoolPref("maps_events", true)          // works and accidents on the routes

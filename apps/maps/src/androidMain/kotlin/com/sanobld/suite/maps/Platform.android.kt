@@ -1,5 +1,11 @@
 package com.sanobld.suite.maps
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import android.provider.ContactsContract
+import androidx.core.view.WindowCompat
+import androidx.compose.runtime.DisposableEffect
+import android.view.KeyEvent
 import android.net.Uri
 import android.provider.Settings
 import android.hardware.Sensor
@@ -122,11 +128,18 @@ private class AndroidSpeaker : Speaker {
         val tts = engine ?: return
         tts.language = Locale.forLanguageTag(language)
         audio?.requestAudioFocus(focus)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "guidance")
+        val how = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, if (quiet) 0.45f else 1f) }
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, how, "guidance")
     }
 
     private fun release() {
         audio?.abandonAudioFocusRequest(focus)
+    }
+
+    private var quiet = false
+    override fun soft(on: Boolean) {
+        quiet = on
+        bell?.setVolume(if (on) 0.4f else 1f)
     }
 
     private var bell: AudioTrack? = null
@@ -230,4 +243,55 @@ actual fun allowBubble(): Boolean {
         app.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + app.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
     return false
+}
+
+actual fun canControlMusic() = true
+
+actual fun musicKey(key: Int) {
+    val code = when (key) {
+        0 -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+        2 -> KeyEvent.KEYCODE_MEDIA_NEXT
+        else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+    }
+    val audio = AndroidPlatform.app.getSystemService(AudioManager::class.java) ?: return
+    audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+    audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+}
+
+@Composable
+actual fun StatusIcons(overDark: Boolean?) {
+    val window = AndroidPlatform.activity?.window ?: return
+    DisposableEffect(overDark) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        val before = bars.isAppearanceLightStatusBars
+        if (overDark != null) bars.isAppearanceLightStatusBars = !overDark
+        onDispose { bars.isAppearanceLightStatusBars = before }
+    }
+}
+
+actual fun canReadContacts() = true
+
+actual suspend fun readContacts(): List<Contact> = withContext(Dispatchers.IO) {
+    if (!allowed(Manifest.permission.READ_CONTACTS)) return@withContext emptyList()
+    val found = mutableListOf<Contact>()
+    val address = ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_URI
+    AndroidPlatform.app.contentResolver.query(
+        address,
+        arrayOf(ContactsContract.CommonDataKinds.StructuredPostal.DISPLAY_NAME, ContactsContract.CommonDataKinds.StructuredPostal.FORMATTED_ADDRESS),
+        null, null, null,
+    )?.use { rows ->
+        while (rows.moveToNext() && found.size < 200) {
+            val name = rows.getString(0)?.trim().orEmpty()
+            val where = rows.getString(1)?.replace('\n', ' ')?.trim().orEmpty()
+            if (name.isNotEmpty() && where.isNotEmpty()) found += Contact(name, where)
+        }
+    }
+    found
+}
+
+@Composable
+actual fun rememberContactsAsk(onResult: (Boolean) -> Unit): () -> Unit {
+    val latest by rememberUpdatedState(onResult)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { latest(it) }
+    return { if (allowed(Manifest.permission.READ_CONTACTS)) latest(true) else ask.launch(Manifest.permission.READ_CONTACTS) }
 }

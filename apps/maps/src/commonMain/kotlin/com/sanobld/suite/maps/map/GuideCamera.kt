@@ -32,7 +32,10 @@ fun guideView(
     val tilted = view == "tilted"
     val north = view == "north"
     // Farther at high speed, with a soft passage from one to the other
-    val cruise = if (walking) 17.5 else mix(16.6, 15.4, ((speed - 8) / 20).coerceIn(0.0, 1.0))
+    var cruise = if (walking) 17.5 else mix(16.6, 15.4, ((speed - 8) / 20).coerceIn(0.0, 1.0))
+    // A long way on a fast road: farther still, and looking farther ahead
+    val open = if (walking || !smart) 0.0 else ((speed - 22) / 8).coerceIn(0.0, 1.0) * ((toNext - 900) / 900).coerceIn(0.0, 1.0)
+    cruise -= 0.4 * open
     val from = if (walking) 90.0 else 260 + speed * 6
     val full = if (walking) 25.0 else 70.0
     val t = ((from - toNext) / (from - full)).coerceIn(0.0, 1.0)
@@ -49,7 +52,7 @@ fun guideView(
         // The side of the turn gets more room
         anchorX = 0.5f - if (north) 0f else (way * 0.13 * near).toFloat(),
         anchorY = if (north) 0.5f else mix(0.7, 0.66, near).toFloat(),
-        tilt = if (tilted) mix(55.0, 34.0, near).toFloat() else 0f,
+        tilt = if (tilted) mix(55.0 + 4 * open, 34.0, near).toFloat() else 0f,
     )
 }
 
@@ -64,14 +67,15 @@ private fun chord(route: Route, from: Double, to: Double): Double {
  * The direction the camera looks along, [done] metres along [route]. Round a roundabout it does not spin: it
  * keeps the direction of the road that led there, until the road out is taken.
  */
-fun roadBearing(route: Route, done: Double): Double {
+fun roadBearing(route: Route, done: Double, speed: Double = 0.0): Double {
     for (step in route.steps) {
         if (step.turn != Turn.Roundabout) continue
         val entry = route.along[step.at.coerceIn(0, route.points.lastIndex)]
         val exit = if (step.until > step.at) route.along[step.until.coerceIn(0, route.points.lastIndex)] else entry + 60
         if (done >= entry - 45 && done < exit + 8) return chord(route, entry - 45, entry - 3)
     }
-    return chord(route, done - 3, done + 35)
+    // Faster, one looks farther: the camera does not follow each small bend
+    return chord(route, done - 3, done + (speed * 3).coerceIn(35.0, 110.0))
 }
 
 /** The direction of the road once [step] is done. */

@@ -1,5 +1,13 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.rememberContactsAsk
+import com.sanobld.suite.maps.canReadContacts
+import com.sanobld.suite.maps.canControlMusic
+import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.material.icons.rounded.NearMe
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.rounded.VolumeDown
 import com.sanobld.suite.maps.allowBubble
 import com.sanobld.suite.maps.canBubble
 import androidx.compose.material.icons.rounded.BatterySaver
@@ -92,6 +100,9 @@ fun GuidancePage(nav: NavController) {
             }
             row { Switch(Icons.Rounded.Campaign, "maps_alerts_only", MapsPrefs.alertsOnly) }
             row { Switch(Icons.Rounded.MusicNote, "maps_chime", MapsPrefs.chime) }
+            row { Switch(Icons.Rounded.VolumeDown, "maps_voice_soft", MapsPrefs.softVoice) }
+            row { Switch(Icons.Rounded.Waves, "maps_bumps", MapsPrefs.bumps) }
+            if (canControlMusic()) row { Switch(Icons.Rounded.LibraryMusic, "maps_music", MapsPrefs.music) }
             row { Switch(Icons.Rounded.LocalParking, "maps_parking_offer", MapsPrefs.parkingOffer) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }
             row { Switch(Icons.Rounded.Lock, "maps_lock_screen", MapsPrefs.lockScreen) }
@@ -156,6 +167,19 @@ fun GuidancePage(nav: NavController) {
                 SettingChoiceRow(Icons.Rounded.Navigation, tx("maps_color_me"), LineColors.map { ChoiceOption(it, tx("maps_color_$it")) }, value, { settings.put(MapsPrefs.meColor, it) })
             }
             row { Switch(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted) }
+            row {
+                val value by settings.collectAsState(MapsPrefs.puck)
+                SettingChoiceRow(Icons.Rounded.NearMe, tx("maps_puck"), listOf("arrow", "chevron", "car", "dot").map { ChoiceOption(it, tx("maps_puck_$it")) }, value, { settings.put(MapsPrefs.puck, it) })
+            }
+            row { Switch(Icons.Rounded.Navigation, "maps_cruise", MapsPrefs.cruise) }
+            if (canReadContacts()) row {
+                val on by settings.collectAsState(MapsPrefs.contacts)
+                val ask = rememberContactsAsk { ok ->
+                    settings.put(MapsPrefs.contacts, ok)
+                    if (!ok) M3Overlay.toast(tx("maps_contacts_denied"))
+                }
+                SettingSwitchRow(Icons.Rounded.Contacts, tx("maps_contacts"), on, { if (it) ask() else settings.put(MapsPrefs.contacts, false) }, subtitle = tx("maps_contacts_s"))
+            }
             row { Switch(Icons.Rounded.Storefront, "maps_marks", MapsPrefs.marks) }
             row {
                 val value by settings.collectAsState(MapsPrefs.fuel)
@@ -177,6 +201,13 @@ fun PrivacyPage(nav: NavController) {
         SettingsNote(Icons.Rounded.Info, tx("maps_privacy_text"), tone = 1)
         SettingsSection(tx("maps_history")) {
             row {
+                val on by settings.collectAsState(MapsPrefs.learn)
+                SettingSwitchRow(Icons.Rounded.AltRoute, tx("maps_learn"), on, {
+                    settings.put(MapsPrefs.learn, it)
+                    if (!it) settings.put(MapsPrefs.habits, emptyList())
+                }, subtitle = tx("maps_learn_s"))
+            }
+            row {
                 val on by settings.collectAsState(MapsPrefs.history)
                 SettingSwitchRow(Icons.Rounded.History, tx("maps_history_keep"), on, {
                     settings.put(MapsPrefs.history, it)
@@ -185,6 +216,8 @@ fun PrivacyPage(nav: NavController) {
             }
             row {
                 SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_erase"), subtitle = tx("maps_erase_s"), onClick = {
+                    settings.put(MapsPrefs.contactPlaces, emptyList())
+                    settings.put(MapsPrefs.habits, emptyList())
                     for (p in listOf(MapsPrefs.recent, MapsPrefs.favorites, com.sanobld.suite.maps.data.StatsPref)) settings.put(p, emptyList())
                     for (p in listOf(MapsPrefs.home, MapsPrefs.work, MapsPrefs.parked, MapsPrefs.lastPosition)) settings.remove(p)
                     Maps.navigator.tiles.clear()

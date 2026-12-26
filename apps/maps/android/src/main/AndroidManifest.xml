@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- The pill over other apps, only if the person turns it on and allows it -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Only if the person asks to see their contacts on the map -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Android Auto: templates of a navigation app, and the map drawn on the screen of the car -->
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />

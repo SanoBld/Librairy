@@ -69,6 +69,8 @@ class FakeBackend : Backend {
     var jams: List<RoadEvent>? = null
     var routed: ((RouteRequest) -> List<Route>)? = null
     override suspend fun traffic(key: String, ahead: List<LatLon>) = jams
+    var bumps: List<RoadEvent> = emptyList()
+    override suspend fun calming(ahead: List<LatLon>) = bumps
     override suspend fun tileTemplate() = "{z}-{x}-{y}"
     override suspend fun tile(url: String): ByteArray? = folder?.let { File(it, "$url.pbf") }?.takeIf { it.exists() }?.readBytes()
 }

@@ -194,6 +194,12 @@ internal class Chase {
         abs(now.anchorX - to.anchorX) < 0.002f && abs(now.anchorY - to.anchorY) < 0.002f
 }
 
+/**
+ * Whether a frame at [now] is drawn when one only every [gap] nanoseconds is wanted. Every loop counts from the
+ * same clock: two of them never draw on alternate frames, which would undo the saving.
+ */
+internal fun due(now: Long, last: Long, gap: Long) = gap == 0L || last <= 0L || now / gap != last / gap
+
 /** Material 3 "emphasized": leaves quickly, lands softly. */
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
@@ -234,11 +240,11 @@ fun MapView(
         if (state.flight === flight) state.flight = null
     }
     // Between two drawings when sparing the battery: every other frame of a 60 Hz screen
-    val gap = if (calm) 30_000_000L else 0L
+    val gap = if (calm) 1_000_000_000L / 30 else 0L
     LaunchedEffect(state.chasing, gap) {
         var last = -1L
         while (state.chasing) withFrameNanos { now ->
-            if (last >= 0 && now - last < gap) return@withFrameNanos
+            if (!due(now, last, gap)) return@withFrameNanos
             state.step(if (last < 0) 1f / 60 else (now - last) / 1e9f)
             last = now
         }
@@ -265,7 +271,7 @@ fun MapView(
         var drawnAt = 0L
         do {
             withFrameNanos { nanos ->
-                if (nanos - drawnAt < gap) return@withFrameNanos
+                if (!due(nanos, drawnAt, gap)) return@withFrameNanos
                 drawnAt = nanos
                 val pose = motion.at(nanos) ?: return@withFrameNanos
                 me = pose.point
@@ -280,6 +286,9 @@ fun MapView(
         // A glide towards the person ends before the map sticks to them
         if (state.flight == null && distance(state.camera.center, at) < 200) state.camera = state.camera.copy(center = at)
     }
+    var doubt by remember { mutableFloatStateOf(overlay.accuracy) }
+    if (overlay.accuracy > 25f && !overlay.arrow) doubt = overlay.accuracy
+    val halo by animateFloatAsState(if (overlay.accuracy > 25f && !overlay.arrow) 1f else 0f, tween(600))
     val version by tiles.version.collectAsState()
     val tap by rememberUpdatedState(onTap)
     val hold by rememberUpdatedState(onLongPress)
@@ -397,9 +406,9 @@ fun MapView(
         again
         if (size.width > 0) {
             val lens = lens(lean)
-            val shown = overlay.copy(me = me, heading = facing, drop = drop.value, ring = ring.value)
-            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow, raised, hidden) }
-            if (renderer.fading) again++
+            val shown = overlay.copy(me = me, heading = facing, drop = drop.value, ring = ring.value, accuracy = doubt, halo = halo)
+            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow, raised, hidden, solid = !calm) }
+            if (renderer.fading && !calm) again++
             // The far side of a leaned map fades into the sky
             if (lens != null) drawRect(
                 Brush.verticalGradient(listOf(colors.land, colors.land.copy(alpha = 0f)), 0f, size.height * 0.2f),

@@ -27,6 +27,20 @@ class Lens(degrees: Float, private val screen: Size, anchorY: Float, anchorX: Fl
         return Offset(pivot.x + u / w, pivot.y + v * c / w)
     }
 
+    /** Where the point [height] pixels above [flat] is seen: what gives the buildings their walls. */
+    fun lift(x: Float, y: Float, height: Float): Offset {
+        val u = x - pivot.x
+        val v = y - pivot.y
+        val w = 1 - (v * s + height * c) / d
+        return Offset(pivot.x + u / w, pivot.y + (v * c - height * s) / w)
+    }
+
+    /** How much the ground is shortened at the pivot: what stands there is drawn with the same. */
+    val squash get() = c
+
+    /** The point of the flat map under the eye: walls turned towards it are seen. */
+    val eye get() = Offset(pivot.x, pivot.y + d * s)
+
     /** The point of the flat map seen at [at]. */
     fun unproject(at: Offset): Offset {
         val y = at.y - pivot.y

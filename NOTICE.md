@@ -62,6 +62,11 @@ incidents come from Bison Futé (Licence Ouverte), and live traffic, with a pers
 `licenses/PeerJS-MIT.txt`); the page that follows a trip draws its map with
 [MapLibre GL JS](https://maplibre.org) (BSD 3-Clause).
 
+### Brand logos
+Map draws the logos of well-known shops from [Simple Icons](https://simpleicons.org) (CC0 1.0 for the files).
+The names and logos remain trademarks of their owners; they only say which shop stands where, and imply no
+link with or approval by them. A brand with no file there keeps the neutral sign of its kind.
+
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,

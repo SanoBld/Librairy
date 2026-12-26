@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.data
 
+import io.ktor.http.parameters
+import io.ktor.client.request.forms.submitForm
 import com.sanobld.suite.core.AppJson
 import com.sanobld.suite.core.SUITE_VERSION
 import com.sanobld.suite.core.asArray
@@ -55,6 +57,8 @@ interface Backend {
     /** The article told by the tag "fr:Title". */
     suspend fun article(tag: String): Article? = null
     suspend fun bytes(url: String): ByteArray? = null
+    /** Speed bumps and level crossings along the road ahead; null when nobody answered. */
+    suspend fun calming(ahead: List<LatLon>): List<RoadEvent>? = emptyList()
     /** Works and accidents now on the national roads of France. */
     suspend fun events(): List<RoadEvent> = emptyList()
 
@@ -167,7 +171,7 @@ class OnlineBackend : Backend {
             val words = query.trim()
             val found = mutableListOf<Poi>()
             for (ring in 0..2) for (square in squaresAround(at, ring)) {
-                found += quietly { places(square) }.orEmpty().filter { it.name.contains(words, ignoreCase = true) }
+                found += quietly { places(square) }.orEmpty().filter { answers(it.name, words) }
             }
             found.sortedBy { distance(at, it.point) }.take(6)
         }.orEmpty()
@@ -214,7 +218,13 @@ class OnlineBackend : Backend {
             if (found.size >= 15 && ring >= 1) break
         }
         if (!answered) throw IllegalStateException("offline")
-        return found.sortedBy { distance(around, it.point) }.take(30)
+        val near = found.sortedBy { distance(around, it.point) }.take(30)
+        // Without a name, the street tells them apart
+        return coroutineScope {
+            near.mapIndexed { i, p ->
+                async { if (i < 8 && p.name.isEmpty()) p.copy(detail = quietly { reverse(p.point) }?.let { it.name.ifEmpty { it.detail } }.orEmpty()) else p }
+            }.awaitAll()
+        }
     }
 
     private val squares = LinkedHashMap<TileId, List<Poi>>()
@@ -275,6 +285,21 @@ class OnlineBackend : Backend {
         val bytes = client.get(found[0]) { header(HttpHeaders.UserAgent, agent()) }.takeIf { it.status.isSuccess() }?.readRawBytes()
             ?: return@quietly null
         StreetPhoto(bytes, found[1], found[2], found[3])
+    }
+
+    /** OpenStreetMap, asked through the public Overpass servers: the second answers when the first is busy. */
+    override suspend fun calming(ahead: List<LatLon>): List<RoadEvent>? {
+        if (ahead.size < 2) return emptyList()
+        val line = sketch(ahead).joinToString(",") { "${(it.lat * 1e5).toInt() / 1e5},${(it.lon * 1e5).toInt() / 1e5}" }
+        val query = "[out:json][timeout:20];(node[\"traffic_calming\"~\"^(bump|hump|table|cushion|mini_bumps)$\"](around:14,$line);node[\"railway\"=\"level_crossing\"](around:14,$line););out 200;"
+        for (host in listOf("https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter")) {
+            val found = quietly {
+                val answer = client.submitForm(host, parameters { append("data", query) }) { header(HttpHeaders.UserAgent, agent()) }
+                if (answer.status.isSuccess()) parseCalming(answer.bodyAsText()) else null
+            }
+            if (found != null) return found
+        }
+        return null
     }
 
     private val skies = HashMap<String, Pair<TimeSource.Monotonic.ValueTimeMark, List<Weather>>>()
@@ -438,6 +463,11 @@ private fun valhallaLanguage(code: String) = when (code) {
 fun valhallaRequest(r: RouteRequest): String = buildJsonObject {
     putJsonArray("locations") {
         r.points.forEachIndexed { i, p ->
+            if (i == r.points.lastIndex) for (t in r.through) addJsonObject {
+                put("lat", t.lat)
+                put("lon", t.lon)
+                put("type", "through")
+            }
             addJsonObject {
                 put("lat", p.lat)
                 put("lon", p.lon)
@@ -466,7 +496,7 @@ fun valhallaRequest(r: RouteRequest): String = buildJsonObject {
     }
     put("language", valhallaLanguage(r.language))
     put("units", "kilometers")
-    if (r.points.size == 2) put("alternates", 2)
+    if (r.points.size == 2 && r.through.isEmpty()) put("alternates", 2)
 }.toString()
 
 private fun valhallaTurn(type: Int) = when (type) {

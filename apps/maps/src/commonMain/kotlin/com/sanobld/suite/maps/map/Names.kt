@@ -54,6 +54,11 @@ enum class MapFilter(val key: String, vararg val kinds: PlaceKind) {
     Health("health", PlaceKind.Hospital, PlaceKind.Pharmacy, PlaceKind.Doctor),
     Services("services", PlaceKind.Bank, PlaceKind.Post, PlaceKind.School, PlaceKind.Worship, PlaceKind.Public, PlaceKind.Toilets),
     Streets("streets"),
+    Buildings("buildings"),
+    /** Home, work, favourites and contacts. */
+    Mine("mine"),
+    /** Works, jams, speed bumps and danger zones. */
+    Alerts("alerts"),
 }
 
 internal class Names(private val measurer: TextMeasurer) {
@@ -186,6 +191,18 @@ internal class Names(private val measurer: TextMeasurer) {
         val container = lerp(tone, if (c.dark) Color(0xFF1B1B1F) else Color.White, if (c.dark) 0.45f else 0.74f)
         val ink = lerp(tone, if (c.dark) Color.White else Color.Black, if (c.dark) 0.7f else 0.38f)
         val cookie = spot.kind.importance <= 1
+        // A known shop front wears its own logo, on white
+        val brand = brandOf(spot.name, spot.kind.key)
+        if (brand != null) {
+            val wide = r * 1.15f
+            drawCircle(Color(0x33000000), wide + 1.5f * density, at + Offset(0f, density))
+            drawCircle(Color.White, wide + 1.2f * density, at)
+            val half = wide * 0.72f
+            withTransform({
+                translate(at.x - half, at.y - half)
+                scale(half / 12f, half / 12f, Offset.Zero)
+            }) { drawPath(brand.shape(), brand.ink) }
+        }
         fun shape(radius: Float, color: Color, dy: Float = 0f) {
             if (cookie) withTransform({
                 translate(at.x, at.y + dy)
@@ -193,14 +210,16 @@ internal class Names(private val measurer: TextMeasurer) {
             }) { drawPath(cookiePath, color) }
             else drawRoundRect(color, Offset(at.x - radius, at.y - radius + dy), Size(radius * 2, radius * 2), CornerRadius(radius * 0.72f))
         }
-        shape(r + 1.6f * density, Color(0x33000000), density)
-        shape(r + 1.4f * density, c.halo)
-        shape(r, container)
-        val glyph = glyphs.getOrPut(spot.kind) { spot.kind.icon().outline() }
-        withTransform({
-            translate(at.x - r * 0.68f, at.y - r * 0.68f)
-            scale(r * 1.36f / 24f, r * 1.36f / 24f, Offset.Zero)
-        }) { drawPath(glyph, ink) }
+        if (brand == null) {
+            shape(r + 1.6f * density, Color(0x33000000), density)
+            shape(r + 1.4f * density, c.halo)
+            shape(r, container)
+            val glyph = glyphs.getOrPut(spot.kind) { spot.kind.icon().outline() }
+            withTransform({
+                translate(at.x - r * 0.68f, at.y - r * 0.68f)
+                scale(r * 1.36f / 24f, r * 1.36f / 24f, Offset.Zero)
+            }) { drawPath(glyph, ink) }
+        }
         val box = Rect(at.x - r, at.y - r, at.x + r, at.y + r)
         val label = item.label ?: return box
         write(label, Offset(at.x + r + 3 * density, at.y - label.height / 2))

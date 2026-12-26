@@ -61,7 +61,7 @@ internal fun WeatherChip(weather: Weather, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Surface(modifier, shape = RoundedCornerShape(18.dp), color = scheme.surfaceContainerHigh, shadowElevation = 4.dp) {
         Row(
-            Modifier.m3Clickable({ M3Overlay.openUrl("https://www.met.no") }, shape = RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(weather.sky.icon(), tx("maps_sky_${weather.sky.name.lowercase()}") + " · MET Norway", Modifier.size(20.dp), tint = scheme.primary)
@@ -75,7 +75,7 @@ internal fun WeatherChip(weather: Weather, modifier: Modifier = Modifier) {
 internal fun WeatherRow(weather: Weather, title: String) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().m3Clickable({ M3Overlay.openUrl("https://www.met.no") }, shape = RoundedCornerShape(18.dp), bounce = false).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(weather.sky.icon(), null, Modifier.size(30.dp), tint = scheme.primary)

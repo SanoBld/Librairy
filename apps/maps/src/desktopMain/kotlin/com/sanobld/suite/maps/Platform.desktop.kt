@@ -23,3 +23,17 @@ actual fun platformLiveLink(): LiveLink? = null
 actual fun canBubble() = false
 
 actual fun allowBubble() = false
+
+actual fun canControlMusic() = false
+
+actual fun musicKey(key: Int) {}
+
+@Composable
+actual fun StatusIcons(overDark: Boolean?) {}
+
+actual fun canReadContacts() = false
+
+actual suspend fun readContacts(): List<Contact> = emptyList()
+
+@Composable
+actual fun rememberContactsAsk(onResult: (Boolean) -> Unit): () -> Unit = { onResult(false) }

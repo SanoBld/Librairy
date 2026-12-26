@@ -1,5 +1,11 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.foundation.Canvas
+import com.sanobld.suite.maps.map.ink
+import com.sanobld.suite.maps.map.shape
+import com.sanobld.suite.maps.map.brandOf
 import androidx.compose.material.icons.rounded.SearchOff
 import com.sanobld.suite.ui.components.M3EmptyState
 import androidx.compose.foundation.background
@@ -58,9 +64,9 @@ fun Mark(icon: ImageVector, color: Color, size: Int = 36, shape: Shape = CircleS
 
 /** A mark with its word under it: favourites and kinds of places. */
 @Composable
-fun MarkTile(icon: ImageVector, color: Color, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun MarkTile(icon: ImageVector, color: Color, label: String, modifier: Modifier = Modifier, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     Column(
-        modifier.m3Clickable(onClick, shape = RoundedCornerShape(16.dp)).padding(vertical = 8.dp, horizontal = 2.dp),
+        modifier.m3Clickable(onClick, onLongClick = onLong, shape = RoundedCornerShape(16.dp)).padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -110,7 +116,10 @@ fun Heading(text: String) {
 fun PlaceRow(place: Poi, icon: ImageVector? = null, metres: Double? = null, units: String = "km", onClick: () -> Unit) {
     val kind = PlaceKind.byKey(place.kind)
     Row(Modifier.fillMaxWidth().m3Clickable(onClick, shape = RoundedCornerShape(14.dp), bounce = false).padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Mark(icon ?: kind?.icon() ?: defaultPlaceIcon, kind?.color() ?: MaterialTheme.colorScheme.primary, 34)
+        val brand = if (icon == null) brandOf(place.name, place.kind) else null
+        if (brand != null) Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White), Alignment.Center) {
+            Canvas(Modifier.size(22.dp)) { scale(size.width / 24f, pivot = Offset.Zero) { drawPath(brand.shape(), brand.ink) } }
+        } else Mark(icon ?: kind?.icon() ?: defaultPlaceIcon, kind?.color() ?: MaterialTheme.colorScheme.primary, 34)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(place.name.ifEmpty { kind?.let { tx("maps_kind_${it.key}") } ?: tx("maps_pin") }, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
             val under = listOfNotNull(metres?.let { distanceText(it, units) }, place.detail.takeIf { it.isNotEmpty() }).joinToString(" · ")
