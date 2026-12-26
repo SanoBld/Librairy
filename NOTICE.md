@@ -66,9 +66,10 @@ Shared bikes are told by [CityBikes](https://citybik.es), the relief by the Valh
 
 ### Neural voices
 Map can download a voice that runs on the phone: the engine is [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
-(Apache 2.0, with ONNX Runtime, MIT, and espeak-ng, GPL-3.0), the voices are [Piper](https://github.com/rhasspy/piper)
-models. Only voices from free recordings are offered: LJ Speech and John (public domain), Thorsten, Kerstin, Dave,
-Faber and Dmitri (CC0), Siwis (CC BY 4.0), Pierre from the UPMC data (CC BY-SA 4.0), Claude (Apache 2.0).
+(Apache 2.0, with ONNX Runtime, MIT). The voices are downloaded on request and not shipped with the app:
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3) by Supertone Inc. (model under the OpenRAIL-M license,
+with its use restrictions) and, for Chinese, the [Piper](https://github.com/rhasspy/piper) voice "chaowen"
+(recordings CC0, [OHF-Voice](https://github.com/OHF-Voice/voice-datasets)).
 
 ### Brand logos
 Map draws the logos of well-known shops from [Simple Icons](https://simpleicons.org) (CC0 1.0 for the files).

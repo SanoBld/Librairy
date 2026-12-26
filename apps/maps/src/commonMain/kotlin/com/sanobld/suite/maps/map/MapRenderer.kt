@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.map
 
+import androidx.compose.material.icons.rounded.DirectionsCar
 import kotlin.time.TimeSource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.translate
@@ -82,6 +83,8 @@ data class Overlay(
     val accuracy: Float = 0f,
     /** How much the circle of doubt shows, from 0 to 1. */
     val halo: Float = 1f,
+    /** The other cars of a convoy, each with its colour and, if wanted, the way it takes. */
+    val cars: List<CarPin> = emptyList(),
     /** While guiding: one's own places are only hinted at. */
     val quiet: Boolean = false,
     /** The shape of the position while moving: arrow | chevron | dot */
@@ -115,6 +118,12 @@ data class Overlay(
 )
 
 /** A mark of the map that can be touched. */
+/** Another car of the convoy on the map. */
+data class CarPin(val id: String, val name: String, val point: LatLon, val heading: Double?, val color: Color, val way: List<LatLon> = emptyList())
+
+/** Own places too close to be drawn apart. */
+internal class PinGroup(val pins: List<PersonPin>)
+
 data class SpotHit(val name: String, val kind: PlaceKind?, val point: LatLon)
 
 enum class PinKind { Home, Work, Favorite, Contact }
@@ -157,13 +166,19 @@ class MapRenderer(
     private val eventGlyphs = HashMap<EventKind, Path>()
     private val hits = ArrayList<Pair<Rect, SpotHit>>()
     private val names = Names(measurer)
+    private val peopleFade = Fader<PinGroup> { it.pins.first().point }
+    private val parkedFade = Fader<LatLon> { it }
+    private val carsFade = Fader<CarPin> { it.id }
+    private val foundFade = Fader<LatLon> { it }
+    private val stopsFade = Fader<Pair<Int, LatLon>> { it }
+    private val eventsFade = Fader<Pair<LatLon, EventKind?>> { it }
 
     /** Changes when a picture of the ground is ready: read it to be drawn again. */
     var ready by mutableIntStateOf(0)
         private set
 
     /** Names are still appearing: draw another frame. */
-    val fading get() = names.fading || rising
+    val fading get() = names.fading || rising || peopleFade.fading || parkedFade.fading || carsFade.fading || foundFade.fading || stopsFade.fading || eventsFade.fading
 
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
@@ -210,6 +225,8 @@ class MapRenderer(
         // Stood up after the ground and before the route, which stays in sight
         if (standing && lens != null) solids(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors)
         leaned {
+            // Under one's own route: where the ways are the same, only ours is seen
+            for (car in overlay.cars) if (car.way.size > 1) carWay(camera, car)
             routes(camera, overlay, colors, me)
             turnArrow(camera, overlay.turn)
         }
@@ -225,13 +242,13 @@ class MapRenderer(
         hits.clear()
         with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, listOfNotNull(me, overlay.destination).map(::seen), hits, hidden) }
         // A place one is standing at would show through the position: left out while there
-        if (MapFilter.Mine !in hidden && camera.zoom >= 12.5) {
-            val here = me?.let { camera.toScreen(it, size, density) }
-            people(camera, lens, area, overlay.people.filter { here == null || (camera.toScreen(it.point, size, density) - here).getDistance() > 30f * density }, colors, overlay.quiet)
-        }
-        overlay.parked?.let { p -> show(p) { parked(it, colors) } }
-        for (p in overlay.found) show(p) { dot(it, 7f * density, colors.route, Color.White) }
-        overlay.stops.forEachIndexed { i, p -> show(p) { dot(it, 9f * density, legShade(colors.route, i), Color.White) } }
+        val here = me?.let { camera.toScreen(it, size, density) }
+        val own = if (MapFilter.Mine in hidden || camera.zoom < 12.5) emptyList() else overlay.people.filter { here == null || (camera.toScreen(it.point, size, density) - here).getDistance() > 30f * density }
+        people(camera, lens, area, own, colors, overlay.quiet)
+        for ((p, a) in parkedFade.frame(listOfNotNull(overlay.parked))) show(p) { at -> faded(a, at, 60f * density) { parked(at, colors) } }
+        for ((car, a) in carsFade.frame(overlay.cars)) show(car.point) { at -> faded(a, at, 120f * density) { car(at, car, camera.bearing, colors) } }
+        for ((p, a) in foundFade.frame(overlay.found)) show(p) { at -> faded(a, at, 30f * density) { dot(at, 7f * density, colors.route, Color.White) } }
+        for ((stop, a) in stopsFade.frame(overlay.stops.mapIndexed { i, p -> i to p })) show(stop.second) { at -> faded(a, at, 30f * density) { dot(at, 9f * density, legShade(colors.route, stop.first), Color.White) } }
         overlay.destination?.let { p ->
             show(p) { at ->
                 if (overlay.ring < 1f) drawCircle(colors.marker.copy(alpha = 0.45f * (1f - overlay.ring)), (8f + 46f * overlay.ring) * density, at)
@@ -239,7 +256,8 @@ class MapRenderer(
             }
         }
         overlay.labels.forEachIndexed { i, (p, text) -> show(p) { label(it, text, i == overlay.chosen, colors) } }
-        if (alerts) overlay.events.forEachIndexed { i, p -> show(p) { event(it, overlay.eventKinds.getOrNull(i)) } }
+        val events = if (alerts) overlay.events.mapIndexed { i, p -> p to overlay.eventKinds.getOrNull(i) } else emptyList()
+        for ((e, a) in eventsFade.frame(events)) show(e.first) { at -> faded(a, at, 60f * density) { event(at, e.second) } }
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
@@ -796,8 +814,47 @@ class MapRenderer(
     private val pinGlyphs = HashMap<ImageVector, Path>()
 
     /** Those standing on one another are told as one, with how many more: "Léa +2". */
+    private fun DrawScope.carWay(camera: Camera, car: CarPin) {
+        val path = Path()
+        car.way.forEachIndexed { i, p ->
+            val at = camera.toScreen(p, size, density)
+            if (i == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
+        }
+        drawPath(path, Color.White, alpha = 0.8f, style = Stroke(9f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, car.color, style = Stroke(5.5f * density, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+
+    /** A disc of the colour of the car, its point towards where it goes, the name under it. */
+    private fun DrawScope.car(at: Offset, car: CarPin, bearing: Double, c: MapColors) {
+        val r = 13f * density
+        car.heading?.let { heading ->
+            rotate((heading - bearing).toFloat(), at) {
+                drawPath(Path().apply {
+                    moveTo(at.x, at.y - r - 9f * density)
+                    lineTo(at.x + 7f * density, at.y - r + 1f * density)
+                    lineTo(at.x - 7f * density, at.y - r + 1f * density)
+                    close()
+                }, car.color)
+            }
+        }
+        drawCircle(Color(0x33000000), r + 2.5f * density, at + Offset(0f, density))
+        drawCircle(Color.White, r + 2f * density, at)
+        drawCircle(car.color, r, at)
+        val glyph = pinGlyphs.getOrPut(Icons.Rounded.DirectionsCar) { Icons.Rounded.DirectionsCar.outline() }
+        val half = r * 0.66f
+        withTransform({
+            translate(at.x - half, at.y - half)
+            scale(half / 12f, half / 12f, Offset.Zero)
+        }) { drawPath(glyph, Color.White) }
+        if (car.name.isNotEmpty()) {
+            val written = measurer.measure(car.name, TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+            val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
+            drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
+            drawText(written, topLeft = corner)
+        }
+    }
+
     private fun DrawScope.people(camera: Camera, lens: Lens?, area: Rect, pins: List<PersonPin>, c: MapColors, quiet: Boolean) {
-        if (pins.isEmpty()) return
         val groups = ArrayList<Pair<Offset, MutableList<PersonPin>>>()
         // Home first: it gives its sign to the group
         for (pin in pins.sortedBy { it.kind }) {
@@ -807,30 +864,37 @@ class MapRenderer(
             val near = groups.firstOrNull { (it.first - at).getDistance() < 34f * density }
             if (near != null) near.second += pin else groups += at to mutableListOf(pin)
         }
-        for ((at, group) in groups) {
+        val drawn = peopleFade.frame(groups.map { PinGroup(it.second.toList()) })
+        for ((pinned, alpha) in drawn) {
+            val group = pinned.pins
             val first = group.first()
+            val flat = camera.toScreen(first.point, size, density)
+            if (!area.inflate(64f).contains(flat)) continue
+            val at = lens?.project(flat) ?: flat
             val r = (if (quiet) 8f else 13f) * density
-            cookie(at + Offset(0f, density), r + 2f * density, Color(0x33000000))
-            cookie(at, r + 2f * density, Color.White)
-            cookie(at, r, first.color ?: if (first.kind == PinKind.Contact) c.marker else c.route)
-            val sign = first.icon ?: when (first.kind) {
-                PinKind.Home -> Icons.Rounded.Home
-                PinKind.Work -> Icons.Rounded.Work
-                PinKind.Favorite -> Icons.Rounded.Star
-                PinKind.Contact -> Icons.Rounded.Person
-            }
-            val glyph = pinGlyphs.getOrPut(sign) { sign.outline() }
-            val half = r * 0.62f
-            withTransform({
-                translate(at.x - half, at.y - half)
-                scale(half / 12f, half / 12f, Offset.Zero)
-            }) { drawPath(glyph, Color.White) }
-            val text = first.name + if (group.size > 1) " +${group.size - 1}" else ""
-            if (!quiet && camera.zoom >= 14.5 && text.isNotEmpty()) {
-                val written = measurer.measure(text, TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-                val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
-                drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
-                drawText(written, topLeft = corner)
+            faded(alpha, at, 220f * density) {
+                cookie(at + Offset(0f, density), r + 2f * density, Color(0x33000000))
+                cookie(at, r + 2f * density, Color.White)
+                cookie(at, r, first.color ?: if (first.kind == PinKind.Contact) c.marker else c.route)
+                val sign = first.icon ?: when (first.kind) {
+                    PinKind.Home -> Icons.Rounded.Home
+                    PinKind.Work -> Icons.Rounded.Work
+                    PinKind.Favorite -> Icons.Rounded.Star
+                    PinKind.Contact -> Icons.Rounded.Person
+                }
+                val glyph = pinGlyphs.getOrPut(sign) { sign.outline() }
+                val half = r * 0.62f
+                withTransform({
+                    translate(at.x - half, at.y - half)
+                    scale(half / 12f, half / 12f, Offset.Zero)
+                }) { drawPath(glyph, Color.White) }
+                val text = first.name + if (group.size > 1) " +${group.size - 1}" else ""
+                if (!quiet && camera.zoom >= 14.5 && text.isNotEmpty()) {
+                    val written = measurer.measure(text, TextStyle(color = c.text, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1)
+                    val corner = Offset(at.x - written.size.width / 2f, at.y + r + 3f * density)
+                    drawRoundRect(c.halo, corner - Offset(5f * density, density), Size(written.size.width + 10f * density, written.size.height + 2f * density), CornerRadius(8f * density))
+                    drawText(written, topLeft = corner)
+                }
             }
             hits += Rect(at.x - r * 1.4f, at.y - r * 1.4f, at.x + r * 1.4f, at.y + r * 1.4f) to SpotHit(first.name, null, first.point)
         }

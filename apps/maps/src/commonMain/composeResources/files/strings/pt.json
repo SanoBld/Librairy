@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Baixar ({n} MB)",
   "tx_maps_voice_failed": "Falha ao baixar",
   "tx_maps_voice_remove": "Apagar vozes baixadas",
-  "tx_maps_voice_sample": "Em duzentos metros, vire à direita."
+  "tx_maps_voice_sample": "Em duzentos metros, vire à direita.",
+  "tx_maps_voice_natural": "Vozes naturais",
+  "tx_maps_banner_in": "Em {d}",
+  "tx_maps_take_exit": "Pegue a saída {n}",
+  "tx_maps_convoy": "Comboio",
+  "tx_maps_convoy_open": "Criar",
+  "tx_maps_convoy_join": "Entrar",
+  "tx_maps_convoy_code": "Código do comboio",
+  "tx_maps_convoy_name": "Seu nome",
+  "tx_maps_convoy_car": "Carro",
+  "tx_maps_convoy_message": "Entre no meu comboio no Map com o código {code}",
+  "tx_maps_convoy_waiting": "Aguardando os outros carros…",
+  "tx_maps_convoy_same": "mesmo caminho",
+  "tx_maps_convoy_other": "outro caminho",
+  "tx_maps_convoy_cars": "Carros",
+  "tx_maps_convoy_ways": "Rotas",
+  "tx_maps_convoy_invite": "Convidar",
+  "tx_maps_convoy_leave": "Sair",
+  "tx_maps_convoy_note": "Em teste. As posições vão de telefone a telefone; em algumas redes a ligação pode falhar. Não toque na tela ao dirigir."
  }
 }

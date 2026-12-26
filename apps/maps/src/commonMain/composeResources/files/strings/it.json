@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Scarica ({n} MB)",
   "tx_maps_voice_failed": "Download non riuscito",
   "tx_maps_voice_remove": "Elimina le voci scaricate",
-  "tx_maps_voice_sample": "Tra duecento metri, svoltate a destra."
+  "tx_maps_voice_sample": "Tra duecento metri, svoltate a destra.",
+  "tx_maps_voice_natural": "Voci naturali",
+  "tx_maps_banner_in": "Tra {d}",
+  "tx_maps_take_exit": "Prendi l'uscita {n}",
+  "tx_maps_convoy": "Convoglio",
+  "tx_maps_convoy_open": "Crea",
+  "tx_maps_convoy_join": "Unisciti",
+  "tx_maps_convoy_code": "Codice del convoglio",
+  "tx_maps_convoy_name": "Il tuo nome",
+  "tx_maps_convoy_car": "Auto",
+  "tx_maps_convoy_message": "Unisciti al mio convoglio in Map con il codice {code}",
+  "tx_maps_convoy_waiting": "In attesa delle altre auto…",
+  "tx_maps_convoy_same": "stesso percorso",
+  "tx_maps_convoy_other": "altro percorso",
+  "tx_maps_convoy_cars": "Auto",
+  "tx_maps_convoy_ways": "Percorsi",
+  "tx_maps_convoy_invite": "Invita",
+  "tx_maps_convoy_leave": "Esci",
+  "tx_maps_convoy_note": "In prova. Le posizioni vanno da telefono a telefono; su alcune reti il collegamento può fallire. Non toccare lo schermo mentre guidi."
  }
 }

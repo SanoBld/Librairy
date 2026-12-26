@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Download ({n} MB)",
   "tx_maps_voice_failed": "Download failed",
   "tx_maps_voice_remove": "Remove downloaded voices",
-  "tx_maps_voice_sample": "In two hundred meters, turn right."
+  "tx_maps_voice_sample": "In two hundred meters, turn right.",
+  "tx_maps_voice_natural": "Natural voices",
+  "tx_maps_banner_in": "In {d}",
+  "tx_maps_take_exit": "Take exit {n}",
+  "tx_maps_convoy": "Convoy",
+  "tx_maps_convoy_open": "Start",
+  "tx_maps_convoy_join": "Join",
+  "tx_maps_convoy_code": "Convoy code",
+  "tx_maps_convoy_name": "Your name",
+  "tx_maps_convoy_car": "Car",
+  "tx_maps_convoy_message": "Join my convoy in Map with the code {code}",
+  "tx_maps_convoy_waiting": "Waiting for the other cars…",
+  "tx_maps_convoy_same": "same way",
+  "tx_maps_convoy_other": "other way",
+  "tx_maps_convoy_cars": "Cars",
+  "tx_maps_convoy_ways": "Routes",
+  "tx_maps_convoy_invite": "Invite",
+  "tx_maps_convoy_leave": "Leave",
+  "tx_maps_convoy_note": "Being tested. Positions go from phone to phone; on some networks the link may fail. Do not touch the screen while driving."
  }
 }

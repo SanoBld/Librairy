@@ -98,6 +98,8 @@ class Navigator(
     private val cameras: suspend () -> String = { Res.readBytes("files/dangers.csv").decodeToString() },
     val compass: Compass? = null,
     private val live: LiveLink? = null,
+    /** A second link, for a convoy. */
+    private val newLink: () -> LiveLink? = { null },
 ) {
     /** The trip shared live: its address and how many are watching. */
     data class Sharing(val link: String, val viewers: Int = 0)
@@ -140,6 +142,12 @@ class Navigator(
         live?.close()
         following?.cancel()
         following = null
+    }
+
+    /** The other cars of a convoy, when in one. */
+    val convoy = Convoy(newLink, scope) {
+        val t = _trip.value as? Trip.Driving
+        (_position.value?.point ?: t?.progress?.on)?.let { Here(it, _position.value?.heading, t?.to?.name.orEmpty(), t?.route?.points.orEmpty()) }
     }
 
     private var zones: DangerZones? = null
@@ -607,7 +615,7 @@ class Navigator(
         val language = LocaleManager.code.value
         val chosen = Voices.ready(settings.get(MapsPrefs.voiceModel), language)
         if (chosen == null) speaker?.speak(text, language)
-        else Voices.packs?.speak(chosen, text, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(text, language) }
+        else Voices.packs?.speak(chosen, text, language, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(text, language) }
     }
 
     private var guided: TimeSource.Monotonic.ValueTimeMark? = null

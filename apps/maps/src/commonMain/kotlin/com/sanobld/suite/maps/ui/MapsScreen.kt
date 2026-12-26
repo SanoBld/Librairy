@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.map.CarPin
 import com.sanobld.suite.maps.data.climbOf
 import com.sanobld.suite.maps.data.Climb
 import androidx.compose.foundation.layout.Spacer
@@ -515,6 +516,9 @@ fun MapsScreen() {
     val chosenRoute = planning?.routes?.getOrNull(planning.chosen)
     val shownRoute = driving?.route ?: chosenRoute
     val shownZones = remember(shownRoute?.points, shownRoute?.zones) { shownRoute?.let { r -> r.zones.map(r::slice) }.orEmpty() }
+    val convoy by navigator.convoy.state.collectAsState()
+    val showCars by settings.collectAsState(MapsPrefs.convoyCars)
+    val showWays by settings.collectAsState(MapsPrefs.convoyWays)
     val overlay = Overlay(
         routes = driving?.let { listOf(it.route.points) } ?: planning?.routes?.map { it.points }.orEmpty(),
         chosen = if (driving != null) 0 else planning?.chosen ?: 0,
@@ -531,6 +535,9 @@ fun MapsScreen() {
         // While guiding, the arrow points along the road when the sensor gives no direction
         puck = puck,
         quiet = driving != null,
+        cars = if (showCars) convoy?.cars.orEmpty().mapNotNull { c ->
+            c.point?.let { at -> CarPin(c.id, c.name, at, c.heading, carColour(c.colour), if (showWays) c.way else emptyList()) }
+        } else emptyList(),
         heading = driving?.takeIf { (fix?.speed ?: 0.0) < 1 || fix?.heading == null }?.let {
             bearing(it.route.points[it.progress.index], it.route.points[it.progress.index + 1])
         } ?: pointing?.takeIf { driving == null && !cruising } ?: fix?.heading,
@@ -837,6 +844,7 @@ fun MapsScreen() {
                             settings.put(MapsPrefs.pinned, if (on) pinnedKinds + kind.key else pinnedKinds - kind.key)
                             M3Overlay.toast(tx(if (on) "maps_pinned" else "maps_unpinned"))
                         },
+                        more = { ConvoySection(settings, units) },
                     )
                     Panel.Search -> {
                         val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } +

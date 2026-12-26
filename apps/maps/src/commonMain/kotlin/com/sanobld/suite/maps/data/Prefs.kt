@@ -61,6 +61,9 @@ object MapsPrefs {
     val bikeFlat = BoolPref("maps_bike_flat", false)
     val walkNoStairs = BoolPref("maps_walk_no_stairs", false)
     /** A neural voice downloaded on the device, a VoiceModel id; empty for the voice of the phone. */
+    val convoyName = StringPref("maps_convoy_name", "")
+    val convoyCars = BoolPref("maps_convoy_cars", true)
+    val convoyWays = BoolPref("maps_convoy_ways", true)
     val voiceModel = StringPref("maps_voice_model")
     val trafficKey = StringPref("maps_traffic_key")
     val trafficLayer = BoolPref("maps_traffic_layer", true)

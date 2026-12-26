@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Télécharger ({n} Mo)",
   "tx_maps_voice_failed": "Le téléchargement a échoué",
   "tx_maps_voice_remove": "Supprimer les voix téléchargées",
-  "tx_maps_voice_sample": "Dans deux cents mètres, tournez à droite."
+  "tx_maps_voice_sample": "Dans deux cents mètres, tournez à droite.",
+  "tx_maps_voice_natural": "Voix naturelles",
+  "tx_maps_banner_in": "Dans {d}",
+  "tx_maps_take_exit": "Prenez la {n}ᵉ sortie",
+  "tx_maps_convoy": "Convoi",
+  "tx_maps_convoy_open": "Créer",
+  "tx_maps_convoy_join": "Rejoindre",
+  "tx_maps_convoy_code": "Code du convoi",
+  "tx_maps_convoy_name": "Ton nom",
+  "tx_maps_convoy_car": "Voiture",
+  "tx_maps_convoy_message": "Rejoins mon convoi dans Map avec le code {code}",
+  "tx_maps_convoy_waiting": "En attente des autres voitures…",
+  "tx_maps_convoy_same": "même trajet",
+  "tx_maps_convoy_other": "autre trajet",
+  "tx_maps_convoy_cars": "Voitures",
+  "tx_maps_convoy_ways": "Trajets",
+  "tx_maps_convoy_invite": "Inviter",
+  "tx_maps_convoy_leave": "Quitter",
+  "tx_maps_convoy_note": "En test. Les positions vont de téléphone à téléphone ; sur certains réseaux la liaison peut échouer. Ne manipule pas l'écran en conduisant."
  }
 }

@@ -8,7 +8,6 @@ import com.sanobld.suite.maps.data.parseCalming
 import com.sanobld.suite.maps.data.sketch
 import com.sanobld.suite.maps.ui.due
 import com.sanobld.suite.maps.ui.shortName
-import com.sanobld.suite.maps.ui.shortText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -45,11 +44,7 @@ class ComfortTest {
     }
 
     @Test
-    fun theBannerSaysLittle() {
-        val exit = { n: Int -> "Sortie $n" }
-        assertEquals("Rue Paul Bert", shortText(Step(Turn.Right, "Tournez à droite sur Rue Paul Bert.", "Rue Paul Bert", 0), exit))
-        assertEquals("Sortie 2 · N6", shortText(Step(Turn.Roundabout, "Au rond-point…", "N6", 0, exit = 2), exit))
-        assertEquals("Vous êtes arrivé", shortText(Step(Turn.Arrive, "Vous êtes arrivé.", "", 0), exit))
+    fun aFirstNameIsEnough() {
         assertEquals("Léa", shortName("Léa Martin-Dupont"))
     }
 }

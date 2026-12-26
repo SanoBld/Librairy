@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "تنزيل ({n} م.ب)",
   "tx_maps_voice_failed": "تعذّر التنزيل",
   "tx_maps_voice_remove": "حذف الأصوات المنزّلة",
-  "tx_maps_voice_sample": "بعد مئتي متر، انعطف يمينًا."
+  "tx_maps_voice_sample": "بعد مئتي متر، انعطف يمينًا.",
+  "tx_maps_voice_natural": "أصوات طبيعية",
+  "tx_maps_banner_in": "بعد {d}",
+  "tx_maps_take_exit": "اسلك المخرج {n}",
+  "tx_maps_convoy": "موكب",
+  "tx_maps_convoy_open": "إنشاء",
+  "tx_maps_convoy_join": "انضمام",
+  "tx_maps_convoy_code": "رمز الموكب",
+  "tx_maps_convoy_name": "اسمك",
+  "tx_maps_convoy_car": "سيارة",
+  "tx_maps_convoy_message": "انضم إلى موكبي في Map بالرمز {code}",
+  "tx_maps_convoy_waiting": "في انتظار السيارات الأخرى…",
+  "tx_maps_convoy_same": "الطريق نفسه",
+  "tx_maps_convoy_other": "طريق آخر",
+  "tx_maps_convoy_cars": "السيارات",
+  "tx_maps_convoy_ways": "المسارات",
+  "tx_maps_convoy_invite": "دعوة",
+  "tx_maps_convoy_leave": "مغادرة",
+  "tx_maps_convoy_note": "قيد التجربة. تنتقل المواقع من هاتف إلى هاتف، وقد يفشل الاتصال على بعض الشبكات. لا تلمس الشاشة أثناء القيادة."
  }
 }

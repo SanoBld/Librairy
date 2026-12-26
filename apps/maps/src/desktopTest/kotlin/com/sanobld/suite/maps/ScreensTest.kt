@@ -53,6 +53,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import com.sanobld.suite.maps.data.decodeTile
 import com.sanobld.suite.maps.map.readTile
+import com.sanobld.suite.maps.nav.wayMessage
+import com.sanobld.suite.maps.nav.carMessage
+import com.sanobld.suite.maps.nav.Here
 
 private class Ctx(val nav: Navigator, val backend: FakeBackend, val gps: FakePositioner, val compass: FakeCompass, val voice: FakeSpeaker, val live: FakeLink)
 
@@ -69,6 +72,14 @@ private class FakeLink : com.sanobld.suite.maps.nav.LiveLink {
     override fun route(json: String) { routes += json }
     override fun position(json: String) { positions += json }
     override fun close() { closed = true }
+    var convoyId: String? = null
+    var hear: (String) -> Unit = {}
+    val told = mutableListOf<String>()
+    override fun convoy(id: String, leading: Boolean, onMessage: (String) -> Unit) {
+        convoyId = id
+        hear = onMessage
+    }
+    override fun tell(json: String) { told += json }
 }
 
 private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891, language: String = "fr", fontScale: Float = 1f, test: DesktopComposeUiTest.(Ctx) -> Unit) {
@@ -88,7 +99,7 @@ private fun mapsTest(dark: Boolean = false, width: Int = 411, height: Int = 891,
     val compass = FakeCompass()
     val voice = FakeSpeaker()
     val live = FakeLink()
-    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, live = live, cameras = {
+    val nav = Navigator(settings, backend, gps, voice, CoroutineScope(SupervisorJob() + Dispatchers.Swing), folder = null, compass = compass, live = live, newLink = { live }, cameras = {
         // One camera in the middle of the route of the tests
         lyon().first().points.let { it[it.size / 2] }.let { "${it.lat},${it.lon},50" }
     })
@@ -225,6 +236,28 @@ class ScreensTest {
         shot("driving-live")
         ui { c.nav.stop() }
         assertTrue(c.live.closed && c.nav.sharing.value == null)
+    }
+
+    /** Another car shows on the map, with its name and the way it takes. */
+    @Test
+    fun convoy() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start(simulated = false) }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[1], speed = 14.0, accuracy = 5f)) }
+        ui { c.nav.convoy.start("Noham") }
+        val ahead = route.points[3]
+        ui { c.live.hear(wayMessage("b", route.points)) }
+        ui { c.live.hear(carMessage("b", "Alex", Here(ahead, 20.0, "Gare", route.points))) }
+        settle()
+        shot("convoy-map")
+        onNodeWithContentDescription("Quitter").performTouchInput { swipe(Offset(200f, center.y), Offset(200f, center.y - 500f), 200) }
+        settle()
+        onNodeWithText("Alex").assertExists()
+        shot("convoy-panel")
+        assertTrue(c.live.told.any { it.contains("\"t\":\"car\"") })
+        ui { c.nav.convoy.leave() }
+        assertTrue(c.live.closed && c.nav.convoy.state.value == null)
     }
 
     @Test

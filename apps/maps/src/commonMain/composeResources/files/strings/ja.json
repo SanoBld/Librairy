@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "ダウンロード（{n} MB）",
   "tx_maps_voice_failed": "ダウンロードに失敗しました",
   "tx_maps_voice_remove": "ダウンロードした音声を削除",
-  "tx_maps_voice_sample": "200メートル先を右折です。"
+  "tx_maps_voice_sample": "200メートル先を右折です。",
+  "tx_maps_voice_natural": "自然な音声",
+  "tx_maps_banner_in": "{d}先",
+  "tx_maps_take_exit": "{n}番目の出口へ",
+  "tx_maps_convoy": "コンボイ",
+  "tx_maps_convoy_open": "作成",
+  "tx_maps_convoy_join": "参加",
+  "tx_maps_convoy_code": "コンボイのコード",
+  "tx_maps_convoy_name": "あなたの名前",
+  "tx_maps_convoy_car": "車",
+  "tx_maps_convoy_message": "Mapでコード {code} を入力して私のコンボイに参加してください",
+  "tx_maps_convoy_waiting": "ほかの車を待っています…",
+  "tx_maps_convoy_same": "同じルート",
+  "tx_maps_convoy_other": "別のルート",
+  "tx_maps_convoy_cars": "車",
+  "tx_maps_convoy_ways": "ルート",
+  "tx_maps_convoy_invite": "招待",
+  "tx_maps_convoy_leave": "退出",
+  "tx_maps_convoy_note": "テスト中です。位置はスマホ同士で直接送られ、ネットワークによっては接続できないことがあります。運転中は画面を操作しないでください。"
  }
 }

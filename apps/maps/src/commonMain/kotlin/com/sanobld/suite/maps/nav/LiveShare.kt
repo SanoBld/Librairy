@@ -17,6 +17,10 @@ interface LiveLink {
     fun open(id: String, onViewers: (Int) -> Unit)
     fun route(json: String)
     fun position(json: String)
+    /** Joins the convoy [id], or leads it: [onMessage] receives what the other cars tell. */
+    fun convoy(id: String, leading: Boolean, onMessage: (String) -> Unit) {}
+    /** Tells the convoy where this car is, or which way it goes. */
+    fun tell(json: String) {}
     /** Says the trip is over, then stops answering. */
     fun close()
 }

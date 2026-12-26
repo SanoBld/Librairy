@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Скачать ({n} МБ)",
   "tx_maps_voice_failed": "Не удалось скачать",
   "tx_maps_voice_remove": "Удалить скачанные голоса",
-  "tx_maps_voice_sample": "Через двести метров поверните направо."
+  "tx_maps_voice_sample": "Через двести метров поверните направо.",
+  "tx_maps_voice_natural": "Естественные голоса",
+  "tx_maps_banner_in": "Через {d}",
+  "tx_maps_take_exit": "Съезд {n}",
+  "tx_maps_convoy": "Колонна",
+  "tx_maps_convoy_open": "Создать",
+  "tx_maps_convoy_join": "Войти",
+  "tx_maps_convoy_code": "Код колонны",
+  "tx_maps_convoy_name": "Ваше имя",
+  "tx_maps_convoy_car": "Машина",
+  "tx_maps_convoy_message": "Присоединяйся к моей колонне в Map, код {code}",
+  "tx_maps_convoy_waiting": "Ждём другие машины…",
+  "tx_maps_convoy_same": "тот же путь",
+  "tx_maps_convoy_other": "другой путь",
+  "tx_maps_convoy_cars": "Машины",
+  "tx_maps_convoy_ways": "Маршруты",
+  "tx_maps_convoy_invite": "Пригласить",
+  "tx_maps_convoy_leave": "Выйти",
+  "tx_maps_convoy_note": "Тестовая функция. Позиции передаются с телефона на телефон; в некоторых сетях связь может не установиться. Не трогайте экран за рулём."
  }
 }

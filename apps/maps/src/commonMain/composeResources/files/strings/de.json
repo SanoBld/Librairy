@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Herunterladen ({n} MB)",
   "tx_maps_voice_failed": "Download fehlgeschlagen",
   "tx_maps_voice_remove": "Geladene Stimmen löschen",
-  "tx_maps_voice_sample": "In zweihundert Metern rechts abbiegen."
+  "tx_maps_voice_sample": "In zweihundert Metern rechts abbiegen.",
+  "tx_maps_voice_natural": "Natürliche Stimmen",
+  "tx_maps_banner_in": "In {d}",
+  "tx_maps_take_exit": "Nehmen Sie die {n}. Ausfahrt",
+  "tx_maps_convoy": "Kolonne",
+  "tx_maps_convoy_open": "Erstellen",
+  "tx_maps_convoy_join": "Beitreten",
+  "tx_maps_convoy_code": "Kolonnencode",
+  "tx_maps_convoy_name": "Dein Name",
+  "tx_maps_convoy_car": "Auto",
+  "tx_maps_convoy_message": "Komm in Map in meine Kolonne mit dem Code {code}",
+  "tx_maps_convoy_waiting": "Warten auf die anderen Autos…",
+  "tx_maps_convoy_same": "gleiche Strecke",
+  "tx_maps_convoy_other": "andere Strecke",
+  "tx_maps_convoy_cars": "Autos",
+  "tx_maps_convoy_ways": "Strecken",
+  "tx_maps_convoy_invite": "Einladen",
+  "tx_maps_convoy_leave": "Verlassen",
+  "tx_maps_convoy_note": "In Erprobung. Die Positionen gehen von Handy zu Handy; in manchen Netzen kann die Verbindung scheitern. Beim Fahren nicht bedienen."
  }
 }

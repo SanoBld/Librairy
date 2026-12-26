@@ -118,14 +118,11 @@ import com.sanobld.suite.maps.speedUnit
 import com.sanobld.suite.ui.components.M3ButtonKind
 import com.sanobld.suite.ui.components.M3LabelButton
 
-/**
- * The instruction as the banner writes it: the arrow already tells the way, so the road taken says enough.
- * The voice keeps the full sentence.
- */
-internal fun shortText(step: Step, exit: (Int) -> String): String = when {
-    step.turn == Turn.Roundabout && step.exit > 0 -> exit(step.exit) + if (step.street.isNotEmpty()) " · " + step.street else ""
-    step.street.isNotEmpty() && step.turn != Turn.Arrive && step.turn != Turn.Depart && step.turn != Turn.Ferry -> step.street
-    else -> step.text.removeSuffix(".")
+/** What to do at the turn, in a few words: "take the 2nd exit", "turn right". */
+@Composable
+private fun actionText(step: Step): String = when {
+    step.turn == Turn.Roundabout && step.exit > 0 -> tx("maps_take_exit", mapOf("n" to step.exit.toString()))
+    else -> tx("maps_turn_" + step.turn.name.lowercase())
 }
 
 /** The next turn, big enough to read at a glance. A new instruction slides in from below, the old one leaves upwards. */
@@ -153,10 +150,12 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         // The arrow grows a little as the turn comes
                         val near by animateFloatAsState(if (p.toNext < 80) 1.15f else 1f, spring(dampingRatio = 0.45f, stiffness = 300f))
                         Icon(shown.turn.icon(), null, Modifier.size(40.dp).graphicsLayer { scaleX = near; scaleY = near })
-                        Text(distanceText(p.toNext, units), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(shortText(shown) { tx("maps_short_exit", mapOf("n" to it.toString())) }, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        // A sentence: how far, what to do, then where to
+                        if (p.toNext >= 20) Text(tx("maps_banner_in", mapOf("d" to distanceText(p.toNext, units))), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(actionText(shown), fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (shown.street.isNotEmpty() && shown.turn != Turn.Arrive) Text(shown.street, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val after = p.after
                         AnimatedVisibility(after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
                             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -258,40 +257,36 @@ internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
     val speed = kmh?.let { speedIn(it, units) }
     val max = limit?.let { speedIn(it.toDouble(), units) }
     val over = speed != null && max != null && speed > max + 3
-    Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        // A new limit pops in; going over it makes the sign beat three times
-        val beat = remember { Animatable(1f) }
-        LaunchedEffect(max) {
-            beat.snapTo(0.6f)
-            beat.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 350f))
+    val scheme = MaterialTheme.colorScheme
+    val color by animateColorAsState(if (over) scheme.errorContainer else scheme.surfaceContainerHigh, tween(300))
+    val ink by animateColorAsState(if (over) scheme.onErrorContainer else scheme.onSurface, tween(300))
+    // A new limit pops in; going over it makes its sign beat three times
+    val beat = remember { Animatable(1f) }
+    LaunchedEffect(max) {
+        beat.snapTo(0.6f)
+        beat.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 350f))
+    }
+    LaunchedEffect(over) {
+        if (over) repeat(3) {
+            beat.animateTo(1.14f, tween(160))
+            beat.animateTo(1f, tween(220))
         }
-        LaunchedEffect(over) {
-            if (over) repeat(3) {
-                beat.animateTo(1.18f, tween(160))
-                beat.animateTo(1f, tween(220))
+    }
+    // One capsule: the limit and the speed side by side, round again when only one is known
+    Surface(Modifier.padding(bottom = 8.dp), shape = CircleShape, color = color, contentColor = ink, shadowElevation = 3.dp) {
+        Row(Modifier.animateContentSize(spring(dampingRatio = 0.75f, stiffness = 400f)).height(62.dp).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (max != null) Box(
+                Modifier.graphicsLayer {
+                    scaleX = beat.value
+                    scaleY = beat.value
+                }.size(52.dp).clip(CircleShape).background(Color(0xFFD32F2F)).padding(5.dp).clip(CircleShape).background(Color.White),
+                Alignment.Center,
+            ) {
+                Rolling(max) { Text("$it", color = Color.Black, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
             }
-        }
-        if (max != null) Surface(
-            Modifier.graphicsLayer {
-                scaleX = beat.value
-                scaleY = beat.value
-            },
-            shape = CircleShape, color = Color(0xFFD32F2F), shadowElevation = 3.dp,
-        ) {
-            Box(Modifier.padding(6.dp).size(48.dp).clip(CircleShape).background(Color.White), Alignment.Center) {
-                Rolling(max) { Text("$it", color = Color.Black, fontSize = 21.sp, fontWeight = FontWeight.Bold) }
-            }
-        }
-        if (speed != null) {
-            val scheme = MaterialTheme.colorScheme
-            val color by animateColorAsState(if (over) scheme.error else scheme.surfaceContainerHigh, tween(300))
-            val ink by animateColorAsState(if (over) scheme.onError else scheme.onSurface, tween(300))
-            val corner by animateDpAsState(if (over) 18.dp else 30.dp, spring(dampingRatio = 0.6f, stiffness = 500f))
-            Surface(shape = RoundedCornerShape(corner), color = color, contentColor = ink, shadowElevation = 3.dp) {
-                Column(Modifier.size(60.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                    Rolling(speed) { Text("$it", fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold) }
-                    Text(speedUnit(units), style = MaterialTheme.typography.labelSmall)
-                }
+            if (speed != null) Column(Modifier.widthIn(min = 52.dp).padding(horizontal = if (max != null) 6.dp else 0.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                Rolling(speed) { Text("$it", fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold) }
+                Text(speedUnit(units), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -426,6 +421,7 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
     }
     TripLine(trip)
     LiveSection()
+    ConvoySection(settings, units)
     Heading(tx("maps_stop_on_way"))
     // What helps on this kind of trip; by car the parking comes first when the end is near
     val kinds = when {

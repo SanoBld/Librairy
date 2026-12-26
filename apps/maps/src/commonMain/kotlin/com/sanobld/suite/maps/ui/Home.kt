@@ -102,6 +102,8 @@ internal fun HomeContent(
     /** Kinds held down: kept first. */
     pinned: List<String> = emptyList(),
     onPin: (PlaceKind) -> Unit = {},
+    /** What stands below the places. */
+    more: @Composable () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth()) {
@@ -128,6 +130,7 @@ internal fun HomeContent(
         Heading(tx("maps_history"))
         Group { for (p in recent) PlaceRow(p, Icons.Rounded.History, from?.let { distance(it, p.point) }, units) { onPlace(p) } }
     }
+    more()
     Spacer(Modifier.size(8.dp))
     Text(
         "© OpenStreetMap · OpenMapTiles · OpenFreeMap",

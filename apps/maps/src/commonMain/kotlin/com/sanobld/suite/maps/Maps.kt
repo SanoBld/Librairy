@@ -22,6 +22,7 @@ object Maps {
             CoroutineScope(SupervisorJob() + Dispatchers.Main),
             compass = platformCompass(),
             live = platformLiveLink(),
+            newLink = ::platformLiveLink,
         ).also { made = it }
 
     /** The tests put their own. */

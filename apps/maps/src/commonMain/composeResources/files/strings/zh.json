@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "下载（{n} MB）",
   "tx_maps_voice_failed": "下载失败",
   "tx_maps_voice_remove": "删除已下载语音",
-  "tx_maps_voice_sample": "两百米后右转。"
+  "tx_maps_voice_sample": "两百米后右转。",
+  "tx_maps_voice_natural": "自然语音",
+  "tx_maps_banner_in": "{d}后",
+  "tx_maps_take_exit": "走第{n}个出口",
+  "tx_maps_convoy": "车队",
+  "tx_maps_convoy_open": "创建",
+  "tx_maps_convoy_join": "加入",
+  "tx_maps_convoy_code": "车队代码",
+  "tx_maps_convoy_name": "你的名字",
+  "tx_maps_convoy_car": "汽车",
+  "tx_maps_convoy_message": "在 Map 中输入代码 {code} 加入我的车队",
+  "tx_maps_convoy_waiting": "正在等待其他车辆…",
+  "tx_maps_convoy_same": "同一路线",
+  "tx_maps_convoy_other": "其他路线",
+  "tx_maps_convoy_cars": "车辆",
+  "tx_maps_convoy_ways": "路线",
+  "tx_maps_convoy_invite": "邀请",
+  "tx_maps_convoy_leave": "退出",
+  "tx_maps_convoy_note": "测试中。位置在手机之间直接传输，某些网络下可能连接失败。驾驶时请勿操作屏幕。"
  }
 }

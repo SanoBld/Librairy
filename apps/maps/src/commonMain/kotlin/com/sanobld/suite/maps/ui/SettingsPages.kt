@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.runtime.collectAsState
 import com.sanobld.suite.core.LocaleManager
+import com.sanobld.suite.maps.nav.VoiceModel
 import com.sanobld.suite.maps.nav.VoiceModels
 import com.sanobld.suite.maps.nav.Voices
 import com.sanobld.suite.maps.rememberContactsAsk
@@ -247,38 +248,44 @@ fun PrivacyPage(nav: NavController) {
 internal fun VoiceRows(settings: SettingsStore) {
     val packs = Voices.packs?.takeIf { it.capable() } ?: return
     val language by LocaleManager.code.collectAsState()
-    val voices = VoiceModels.filter { it.language == language.take(2) }
-    if (voices.isEmpty()) return
+    val voices = VoiceModels.filter { language.take(2) in it.pack.languages }
+    val pack = voices.firstOrNull()?.pack ?: return
     val chosen by settings.collectAsState(MapsPrefs.voiceModel)
     val loading by packs.progress.collectAsState()
-    // Which voices are on the phone is read from its files: read again after a removal
-    var removed by remember { mutableStateOf(0) }
+    // Whether the pack is on the phone is read from its files: read again after a download or a removal
+    var changed by remember { mutableStateOf(0) }
+    fun label(v: VoiceModel) = tx(if (v.female) "maps_voice_female" else "maps_voice_male") + " " + v.number
+    fun take(v: VoiceModel) {
+        settings.put(MapsPrefs.voiceModel, v.id)
+        packs.speak(v, tx("maps_voice_sample"), language, 1f) {}
+    }
     Heading(tx("maps_voice_choice"))
     Group {
-        removed
-        val system = voices.none { it.id == chosen && packs.installed(it) }
-        SettingActionRow(if (system) Icons.Rounded.CheckCircle else Icons.Rounded.PhoneAndroid, tx("maps_voice_phone"), onClick = { settings.put(MapsPrefs.voiceModel, "") })
-        for (v in voices) {
-            val here = packs.installed(v)
-            val on = v.id == chosen && here
-            val state = loading?.takeIf { it.first == v.id }?.let { "${(it.second * 100).toInt()} %" }
-                ?: if (here) tx("maps_voice_ready") else tx("maps_voice_download", mapOf("n" to "${v.megabytes}"))
+        changed
+        val here = packs.installed(pack)
+        val on = voices.firstOrNull { it.id == chosen && here }
+        SettingActionRow(if (on == null) Icons.Rounded.CheckCircle else Icons.Rounded.PhoneAndroid, tx("maps_voice_phone"), onClick = { settings.put(MapsPrefs.voiceModel, "") })
+        if (here) {
+            for (v in voices) SettingActionRow(if (v == on) Icons.Rounded.CheckCircle else Icons.Rounded.RecordVoiceOver, label(v), onClick = { take(v) })
+            SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_voice_remove"), onClick = {
+                packs.remove(pack)
+                settings.put(MapsPrefs.voiceModel, "")
+                changed++
+            })
+        } else {
+            val percent = loading?.takeIf { it.first == pack.archive }?.let { "${(it.second * 100).toInt()} %" }
             SettingActionRow(
-                if (on) Icons.Rounded.CheckCircle else if (here) Icons.Rounded.RecordVoiceOver else Icons.Rounded.Download,
-                v.name + " · " + tx(if (v.female) "maps_voice_female" else "maps_voice_male"), subtitle = state,
+                Icons.Rounded.Download, tx("maps_voice_natural"),
+                subtitle = percent ?: tx("maps_voice_download", mapOf("n" to "${pack.megabytes}")),
                 onClick = {
-                    fun take() {
-                        settings.put(MapsPrefs.voiceModel, v.id)
-                        packs.speak(v, tx("maps_voice_sample"), 1f) {}
+                    if (loading == null) packs.install(pack) { ok ->
+                        if (ok) {
+                            changed++
+                            take(voices.first())
+                        } else M3Overlay.toast(tx("maps_voice_failed"))
                     }
-                    if (here) take() else if (loading == null) packs.install(v) { ok -> if (ok) take() else M3Overlay.toast(tx("maps_voice_failed")) }
                 },
             )
         }
-        if (voices.any { packs.installed(it) }) SettingActionRow(Icons.Rounded.DeleteSweep, tx("maps_voice_remove"), onClick = {
-            voices.forEach(packs::remove)
-            settings.put(MapsPrefs.voiceModel, "")
-            removed++
-        })
     }
 }

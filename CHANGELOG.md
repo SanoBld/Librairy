@@ -18,7 +18,8 @@
 ## Prochaine version
 
 ### Nouveautés
-- Map : voix naturelle téléchargeable (homme ou femme), photos des lieux dans la recherche, position en relief redessinée, bâtiments 3D plus légers.
+- Map : mode convoi (voir les autres voitures et leur trajet), voix naturelles dans toutes les langues de l’appli, consigne en phrase, compteur et limitation réunis, apparitions en fondu.
+- Map : photos des lieux dans la recherche, position en relief redessinée, bâtiments 3D plus légers.
 - **Librairy :** l'application principale, qui installe les autres et les met à jour
 - **Calculatrice :** calcul exact, mode scientifique, historique, convertisseur d'unités et de devises, calcul de dates
 - **Horloge :** alarmes, horloge mondiale de plus de 4 400 villes, minuteurs, chronomètre et widgets Android

@@ -348,6 +348,24 @@
   "tx_maps_voice_download": "Descargar ({n} MB)",
   "tx_maps_voice_failed": "No se pudo descargar",
   "tx_maps_voice_remove": "Borrar voces descargadas",
-  "tx_maps_voice_sample": "A doscientos metros, gire a la derecha."
+  "tx_maps_voice_sample": "A doscientos metros, gire a la derecha.",
+  "tx_maps_voice_natural": "Voces naturales",
+  "tx_maps_banner_in": "En {d}",
+  "tx_maps_take_exit": "Toma la salida {n}",
+  "tx_maps_convoy": "Convoy",
+  "tx_maps_convoy_open": "Crear",
+  "tx_maps_convoy_join": "Unirse",
+  "tx_maps_convoy_code": "Código del convoy",
+  "tx_maps_convoy_name": "Tu nombre",
+  "tx_maps_convoy_car": "Coche",
+  "tx_maps_convoy_message": "Únete a mi convoy en Map con el código {code}",
+  "tx_maps_convoy_waiting": "Esperando a los otros coches…",
+  "tx_maps_convoy_same": "misma ruta",
+  "tx_maps_convoy_other": "otra ruta",
+  "tx_maps_convoy_cars": "Coches",
+  "tx_maps_convoy_ways": "Rutas",
+  "tx_maps_convoy_invite": "Invitar",
+  "tx_maps_convoy_leave": "Salir",
+  "tx_maps_convoy_note": "En pruebas. Las posiciones van de teléfono a teléfono; en algunas redes la conexión puede fallar. No toques la pantalla al conducir."
  }
 }

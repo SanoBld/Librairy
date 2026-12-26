@@ -15,14 +15,14 @@ android {
 // The engine of the neural voices (Apache 2.0) is published only as a file of its releases: fetched once, checked.
 val sherpa = tasks.register("sherpa") {
     val into = layout.buildDirectory.file("sherpa/sherpa-onnx.aar")
-    val expected = "5748f570a837a1ad3798494b0a245b4a03ee58ff0344401c5cb4185e887ea9f0"
+    val expected = "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96"
     outputs.file(into)
     inputs.property("sha256", expected)
     doLast {
         val file = into.get().asFile
         fun sum() = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
         if (!file.exists() || sum() != expected) {
-            URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.13/sherpa-onnx-1.12.13.aar")
+            URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar")
                 .toURL().openStream().use { from -> file.outputStream().use { from.copyTo(it) } }
         }
         check(sum() == expected) { "sherpa-onnx: unexpected file" }

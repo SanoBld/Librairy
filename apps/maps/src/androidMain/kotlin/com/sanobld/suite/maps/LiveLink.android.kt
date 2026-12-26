@@ -25,8 +25,15 @@ private class WebLiveLink : LiveLink {
     private var loaded = false
     private val waiting = mutableListOf<String>()
 
+    override fun open(id: String, onViewers: (Int) -> Unit) = load("open(${JSONObject.quote(id)})", onViewers) {}
+
+    override fun convoy(id: String, leading: Boolean, onMessage: (String) -> Unit) =
+        load("convoy(${JSONObject.quote(id)}, $leading)", {}, onMessage)
+
+    override fun tell(json: String) = run("say(${JSONObject.quote(json)})")
+
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface", "AddJavascriptInterface")
-    override fun open(id: String, onViewers: (Int) -> Unit) {
+    private fun load(start: String, onViewers: (Int) -> Unit, onMessage: (String) -> Unit) {
         scope.launch {
             // Only the page shipped with the app runs in it
             val page = withContext(Dispatchers.IO) {
@@ -41,11 +48,12 @@ private class WebLiveLink : LiveLink {
                 @JavascriptInterface fun viewers(n: Int) { main.post { onViewers(n) } }
                 @JavascriptInterface fun ready(n: Int) {}
                 @JavascriptInterface fun problem(type: String) {}
+                @JavascriptInterface fun car(json: String) { main.post { onMessage(json) } }
             }, "host")
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(v: WebView, url: String) {
                     loaded = true
-                    v.evaluateJavascript("open(${JSONObject.quote(id)})", null)
+                    v.evaluateJavascript(start, null)
                     waiting.forEach { v.evaluateJavascript(it, null) }
                     waiting.clear()
                 }

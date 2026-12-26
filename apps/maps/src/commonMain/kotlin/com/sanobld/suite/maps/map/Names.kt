@@ -77,6 +77,9 @@ internal class Names(private val measurer: TextMeasurer) {
     var fading = false
         private set
 
+    /** Names and marks just left, fading out. */
+    private val gone = HashMap<String, Pair<Item, TimeMark>>()
+
     private fun Item.id() = when (this) {
         is Text -> "t$key"
         is Mark -> "m${spot.name}:${spot.kind}:${(x * 1e6).toLong()}"
@@ -84,9 +87,9 @@ internal class Names(private val measurer: TextMeasurer) {
 
     private fun appearing(item: Item): Float {
         val age = born[item.id()]?.elapsedNow()?.inWholeMilliseconds ?: return 1f
-        if (age >= 260) return 1f
+        if (age >= FADE_MS) return 1f
         fading = true
-        return (age / 260f).coerceAtLeast(0.1f)
+        return (age / FADE_MS.toFloat()).coerceAtLeast(0.1f)
     }
     private var labelColors: MapColors? = null
     private val glyphs = HashMap<PlaceKind, Path>()
@@ -134,8 +137,12 @@ internal class Names(private val measurer: TextMeasurer) {
         val moved = last == null || (camera.toScreen(last.center, size, density) - Offset(size.width * camera.anchorX, size.height * camera.anchorY)).getDistance() > 72 * density ||
             abs((camera.bearing - last.bearing + 540) % 360 - 180) > 20
         if (key != chosenFor || moved) {
+            val before = items
             items = choose(camera, lens, area, held, c, marks, clear)
             val now = TimeSource.Monotonic.markNow()
+            val staying = items.mapTo(HashSet()) { it.id() }
+            for (old in before) if (old.id() !in staying) gone[old.id()] = old to now
+            gone.keys.removeAll(staying)
             val kept = items.associate { it.id() to (born[it.id()] ?: now) }
             born.clear()
             born.putAll(kept)
@@ -147,35 +154,50 @@ internal class Names(private val measurer: TextMeasurer) {
         fading = false
         val inside = area.inflate(64f * density)
         val screen = Rect(-80f * density, -40f * density, size.width + 80f * density, size.height + 40f * density)
-        for (item in items) {
-            val f = flat(item.x, item.y)
-            if (!inside.contains(f)) continue
-            val at = seen(f)
-            if (!screen.contains(at)) continue
-            when (item) {
-                is Text -> {
-                    val w = item.label.width
-                    val h = item.label.height
-                    var angle = 0f
-                    if (item.street != null) {
-                        // The direction of the street as it is seen
-                        val a = item.street * PI / 180
-                        val step = 1e-7
-                        val to = seen(flat(item.x + cos(a) * step, item.y + sin(a) * step)) - at
-                        angle = (atan2(to.y, to.x) * 180 / PI).toFloat()
-                        while (angle > 90) angle -= 180
-                        while (angle < -90) angle += 180
-                    }
-                    val corner = Offset(at.x - w / 2, at.y - h / 2)
-                    val shown = appearing(item)
-                    if (item.shield != null) drawRoundRect(item.shield, corner - Offset(4f * density, density), Size(w + 8f * density, h + 2f * density), CornerRadius(4f * density), alpha = shown)
-                    rotate(angle, at) { write(item.label, corner, shown) }
+        val leaving = gone.values.iterator()
+        while (leaving.hasNext()) {
+            val (item, since) = leaving.next()
+            val age = since.elapsedNow().inWholeMilliseconds
+            if (age >= FADE_MS) leaving.remove() else {
+                fading = true
+                paint(item, 1f - age / FADE_MS.toFloat(), camera, lens, inside, screen, c, null)
+            }
+        }
+        for (item in items) paint(item, appearing(item), camera, lens, inside, screen, c, hits)
+    }
+
+    private fun DrawScope.paint(
+        item: Item, shown: Float, camera: Camera, lens: Lens?, inside: Rect, screen: Rect, c: MapColors, hits: MutableList<Pair<Rect, SpotHit>>?,
+    ) {
+        fun flat(x: Double, y: Double) = camera.toScreen(x, y, size, density)
+        fun seen(at: Offset) = lens?.project(at) ?: at
+        val f = flat(item.x, item.y)
+        if (!inside.contains(f)) return
+        val at = seen(f)
+        if (!screen.contains(at)) return
+        when (item) {
+            is Text -> {
+                val w = item.label.width
+                val h = item.label.height
+                var angle = 0f
+                if (item.street != null) {
+                    // The direction of the street as it is seen
+                    val a = item.street * PI / 180
+                    val step = 1e-7
+                    val to = seen(flat(item.x + cos(a) * step, item.y + sin(a) * step)) - at
+                    angle = (atan2(to.y, to.x) * 180 / PI).toFloat()
+                    while (angle > 90) angle -= 180
+                    while (angle < -90) angle += 180
                 }
-                is Mark -> {
-                    // The marks pop up
-                    val shown = appearing(item)
-                    var whole = Rect.Zero
-                    scale(0.5f + 0.5f * shown, at) { whole = mark(item, at, c) }
+                val corner = Offset(at.x - w / 2, at.y - h / 2)
+                if (item.shield != null) drawRoundRect(item.shield, corner - Offset(4f * density, density), Size(w + 8f * density, h + 2f * density), CornerRadius(4f * density), alpha = shown)
+                rotate(angle, at) { write(item.label, corner, shown) }
+            }
+            is Mark -> {
+                // The marks pop up as they appear and fade as they go
+                var whole = Rect.Zero
+                faded(shown, at, 200f * density) { scale(0.5f + 0.5f * shown, at) { whole = mark(item, at, c) } }
+                if (hits != null) {
                     val world = LatLon(latAt(item.y), lonAt(item.x))
                     hits += whole.inflate(6f * density) to SpotHit(item.spot.name, item.spot.kind, world)
                 }
