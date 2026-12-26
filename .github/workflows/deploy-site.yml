@@ -70,6 +70,17 @@ jobs:
               }))
             }' > $data/commits.json
 
+          # every version is also a piece of news, above those of site/news.json
+          jq -s '
+            { items: ((.[1].releases | map({
+                  id: ("news_" + (.published_at | fromdate | tostring)),
+                  type: "update",
+                  title: ("Librairy " + .tag_name),
+                  body: ((.body // "") | split("| App |")[0] | sub("\\s+$"; ""))
+                })) + .[0].items
+              | sort_by(.id) | reverse) }' $data/news.json $data/releases.json > $data/news.new
+          mv $data/news.new $data/news.json
+
           jq -n --arg branch main --rawfile md README.md \
             '{updated: (now | todate), branch: $branch, markdown: $md}' > $data/readme.json
 

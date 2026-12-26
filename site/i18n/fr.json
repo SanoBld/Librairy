@@ -117,5 +117,6 @@
  "news.info": "Info",
  "dlChooseApp": "Quelle application ?",
  "dlSoonTitle": "Bientôt disponible",
- "dlSoon": "La première version n’est pas encore publiée. Le téléchargement s’ouvrira ici dès sa sortie."
+ "dlSoon": "La première version n’est pas encore publiée. Le téléchargement s’ouvrira ici dès sa sortie.",
+ "dlSoonApp": "Cette appli arrivera avec la prochaine version."
 }
