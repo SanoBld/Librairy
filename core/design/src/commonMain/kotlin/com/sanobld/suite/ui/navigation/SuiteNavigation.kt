@@ -44,11 +44,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.sanobld.suite.ui.theme.softBlur
 import com.sanobld.suite.ui.theme.LocalStyleMotion
 import com.sanobld.suite.ui.theme.StyleMotion
+import com.sanobld.suite.update.shownTabs
 
 /** Tabs of the app with a stack of pages above them. */
 @Composable
 fun SuiteNavigation(nav: NavController) {
-    val tabs = SuiteContainer.instance.app.tabs
+    val tabs = SuiteContainer.instance.app.shownTabs
     val still = LocalReducedMotion.current || LocalStyleMotion.current.plain
     CompositionLocalProvider(LocalNavController provides nav) {
         Box(Modifier.fillMaxSize()) {

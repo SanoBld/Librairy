@@ -31,6 +31,23 @@ Une permission Android se déclare dans `apps/<id>/android/src/main/AndroidManif
 iosInfo.NSMicrophoneUsageDescription=Used to record your voice.
 ```
 
+## Un même style partout
+
+Toutes les applications doivent se ressembler. Utiliser les composants du socle plutôt que les redessiner :
+
+| Besoin | Composant |
+|---|---|
+| Écran principal | `TabPage` : titre à gauche, actions puis réglages à droite |
+| Écran ouvert par-dessus | `PageScaffold` |
+| Réglages | `SettingsPageFrame`, `SettingsSection`, les lignes `Setting…Row` |
+| Liste de cartes | groupées : `segmentedGroupShape`, 4 dp entre deux, `settingsRowContainerColor()` |
+| Boîte de dialogue | `AlertDialog` avec `M3DialogButtons` |
+| Choix entre quelques vues | `M3FilterGroup` |
+| Écran vide | `EmptyState` |
+| Heures | `is24Hours()` et `SettingHourFormatRow()` |
+
+Une application qui ne peut pas s'y plier (une carte plein écran) garde au moins les réglages, les dialogues, les boutons et les animations du socle.
+
 ## Ajouter une application
 
 1. Copier `apps/weather` vers `apps/<id>` (`<id>` : lettres minuscules) et remplacer `weather` et `Weather` partout, y compris dans les noms de dossiers et de fichiers.

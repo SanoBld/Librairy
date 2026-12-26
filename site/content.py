@@ -47,6 +47,7 @@ HUB = {
             ("Être prévenu", "Get told"),
             ("Une notification à chaque nouveauté, si vous la voulez.", "A notification for new versions, if you want it."),
         ),
+        (("Choisir sa version", "Pick a version"), ("Les anciennes restent disponibles.", "Older ones stay available.")),
     ],
 }
 
@@ -221,33 +222,47 @@ APPS = [
         "id": "files",
         "name": ("Fichiers", "Files"),
         "short": (
-            "Ranger et faire de la place.",
-            "Tidy up and free space.",
+            "Ranger, ouvrir et faire de la place.",
+            "Tidy up, open and free space.",
         ),
         "about": (
-            "Vos fichiers, avec une corbeille pour rattraper les erreurs.",
-            "Your files, with a trash to undo mistakes.",
+            "Vos fichiers, avec une corbeille pour rattraper les erreurs. Elle ouvre aussi la plupart des documents.",
+            "Your files, with a trash to undo mistakes. It opens most documents too.",
         ),
         "features": [
             (
-                ("Navigation", "Browsing"),
+                ("Ranger", "Tidy up"),
                 (
-                    "Catégories, raccourcis, favoris et fichiers récents, en liste ou en grille.",
-                    "Categories, shortcuts, favourites and recent files, as a list or a grid.",
+                    "Catégories, favoris, fichiers récents, recherche et sélection multiple.",
+                    "Categories, favourites, recent files, search and multiple selection.",
+                ),
+            ),
+            (
+                ("Ouvrir", "Open"),
+                (
+                    "Photos, PDF, documents, texte, vidéos et musique, en plein écran.",
+                    "Pictures, PDF, documents, text, video and music, full screen.",
                 ),
             ),
             (
                 ("Corbeille et archives", "Trash and archives"),
                 (
-                    "Annulation et restauration, création de zip et extraction de zip, tar et gz.",
-                    "Undo and restore, zip creation and extraction of zip, tar and gz.",
+                    "Annulation et restauration, création de zip et extraction des archives.",
+                    "Undo and restore, zip creation and archive extraction.",
                 ),
             ),
             (
-                ("Analyse de l'espace", "Space analysis"),
+                ("Faire de la place", "Free space"),
                 (
                     "Les plus gros fichiers, les doublons et les dossiers vides.",
                     "Biggest files, duplicates and empty folders.",
+                ),
+            ),
+            (
+                ("Drive et OneDrive", "Drive and OneDrive"),
+                (
+                    "Possible avec vos propres identifiants Google ou Microsoft.",
+                    "Possible with your own Google or Microsoft identifiers.",
                 ),
             ),
         ],

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.ui.components.M3Overlay
 import com.sanobld.suite.ui.navigation.NavController
@@ -15,7 +16,8 @@ import com.sanobld.suite.ui.theme.showApp
 private val announced = mutableSetOf<String>()
 
 private fun NavController.openUpdates() {
-    push("settings_updates") { UpdatesPage(it) }
+    // The last tab (update/UpdatesTab.kt)
+    selectTab(SuiteContainer.instance.app.shownTabs.lastIndex)
 }
 
 /** Says once that a new version exists, and opens the updates page from the message or the notification. */
