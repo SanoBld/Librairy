@@ -122,7 +122,7 @@ import com.sanobld.suite.ui.components.M3LabelButton
 @Composable
 private fun actionText(step: Step): String = when {
     step.turn == Turn.Roundabout && step.exit > 0 -> tx("maps_take_exit", mapOf("n" to step.exit.toString()))
-    else -> tx("maps_turn_" + step.turn.name.lowercase())
+    else -> tx("maps_turn_${step.turn.name.lowercase()}")
 }
 
 /** The next turn, big enough to read at a glance. A new instruction slides in from below, the old one leaves upwards. */
