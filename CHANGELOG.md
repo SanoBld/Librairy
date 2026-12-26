@@ -18,11 +18,15 @@
 ## Prochaine version
 
 ### Nouveautés
+- Map : mode convoi (voir les autres voitures et leur trajet), voix naturelles dans toutes les langues de l’appli, consigne en phrase, compteur et limitation réunis, apparitions en fondu.
+- Map : photos des lieux dans la recherche, position en relief redessinée, bâtiments 3D plus légers.
 - **Librairy :** l'application principale, qui installe les autres et les met à jour
 - **Calculatrice :** calcul exact, mode scientifique, historique, convertisseur d'unités et de devises, calcul de dates
 - **Horloge :** alarmes, horloge mondiale de plus de 4 400 villes, minuteurs, chronomètre et widgets Android
 - **Météo :** prévisions sur 16 jours, pluie des deux prochaines heures, qualité de l'air, pollens, alertes et radar
 - **Dictaphone :** enregistrement en arrière-plan, repères, coupe, et transcription faite sur l'appareil
+- **Map :** carte, lieux, itinéraires, guidage vocal avec la position sur l'écran verrouillé, zones de danger, cartes à télécharger, statistiques et suivi en direct (en test)
+- **Map en plus :** bâtiments en relief, logos des enseignes, filtres sur la carte, dos d’âne et passages à niveau, lieux personnalisés, trajets habituels et contacts sur la carte (au choix), dénivelé et vélos en libre-service
 - **Deux styles dans chaque application :** Material You ou Nothing
 - **Dix langues**
 - **Mises à jour intégrées :** chaque application cherche ses nouvelles versions, prend le fichier fait pour l'appareil et garde la liste des anciennes

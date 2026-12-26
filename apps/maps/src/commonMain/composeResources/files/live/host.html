@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>/*PEERJS*/</script>
+<script>
+// The phone's side: it keeps the last state and hands it to whoever opens the link. Nothing is stored anywhere.
+var peer = null, viewers = [], route = null, last = null, ID = null, closed = false;
+function tell(name, value) { if (window.host && window.host[name]) window.host[name](value); }
+function count() { tell('viewers', viewers.filter(function (c) { return c.open; }).length); }
+function open(id) {
+  ID = id;
+  peer = new Peer(id);
+  peer.on('open', function () { tell('ready', 1); });
+  peer.on('connection', function (c) {
+    // A link passed around too far: no more than this many at once
+    if (viewers.length >= 8) { c.on('open', function () { c.close(); }); return; }
+    viewers.push(c);
+    c.on('open', function () { if (route) c.send(route); if (last) c.send(last); count(); });
+    c.on('close', function () { viewers = viewers.filter(function (v) { return v !== c; }); count(); });
+  });
+  peer.on('disconnected', function () { if (!closed) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
+  peer.on('error', function (e) { tell('problem', String(e.type)); if (!closed && peer.destroyed) setTimeout(function () { open(ID); }, 5000); });
+}
+// ── Convoy: a few cars that see one another. The one who opened it passes the words of each to the others. ──
+var lead = false, up = null, mine = {}, others = {};
+function convoy(id, leading) {
+  ID = id; lead = leading;
+  peer = leading ? new Peer(id) : new Peer();
+  peer.on('open', function () { if (!leading) reach(); });
+  if (leading) peer.on('connection', function (c) {
+    if (viewers.length >= 7) { c.on('open', function () { c.close(); }); return; }
+    viewers.push(c);
+    c.on('open', function () {
+      var k, t;
+      for (t in mine) c.send(mine[t]);
+      for (k in others) for (t in others[k]) c.send(others[k][t]);
+    });
+    c.on('data', function (d) {
+      if (typeof d === 'string' && d.indexOf('"gone"') > 0 && d.length < 200) { delete others[c.peer]; tell('car', d); viewers.forEach(function (v) { if (v !== c && v.open) v.send(d); }); return; }
+      var m = keep(c.peer, d); if (m) viewers.forEach(function (v) { if (v !== c && v.open) v.send(d); }); });
+    c.on('close', function () {
+      viewers = viewers.filter(function (v) { return v !== c; });
+      var gone = others[c.peer] && others[c.peer].id;
+      delete others[c.peer];
+      if (gone) { var bye = JSON.stringify({ t: 'gone', id: gone }); send(bye); tell('car', bye); }
+    });
+  });
+  peer.on('disconnected', function () { if (!closed) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
+  peer.on('error', function (e) {
+    tell('problem', String(e.type));
+    if (closed) return;
+    if (peer.destroyed) setTimeout(function () { convoy(ID, lead); }, 5000);
+    else if (!lead && e.type === 'peer-unavailable') setTimeout(reach, 5000);
+  });
+}
+function reach() {
+  if (closed || lead || (up && up.open)) return;
+  var c = peer.connect(ID, { reliable: true });
+  up = c;
+  c.on('open', function () { for (var t in mine) c.send(mine[t]); });
+  c.on('data', function (d) { tell('car', String(d)); });
+  c.on('close', function () { if (up === c) up = null; if (!closed) setTimeout(reach, 5000); });
+}
+// The last words of each car, for one who joins later
+function keep(from, d) {
+  try {
+    if (typeof d !== 'string' || d.length > 40000) return false;
+    var m = JSON.parse(d);
+    if (m.t !== 'car' && m.t !== 'way') return false;
+    if (!others[from]) others[from] = {};
+    others[from][m.t] = d;
+    others[from].id = m.id;
+    Object.defineProperty(others[from], 'id', { enumerable: false, configurable: true, writable: true });
+    tell('car', d);
+    return true;
+  } catch (e) { return false; }
+}
+function say(json) {
+  var m = JSON.parse(json);
+  mine[m.t] = json;
+  if (lead) send(json); else if (up && up.open) up.send(json); else if (peer && peer.open) reach();
+}
+function send(json) { viewers.forEach(function (c) { if (c.open) c.send(json); }); }
+function setRoute(json) { route = json; send(json); }
+function position(json) { last = json; send(json); }
+function end() {
+  closed = true;
+  if (mine.car) {
+    var bye = JSON.stringify({ t: 'gone', id: JSON.parse(mine.car).id });
+    if (lead) send(bye); else if (up && up.open) up.send(bye);
+  } else send('{"t":"end"}');
+  setTimeout(function () { if (peer) peer.destroy(); }, 1500);
+}
+</script>

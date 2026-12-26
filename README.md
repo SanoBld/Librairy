@@ -22,10 +22,11 @@ Librairy est une suite d'applications du quotidien, libres, gratuites et sans pu
 | <img src="apps/library/icon.svg" width="48" alt=""> | **Librairy** | L'application principale : elle installe les autres et les met à jour. |
 | <img src="apps/calculator/icon.svg" width="48" alt=""> | **Calculatrice** | Calcul exact, mode scientifique, historique, convertisseur d'unités et de devises, calcul de dates. |
 | <img src="apps/clock/icon.svg" width="48" alt=""> | **Horloge** | Alarmes, horloge mondiale, minuteurs, chronomètre et widgets Android. |
+| <img src="apps/maps/icon.svg" width="48" alt=""> | **Map** | Carte, lieux, itinéraires en voiture, à vélo, à pied et en transports, guidage vocal et Android Auto. |
 | <img src="apps/weather/icon.svg" width="48" alt=""> | **Météo** | Prévisions sur 16 jours, pluie, qualité de l'air, pollens, alertes et radar. |
 | <img src="apps/recorder/icon.svg" width="48" alt=""> | **Dictaphone** | Enregistrement, lecture, coupe et transcription sur l'appareil. |
 
-Chaque application existe dans deux styles, au choix dans ses réglages :
+Chaque application, sauf Map, existe dans deux styles, au choix dans ses réglages :
 
 - **Material You** : les couleurs, formes, polices et animations de Material 3 Expressive, avec les options de personnalisation de [LastStats](https://github.com/SanoBld/LastStats) ;
 - **Nothing** : noir, blanc, une touche de rouge et des points, avec des animations courtes et nettes.

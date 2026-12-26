@@ -47,6 +47,35 @@ The world clock names its cities with data from [GeoNames](https://www.geonames.
 reorganised, and names countries, days and months with data from [Unicode CLDR](https://cldr.unicode.org)
 (Unicode License v3).
 
+The Map app uses the [Android for Cars App Library](https://developer.android.com/training/cars/apps) (Apache
+License 2.0). Its map comes from [OpenFreeMap](https://openfreemap.org) (© OpenMapTiles), with data © OpenStreetMap
+contributors (ODbL), also in the test tile of `apps/maps`; addresses and routes come from the
+[IGN Géoplateforme](https://geoservices.ign.fr) (Licence Ouverte 2.0), from Valhalla servers run by FOSSGIS and from
+[Open-Meteo](https://open-meteo.com) (towns, CC BY 4.0). Aerial pictures come from the IGN, public transport from
+[Transitous](https://transitous.org/sources), fuel prices from data.economie.gouv.fr (Licence Ouverte), opening hours
+from Nominatim (OpenStreetMap) and street pictures from [Panoramax](https://panoramax.fr). Weather from
+[MET Norway](https://api.met.no) (CC BY 4.0), reviews from [Mangrove Reviews](https://mangrove.reviews) (CC BY 4.0),
+articles from Wikipedia (CC BY-SA). Danger zones are built from the list of fixed speed cameras of the French road
+safety agency (data.gouv.fr, Licence Ouverte 2.0). Road works and
+incidents come from Bison Futé (Licence Ouverte), and live traffic, with a personal key only, from
+[TomTom](https://developer.tomtom.com). Live sharing uses [PeerJS](https://peerjs.com) (MIT, see
+`licenses/PeerJS-MIT.txt`); the page that follows a trip draws its map with
+[MapLibre GL JS](https://maplibre.org) (BSD 3-Clause).
+
+Shared bikes are told by [CityBikes](https://citybik.es), the relief by the Valhalla server of FOSSGIS.
+
+### Neural voices
+Map can download a voice that runs on the phone: the engine is [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
+(Apache 2.0, with ONNX Runtime, MIT). The voices are downloaded on request and not shipped with the app:
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3) by Supertone Inc. (model under the OpenRAIL-M license,
+with its use restrictions) and, for Chinese, the [Piper](https://github.com/rhasspy/piper) voice "chaowen"
+(recordings CC0, [OHF-Voice](https://github.com/OHF-Voice/voice-datasets)).
+
+### Brand logos
+Map draws the logos of well-known shops from [Simple Icons](https://simpleicons.org) (CC0 1.0 for the files).
+The names and logos remain trademarks of their owners; they only say which shop stands where, and imply no
+link with or approval by them. A brand with no file there keeps the neutral sign of its kind.
+
 ### Fonts
 
 Google Sans Flex, Inter, Roboto, Roboto Slab, Open Sans, Space Grotesk, Space Mono, Dancing Script, Mynerve,
