@@ -8,7 +8,12 @@ object Prefs {
     /** Design of the app: "material" (Material You) or "nothing". See DesignStyle. */
     val designStyle = StringPref("suite_design_style", "material")
 
-    /** Nothing only: dot matrix font for the big texts, the one the person imported, and the red accent (off: the system colour). */
+    /**
+     * Nothing only. Big numbers: "dots", "serif" (the newspaper style) or "plain"; empty follows the older
+     * on/off setting. Then the serif for titles, the imported dot font, and the red accent (off: the system colour).
+     */
+    val nothingFigures = StringPref("suite_nothing_figures", "")
+    val nothingSerifTitles = BoolPref("suite_nothing_serif_titles", false)
     val nothingDots = BoolPref("suite_nothing_dots", true)
     val nothingFontB64 = StringPref("suite_nothing_font_b64")
     val nothingFontName = StringPref("suite_nothing_font_name")

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.sanobld.suite.core.systemDotFont
 import com.sanobld.suite.data.NothingFontStore
 import com.sanobld.suite.resources.Res
+import com.sanobld.suite.resources.besley_400
+import com.sanobld.suite.resources.besley_500
 import com.sanobld.suite.resources.geist
 import com.sanobld.suite.resources.geist_mono
 import com.sanobld.suite.resources.librairy_dot
@@ -108,22 +110,28 @@ object NothingStyle {
     )
 
     /**
-     * Display styles: dots, for one big number or a few words per screen (36 sp or more).
-     * Headlines, titles and body: Geist. Labels: Geist Mono, for units and small captions.
+     * Display styles: dots (or the serif), for one big number or a few words per screen (36 sp or more).
+     * Headlines, titles and body: Geist, or the serif for headlines and large titles. Labels: Geist Mono, for
+     * units and small captions.
      */
-    fun typography(fonts: NothingFonts, dots: Boolean): Typography {
+    fun typography(fonts: NothingFonts, figures: NothingFigures, serifTitles: Boolean): Typography {
         val d = Typography()
-        val big = if (dots) fonts.dots else fonts.text
+        val big = when (figures) {
+            NothingFigures.Dots -> fonts.dots
+            NothingFigures.Serif -> fonts.serif
+            NothingFigures.Plain -> fonts.text
+        }
+        val title = if (serifTitles) fonts.serif else fonts.text
         fun TextStyle.of(family: FontFamily, size: Float, line: Float, weight: Int = 400, spacing: Float = 0f) =
             copy(fontFamily = family, fontWeight = FontWeight(weight), fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.sp, fontSynthesis = FontSynthesis.None)
         return d.copy(
             displayLarge = d.displayLarge.of(big, 72f, 72f),
             displayMedium = d.displayMedium.of(big, 48f, 50f),
             displaySmall = d.displaySmall.of(big, 40f, 44f),
-            headlineLarge = d.headlineLarge.of(fonts.text, 30f, 34f, spacing = -0.6f),
-            headlineMedium = d.headlineMedium.of(fonts.text, 26f, 31f, spacing = -0.5f),
-            headlineSmall = d.headlineSmall.of(fonts.text, 24f, 29f, spacing = -0.4f),
-            titleLarge = d.titleLarge.of(fonts.text, 20f, 26f, 500),
+            headlineLarge = d.headlineLarge.of(title, 30f, 34f, spacing = -0.6f),
+            headlineMedium = d.headlineMedium.of(title, 26f, 31f, spacing = -0.5f),
+            headlineSmall = d.headlineSmall.of(title, 24f, 29f, spacing = -0.4f),
+            titleLarge = d.titleLarge.of(title, 20f, 26f, 500),
             titleMedium = d.titleMedium.of(fonts.text, 17f, 22f, 500),
             titleSmall = d.titleSmall.of(fonts.text, 14f, 19f, 500),
             bodyLarge = d.bodyLarge.of(fonts.text, 16f, 22f),
@@ -147,8 +155,21 @@ object NothingStyle {
     }
 }
 
-/** Fonts of the Nothing design: [dots] for big numbers, [text] to read, [mono] for units, values and sums. */
-class NothingFonts(val dots: FontFamily, val text: FontFamily, val mono: FontFamily)
+/** How big numbers are written. */
+enum class NothingFigures(val key: String) {
+    Dots("dots"), Serif("serif"), Plain("plain");
+
+    companion object {
+        /** [saved] is the chosen key; before there was one, the setting was only "dots, on or off". */
+        fun of(saved: String, dotsBefore: Boolean): NothingFigures = entries.firstOrNull { it.key == saved } ?: if (dotsBefore) Dots else Plain
+    }
+}
+
+/**
+ * Fonts of the Nothing design: [dots] or [serif] for big numbers and titles, [text] to read, [mono] for units,
+ * values and sums.
+ */
+class NothingFonts(val dots: FontFamily, val text: FontFamily, val mono: FontFamily, val serif: FontFamily)
 
 private val weights = listOf(400, 500, 600, 700, 800, 900)
 
@@ -173,5 +194,9 @@ fun rememberNothingFonts(): NothingFonts {
     // The design only has two weights: regular, and medium for anything heavier
     val text = variableFamily(Res.font.geist) { FontVariation.Settings(FontVariation.weight(if (it > 400) 500 else 400)) }
     val mono = variableFamily(Res.font.geist_mono) { FontVariation.Settings(FontVariation.weight(if (it > 400) 500 else 400)) }
-    return remember(dots, text, mono) { NothingFonts(dots, text, mono) }
+    // Besley, a free serif close to the one of Nothing (NType 82, which may not be shared)
+    val regular = Font(Res.font.besley_400, FontWeight.Normal)
+    val medium = Font(Res.font.besley_500, FontWeight.Medium)
+    val serif = remember(regular, medium) { FontFamily(regular, medium) }
+    return remember(dots, text, mono, serif) { NothingFonts(dots, text, mono, serif) }
 }

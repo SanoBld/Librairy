@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "Корзина пуста",
   "tx_recorder_binned": "Перемещено в корзину",
   "tx_recorder_empty": "Записей пока нет",
-  "tx_recorder_empty_s": "Нажмите большую кнопку, чтобы начать.",
+  "tx_recorder_empty_s": "Откройте вкладку «Запись» и нажмите большую кнопку.",
   "tx_recorder_no_favorite": "Избранного пока нет",
   "tx_recorder_no_favorite_s": "Звёздочка держит запись наверху.",
   "tx_recorder_no_match": "Ничего не найдено",

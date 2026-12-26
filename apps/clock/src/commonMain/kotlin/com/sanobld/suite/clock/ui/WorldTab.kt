@@ -1,5 +1,8 @@
 package com.sanobld.suite.clock.ui
 
+import com.sanobld.suite.ui.components.SwipeAction
+import com.sanobld.suite.ui.components.SwipeRow
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.AnimatedContent
@@ -45,10 +48,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -244,7 +244,7 @@ private fun CityList(modifier: Modifier, header: (@Composable () -> Unit)?) {
             val p = remember(c, book, language) { place(c.id, c.zone, false) }
             val moving = drag.key == c.id
             Box((if (moving) Modifier.zIndex(1f).graphicsLayer { translationY = drag.offset } else Modifier.animateItem()).fillMaxWidth()) {
-                if (p != null) Dismissible({
+                if (p != null) Dismissible(if (nothing) RoundedCornerShape(16.dp) else MaterialTheme.shapes.large, {
                     val before = ClockEngine.data.value.cities
                     ClockEngine.removeCity(c.id)
                     undo(tx("clock_city_removed", mapOf("city" to p.name))) { ClockEngine.setCities(before) }
@@ -319,23 +319,12 @@ private class DragState(private val list: LazyListState) {
     }
 }
 
+/** A card that a swipe to either side deletes. [shape] is that of the card. */
 @Composable
-internal fun Dismissible(onGone: () -> Unit, content: @Composable () -> Unit) {
-    val state = rememberSwipeToDismissBoxState()
+internal fun Dismissible(shape: Shape, onGone: () -> Unit, content: @Composable () -> Unit) {
     val s = MaterialTheme.colorScheme
-    // The list saves this state under the item's key: without this, Undo would bring the card back still swiped away
-    LaunchedEffect(Unit) { state.snapTo(SwipeToDismissBoxValue.Settled) }
-    SwipeToDismissBox(
-        state,
-        backgroundContent = {
-            // Nothing behind a card at rest: its red would show around the rounded corners
-            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) Box(Modifier.fillMaxSize().clip(MaterialTheme.shapes.large).background(s.errorContainer).padding(horizontal = 24.dp)) {
-                val start = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-                Icon(Icons.Rounded.Delete, null, Modifier.align(if (start) Alignment.CenterStart else Alignment.CenterEnd), tint = s.onErrorContainer)
-            }
-        },
-        onDismiss = { onGone() },
-    ) { content() }
+    val delete = SwipeAction(Icons.Rounded.Delete, s.errorContainer, s.onErrorContainer, leaves = true, run = onGone)
+    SwipeRow(delete, delete, shape = shape, content = content)
 }
 
 @Composable

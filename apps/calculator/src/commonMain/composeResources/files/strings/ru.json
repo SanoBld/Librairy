@@ -6,6 +6,8 @@
   "tx_calculator_converter": "Конвертер",
   "tx_calculator_copy": "Копировать",
   "tx_calculator_paste": "Вставить",
+  "tx_calculator_history_deleted": "Вычисление удалено",
+  "tx_calculator_undo": "Отменить",
   "tx_calculator_delete": "Удалить",
   "tx_calculator_copied": "Скопировано",
   "tx_calculator_paste_bad": "Этот текст не является выражением",

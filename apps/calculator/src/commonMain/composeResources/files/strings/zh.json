@@ -6,6 +6,8 @@
   "tx_calculator_converter": "换算器",
   "tx_calculator_copy": "复制",
   "tx_calculator_paste": "粘贴",
+  "tx_calculator_history_deleted": "算式已删除",
+  "tx_calculator_undo": "撤消",
   "tx_calculator_delete": "删除",
   "tx_calculator_copied": "已复制",
   "tx_calculator_paste_bad": "此文本不是算式",

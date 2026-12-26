@@ -4,6 +4,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.sanobld.suite.ui.theme.m3Clickable
 import com.sanobld.suite.ui.theme.LocalReducedMotion
 import com.sanobld.suite.ui.theme.LocalNoAnimations
@@ -125,7 +126,9 @@ fun AlarmsTab() {
                     item(key = "access", span = { GridItemSpan(maxLineSpan) }) { AlarmNotices() }
                     items(list, key = { it.id }) { a ->
                         Box(Modifier.animateItem()) {
-                            Dismissible({ remove(a) }) {
+                            // Same corners as the card, which is rounder when on
+                            val on = a.enabled || a.snoozedUntil > 0
+                            Dismissible(RoundedCornerShape(if (nothing) 16.dp else if (on) 36.dp else 20.dp), { remove(a) }) {
                                 AlarmCard(
                                     a, open == a.id,
                                     onToggle = { open = if (open == a.id) "" else a.id },

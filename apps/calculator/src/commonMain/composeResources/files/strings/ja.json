@@ -6,6 +6,8 @@
   "tx_calculator_converter": "単位変換",
   "tx_calculator_copy": "コピー",
   "tx_calculator_paste": "貼り付け",
+  "tx_calculator_history_deleted": "計算を削除しました",
+  "tx_calculator_undo": "元に戻す",
   "tx_calculator_delete": "削除",
   "tx_calculator_copied": "コピーしました",
   "tx_calculator_paste_bad": "このテキストは計算式ではありません",

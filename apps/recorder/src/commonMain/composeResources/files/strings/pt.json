@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "A lixeira está vazia",
   "tx_recorder_binned": "Movida para a lixeira",
   "tx_recorder_empty": "Nenhuma gravação ainda",
-  "tx_recorder_empty_s": "Toque no botão grande para começar.",
+  "tx_recorder_empty_s": "Abra o separador «Gravar» e prima o botão grande.",
   "tx_recorder_no_favorite": "Nenhum favorito ainda",
   "tx_recorder_no_favorite_s": "A estrela mantém uma gravação no topo.",
   "tx_recorder_no_match": "Nada encontrado",

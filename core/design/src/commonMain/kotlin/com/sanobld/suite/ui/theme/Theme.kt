@@ -143,9 +143,12 @@ fun SuiteTheme(content: @Composable () -> Unit) {
     val scheme = if (noAnims) target else animated
     val expressiveFonts = rememberExpressiveFonts()
     val nothingFonts = rememberNothingFonts()
-    val dots by settings.collectAsState(Prefs.nothingDots)
-    val typography = remember(nothing, fontKey, customFamily, expressiveFonts, nothingFonts, dots) {
-        if (nothing) NothingStyle.typography(nothingFonts, dots)
+    val dotsBefore by settings.collectAsState(Prefs.nothingDots)
+    val figuresKey by settings.collectAsState(Prefs.nothingFigures)
+    val figures = NothingFigures.of(figuresKey, dotsBefore)
+    val serifTitles by settings.collectAsState(Prefs.nothingSerifTitles)
+    val typography = remember(nothing, fontKey, customFamily, expressiveFonts, nothingFonts, figures, serifTitles) {
+        if (nothing) NothingStyle.typography(nothingFonts, figures, serifTitles)
         else appTypography(
             FontCatalog.familyFor(fontKey, customFamily),
             if (fontKey == FontCatalog.DEFAULT_KEY) expressiveFonts else null,

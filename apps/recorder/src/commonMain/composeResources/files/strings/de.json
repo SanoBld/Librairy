@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "Der Papierkorb ist leer",
   "tx_recorder_binned": "In den Papierkorb verschoben",
   "tx_recorder_empty": "Noch keine Aufnahme",
-  "tx_recorder_empty_s": "Drücke die große Taste, um zu beginnen.",
+  "tx_recorder_empty_s": "Öffnen Sie den Tab „Aufnehmen“ und drücken Sie den großen Knopf.",
   "tx_recorder_no_favorite": "Noch keine Favoriten",
   "tx_recorder_no_favorite_s": "Der Stern hält eine Aufnahme ganz oben.",
   "tx_recorder_no_match": "Nichts gefunden",

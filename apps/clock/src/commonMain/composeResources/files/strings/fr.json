@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "en pause du {from} au {to}",
   "tx_clock_next_on": "prochaine : {date}",
   "tx_clock_alarm_time": "Heure de l'alarme",
+  "tx_clock_timer_deleted": "Minuteur supprimé",
   "tx_clock_alarm_deleted": "Alarme supprimée",
   "tx_clock_undo": "Annuler",
   "tx_clock_delete": "Supprimer",

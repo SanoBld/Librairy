@@ -6,6 +6,8 @@
   "tx_calculator_converter": "Convertisseur",
   "tx_calculator_copy": "Copier",
   "tx_calculator_paste": "Coller",
+  "tx_calculator_history_deleted": "Calcul supprimé",
+  "tx_calculator_undo": "Annuler",
   "tx_calculator_delete": "Supprimer",
   "tx_calculator_copied": "Copié",
   "tx_calculator_paste_bad": "Ce texte n'est pas un calcul",

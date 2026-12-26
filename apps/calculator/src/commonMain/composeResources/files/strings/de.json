@@ -6,6 +6,8 @@
   "tx_calculator_converter": "Umrechner",
   "tx_calculator_copy": "Kopieren",
   "tx_calculator_paste": "Einfügen",
+  "tx_calculator_history_deleted": "Rechnung gelöscht",
+  "tx_calculator_undo": "Rückgängig",
   "tx_calculator_delete": "Löschen",
   "tx_calculator_copied": "Kopiert",
   "tx_calculator_paste_bad": "Dieser Text ist keine Rechnung",

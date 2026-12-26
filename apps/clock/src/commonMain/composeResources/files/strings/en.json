@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "paused from {from} to {to}",
   "tx_clock_next_on": "next: {date}",
   "tx_clock_alarm_time": "Alarm time",
+  "tx_clock_timer_deleted": "Timer deleted",
   "tx_clock_alarm_deleted": "Alarm deleted",
   "tx_clock_undo": "Undo",
   "tx_clock_delete": "Delete",

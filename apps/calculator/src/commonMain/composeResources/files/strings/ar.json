@@ -6,6 +6,8 @@
   "tx_calculator_converter": "محوّل الوحدات",
   "tx_calculator_copy": "نسخ",
   "tx_calculator_paste": "لصق",
+  "tx_calculator_history_deleted": "تم حذف العملية",
+  "tx_calculator_undo": "تراجع",
   "tx_calculator_delete": "حذف",
   "tx_calculator_copied": "تم النسخ",
   "tx_calculator_paste_bad": "هذا النص ليس عملية حسابية",

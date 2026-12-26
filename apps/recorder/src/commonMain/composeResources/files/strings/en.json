@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "The bin is empty",
   "tx_recorder_binned": "Moved to the bin",
   "tx_recorder_empty": "No recording yet",
-  "tx_recorder_empty_s": "Press the big button to start.",
+  "tx_recorder_empty_s": "Open the “Record” tab and press the big button.",
   "tx_recorder_no_favorite": "No favorite yet",
   "tx_recorder_no_favorite_s": "The star keeps a recording at the top.",
   "tx_recorder_no_match": "Nothing found",

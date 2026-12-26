@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
@@ -103,7 +104,11 @@ fun TimersTab() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(key = "access", span = { GridItemSpan(maxLineSpan) }) { AccessCard() }
-                    items(data.timers, key = { it.id }) { t -> TimerCard(t, Modifier.animateItem()) }
+                    items(data.timers, key = { it.id }) { t ->
+                        Box(Modifier.animateItem()) {
+                            Dismissible(RoundedCornerShape(if (t.running && !nothing) 40.dp else 24.dp), { removeTimer(t) }) { TimerCard(t) }
+                        }
+                    }
                 }
             }
             if (!setup) ClockFab(Icons.Rounded.Add, tx("clock_add_timer")) { adding = true }
@@ -230,23 +235,21 @@ private fun PadKey(label: String?, size: Dp, onLong: (() -> Unit)? = null, onCli
 }
 
 @Composable
-private fun TimerCard(t: TimerItem, modifier: Modifier) {
+private fun TimerCard(t: TimerItem) {
     val s = MaterialTheme.colorScheme
     val now by rememberNow(if (t.total <= 60_000) 100 else 250, t.running)
     val left = t.left(now)
     var naming by rememberSaveable { mutableStateOf(false) }
     val color by animateColorAsState(if (t.done && !nothing) s.errorContainer else s.surfaceContainer, M3Motion.effectsDefault(), label = "timer")
     val ink = if (t.done && !nothing) s.onErrorContainer else s.onSurface
-    M3ShapeMorph(M3Corners.all(if (t.running && !nothing) 40.dp else 24.dp), color, modifier.fillMaxWidth(), PaddingValues(16.dp)) {
+    M3ShapeMorph(M3Corners.all(if (t.running && !nothing) 40.dp else 24.dp), color, Modifier.fillMaxWidth(), PaddingValues(16.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     t.label.ifEmpty { tx("clock_timer_of", mapOf("time" to lengthText(t.initial))) },
                     Modifier.weight(1f).m3Clickable({ naming = true }).padding(8.dp), style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                IconButton({
-                    ClockEngine.deleteTimer(t.id)
-                }) { Icon(Icons.Rounded.Close, tx("clock_delete"), tint = ink) }
+                IconButton({ removeTimer(t) }) { Icon(Icons.Rounded.Close, tx("clock_delete"), tint = ink) }
             }
             TimeRing(if (t.done) 1f else left / t.total.coerceAtLeast(1).toFloat(), t.running && !t.done, Modifier.widthIn(max = 230.dp).fillMaxWidth(), alert = t.done) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -268,6 +271,13 @@ private fun TimerCard(t: TimerItem, modifier: Modifier) {
         }
     }
     if (naming) NameDialog(tx("clock_name"), t.label, { naming = false }) { naming = false; ClockEngine.renameTimer(t.id, it) }
+}
+
+/** Deletes with a way back, as for alarms and cities: a swipe or the cross must not lose a running timer. */
+private fun removeTimer(t: TimerItem) {
+    val at = ClockEngine.data.value.timers.indexOfFirst { it.id == t.id }
+    ClockEngine.deleteTimer(t.id)
+    undo(tx("clock_timer_deleted")) { ClockEngine.restoreTimer(t, at) }
 }
 
 /** "5 min", "1 h 5 min", "1:30" when there are seconds. */

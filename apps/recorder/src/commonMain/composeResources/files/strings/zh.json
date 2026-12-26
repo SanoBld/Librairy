@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "回收站是空的",
   "tx_recorder_binned": "已移到回收站",
   "tx_recorder_empty": "还没有录音",
-  "tx_recorder_empty_s": "按大按钮开始。",
+  "tx_recorder_empty_s": "打开“录音”标签页，然后按大按钮。",
   "tx_recorder_no_favorite": "还没有收藏",
   "tx_recorder_no_favorite_s": "加星的录音会排在最前面。",
   "tx_recorder_no_match": "未找到结果",

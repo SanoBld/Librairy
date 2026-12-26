@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "pausiert von {from} bis {to}",
   "tx_clock_next_on": "nächster: {date}",
   "tx_clock_alarm_time": "Weckzeit",
+  "tx_clock_timer_deleted": "Timer gelöscht",
   "tx_clock_alarm_deleted": "Wecker gelöscht",
   "tx_clock_undo": "Rückgängig",
   "tx_clock_delete": "Löschen",

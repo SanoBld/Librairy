@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "Il cestino è vuoto",
   "tx_recorder_binned": "Spostata nel cestino",
   "tx_recorder_empty": "Nessuna registrazione",
-  "tx_recorder_empty_s": "Premi il pulsante grande per iniziare.",
+  "tx_recorder_empty_s": "Apri la scheda «Registra» e premi il pulsante grande.",
   "tx_recorder_no_favorite": "Nessun preferito",
   "tx_recorder_no_favorite_s": "La stella tiene una registrazione in cima.",
   "tx_recorder_no_match": "Nessun risultato",

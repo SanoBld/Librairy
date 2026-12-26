@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "La papelera está vacía",
   "tx_recorder_binned": "Movida a la papelera",
   "tx_recorder_empty": "Aún no hay grabaciones",
-  "tx_recorder_empty_s": "Pulsa el botón grande para empezar.",
+  "tx_recorder_empty_s": "Abra la pestaña «Grabar» y pulse el botón grande.",
   "tx_recorder_no_favorite": "Aún no hay favoritas",
   "tx_recorder_no_favorite_s": "La estrella deja una grabación arriba.",
   "tx_recorder_no_match": "No se encontró nada",

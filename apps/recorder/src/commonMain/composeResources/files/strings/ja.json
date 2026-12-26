@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "ゴミ箱は空です",
   "tx_recorder_binned": "ゴミ箱に移動しました",
   "tx_recorder_empty": "録音はまだありません",
-  "tx_recorder_empty_s": "大きなボタンを押すと始まります。",
+  "tx_recorder_empty_s": "「録音」タブを開いて、大きなボタンを押してください。",
   "tx_recorder_no_favorite": "お気に入りはまだありません",
   "tx_recorder_no_favorite_s": "星を付けた録音は上に表示されます。",
   "tx_recorder_no_match": "見つかりません",

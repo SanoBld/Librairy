@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "La corbeille est vide",
   "tx_recorder_binned": "Mis à la corbeille",
   "tx_recorder_empty": "Aucun enregistrement",
-  "tx_recorder_empty_s": "Appuyez sur le gros bouton pour commencer.",
+  "tx_recorder_empty_s": "Ouvrez l'onglet « Enregistrer » et appuyez sur le gros bouton.",
   "tx_recorder_no_favorite": "Aucun favori",
   "tx_recorder_no_favorite_s": "L'étoile garde un enregistrement en haut de la liste.",
   "tx_recorder_no_match": "Aucun résultat",

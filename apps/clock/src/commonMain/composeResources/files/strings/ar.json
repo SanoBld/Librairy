@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "متوقف من {from} إلى {to}",
   "tx_clock_next_on": "التالي: {date}",
   "tx_clock_alarm_time": "وقت المنبه",
+  "tx_clock_timer_deleted": "تم حذف المؤقّت",
   "tx_clock_alarm_deleted": "تم حذف المنبه",
   "tx_clock_undo": "تراجع",
   "tx_clock_delete": "حذف",

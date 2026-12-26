@@ -58,7 +58,7 @@ class NavigationTest {
         assertEquals("nothing", settings.get(Prefs.designStyle))
         assertEquals(NothingStyle.Page, pageColor())
         assertNotEquals(NothingStyle.Page, before)
-        onNodeWithText("Grands chiffres à points").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Grands chiffres").performScrollTo().assertIsDisplayed()
         onNodeWithText("Material You").performScrollTo().performClick()
         waitForIdle()
         assertEquals(before, pageColor())

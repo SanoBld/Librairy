@@ -33,7 +33,7 @@
   "tx_recorder_bin_empty": "السلة فارغة",
   "tx_recorder_binned": "نُقل إلى السلة",
   "tx_recorder_empty": "لا توجد تسجيلات بعد",
-  "tx_recorder_empty_s": "اضغط الزر الكبير للبدء.",
+  "tx_recorder_empty_s": "افتح تبويب «تسجيل» واضغط الزر الكبير.",
   "tx_recorder_no_favorite": "لا توجد مفضلة بعد",
   "tx_recorder_no_favorite_s": "النجمة تُبقي التسجيل في الأعلى.",
   "tx_recorder_no_match": "لا توجد نتائج",

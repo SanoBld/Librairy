@@ -213,7 +213,11 @@ class ScreensTest {
             assertTrue(ClockEngine.data.value.alarms.none { it.id == "c" }, "quick flick")
             open("Horloge")
             waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Tokyo", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithText("Tokyo").performTouchInput { swipeLeft() }
+            // A short slow move, as when a finger wanders while scrolling, deletes nothing
+            onNodeWithText("Tokyo").performTouchInput { swipeLeft(startX = right, endX = right - 70f, durationMillis = 600) }
+            waitForIdle()
+            assertTrue(ClockEngine.data.value.cities.any { it.id == TOKYO }, "short move")
+            onNodeWithText("Tokyo").performTouchInput { swipeLeft(startX = right, endX = right - 260f) }
             waitForIdle()
             assertTrue(ClockEngine.data.value.cities.none { it.id == TOKYO }, "city")
             waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Annuler")).fetchSemanticsNodes().isNotEmpty() }
