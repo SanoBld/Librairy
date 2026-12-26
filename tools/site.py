@@ -44,15 +44,28 @@ def icon(name, size=None):
     return f'<span class="ms"{style} aria-hidden="true">{name}</span>'
 
 
+def property_of(app_id, key):
+    props = ROOT / "apps" / app_id / "app.properties"
+    if props.exists():
+        for line in props.read_text(encoding="utf-8").splitlines():
+            if line.startswith(key + "="):
+                return line.split("=", 1)[1].strip()
+    return None
+
+
+def add_unwritten_apps():
+    """An app of the repository that content.py does not describe yet is listed all the same."""
+    known = {a["id"] for a in [C.HUB, *C.APPS]}
+    for props in sorted((ROOT / "apps").glob("*/app.properties")):
+        app_id = props.parent.name
+        if app_id not in known:
+            name, text = property_of(app_id, "name"), property_of(app_id, "description")
+            C.APPS.append({"id": app_id, "name": (name, name), "short": (text, text), "about": (text, text), "features": []})
+
+
 def app_name(app):
     """Name of the release files (from app.properties), None while the app is not in the repository."""
-    props = ROOT / "apps" / app["id"] / "app.properties"
-    if not props.exists():
-        return None
-    for line in props.read_text(encoding="utf-8").splitlines():
-        if line.startswith("name="):
-            return line[5:].strip()
-    return None
+    return property_of(app["id"], "name")
 
 
 def logo(app):
@@ -274,6 +287,7 @@ def home():
         {tr('headline', C.HEADLINE, 'h1')}
         {tr('tagline', C.TAGLINE, 'p')}
         <div class="project-actions">{main_button}{other}</div>
+        <p class="latest" data-latest="" hidden></p>
       </div>
       <div class="launcher" aria-hidden="false">{tiles}</div>
     </section>
@@ -298,7 +312,7 @@ def home():
     </section>
   </main>
 """
-    page("index.html", "Librairy", body, css=("help",), scripts=("gh-data.js", "apps.js", "download-modal.js"))
+    page("index.html", "Librairy", body, css=("help",), scripts=("gh-data.js", "apps.js", "download-modal.js", "latest.js"))
 
 
 def app_page(app):
@@ -330,6 +344,7 @@ def app_page(app):
       {actions}
       <a href="{code}" target="_blank" rel="noopener" class="md-ripple tonal">{tr('app.code', ('Code source', 'Source code'))}{icon('open_in_new', 16)}</a>
     </div>
+    <p class="latest" data-latest="{app['id']}" hidden></p>
     {state}
     {tr(f"{app['id']}.about", app['about'], 'p', 'lead')}
     <div class="panels">{features}</div>
@@ -339,7 +354,7 @@ def app_page(app):
   </main>
 {LIGHTBOX}"""
     page(f"app-{app['id']}.html", f"{title[0]} · Librairy", body, css=("help",),
-         scripts=("lightbox.js", "gh-data.js", "apps.js", "download-modal.js", "versions.js"), description=app["short"][0])
+         scripts=("lightbox.js", "gh-data.js", "apps.js", "download-modal.js", "versions.js", "latest.js"), description=app["short"][0])
 
 
 def releases():
@@ -503,6 +518,7 @@ def about():
 # ---------------------------------------------------------------------------- build
 
 def main():
+    add_unwritten_apps()
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE / "assets", OUT / "assets")
     (OUT / "assets" / "logos").mkdir(exist_ok=True)

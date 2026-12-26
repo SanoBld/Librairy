@@ -136,3 +136,6 @@ main section.hub { padding: 2rem; }
 .version-date { color: var(--md-on-surface-variant); font-size: .9rem; }
 .version-files { display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; }
 .version-file { padding: .65rem 1.1rem; border-radius: 999px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: .92rem; font-weight: 500; }
+
+.latest { margin: 1rem 0 0; font-size: .9rem; color: var(--md-on-surface-variant); }
+.intro .latest { margin-bottom: 0; font-size: .9rem; }
