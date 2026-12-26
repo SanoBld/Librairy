@@ -55,7 +55,7 @@
   "tx_files_sort_type": "Typ",
   "tx_files_hidden": "Versteckte Dateien",
   "tx_files_folders_first": "Ordner zuerst",
-  "tx_files_swipe": "Zum Löschen wischen",
+  "tx_files_swipe": "Wischaktionen",
   "tx_files_swipe_s": "Links: Papierkorb. Rechts: auswählen.",
   "tx_files_refresh": "Aktualisieren",
   "tx_files_unreadable": "Ordner nicht lesbar",

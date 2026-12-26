@@ -55,7 +55,7 @@
   "tx_files_sort_type": "Tipo",
   "tx_files_hidden": "Archivos ocultos",
   "tx_files_folders_first": "Carpetas primero",
-  "tx_files_swipe": "Deslizar para borrar",
+  "tx_files_swipe": "Acciones al deslizar",
   "tx_files_swipe_s": "Izquierda: papelera. Derecha: seleccionar.",
   "tx_files_refresh": "Actualizar",
   "tx_files_unreadable": "No se puede leer la carpeta",

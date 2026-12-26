@@ -55,7 +55,7 @@
   "tx_files_sort_type": "種類",
   "tx_files_hidden": "隠しファイル",
   "tx_files_folders_first": "フォルダを先頭に",
-  "tx_files_swipe": "スワイプで削除",
+  "tx_files_swipe": "スワイプ操作",
   "tx_files_swipe_s": "左へ：ゴミ箱。右へ：選択。",
   "tx_files_refresh": "更新",
   "tx_files_unreadable": "このフォルダは読めません",

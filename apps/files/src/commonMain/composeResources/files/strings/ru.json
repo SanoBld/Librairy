@@ -55,7 +55,7 @@
   "tx_files_sort_type": "Тип",
   "tx_files_hidden": "Скрытые файлы",
   "tx_files_folders_first": "Сначала папки",
-  "tx_files_swipe": "Свайп для удаления",
+  "tx_files_swipe": "Действия по свайпу",
   "tx_files_swipe_s": "Влево: в корзину. Вправо: выбрать.",
   "tx_files_refresh": "Обновить",
   "tx_files_unreadable": "Папка недоступна",

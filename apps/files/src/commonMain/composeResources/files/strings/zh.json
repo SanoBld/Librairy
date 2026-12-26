@@ -55,7 +55,7 @@
   "tx_files_sort_type": "类型",
   "tx_files_hidden": "隐藏文件",
   "tx_files_folders_first": "文件夹优先",
-  "tx_files_swipe": "滑动删除",
+  "tx_files_swipe": "滑动操作",
   "tx_files_swipe_s": "左滑：移到回收站。右滑：选择。",
   "tx_files_refresh": "刷新",
   "tx_files_unreadable": "无法读取此文件夹",

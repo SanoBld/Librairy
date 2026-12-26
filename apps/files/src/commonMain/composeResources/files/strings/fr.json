@@ -55,7 +55,7 @@
   "tx_files_sort_type": "Type",
   "tx_files_hidden": "Fichiers cachés",
   "tx_files_folders_first": "Dossiers en premier",
-  "tx_files_swipe": "Glisser pour supprimer",
+  "tx_files_swipe": "Actions par glissement",
   "tx_files_swipe_s": "Vers la gauche : corbeille. Vers la droite : sélectionner.",
   "tx_files_refresh": "Actualiser",
   "tx_files_unreadable": "Dossier inaccessible",

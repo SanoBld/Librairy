@@ -55,7 +55,7 @@
   "tx_files_sort_type": "Tipo",
   "tx_files_hidden": "Arquivos ocultos",
   "tx_files_folders_first": "Pastas primeiro",
-  "tx_files_swipe": "Deslizar para excluir",
+  "tx_files_swipe": "Ações ao deslizar",
   "tx_files_swipe_s": "Esquerda: lixeira. Direita: selecionar.",
   "tx_files_refresh": "Atualizar",
   "tx_files_unreadable": "Não é possível ler a pasta",

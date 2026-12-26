@@ -55,7 +55,7 @@
   "tx_files_sort_type": "Type",
   "tx_files_hidden": "Hidden files",
   "tx_files_folders_first": "Folders first",
-  "tx_files_swipe": "Swipe to delete",
+  "tx_files_swipe": "Swipe actions",
   "tx_files_swipe_s": "Left: trash. Right: select.",
   "tx_files_refresh": "Refresh",
   "tx_files_unreadable": "This folder cannot be read",
