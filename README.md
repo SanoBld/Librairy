@@ -4,95 +4,95 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/SanoBld/Librairy/releases"><img src="https://img.shields.io/github/v/release/SanoBld/Librairy?include_prereleases&style=flat-square&label=version&color=7C3AED" alt="Dernière version"></a>
-  <a href="https://github.com/SanoBld/Librairy/releases"><img src="https://img.shields.io/github/downloads/SanoBld/Librairy/total?style=flat-square&label=t%C3%A9l%C3%A9chargements&color=7C3AED" alt="Téléchargements"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-7C3AED?style=flat-square" alt="Licence GPL v3"></a>
+  <a href="https://github.com/SanoBld/Librairy/releases"><img src="https://img.shields.io/github/v/release/SanoBld/Librairy?include_prereleases&style=flat-square&label=release&color=7C3AED" alt="Latest release"></a>
+  <a href="https://github.com/SanoBld/Librairy/releases"><img src="https://img.shields.io/github/downloads/SanoBld/Librairy/total?style=flat-square&label=downloads&color=7C3AED" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL%20v3-7C3AED?style=flat-square" alt="GPL v3 license"></a>
 </p>
 
-Librairy est une suite d'applications du quotidien, libres, gratuites et sans publicité, pour Android, Windows, Linux, macOS et iPhone. Elle est écrite en Kotlin avec Compose Multiplatform et Material 3 Expressive.
+Librairy is a suite of everyday apps, open source, free and without ads, for Android, Windows, Linux, macOS and iPhone. It is written in Kotlin with Compose Multiplatform and Material 3 Expressive.
 
-🌐 [Site](https://sanobld.github.io/Librairy/) · 📦 [Versions](https://github.com/SanoBld/Librairy/releases) · 📝 [Changelog](CHANGELOG.md)
+🌐 [Website](https://sanobld.github.io/Librairy/) · 📦 [Releases](https://github.com/SanoBld/Librairy/releases) · 📝 [Changelog](CHANGELOG.md)
 
 ---
 
-## Les applications
+## The apps
 
-| | Application | Ce qu'elle fait |
+| | App | What it does |
 |---|---|---|
-| <img src="apps/library/icon.svg" width="48" alt=""> | **Librairy** | L'application principale : elle installe les autres et les met à jour. |
-| <img src="apps/calculator/icon.svg" width="48" alt=""> | **Calculatrice** | Calcul exact, mode scientifique, historique, convertisseur d'unités et de devises, calcul de dates. |
-| <img src="apps/clock/icon.svg" width="48" alt=""> | **Horloge** | Alarmes, horloge mondiale, minuteurs, chronomètre et widgets Android. |
-| <img src="apps/maps/icon.svg" width="48" alt=""> | **Map** | Carte, lieux, itinéraires en voiture, à vélo, à pied et en transports, guidage vocal et Android Auto. |
-| <img src="apps/weather/icon.svg" width="48" alt=""> | **Météo** | Prévisions sur 16 jours, pluie, qualité de l'air, pollens, alertes et radar. |
-| <img src="apps/recorder/icon.svg" width="48" alt=""> | **Dictaphone** | Enregistrement, lecture, coupe et transcription sur l'appareil. |
-| <img src="apps/files/icon.svg" width="48" alt=""> | **Fichiers** | Explorateur avec corbeille, archives, recherche, analyse de l'espace, visionneuses, Google Drive et OneDrive. |
+| <img src="apps/library/icon.svg" width="48" alt=""> | **Librairy** | The main app: it installs the others and keeps them up to date. |
+| <img src="apps/calculator/icon.svg" width="48" alt=""> | **Calculator** | Exact results, scientific mode, history, unit and currency converter, date calculation. |
+| <img src="apps/clock/icon.svg" width="48" alt=""> | **Clock** | Alarms, world clock, timers, stopwatch and Android widgets. |
+| <img src="apps/maps/icon.svg" width="48" alt=""> | **Map** | Places, routes by car, bike, foot and public transport, voice guidance and Android Auto. |
+| <img src="apps/weather/icon.svg" width="48" alt=""> | **Weather** | 16-day forecast, rain, air quality, pollen, alerts and radar. |
+| <img src="apps/recorder/icon.svg" width="48" alt=""> | **Voice recorder** | Recording, playback, trimming and transcription on the device. |
+| <img src="apps/files/icon.svg" width="48" alt=""> | **Files** | Explorer with trash, archives, search, space analysis, viewers, Google Drive and OneDrive. |
 
-Chaque application, sauf Map, existe dans deux styles, au choix dans ses réglages :
+Every app except Map comes in two styles, picked in its settings:
 
-- **Material You** : les couleurs, formes, polices et animations de Material 3 Expressive, avec les options de personnalisation de [LastStats](https://github.com/SanoBld/LastStats) ;
-- **Nothing** : noir, blanc, une touche de rouge et des points, avec des animations courtes et nettes.
+- **Material You:** the colours, shapes, fonts and motion of Material 3 Expressive, with the customisation options of [LastStats](https://github.com/SanoBld/LastStats);
+- **Nothing:** black, white, a touch of red and dots, with short, sharp motion.
 
-Elles parlent dix langues.
+The apps speak ten languages.
 
 ---
 
-## Installer
+## Install
 
-Le plus simple : installer **Librairy**, puis ajouter les autres applications depuis elle. Les fichiers se téléchargent sur la [page des versions](https://github.com/SanoBld/Librairy/releases).
+The easiest way is to install **Librairy**, then add the other apps from it. Files are on the [releases page](https://github.com/SanoBld/Librairy/releases). The names of the apps in file names are `Librairy`, `Calculatrice`, `Horloge`, `Meteo`, `Dictaphone`, `Fichiers` and `Map`.
 
-| Système | Fichier (remplacer `Librairy` par le nom de l'application) |
+| System | File (replace `Librairy` with the app's name) |
 |---|---|
-| Android 8 ou plus | [`Librairy-android-arm64.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android-arm64.apk) (la plupart des téléphones), `-android-armv7.apk` (anciens téléphones 32 bits), `-android-x86_64.apk`, ou [`Librairy-android.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android.apk) qui marche partout |
-| Windows | [`Librairy-Setup.exe`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-Setup.exe) (x64), `Librairy-Setup-arm64.exe` (ARM64), ou le `.zip` sans installation |
-| macOS | `Librairy-macos-arm64.dmg` (Apple silicon) ou `Librairy-macos-x64.dmg` (Intel) |
-| Linux | `Librairy-linux.AppImage`, `.deb`, `.rpm` ou `.zip` ; les mêmes noms avec `-arm64` pour ARM64 |
-| iPhone et iPad | `Librairy-iphone.ipa`, non signé : à installer avec AltStore ou Sideloadly |
+| Android 8 or newer | [`Librairy-android-arm64.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android-arm64.apk) (most phones), `-android-armv7.apk` (older 32-bit phones), `-android-x86_64.apk`, or [`Librairy-android.apk`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-android.apk) which works everywhere |
+| Windows | [`Librairy-Setup.exe`](https://github.com/SanoBld/Librairy/releases/latest/download/Librairy-Setup.exe) (x64), `Librairy-Setup-arm64.exe` (ARM64), or the `.zip` with no installation |
+| macOS | `Librairy-macos-arm64.dmg` (Apple silicon) or `Librairy-macos-x64.dmg` (Intel) |
+| Linux | `Librairy-linux.AppImage`, `.deb`, `.rpm` or `.zip`; the same names with `-arm64` for ARM64 |
+| iPhone and iPad | `Librairy-iphone.ipa`, unsigned: install it with AltStore or Sideloadly |
 
-Si Android bloque l'installation, autoriser « Installer des applications inconnues » pour l'application qui a ouvert le fichier, puis recommencer.
+If Android blocks the install, allow "Install unknown apps" for the app that opened the file, then try again.
 
-## Mises à jour
+## Updates
 
-Chaque application cherche ses nouvelles versions dans les [releases GitHub](https://github.com/SanoBld/Librairy/releases) (réglages, « Mise à jour ») et peut prévenir par une notification sur Android. Elle prend le fichier fait pour l'appareil (processeur et type d'installation). Librairy installe aussi les autres. Sur iPhone, et pour les versions portables sur ordinateur, le navigateur télécharge le même type de fichier.
+Each app looks for its new versions in the [GitHub releases](https://github.com/SanoBld/Librairy/releases) (settings, "Update") and can tell you with a notification on Android. It takes the file made for your device (processor and kind of install). Librairy installs the other apps too. On iPhone, and for portable copies on computers, the browser downloads the same kind of file.
 
 ---
 
-## Compiler
+## Build from source
 
-Il faut un JDK 17 ou plus récent, et le SDK Android pour les APK.
+You need JDK 17 or newer, and the Android SDK for the APKs.
 
 ```sh
 git clone https://github.com/SanoBld/Librairy.git
 cd Librairy
-./gradlew :apps:clock:desktop:run                # lancer sur ordinateur
-./gradlew :apps:clock:android:assembleDebug      # APK de test
-./gradlew desktopTest -Pshots=/tmp/captures      # tests, avec images des écrans
+./gradlew :apps:clock:desktop:run                # run on your computer
+./gradlew :apps:clock:android:assembleDebug      # test APK
+./gradlew desktopTest -Pshots=/tmp/screens       # tests, with pictures of the screens
 ```
 
-Pour l'iPhone (sur un Mac, avec XcodeGen) : `python3 tools/ios_project.py 1.0.0 1 && cd iosApp && xcodegen generate`.
+For iPhone (on a Mac, with XcodeGen): `python3 tools/ios_project.py 1.0.0 1 && cd iosApp && xcodegen generate`.
 
-## Organisation
+## Project layout
 
 ```
-core/design     le socle commun : les deux styles, la navigation, les réglages, les langues
-apps/<id>       une application : ses écrans, son logo, ses textes
-  android/      son enveloppe Android
-  desktop/      son enveloppe Windows, Linux et macOS
-  ios/          son icône iPhone (l'enveloppe Swift, commune, est dans iosApp/)
-build-logic     les réglages de compilation partagés
-site            le site de téléchargement
-tools           icônes, site, projet Xcode, liste des applications, changelog
+core/design     the common base: both styles, navigation, settings, languages
+apps/<id>       one app: its screens, logo and texts
+  android/      its Android shell
+  desktop/      its Windows, Linux and macOS shell
+  ios/          its iPhone icon (the common Swift shell is in iosApp/)
+build-logic     shared build settings
+site            the download site
+tools           icons, site, Xcode project, list of apps, changelog
 ```
 
-Le site se construit avec `python3 tools/site.py` (résultat dans `build/site`) et `.github/workflows/deploy-site.yml` le publie sur GitHub Pages. Ses textes sont dans `site/content.py`, les actualités dans `site/news.json`, les captures dans `site/screens/`.
+The site is built with `python3 tools/site.py` (result in `build/site`) and published on GitHub Pages by `.github/workflows/deploy-site.yml`. Its texts are in `site/content.py`, the news in `site/news.json`, the screenshots in `site/screens/`.
 
-À lire avant de coder : [ajouter ou écrire une application](docs/ajouter-une-appli.md), [le thème Nothing](docs/design-nothing.md), [contribuer](CONTRIBUTING.md), [publier une version](docs/publier.md).
+Before coding (in French): [add or write an app](docs/ajouter-une-appli.md), [the Nothing theme](docs/design-nothing.md), [contributing](CONTRIBUTING.md), [publishing a version](docs/publier.md).
 
 ---
 
-## Mentions
+## Legal
 
-**Projet indépendant.** Librairy n'est lié ni à Nothing Technology, ni à Google, et n'est approuvé par aucun d'eux.
+**Independent project.** Librairy is not affiliated with or endorsed by Nothing Technology or Google.
 
-**Licence.** GNU GPL v3, © 2026 Sano Bld. Voir [LICENSE](LICENSE) et [NOTICE.md](NOTICE.md).
+**License.** GNU GPL v3, © 2026 Sano Bld. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
-**IA.** Une IA a aidé au développement et aux traductions des applications.
+**AI.** AI helped with development and with the in-app translations.
