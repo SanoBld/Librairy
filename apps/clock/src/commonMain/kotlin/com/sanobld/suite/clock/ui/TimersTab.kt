@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
@@ -64,6 +65,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.clock.ClockEngine
+import com.sanobld.suite.clock.ClockPrefs
+import com.sanobld.suite.SuiteContainer
+import com.sanobld.suite.data.collectAsState
+import androidx.compose.material.icons.rounded.History
 import com.sanobld.suite.clock.model.TimerItem
 import com.sanobld.suite.core.L
 import com.sanobld.suite.core.M3Haptic
@@ -103,7 +108,11 @@ fun TimersTab() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(key = "access", span = { GridItemSpan(maxLineSpan) }) { AccessCard() }
-                    items(data.timers, key = { it.id }) { t -> TimerCard(t, Modifier.animateItem()) }
+                    items(data.timers, key = { it.id }) { t ->
+                        Box(Modifier.animateItem()) {
+                            Dismissible(RoundedCornerShape(if (t.running && !nothing) 40.dp else 24.dp), { removeTimer(t) }) { TimerCard(t) }
+                        }
+                    }
                 }
             }
             if (!setup) ClockFab(Icons.Rounded.Add, tx("clock_add_timer")) { adding = true }
@@ -117,7 +126,16 @@ internal fun typedLength(typed: String): Long {
     return (d.substring(0, 2).toLong() * 3600 + d.substring(2, 4).toLong() * 60 + d.substring(4, 6).toLong()) * 1000
 }
 
-private val PRESETS = listOf(1, 3, 5, 10, 15, 30, 45, 60)
+private val PRESETS = listOf(1, 3, 5, 10, 15, 30, 45, 60).map { it * 60_000L }
+
+private const val RECENT = 3
+
+/** The recent lengths, as saved. */
+internal fun recentLengths(saved: String): List<Long> = saved.split(',').mapNotNull { it.toLongOrNull() }.filter { it > 0 }.take(RECENT)
+
+/** [saved] with [length] in front. A length that already has its own button is not kept twice. */
+internal fun withRecent(saved: String, length: Long): String =
+    if (length in PRESETS) saved else (listOf(length) + recentLengths(saved).filter { it != length }).take(RECENT).joinToString(",")
 
 @Composable
 private fun TimerSetup(canCancel: Boolean, onCancel: () -> Unit, onStart: (Long) -> Unit) {
@@ -127,7 +145,15 @@ private fun TimerSetup(canCancel: Boolean, onCancel: () -> Unit, onStart: (Long)
         if (next.length <= 6) typed = next
     }
     val ready = typedLength(typed) > 0
-    val start = { if (ready) onStart(typedLength(typed)) }
+    val settings = SuiteContainer.instance.settings
+    val recent by settings.collectAsState(ClockPrefs.recentTimers)
+    val start = {
+        if (ready) {
+            val length = typedLength(typed)
+            settings.put(ClockPrefs.recentTimers, withRecent(recent, length))
+            onStart(length)
+        }
+    }
     val focus = remember { FocusRequester() }
     val active = LocalPageActive.current
     // Computers: the keyboard types into the timer as soon as the tab is open
@@ -155,7 +181,8 @@ private fun TimerSetup(canCancel: Boolean, onCancel: () -> Unit, onStart: (Long)
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 TypedDisplay(typed)
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
-                    for (m in PRESETS) M3Chip(durationText(m * 60_000L), false, { onStart(m * 60_000L) })
+                    for (length in recentLengths(recent)) M3Chip(lengthText(length), false, { onStart(length) }, icon = Icons.Rounded.History)
+                    for (length in PRESETS) M3Chip(durationText(length), false, { onStart(length) })
                 }
             }
         }
@@ -230,23 +257,21 @@ private fun PadKey(label: String?, size: Dp, onLong: (() -> Unit)? = null, onCli
 }
 
 @Composable
-private fun TimerCard(t: TimerItem, modifier: Modifier) {
+private fun TimerCard(t: TimerItem) {
     val s = MaterialTheme.colorScheme
     val now by rememberNow(if (t.total <= 60_000) 100 else 250, t.running)
     val left = t.left(now)
     var naming by rememberSaveable { mutableStateOf(false) }
     val color by animateColorAsState(if (t.done && !nothing) s.errorContainer else s.surfaceContainer, M3Motion.effectsDefault(), label = "timer")
     val ink = if (t.done && !nothing) s.onErrorContainer else s.onSurface
-    M3ShapeMorph(M3Corners.all(if (t.running && !nothing) 40.dp else 24.dp), color, modifier.fillMaxWidth(), PaddingValues(16.dp)) {
+    M3ShapeMorph(M3Corners.all(if (t.running && !nothing) 40.dp else 24.dp), color, Modifier.fillMaxWidth(), PaddingValues(16.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     t.label.ifEmpty { tx("clock_timer_of", mapOf("time" to lengthText(t.initial))) },
                     Modifier.weight(1f).m3Clickable({ naming = true }).padding(8.dp), style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                IconButton({
-                    ClockEngine.deleteTimer(t.id)
-                }) { Icon(Icons.Rounded.Close, tx("clock_delete"), tint = ink) }
+                IconButton({ removeTimer(t) }) { Icon(Icons.Rounded.Close, tx("clock_delete"), tint = ink) }
             }
             TimeRing(if (t.done) 1f else left / t.total.coerceAtLeast(1).toFloat(), t.running && !t.done, Modifier.widthIn(max = 230.dp).fillMaxWidth(), alert = t.done) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -268,6 +293,13 @@ private fun TimerCard(t: TimerItem, modifier: Modifier) {
         }
     }
     if (naming) NameDialog(tx("clock_name"), t.label, { naming = false }) { naming = false; ClockEngine.renameTimer(t.id, it) }
+}
+
+/** Deletes with a way back, as for alarms and cities: a swipe or the cross must not lose a running timer. */
+private fun removeTimer(t: TimerItem) {
+    val at = ClockEngine.data.value.timers.indexOfFirst { it.id == t.id }
+    ClockEngine.deleteTimer(t.id)
+    undo(tx("clock_timer_deleted")) { ClockEngine.restoreTimer(t, at) }
 }
 
 /** "5 min", "1 h 5 min", "1:30" when there are seconds. */

@@ -71,6 +71,9 @@ import com.sanobld.suite.core.L
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.data.CustomFontStore
 import com.sanobld.suite.data.NothingFontStore
+import com.sanobld.suite.ui.theme.LocalNothingFonts
+import com.sanobld.suite.ui.theme.NothingFigures
+import androidx.compose.material.icons.rounded.Newspaper
 import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.collectAsState
 import com.sanobld.suite.ui.components.M3Overlay
@@ -106,7 +109,11 @@ fun AppearancePage(nav: NavController) {
     val nightStart by settings.collectAsState(Prefs.nightStartHour)
     val useDynamic by settings.collectAsState(Prefs.useDynamicColor)
     val textScale by settings.collectAsState(Prefs.textScale)
-    val nothingDots by settings.collectAsState(Prefs.nothingDots)
+    val dotsBefore by settings.collectAsState(Prefs.nothingDots)
+    val figuresKey by settings.collectAsState(Prefs.nothingFigures)
+    val figures = NothingFigures.of(figuresKey, dotsBefore)
+    val serifTitles by settings.collectAsState(Prefs.nothingSerifTitles)
+    val nothingFamilies = LocalNothingFonts.current
     val nothingRed by settings.collectAsState(Prefs.nothingRed)
     val appFont by settings.collectAsState(Prefs.appFont)
 
@@ -215,13 +222,33 @@ fun AppearancePage(nav: NavController) {
         if (nothing) {
             SettingsSection(tx("style_nothing")) {
                 row {
-                    SettingSwitchRow(
-                        Icons.Rounded.Grain, tx("nothing_dots_t"), nothingDots,
-                        { v -> settings.put(Prefs.nothingDots, v) },
-                        subtitle = tx("nothing_dots_s"),
+                    SettingChoiceRow(
+                        icon = Icons.Rounded.Grain,
+                        title = tx("nothing_figures_t"),
+                        options = listOf(
+                            ChoiceOption(NothingFigures.Dots.key, tx("nothing_figures_dots")),
+                            ChoiceOption(NothingFigures.Serif.key, tx("nothing_figures_serif")),
+                            ChoiceOption(NothingFigures.Plain.key, tx("nothing_figures_plain")),
+                        ),
+                        value = figures.key,
+                        onChanged = { settings.put(Prefs.nothingFigures, it) },
+                        fontFamilyFor = { key ->
+                            when (key) {
+                                NothingFigures.Dots.key -> nothingFamilies.dots
+                                NothingFigures.Serif.key -> nothingFamilies.serif
+                                else -> nothingFamilies.text
+                            }
+                        },
                     )
                 }
-                if (nothingDots) row {
+                row {
+                    SettingSwitchRow(
+                        Icons.Rounded.Newspaper, tx("nothing_serif_t"), serifTitles,
+                        { v -> settings.put(Prefs.nothingSerifTitles, v) },
+                        subtitle = tx("nothing_serif_s"),
+                    )
+                }
+                if (figures == NothingFigures.Dots) row {
                     SettingTile(
                         title = tx("nothing_font_t"),
                         icon = Icons.Rounded.UploadFile,
@@ -229,7 +256,7 @@ fun AppearancePage(nav: NavController) {
                         onClick = pickDotFont,
                     )
                 }
-                if (nothingDots && nothingFont.isNotEmpty()) row {
+                if (figures == NothingFigures.Dots && nothingFont.isNotEmpty()) row {
                     SettingTile(
                         title = tx("font_remove"),
                         icon = Icons.Rounded.DeleteOutline,

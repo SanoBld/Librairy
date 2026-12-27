@@ -1,4 +1,4 @@
-package com.sanobld.suite.recorder.ui
+package com.sanobld.suite.ui.components
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -44,17 +46,28 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** The share of the width to drag, without a flick. */
-private const val FAR = 0.3f
+private const val FAR = 0.35f
+
+/** A flick also needs this much travel: under it, a brush while scrolling would delete the row. */
+private val FLICK = 48.dp
 
 /** What a swipe does. A [leaves] row slides off the screen and closes up, the others come back. */
-internal class Swipe(val icon: ImageVector, val color: Color, val content: Color, val leaves: Boolean = false, val run: () -> Unit)
+class SwipeAction(val icon: ImageVector, val color: Color, val content: Color, val leaves: Boolean = false, val run: () -> Unit)
 
 /**
- * A row that can be dragged sideways. [toEnd] is done by dragging towards the end of the line, [toStart] towards
- * its beginning. Nothing happens under a third of the width, unless flicked: the icon grows when letting go is enough.
+ * A row that can be dragged sideways, the same in every app. [toEnd] is done by dragging towards the end of the line, [toStart] towards
+ * its beginning. Nothing happens under a third of the width, unless flicked: the colour comes and the icon grows when
+ * letting go is enough. [shape] is that of the card, [gap] the space the card leaves under itself.
  */
 @Composable
-internal fun SwipeRow(toEnd: Swipe?, toStart: Swipe?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SwipeRow(
+    toEnd: SwipeAction?,
+    toStart: SwipeAction?,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(20.dp),
+    gap: Dp = 0.dp,
+    content: @Composable () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val haptic = rememberHaptics()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -67,6 +80,7 @@ internal fun SwipeRow(toEnd: Swipe?, toStart: Swipe?, modifier: Modifier = Modif
     var width by remember { mutableIntStateOf(1) }
     var armed by remember { mutableStateOf(false) }
     val fling = with(LocalDensity.current) { 500.dp.toPx() }
+    val flickTravel = with(LocalDensity.current) { FLICK.toPx() }
     val end by rememberUpdatedState(toEnd)
     val start by rememberUpdatedState(toStart)
     val drag = rememberDraggableState { delta ->
@@ -98,7 +112,7 @@ internal fun SwipeRow(toEnd: Swipe?, toStart: Swipe?, modifier: Modifier = Modif
                     val x = offset
                     val swipe = if (x > 0) end else start
                     // A quick flick is enough too
-                    val far = abs(x) > width * FAR || (abs(speed) > fling && speed * x > 0)
+                    val far = abs(x) > width * FAR || (abs(speed) > fling && speed * x > 0 && abs(x) > flickTravel)
                     // A row that leaves keeps its colour until it is gone
                     armed = far && swipe?.leaves == true
                     settling = scope.launch {
@@ -119,7 +133,7 @@ internal fun SwipeRow(toEnd: Swipe?, toStart: Swipe?, modifier: Modifier = Modif
         val x = offset
         val swipe = if (x > 0) toEnd else if (x < 0) toStart else null
         if (swipe != null) Box(
-            Modifier.matchParentSize().padding(bottom = 4.dp).clip(RoundedCornerShape(20.dp))
+            Modifier.matchParentSize().padding(bottom = gap).clip(shape)
                 .background(if (armed) swipe.color else MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = if (x > 0) Alignment.CenterStart else Alignment.CenterEnd,
         ) {

@@ -53,14 +53,9 @@ fun PageScaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
-                        modifier = Modifier.semantics { heading() },
-                    )
+                    androidx.compose.material3.ProvideTextStyle(
+                        MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+                    ) { FitTitle(title) }
                 },
                 navigationIcon = { LeftButtons(onBack, actionCount, actions) },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -99,7 +94,7 @@ private fun LeftButtons(onBack: (() -> Unit)?, actionCount: Int, actions: @Compo
  * title over 14 letters, even when it fitted, which left big titles small with half the bar empty.
  */
 @Composable
-private fun FitTitle(title: String) {
+internal fun FitTitle(title: String) {
     val base = androidx.compose.material3.LocalTextStyle.current
     androidx.compose.foundation.layout.BoxWithConstraints {
         if (!constraints.hasBoundedWidth || base.fontSize == androidx.compose.ui.unit.TextUnit.Unspecified) {
@@ -119,9 +114,10 @@ private fun FitTitle(title: String) {
                 )
                 return !r.hasVisualOverflow && r.lineCount <= lines
             }
-            // One line, from the full size down to 80 % of it
+            // One line, from the full size down to 80 % of it; a single word goes on shrinking, never cut in two
             var sz = full
-            while (sz >= full * 0.8f) {
+            val oneWord = title.none { it == ' ' }
+            while (sz >= if (oneWord) minOf(full, 16f) else full * 0.8f) {
                 if (fits(sz, 1)) return@remember styleAt(sz) to 1
                 sz -= 1f
             }

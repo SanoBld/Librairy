@@ -25,6 +25,8 @@ object WeatherPrefs {
     val notifyAlerts = BoolPref("weather_notify_alerts", false)
     val notifyRain = BoolPref("weather_notify_rain", false)
     /** Warnings and rains already announced, so each one is told once. */
+    /** Today's weather, once each morning. */
+    val notifyMorning = BoolPref("weather_notify_morning", false)
     val notified = ListPref("weather_notified")
 }
 
