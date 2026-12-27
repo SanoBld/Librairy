@@ -18,6 +18,8 @@
 ## Prochaine version
 
 ### Nouveautés
+
+- Sauvegarde des données : chaque application enregistre et restaure ses données depuis ses réglages, et Librairy sauvegarde toute la suite d'un coup (Android et ordinateur).
 - Map : mode convoi (voir les autres voitures et leur trajet), voix naturelles dans toutes les langues de l’appli, consigne en phrase, compteur et limitation réunis, apparitions en fondu.
 - Map : lancement du guidage moins saccadé, voitures du convoi avec la même marque que la sienne et qui glissent d’une position à l’autre, boutons du panneau « Où allez-vous » déplaçables en les maintenant.
 - Map : route et vitesse sur la même ligne, titre de la musique en cours (si vous l’autorisez), partage sous les arrêts, nouveau panneau des dos d’âne, voix d’homme plus claires.

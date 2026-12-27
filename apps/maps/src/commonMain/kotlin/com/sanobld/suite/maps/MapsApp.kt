@@ -13,6 +13,7 @@ import com.sanobld.suite.SuiteSettingsPage
 import com.sanobld.suite.SuiteTab
 import com.sanobld.suite.core.SUITE_VERSION
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.data.BackupSpec
 import com.sanobld.suite.maps.resources.Res
 import com.sanobld.suite.maps.ui.GuidancePage
 import com.sanobld.suite.maps.ui.MapsScreen
@@ -36,6 +37,8 @@ val MapsApp = SuiteApp(
         SuiteSettingsPage("offline", Icons.Rounded.Download, { tx("maps_offline_maps") }, { tx("maps_offline_maps_s") }) { OfflinePage(it) },
         SuiteSettingsPage("privacy", Icons.Rounded.PrivacyTip, { tx("maps_privacy") }, { tx("maps_privacy_s") }) { PrivacyPage(it) },
     ),
+    // Offline areas and the downloaded voice stay on their device: their files are not saved
+    backup = BackupSpec(exclude = setOf("maps_offline", "maps_voice_model")),
     // Asked by the licences and terms of the data
     credits = listOf(
         "© OpenStreetMap contributors (ODbL)" to "https://www.openstreetmap.org/copyright",

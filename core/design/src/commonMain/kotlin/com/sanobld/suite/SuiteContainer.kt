@@ -3,8 +3,13 @@ package com.sanobld.suite
 import com.sanobld.suite.core.AppState
 import com.sanobld.suite.core.EcoModeController
 import com.sanobld.suite.core.LocaleManager
+import com.sanobld.suite.core.PlatformCaps
+import com.sanobld.suite.core.appDataDirectory
+import okio.Path.Companion.toPath
 import com.sanobld.suite.core.StringTable
 import com.sanobld.suite.core.createSettingsDataStore
+import com.sanobld.suite.data.Backup
+import com.sanobld.suite.data.BackupDescriptor
 import com.sanobld.suite.data.CustomFontStore
 import com.sanobld.suite.data.NothingFontStore
 import com.sanobld.suite.data.Prefs
@@ -49,6 +54,10 @@ object SuiteBootstrap {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         // The settings are read before the first frame, so the theme never flashes.
         val settings = runBlocking { SettingsStore.create(createSettingsDataStore(), scope) }
+        // A restore staged by the Librairy app on a computer. A damaged one must not stop the app from starting.
+        runCatching { runBlocking { Backup.applyPending(settings, appDataDirectory().toPath(), app.backup) } }
+        // Read by the Librairy app on a computer, to save every app at once
+        if (PlatformCaps.name == "desktop") runCatching { BackupDescriptor.write(appDataDirectory().toPath(), app.backup) }
         start(app, settings, scope)
     }
 

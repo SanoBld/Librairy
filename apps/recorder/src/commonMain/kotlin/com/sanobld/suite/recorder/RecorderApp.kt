@@ -10,6 +10,8 @@ import com.sanobld.suite.SuiteTab
 import com.sanobld.suite.recorder.resources.Res
 import com.sanobld.suite.core.SUITE_VERSION
 import com.sanobld.suite.core.tx
+import com.sanobld.suite.data.BackupSpec
+import com.sanobld.suite.recorder.audio.RecStatus
 import com.sanobld.suite.recorder.ui.LibraryTab
 import com.sanobld.suite.recorder.ui.RecordTab
 import com.sanobld.suite.recorder.ui.RecorderSettingsPage
@@ -24,6 +26,8 @@ val RecorderApp = SuiteApp(
         SuiteTab("library", Icons.Outlined.LibraryMusic, Icons.Rounded.LibraryMusic, { tx("recorder_tab_library") }) { LibraryTab() },
     ),
     settingsPages = listOf(RecorderSettingsPage),
+    // The recordings and their texts. The speech models are downloaded again, not saved.
+    backup = BackupSpec(folders = listOf("recordings"), busy = { RecorderServices.instance.engine.status.value != RecStatus.Idle }),
     credits = listOf("whisper.cpp" to "https://github.com/ggml-org/whisper.cpp"),
     strings = { code -> Res.readBytes("files/strings/$code.json") },
 )
