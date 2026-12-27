@@ -365,6 +365,7 @@
   "tx_maps_convoy_invite": "Inviter",
   "tx_maps_convoy_leave": "Quitter",
   "tx_maps_convoy_note": "En test. Les positions vont de téléphone à téléphone ; sur certains réseaux la liaison peut échouer. Ne manipule pas l'écran en conduisant.",
-  "tx_maps_reorder_hint": "Maintenez un bouton puis glissez-le pour le déplacer."
+  "tx_maps_reorder_hint": "Maintenez un bouton puis glissez-le pour le déplacer.",
+  "tx_maps_music_allow": "Voir le titre"
  }
 }

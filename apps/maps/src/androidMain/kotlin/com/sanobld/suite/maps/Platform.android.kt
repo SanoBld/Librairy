@@ -1,5 +1,9 @@
 package com.sanobld.suite.maps
 
+import android.media.session.PlaybackState
+import android.media.session.MediaSessionManager
+import android.media.MediaMetadata
+import android.content.ComponentName
 import android.os.HandlerThread
 import android.os.Handler
 import kotlinx.coroutines.withContext
@@ -298,6 +302,27 @@ actual fun musicKey(key: Int) {
     audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
     audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
 }
+
+actual fun canReadTracks(): Boolean {
+    val app = AndroidPlatform.app
+    return Settings.Secure.getString(app.contentResolver, "enabled_notification_listeners")?.contains(app.packageName + "/") == true
+}
+
+actual fun askTrackAccess() {
+    runCatching { AndroidPlatform.app.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** Only the title and the artist of the player are read: no notification is. */
+actual fun nowPlaying(): Track? = runCatching {
+    val app = AndroidPlatform.app
+    val players = app.getSystemService(MediaSessionManager::class.java)
+        .getActiveSessions(ComponentName(app.packageName, "com.sanobld.suite.maps.android.MusicListener"))
+    val player = players.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: players.firstOrNull() ?: return null
+    val told = player.metadata ?: return null
+    val title = told.getString(MediaMetadata.METADATA_KEY_TITLE) ?: return null
+    val artist = told.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: told.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty()
+    Track(title, artist, player.playbackState?.state == PlaybackState.STATE_PLAYING)
+}.getOrNull()
 
 @Composable
 actual fun StatusIcons(overDark: Boolean?) {

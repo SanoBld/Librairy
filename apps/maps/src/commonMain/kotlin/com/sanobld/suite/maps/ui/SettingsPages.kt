@@ -114,7 +114,7 @@ fun GuidancePage(nav: NavController) {
             row { Switch(Icons.Rounded.Campaign, "maps_alerts_only", MapsPrefs.alertsOnly) }
             row { Switch(Icons.Rounded.MusicNote, "maps_chime", MapsPrefs.chime) }
             row { Switch(Icons.Rounded.VolumeDown, "maps_voice_soft", MapsPrefs.softVoice) }
-            row { Switch(Icons.Rounded.Waves, "maps_bumps", MapsPrefs.bumps) }
+            row { Switch(BumpIcon, "maps_bumps", MapsPrefs.bumps) }
             if (canControlMusic()) row { Switch(Icons.Rounded.LibraryMusic, "maps_music", MapsPrefs.music) }
             row { Switch(Icons.Rounded.LocalParking, "maps_parking_offer", MapsPrefs.parkingOffer) }
             row { Switch(Icons.Rounded.LightMode, "maps_keep_screen", MapsPrefs.keepScreen) }

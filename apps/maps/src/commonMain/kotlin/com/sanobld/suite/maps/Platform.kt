@@ -47,6 +47,14 @@ expect fun canControlMusic(): Boolean
 /** 0 previous, 1 play or pause, 2 next: the same keys as on a headset. */
 expect fun musicKey(key: Int)
 
+/** What the phone is playing. */
+data class Track(val title: String, val artist: String, val playing: Boolean)
+
+/** Reading it is allowed by the person, in the settings of the phone ("notification access"). */
+expect fun canReadTracks(): Boolean
+expect fun askTrackAccess()
+expect fun nowPlaying(): Track?
+
 /** Dark or light icons for the clock and the battery over the map; null gives them back to the theme. */
 @Composable
 expect fun StatusIcons(overDark: Boolean?)

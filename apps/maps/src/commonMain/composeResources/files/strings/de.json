@@ -365,6 +365,7 @@
   "tx_maps_convoy_invite": "Einladen",
   "tx_maps_convoy_leave": "Verlassen",
   "tx_maps_convoy_note": "In Erprobung. Die Positionen gehen von Handy zu Handy; in manchen Netzen kann die Verbindung scheitern. Beim Fahren nicht bedienen.",
-  "tx_maps_reorder_hint": "Taste gedrückt halten und ziehen, um sie zu verschieben."
+  "tx_maps_reorder_hint": "Taste gedrückt halten und ziehen, um sie zu verschieben.",
+  "tx_maps_music_allow": "Titel anzeigen"
  }
 }

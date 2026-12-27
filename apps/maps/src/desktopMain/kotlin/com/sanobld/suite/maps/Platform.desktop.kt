@@ -28,6 +28,10 @@ actual fun canControlMusic() = false
 
 actual fun musicKey(key: Int) {}
 
+actual fun canReadTracks() = false
+actual fun askTrackAccess() {}
+actual fun nowPlaying(): Track? = null
+
 @Composable
 actual fun StatusIcons(overDark: Boolean?) {}
 

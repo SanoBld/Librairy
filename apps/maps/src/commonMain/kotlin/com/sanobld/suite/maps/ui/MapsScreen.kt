@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.foundation.layout.heightIn
 import com.sanobld.suite.maps.map.CarPin
 import com.sanobld.suite.maps.data.climbOf
 import com.sanobld.suite.maps.data.Climb
@@ -632,6 +633,9 @@ fun MapsScreen() {
                 if (panel == Panel.Driving) {
                     DangerSign(driving, units)
                     EventSign(driving, units)
+                    // Under what the road says, which pushes it down when something comes
+                    val music by settings.collectAsState(MapsPrefs.music)
+                    if (music && canControlMusic()) MusicPill()
                 }
             }
         }
@@ -734,17 +738,14 @@ fun MapsScreen() {
                         M3LabelButton(tx("maps_recenter"), { map.follow = true }, Modifier.padding(bottom = 8.dp), icon = Icons.Rounded.Navigation, height = 48.dp)
                     }
                     val offerParking by settings.collectAsState(MapsPrefs.parkingOffer)
-                    val music by settings.collectAsState(MapsPrefs.music)
+                    // One line: how fast, the road one is on, and the parking when the end is near
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                        Column {
-                            if (music && canControlMusic()) MusicPill()
-                            if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+                        if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+                        Box(Modifier.weight(1f).padding(horizontal = 6.dp).heightIn(min = 70.dp), Alignment.Center) {
+                            StreetName(driving.progress.street)
                         }
-                        Spacer(Modifier.weight(1f))
                         ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) }
                     }
-                    // In the middle, above the panel, as on the signs
-                    StreetName(driving.progress.street)
                 }
             }
         }

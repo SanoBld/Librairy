@@ -55,6 +55,16 @@
             android:exported="false"
             android:foregroundServiceType="location" />
 
+        <!-- The title of the music playing, only if the person allows it: see MusicListener -->
+        <service
+            android:name=".MusicListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".car.MapsCarService"
             android:exported="true">

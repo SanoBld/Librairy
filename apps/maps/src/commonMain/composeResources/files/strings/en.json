@@ -365,6 +365,7 @@
   "tx_maps_convoy_invite": "Invite",
   "tx_maps_convoy_leave": "Leave",
   "tx_maps_convoy_note": "Being tested. Positions go from phone to phone; on some networks the link may fail. Do not touch the screen while driving.",
-  "tx_maps_reorder_hint": "Hold a button, then slide it to move it."
+  "tx_maps_reorder_hint": "Hold a button, then slide it to move it.",
+  "tx_maps_music_allow": "Show the title"
  }
 }

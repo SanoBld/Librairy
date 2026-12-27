@@ -903,6 +903,7 @@ class MapRenderer(
     /** A mark of the road: its own sign, red when the way is slowed or shut, orange otherwise. */
     private fun DrawScope.event(at: Offset, kind: EventKind?) {
         val r = 13f * density
+        if (kind == EventKind.Bump) return bumpSign(at)
         val red = kind == EventKind.Accident || kind == EventKind.Closure || kind == EventKind.Jam
         drawCircle(Color.White, r + 2f * density, at)
         drawCircle(if (red) Color(0xFFD32F2F) else Color(0xFFE8710A), r, at)
@@ -912,6 +913,27 @@ class MapRenderer(
             translate(at.x - half, at.y - half)
             scale(half / 12f, half / 12f, Offset.Zero)
         }) { drawPath(glyph, Color.White) }
+    }
+
+    /** The road sign of a speed bump: a red triangle, a hump in it. */
+    private fun DrawScope.bumpSign(at: Offset) {
+        val r = 15f * density
+        val triangle = Path().apply {
+            moveTo(at.x, at.y - r)
+            lineTo(at.x + r, at.y + r * 0.72f)
+            lineTo(at.x - r, at.y + r * 0.72f)
+            close()
+        }
+        drawPath(triangle, Color.White, style = Stroke(7f * density, join = StrokeJoin.Round))
+        drawPath(triangle, Color.White)
+        drawPath(triangle, Color(0xFFD32F2F), style = Stroke(3.2f * density, join = StrokeJoin.Round))
+        val hump = Path().apply {
+            moveTo(at.x - r * 0.52f, at.y + r * 0.42f)
+            cubicTo(at.x - r * 0.2f, at.y + r * 0.42f, at.x - r * 0.24f, at.y, at.x, at.y)
+            cubicTo(at.x + r * 0.24f, at.y, at.x + r * 0.2f, at.y + r * 0.42f, at.x + r * 0.52f, at.y + r * 0.42f)
+            close()
+        }
+        drawPath(hump, Color(0xFF1A1A1A))
     }
 
     private fun DrawScope.parked(at: Offset, c: MapColors) {

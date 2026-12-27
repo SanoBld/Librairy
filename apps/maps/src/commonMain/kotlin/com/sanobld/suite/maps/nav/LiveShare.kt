@@ -45,13 +45,11 @@ fun liveRoute(points: List<LatLon>): String = buildJsonObject {
     }
 }.toString()
 
-fun livePosition(at: LatLon, to: String, left: Double, arrival: Long, speed: String = "", road: String = ""): String = buildJsonObject {
+fun livePosition(at: LatLon, to: String, left: Double, arrival: Long): String = buildJsonObject {
     put("t", "pos")
     put("lat", at.lat)
     put("lon", at.lon)
     put("to", to)
     put("left", left)
     put("eta", arrival)
-    put("speed", speed)
-    put("road", road)
 }.toString()

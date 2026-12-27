@@ -10,6 +10,8 @@ class VoiceModel(
     val id: String, val female: Boolean, val number: Int, val pack: VoicePack,
     /** Which of the voices of the pack. */
     val sid: Int,
+    /** How fast it talks: the men are slower, their words ran into one another. */
+    val speed: Float = 1.05f,
 )
 
 class VoicePack(
@@ -32,9 +34,9 @@ private val Chinese = VoicePack(
 val VoiceModels = listOf(
     VoiceModel("f1", female = true, 1, Many, sid = 0),
     VoiceModel("f2", female = true, 2, Many, sid = 1),
-    VoiceModel("m1", female = false, 1, Many, sid = 7),
-    VoiceModel("m2", female = false, 2, Many, sid = 9),
-    VoiceModel("zh", female = false, 1, Chinese, sid = 0),
+    VoiceModel("m1", female = false, 1, Many, sid = 6, speed = 0.98f),
+    VoiceModel("m2", female = false, 2, Many, sid = 5, speed = 0.98f),
+    VoiceModel("zh", female = false, 1, Chinese, sid = 0, speed = 0.95f),
 )
 
 /** What runs the neural voices; only Android has one for now. */

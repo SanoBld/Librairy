@@ -365,6 +365,7 @@
   "tx_maps_convoy_invite": "招待",
   "tx_maps_convoy_leave": "退出",
   "tx_maps_convoy_note": "テスト中です。位置はスマホ同士で直接送られ、ネットワークによっては接続できないことがあります。運転中は画面を操作しないでください。",
-  "tx_maps_reorder_hint": "ボタンを長押ししてドラッグすると移動できます。"
+  "tx_maps_reorder_hint": "ボタンを長押ししてドラッグすると移動できます。",
+  "tx_maps_music_allow": "曲名を表示"
  }
 }

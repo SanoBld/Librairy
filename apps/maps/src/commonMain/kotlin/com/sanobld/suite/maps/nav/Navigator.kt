@@ -1,7 +1,5 @@
 package com.sanobld.suite.maps.nav
 
-import com.sanobld.suite.maps.speedIn
-import com.sanobld.suite.maps.speedUnit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.sanobld.suite.maps.data.habitFor
@@ -134,9 +132,7 @@ class Navigator(
                     link.route(liveRoute(t.route.points))
                 }
                 val fix = _position.value
-                val units = settings.get(MapsPrefs.units)
-                val speed = fix?.speed?.let { "${speedIn(it * 3.6, units)} ${speedUnit(units)}" }.orEmpty()
-                link.position(livePosition(fix?.point ?: t.progress.on, t.to.name, t.progress.remaining, Clock.System.now().toEpochMilliseconds() + (t.progress.secondsLeft * 1000).toLong(), speed, t.progress.street))
+                link.position(livePosition(fix?.point ?: t.progress.on, t.to.name, t.progress.remaining, Clock.System.now().toEpochMilliseconds() + (t.progress.secondsLeft * 1000).toLong()))
                 delay(2_000)
             }
             stopSharing()

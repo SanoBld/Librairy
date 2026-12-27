@@ -36,8 +36,6 @@
     state(T.live);
     $('eta').textContent = T.arrive + new Date(m.eta).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     $('more').textContent = T.to + m.to + ' · ' + (m.left >= 1000 ? (m.left / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km' : Math.round(m.left) + ' m') + T.left;
-    // The speed and the road one is on, on one line
-    $('now').textContent = [m.speed, m.road].filter(Boolean).join(' · ');
     if (!map) return;
     var at = [m.lon, m.lat];
     if (!marker) {

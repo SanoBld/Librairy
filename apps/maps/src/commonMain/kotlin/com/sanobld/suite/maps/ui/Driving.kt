@@ -1,5 +1,12 @@
 package com.sanobld.suite.maps.ui
 
+import kotlinx.coroutines.delay
+import com.sanobld.suite.ui.theme.m3Clickable
+import androidx.compose.material.icons.rounded.Pause
+import com.sanobld.suite.maps.nowPlaying
+import com.sanobld.suite.maps.askTrackAccess
+import com.sanobld.suite.maps.canReadTracks
+import com.sanobld.suite.maps.Track
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
@@ -420,8 +427,6 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
         })
     }
     TripLine(trip)
-    LiveSection()
-    ConvoySection(settings, units)
     Heading(tx("maps_stop_on_way"))
     // What helps on this kind of trip; by car the parking comes first when the end is near
     val kinds = when {
@@ -433,6 +438,9 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
     for (row in kinds.chunked(4)) Row(Modifier.fillMaxWidth()) {
         for (kind in row) MarkTile(kind.icon(), kind.color(), tx("maps_kind_${kind.key}"), Modifier.weight(1f)) { onAround(kind) }
     }
+    // What is shared comes after the stops
+    LiveSection()
+    ConvoySection(settings, units)
     val done = trip.progress.done
     val ahead = trip.route.events.filter { it.at > done }
     if (ahead.isNotEmpty()) {
@@ -474,7 +482,7 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
 
 internal fun EventKind.icon() = when (this) {
     EventKind.Jam -> Icons.Rounded.Traffic
-    EventKind.Bump -> Icons.Rounded.Waves
+    EventKind.Bump -> BumpIcon
     EventKind.Crossing -> Icons.Rounded.Train
     EventKind.Accident -> Icons.Rounded.CarCrash
     EventKind.Works -> Icons.Rounded.Construction
@@ -556,12 +564,33 @@ internal fun ParkingOffer(trip: Trip.Driving, enabled: Boolean, onSee: () -> Uni
     }
 }
 
-/** The music of the phone, without leaving the road of the eyes. */
+/** The music of the phone, without leaving the road of the eyes: the three buttons, and under them what plays. */
 @Composable
 internal fun MusicPill() {
-    M3PressRow(Modifier.padding(bottom = 8.dp).width(168.dp), spacing = 3.dp) {
-        Joined(0, 3, tx("maps_music_previous"), Icons.Rounded.SkipPrevious, { musicKey(0) }, width = 56.dp)
-        Joined(1, 3, tx("maps_music_play"), Icons.Rounded.PlayArrow, { musicKey(1) }, main = false, width = 56.dp)
-        Joined(2, 3, tx("maps_music_next"), Icons.Rounded.SkipNext, { musicKey(2) }, width = 56.dp)
+    var track by remember { mutableStateOf<Track?>(null) }
+    var allowed by remember { mutableStateOf(canReadTracks()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            allowed = canReadTracks()
+            track = if (allowed) nowPlaying() else null
+            delay(1_500)
+        }
+    }
+    Column(Modifier.padding(bottom = 8.dp).width(168.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
+            Joined(0, 3, tx("maps_music_previous"), Icons.Rounded.SkipPrevious, { musicKey(0) }, width = 56.dp)
+            Joined(1, 3, tx("maps_music_play"), if (track?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, { musicKey(1) }, main = false, width = 56.dp)
+            Joined(2, 3, tx("maps_music_next"), Icons.Rounded.SkipNext, { musicKey(2) }, width = 56.dp)
+        }
+        val playing = track
+        if (playing != null || !allowed) Surface(
+            if (allowed) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().m3Clickable({ askTrackAccess() }, shape = RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
+        ) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(playing?.title ?: tx("maps_music_allow"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!playing?.artist.isNullOrEmpty()) Text(playing?.artist.orEmpty(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }

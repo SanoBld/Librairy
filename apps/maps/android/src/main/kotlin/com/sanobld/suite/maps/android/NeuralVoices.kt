@@ -188,9 +188,9 @@ class NeuralVoices(private val context: Context) : VoicePacks {
                 val tts = engine(voice.pack)
                 val audio = if (supertonic(voice.pack)) {
                     // Five steps: clear, and several times faster than speech on a recent phone
-                    tts.generateWithConfig(text, GenerationConfig(sid = voice.sid, numSteps = 5, speed = 1.05f, extra = mapOf("lang" to language.take(2))))
+                    tts.generateWithConfig(text, GenerationConfig(sid = voice.sid, numSteps = 5, speed = voice.speed, extra = mapOf("lang" to language.take(2))))
                 } else {
-                    tts.generate(text, voice.sid, 1.0f)
+                    tts.generate(text, voice.sid, voice.speed)
                 }
                 if (turn.get() == mine) play(audio.samples, audio.sampleRate, volume, mine)
             }.onFailure { main.post(otherwise) }
