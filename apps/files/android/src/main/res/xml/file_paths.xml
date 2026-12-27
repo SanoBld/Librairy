@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The whole storage: this is a file manager. Nothing is shared without the person asking for it. -->
+<paths>
+    <root-path name="root" path="." />
+</paths>

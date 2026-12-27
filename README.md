@@ -25,6 +25,7 @@ Librairy est une suite d'applications du quotidien, libres, gratuites et sans pu
 | <img src="apps/maps/icon.svg" width="48" alt=""> | **Map** | Carte, lieux, itinéraires en voiture, à vélo, à pied et en transports, guidage vocal et Android Auto. |
 | <img src="apps/weather/icon.svg" width="48" alt=""> | **Météo** | Prévisions sur 16 jours, pluie, qualité de l'air, pollens, alertes et radar. |
 | <img src="apps/recorder/icon.svg" width="48" alt=""> | **Dictaphone** | Enregistrement, lecture, coupe et transcription sur l'appareil. |
+| <img src="apps/files/icon.svg" width="48" alt=""> | **Fichiers** | Explorateur avec corbeille, archives, recherche, analyse de l'espace, visionneuses, Google Drive et OneDrive. |
 
 Chaque application, sauf Map, existe dans deux styles, au choix dans ses réglages :
 
