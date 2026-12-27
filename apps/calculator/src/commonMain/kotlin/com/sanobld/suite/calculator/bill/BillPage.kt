@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -39,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.calculator.CalculatorPrefs
 import com.sanobld.suite.calculator.rememberNumberStyle
@@ -93,7 +96,11 @@ private fun BillPageScreen(nav: NavController) {
                 Card(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHigh)) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(tx("calculator_bill_each"), style = type.titleSmall, color = scheme.onSurfaceVariant)
-                        Text(money(result.each, style), style = type.displayMedium, color = scheme.primary, maxLines = 1)
+                        // A big amount shrinks to stay whole on a narrow screen
+                        BasicText(
+                            money(result.each, style), style = type.displayMedium.copy(color = scheme.primary), maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = type.displayMedium.fontSize),
+                        )
                         Line("calculator_bill_tip", money(result.tip, style))
                         Line("calculator_bill_total", money(result.total, style))
                         if (result.extra > 0) Line("calculator_bill_extra", money(result.extra, style))

@@ -1,5 +1,7 @@
 package com.sanobld.suite.clock.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
 import com.sanobld.suite.ui.components.SwipeAction
 import com.sanobld.suite.ui.components.SwipeRow
 import androidx.compose.ui.graphics.Shape
@@ -350,7 +352,12 @@ private fun CityCard(p: Place, now: Long, ahead: Int, here: TimeZone, modifier: 
             Text(listOf(day, differenceText(difference)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = s.onSurfaceVariant, maxLines = 2)
         }
         val base = MaterialTheme.typography.headlineLarge
-        TimeLabel(t.hour, t.minute, if (nothing) MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 40.sp) else base)
+        // The time is already big: very large text grows the city's name, not the time that would squeeze it
+        val time = if (nothing) MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 40.sp) else base
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.15f))) {
+            TimeLabel(t.hour, t.minute, time)
+        }
         if (handle != null) Box(handle.size(44.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.DragIndicator, tx("clock_reorder"), tint = s.onSurfaceVariant) }
     }
 }
