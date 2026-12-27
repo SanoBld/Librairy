@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T11:27:48Z",
+  "updated": "2026-12-27T12:44:51Z",
   "stars": 0,
   "releases": [
     {
@@ -905,241 +905,241 @@
         {
           "name": "Calculatrice-android-arm64.apk",
           "size": 9392915,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-arm64.apk"
         },
         {
           "name": "Calculatrice-android-armv7.apk",
           "size": 9390223,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-armv7.apk"
         },
         {
           "name": "Calculatrice-android-x86_64.apk",
           "size": 9392021,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-x86_64.apk"
         },
         {
           "name": "Calculatrice-android.apk",
           "size": 9490851,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android.apk"
         },
         {
           "name": "Calculatrice-iphone.ipa",
           "size": 21944724,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-iphone.ipa"
         },
         {
           "name": "Calculatrice-linux-arm64.AppImage",
           "size": 115784200,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.AppImage"
         },
         {
           "name": "Calculatrice-linux-arm64.deb",
           "size": 106575450,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.deb"
         },
         {
           "name": "Calculatrice-linux-arm64.rpm",
           "size": 118469376,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.rpm"
         },
         {
           "name": "Calculatrice-linux-arm64.zip",
           "size": 118732770,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.zip"
         },
         {
           "name": "Calculatrice-linux.AppImage",
           "size": 116627960,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.AppImage"
         },
         {
           "name": "Calculatrice-linux.deb",
           "size": 107098064,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.deb"
         },
         {
           "name": "Calculatrice-linux.rpm",
           "size": 107147829,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.rpm"
         },
         {
           "name": "Calculatrice-linux.zip",
           "size": 119469402,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.zip"
         },
         {
           "name": "Calculatrice-macos-arm64.dmg",
           "size": 117536787,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.dmg"
         },
         {
           "name": "Calculatrice-macos-arm64.zip",
           "size": 112213422,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.zip"
         },
         {
           "name": "Calculatrice-macos-x64.dmg",
           "size": 119596616,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.dmg"
         },
         {
           "name": "Calculatrice-macos-x64.zip",
           "size": 113825561,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.zip"
         },
         {
           "name": "Calculatrice-Setup-arm64.exe",
           "size": 100532954,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup-arm64.exe"
         },
         {
           "name": "Calculatrice-Setup.exe",
           "size": 102364090,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup.exe"
         },
         {
           "name": "Calculatrice-windows-arm64.zip",
           "size": 112794149,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-windows-arm64.zip"
         },
         {
           "name": "Calculatrice-windows.zip",
           "size": 115567109,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-windows.zip"
         },
         {
           "name": "Dictaphone-android-arm64.apk",
           "size": 12937075,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-arm64.apk"
         },
         {
           "name": "Dictaphone-android-armv7.apk",
           "size": 10414461,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-armv7.apk"
         },
         {
           "name": "Dictaphone-android-x86_64.apk",
           "size": 10637833,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-x86_64.apk"
         },
         {
           "name": "Dictaphone-android.apk",
           "size": 15338953,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android.apk"
         },
         {
           "name": "Dictaphone-iphone.ipa",
           "size": 21684490,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-iphone.ipa"
         },
         {
           "name": "Dictaphone-linux-arm64.AppImage",
           "size": 120179208,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.AppImage"
         },
         {
           "name": "Dictaphone-linux-arm64.deb",
           "size": 110931264,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.deb"
         },
         {
           "name": "Dictaphone-linux-arm64.rpm",
           "size": 122856009,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.rpm"
         },
         {
           "name": "Dictaphone-linux-arm64.zip",
           "size": 123117012,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.zip"
         },
         {
           "name": "Dictaphone-linux.AppImage",
           "size": 121022968,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.AppImage"
         },
         {
           "name": "Dictaphone-linux.deb",
           "size": 111485506,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.deb"
         },
         {
           "name": "Dictaphone-linux.rpm",
           "size": 111530052,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.rpm"
         },
         {
           "name": "Dictaphone-linux.zip",
           "size": 123853644,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.zip"
         },
         {
           "name": "Dictaphone-macos-arm64.dmg",
           "size": 121956842,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.dmg"
         },
         {
           "name": "Dictaphone-macos-arm64.zip",
           "size": 116618160,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.zip"
         },
         {
           "name": "Dictaphone-macos-x64.dmg",
           "size": 124050818,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.dmg"
         },
         {
           "name": "Dictaphone-macos-x64.zip",
           "size": 118205170,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.zip"
         },
         {
           "name": "Dictaphone-Setup-arm64.exe",
           "size": 104923352,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup-arm64.exe"
         },
         {
           "name": "Dictaphone-Setup.exe",
           "size": 106753440,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup.exe"
         },
         {
