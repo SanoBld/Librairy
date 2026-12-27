@@ -93,7 +93,7 @@ fun StopwatchTab() {
             val wide = maxWidth > maxHeight && maxWidth >= 640.dp
             val laps = remember(w.laps) { w.lapList() }
             // The dial gives up room to the laps
-            val dial by animateDpAsState(if (wide) minOf(maxHeight - 130.dp, 360.dp) else minOf(maxWidth - 64.dp, if (laps.isEmpty()) 330.dp else 230.dp, maxHeight * 0.55f), MaterialTheme.motionScheme.defaultSpatialSpec(), label = "dial")
+            val dial by animateDpAsState(if (wide) minOf(maxHeight - 130.dp, 360.dp) else minOf(maxWidth - 64.dp, if (laps.isEmpty()) 330.dp else 230.dp, maxHeight * if (laps.isEmpty()) 0.55f else 0.36f), MaterialTheme.motionScheme.defaultSpatialSpec(), label = "dial")
             val controls: @Composable (Modifier) -> Unit = { m ->
                 M3PressRow(m.widthIn(max = 420.dp).fillMaxWidth(), spacing = 10.dp) {
                     RoundAction(Icons.Rounded.RestartAlt, tx("clock_reset"), Modifier.weight(1f), enabled = started, size = 72) {

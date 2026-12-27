@@ -1,5 +1,6 @@
 package com.sanobld.suite.weather.ui
 
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Animation
@@ -76,6 +77,7 @@ fun ScreenPage(nav: NavController) {
             SettingsSection(tx("weather_notify")) {
                 row { NotifyRow(Icons.Rounded.WarningAmber, "weather_notify_alerts", WeatherPrefs.notifyAlerts) }
                 row { NotifyRow(Icons.Rounded.WaterDrop, "weather_notify_rain", WeatherPrefs.notifyRain) }
+                row { NotifyRow(Icons.Rounded.WbSunny, "weather_notify_morning", WeatherPrefs.notifyMorning) }
             }
             SettingsNote(Icons.Rounded.Info, tx("weather_notify_note"), tone = 1)
         }

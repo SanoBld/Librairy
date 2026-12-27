@@ -291,7 +291,12 @@ class CalculatorState(private val settings: SettingsStore) {
 
     fun clearHistory() = saveHistory(emptyList())
 
-    fun deleteEntry(entry: HistoryEntry) = saveHistory(history - entry)
+    /** Deletes one line, and gives back what puts it at its place again. */
+    fun deleteEntry(entry: HistoryEntry): () -> Unit {
+        val at = history.indexOf(entry)
+        saveHistory(history - entry)
+        return { if (at >= 0 && entry !in history) saveHistory(history.toMutableList().apply { add(at.coerceAtMost(size), entry) }.take(MAX_HISTORY)) }
+    }
 
     /** Opens an old calculation again, in the angle unit it was made with. */
     fun reopen(entry: HistoryEntry) {

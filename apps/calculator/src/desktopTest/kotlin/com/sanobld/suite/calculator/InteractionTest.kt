@@ -2,6 +2,8 @@
 
 package com.sanobld.suite.calculator
 
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.DesktopComposeUiTest
@@ -130,6 +132,21 @@ class InteractionTest {
             assertEquals(3, state.tokens.size)
             onAllNodesWithText("Aujourd'hui").assertCountEquals(0)
         }
+    }
+
+    @Test
+    fun aHistoryLineIsSwipedAwayAndComesBack() = calculatorTest { state ->
+        press("6", "Multiplié par", "7", "Égal")
+        press("Historique")
+        waitForIdle()
+        // The display shows 42 too: the history line is the last one
+        onAllNodes(hasText("42") and hasClickAction()).onLast().performTouchInput { swipeLeft(startX = centerX, endX = centerX - 300f) }
+        waitForIdle()
+        assertTrue(state.history.isEmpty())
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Annuler")).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Annuler").performClick()
+        waitForIdle()
+        assertEquals(1, state.history.size)
     }
 
     /** Changing the design in the settings keeps the calculation. */

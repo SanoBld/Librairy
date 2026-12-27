@@ -1,5 +1,7 @@
 package com.sanobld.suite.recorder.ui
 
+import androidx.compose.material.icons.rounded.Edit
+import com.sanobld.suite.ui.settings.SettingSwitchRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -43,6 +45,7 @@ private fun RecorderSettings(nav: NavController) {
     val quality by settings.collectAsState(RecorderPrefs.quality)
     val countdown by settings.collectAsState(RecorderPrefs.countdown)
     val model by settings.collectAsState(RecorderPrefs.model)
+    val askName by settings.collectAsState(RecorderPrefs.askName)
     val language by settings.collectAsState(RecorderPrefs.language)
     val models by speech.models.collectAsState()
     val work by speech.work.collectAsState()
@@ -60,6 +63,12 @@ private fun RecorderSettings(nav: NavController) {
                     Icons.Rounded.Timer, tx("recorder_countdown"),
                     listOf("0", "3", "10").map { ChoiceOption(it, if (it == "0") tx("recorder_countdown_off") else tx("recorder_seconds", mapOf("seconds" to it))) },
                     countdown, { settings.put(RecorderPrefs.countdown, it) },
+                )
+            }
+            row {
+                SettingSwitchRow(
+                    Icons.Rounded.Edit, tx("recorder_ask_name"), askName, { settings.put(RecorderPrefs.askName, it) },
+                    subtitle = tx("recorder_ask_name_s"),
                 )
             }
         }

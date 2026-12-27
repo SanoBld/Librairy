@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "пауза: {from} – {to}",
   "tx_clock_next_on": "следующий: {date}",
   "tx_clock_alarm_time": "Время будильника",
+  "tx_clock_timer_deleted": "Таймер удалён",
   "tx_clock_alarm_deleted": "Будильник удалён",
   "tx_clock_undo": "Отменить",
   "tx_clock_delete": "Удалить",

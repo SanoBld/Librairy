@@ -26,7 +26,7 @@ on:
         description: 'Apps to build (e.g. clock:Horloge weather:Meteo)'
         required: true
         type: string
-        default: 'calculator:Calculatrice clock:Horloge recorder:Dictaphone weather:Meteo'
+        default: 'calculator:Calculatrice clock:Horloge maps:Map recorder:Dictaphone weather:Meteo'
 
 permissions:
   contents: read

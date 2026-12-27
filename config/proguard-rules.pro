@@ -27,3 +27,12 @@
 # Readable crash reports.
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Neural voices: the native library of sherpa-onnx reads these classes and their fields by name (JNI).
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+# commons-compress knows other formats whose libraries are not included; only tar and bzip2 are used.
+-dontwarn org.apache.commons.compress.**
+-dontwarn org.tukaani.xz.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.brotli.dec.**
+-dontwarn org.objectweb.asm.**
