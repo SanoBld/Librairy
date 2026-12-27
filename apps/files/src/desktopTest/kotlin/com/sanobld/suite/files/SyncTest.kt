@@ -27,6 +27,7 @@ internal class FakeDrive {
     class Item(val id: String, var name: String, val parent: String, val folder: Boolean, var bytes: ByteArray = ByteArray(0), var time: Long = 1_700_000_000_000)
 
     val items = mutableListOf<Item>()
+    val trashed = mutableSetOf<String>()
     private var next = 0
     private var clock = 1_700_000_000_000
     private val sessions = HashMap<String, Item>()
@@ -61,6 +62,11 @@ internal class FakeDrive {
                 val item = if (request.method == HttpMethod.Patch) items.single { it.id == path.substringAfterLast('/') }
                 else add(field("parents"), field("name"), "")
                 respond("", headers = headersOf(HttpHeaders.Location, "https://session.example/${session(item)}"))
+            }
+            // The state of one folder, asked before anything is sent into it
+            request.method == HttpMethod.Get && url.parameters["fields"] == "trashed" -> {
+                val id = path.substringAfterLast('/')
+                respond("""{"trashed":${id in trashed}}""")
             }
             url.parameters["alt"] == "media" -> respond(items.single { it.id == path.substringAfterLast('/') }.bytes)
             request.method == HttpMethod.Post -> {
@@ -128,6 +134,12 @@ class SyncTest {
             assertTrue(File(folder, "mine.txt").exists())
             assertTrue(fake.items.any { it.name == "theirs.txt" })
             assertFalse(fake.items.any { it.name == "mine.txt" })
+
+            // The online folder in the bin: nothing more is sent into it
+            fake.trashed += "remote"
+            File(folder, "late.txt").writeText("late")
+            assertTrue(runCatching { sync() }.isFailure)
+            assertFalse(fake.items.any { it.name == "late.txt" })
         } finally {
             temp.deleteRecursively()
         }

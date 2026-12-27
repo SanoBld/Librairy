@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} livres",
   "tx_files_used_of": "{used} usados de {total}",
   "tx_files_categories": "Categorias",
-  "tx_files_places": "Atalhos",
   "tx_files_favorites": "Favoritos",
   "tx_files_recent": "Abertos recentemente",
   "tx_files_clear": "Limpar",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "Arquivos ocultos",
   "tx_files_folders_first": "Pastas primeiro",
   "tx_files_swipe": "Ações ao deslizar",
-  "tx_files_swipe_s": "Esquerda: lixeira. Direita: selecionar.",
   "tx_files_refresh": "Atualizar",
   "tx_files_unreadable": "Não é possível ler a pasta",
   "tx_files_unreadable_s": "O sistema restringe o acesso.",
   "tx_files_empty": "Pasta vazia",
   "tx_files_empty_s": "Toque e segure para criar uma pasta ou importar",
-  "tx_files_new": "Novo",
   "tx_files_new_folder": "Nova pasta",
   "tx_files_new_file": "Novo arquivo de texto",
   "tx_files_create": "Criar",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "Entrar",
     "tx_files_cl_disconnect": "Sair",
     "tx_files_cl_connected": "Conectado",
-    "tx_files_cl_not_connected": "Não conectado",
     "tx_files_cl_id": "ID do cliente",
     "tx_files_cl_secret": "Chave secreta do cliente",
     "tx_files_cl_missing": "A preencher",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "Parar de sincronizar",
     "tx_files_sync_with": "Também no {name}",
     "tx_files_sync_running": "Sincronizando",
-    "tx_files_sync_done": "Em dia: {sent} enviados, {received} recebidos"
+    "tx_files_sync_done": "Em dia: {sent} enviados, {received} recebidos",
+    "tx_files_sync_gone": "A pasta online foi removida. Pare a sincronização e escolha “Manter também na nuvem” de novo."
   }
 }

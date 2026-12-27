@@ -36,6 +36,7 @@ class FolderSync(
     /** The name under which the online version of a file changed on both sides is kept. */
     private val copyName: (String) -> String,
     private val progress: (name: String, done: Long, total: Long) -> Unit = { _, _, _ -> },
+    private val goneMessage: String = "gone",
 ) {
     private val format = MapSerializer(String.serializer(), String.serializer())
     private val state: MutableMap<String, String> = runCatching {
@@ -46,6 +47,8 @@ class FolderSync(
     suspend fun run(local: String, remoteId: String): SyncResult {
         // An absent folder (a card taken out) must not look like an empty one
         check(engine.entry(local)?.dir == true) { local }
+        // Files sent into a folder that was thrown away would be deleted with it
+        check(cloud.alive(remoteId)) { goneMessage }
         try {
             folder(local, remoteId, "")
         } finally {

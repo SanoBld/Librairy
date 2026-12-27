@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} libres",
   "tx_files_used_of": "{used} utilisés sur {total}",
   "tx_files_categories": "Catégories",
-  "tx_files_places": "Raccourcis",
   "tx_files_favorites": "Favoris",
   "tx_files_recent": "Ouverts récemment",
   "tx_files_clear": "Effacer",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "Fichiers cachés",
   "tx_files_folders_first": "Dossiers en premier",
   "tx_files_swipe": "Actions par glissement",
-  "tx_files_swipe_s": "Vers la gauche : corbeille. Vers la droite : sélectionner.",
   "tx_files_refresh": "Actualiser",
   "tx_files_unreadable": "Dossier inaccessible",
   "tx_files_unreadable_s": "Le système en réserve l’accès.",
   "tx_files_empty": "Dossier vide",
   "tx_files_empty_s": "Appui long pour créer un dossier ou importer",
-  "tx_files_new": "Nouveau",
   "tx_files_new_folder": "Nouveau dossier",
   "tx_files_new_file": "Nouveau fichier texte",
   "tx_files_create": "Créer",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "Se connecter",
     "tx_files_cl_disconnect": "Se déconnecter",
     "tx_files_cl_connected": "Connecté",
-    "tx_files_cl_not_connected": "Non connecté",
     "tx_files_cl_id": "Identifiant client",
     "tx_files_cl_secret": "Code secret du client",
     "tx_files_cl_missing": "À renseigner",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "Ne plus synchroniser",
     "tx_files_sync_with": "Gardé aussi dans {name}",
     "tx_files_sync_running": "Synchronisation",
-    "tx_files_sync_done": "À jour : {sent} envoyé(s), {received} reçu(s)"
+    "tx_files_sync_done": "À jour : {sent} envoyé(s), {received} reçu(s)",
+    "tx_files_sync_gone": "Le dossier en ligne a été supprimé. Arrêtez la synchronisation, puis « Garder aussi dans le cloud » à nouveau."
   }
 }

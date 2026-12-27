@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} frei",
   "tx_files_used_of": "{used} von {total} belegt",
   "tx_files_categories": "Kategorien",
-  "tx_files_places": "Schnellzugriff",
   "tx_files_favorites": "Favoriten",
   "tx_files_recent": "Zuletzt geöffnet",
   "tx_files_clear": "Leeren",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "Versteckte Dateien",
   "tx_files_folders_first": "Ordner zuerst",
   "tx_files_swipe": "Wischaktionen",
-  "tx_files_swipe_s": "Links: Papierkorb. Rechts: auswählen.",
   "tx_files_refresh": "Aktualisieren",
   "tx_files_unreadable": "Ordner nicht lesbar",
   "tx_files_unreadable_s": "Das System sperrt den Zugriff.",
   "tx_files_empty": "Leerer Ordner",
   "tx_files_empty_s": "Lange drücken, um einen Ordner anzulegen oder zu importieren",
-  "tx_files_new": "Neu",
   "tx_files_new_folder": "Neuer Ordner",
   "tx_files_new_file": "Neue Textdatei",
   "tx_files_create": "Erstellen",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "Anmelden",
     "tx_files_cl_disconnect": "Abmelden",
     "tx_files_cl_connected": "Angemeldet",
-    "tx_files_cl_not_connected": "Nicht angemeldet",
     "tx_files_cl_id": "Client-ID",
     "tx_files_cl_secret": "Clientschlüssel",
     "tx_files_cl_missing": "Auszufüllen",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "Nicht mehr synchronisieren",
     "tx_files_sync_with": "Auch in {name}",
     "tx_files_sync_running": "Synchronisierung",
-    "tx_files_sync_done": "Aktuell: {sent} gesendet, {received} empfangen"
+    "tx_files_sync_done": "Aktuell: {sent} gesendet, {received} empfangen",
+    "tx_files_sync_gone": "Der Online-Ordner wurde entfernt. Synchronisierung beenden und erneut „Auch in der Cloud behalten“ wählen."
   }
 }

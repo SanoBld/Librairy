@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} liberi",
   "tx_files_used_of": "{used} usati su {total}",
   "tx_files_categories": "Categorie",
-  "tx_files_places": "Scorciatoie",
   "tx_files_favorites": "Preferiti",
   "tx_files_recent": "Aperti di recente",
   "tx_files_clear": "Cancella",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "File nascosti",
   "tx_files_folders_first": "Prima le cartelle",
   "tx_files_swipe": "Azioni di scorrimento",
-  "tx_files_swipe_s": "A sinistra: cestino. A destra: seleziona.",
   "tx_files_refresh": "Aggiorna",
   "tx_files_unreadable": "Cartella non leggibile",
   "tx_files_unreadable_s": "Il sistema ne limita l’accesso.",
   "tx_files_empty": "Cartella vuota",
   "tx_files_empty_s": "Tieni premuto per creare una cartella o importare",
-  "tx_files_new": "Nuovo",
   "tx_files_new_folder": "Nuova cartella",
   "tx_files_new_file": "Nuovo file di testo",
   "tx_files_create": "Crea",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "Accedi",
     "tx_files_cl_disconnect": "Esci",
     "tx_files_cl_connected": "Connesso",
-    "tx_files_cl_not_connected": "Non connesso",
     "tx_files_cl_id": "ID client",
     "tx_files_cl_secret": "Segreto client",
     "tx_files_cl_missing": "Da compilare",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "Interrompi sincronizzazione",
     "tx_files_sync_with": "Anche in {name}",
     "tx_files_sync_running": "Sincronizzazione",
-    "tx_files_sync_done": "Aggiornato: {sent} inviati, {received} ricevuti"
+    "tx_files_sync_done": "Aggiornato: {sent} inviati, {received} ricevuti",
+    "tx_files_sync_gone": "La cartella online è stata rimossa. Interrompi la sincronizzazione e scegli di nuovo «Conserva anche nel cloud»."
   }
 }

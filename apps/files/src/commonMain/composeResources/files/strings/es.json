@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} libres",
   "tx_files_used_of": "{used} usados de {total}",
   "tx_files_categories": "Categorías",
-  "tx_files_places": "Accesos directos",
   "tx_files_favorites": "Favoritos",
   "tx_files_recent": "Abiertos recientemente",
   "tx_files_clear": "Borrar",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "Archivos ocultos",
   "tx_files_folders_first": "Carpetas primero",
   "tx_files_swipe": "Acciones al deslizar",
-  "tx_files_swipe_s": "Izquierda: papelera. Derecha: seleccionar.",
   "tx_files_refresh": "Actualizar",
   "tx_files_unreadable": "No se puede leer la carpeta",
   "tx_files_unreadable_s": "El sistema restringe el acceso.",
   "tx_files_empty": "Carpeta vacía",
   "tx_files_empty_s": "Mantén pulsado para crear una carpeta o importar",
-  "tx_files_new": "Nuevo",
   "tx_files_new_folder": "Nueva carpeta",
   "tx_files_new_file": "Nuevo archivo de texto",
   "tx_files_create": "Crear",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "Iniciar sesión",
     "tx_files_cl_disconnect": "Cerrar sesión",
     "tx_files_cl_connected": "Conectado",
-    "tx_files_cl_not_connected": "Sin conectar",
     "tx_files_cl_id": "ID de cliente",
     "tx_files_cl_secret": "Secreto de cliente",
     "tx_files_cl_missing": "Por completar",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "Dejar de sincronizar",
     "tx_files_sync_with": "También en {name}",
     "tx_files_sync_running": "Sincronizando",
-    "tx_files_sync_done": "Al día: {sent} enviados, {received} recibidos"
+    "tx_files_sync_done": "Al día: {sent} enviados, {received} recibidos",
+    "tx_files_sync_gone": "La carpeta en línea se eliminó. Deja de sincronizar y vuelve a elegir «Guardar también en la nube»."
   }
 }

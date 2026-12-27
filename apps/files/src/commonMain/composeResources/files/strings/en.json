@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} free",
   "tx_files_used_of": "{used} used of {total}",
   "tx_files_categories": "Categories",
-  "tx_files_places": "Shortcuts",
   "tx_files_favorites": "Favorites",
   "tx_files_recent": "Recently opened",
   "tx_files_clear": "Clear",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "Hidden files",
   "tx_files_folders_first": "Folders first",
   "tx_files_swipe": "Swipe actions",
-  "tx_files_swipe_s": "Left: trash. Right: select.",
   "tx_files_refresh": "Refresh",
   "tx_files_unreadable": "This folder cannot be read",
   "tx_files_unreadable_s": "The system keeps it to itself.",
   "tx_files_empty": "Empty folder",
   "tx_files_empty_s": "Long press to make a folder or import",
-  "tx_files_new": "New",
   "tx_files_new_folder": "New folder",
   "tx_files_new_file": "New text file",
   "tx_files_create": "Create",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "Sign in",
     "tx_files_cl_disconnect": "Sign out",
     "tx_files_cl_connected": "Signed in",
-    "tx_files_cl_not_connected": "Not signed in",
     "tx_files_cl_id": "Client ID",
     "tx_files_cl_secret": "Client secret",
     "tx_files_cl_missing": "To fill in",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "Stop syncing",
     "tx_files_sync_with": "Also kept in {name}",
     "tx_files_sync_running": "Syncing",
-    "tx_files_sync_done": "Up to date: {sent} sent, {received} received"
+    "tx_files_sync_done": "Up to date: {sent} sent, {received} received",
+    "tx_files_sync_gone": "The online folder was removed. Stop syncing, then choose “Keep in the cloud too” again."
   }
 }

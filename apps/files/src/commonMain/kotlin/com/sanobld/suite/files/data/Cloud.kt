@@ -235,6 +235,14 @@ class Cloud(
 
     private fun item(id: String) = if (kind == CloudKind.Drive) "$DRIVE/${id.encodeURLPathPart()}" else if (id == rootId) "$GRAPH/root" else "$GRAPH/items/${id.encodeURLPathPart()}"
 
+    /** False once a folder was put in the bin of the service, or removed for good. */
+    suspend fun alive(folder: String): Boolean = try {
+        val json = answer(item(folder)) { if (kind == CloudKind.Drive) parameter("fields", "trashed") }
+        json.text("trashed") != "true"
+    } catch (e: CloudException) {
+        if (e.status == 404) false else throw e
+    }
+
     suspend fun list(folder: String): List<CloudEntry> {
         val out = mutableListOf<CloudEntry>()
         if (kind == CloudKind.Drive) {

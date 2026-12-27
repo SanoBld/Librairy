@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} 可用",
   "tx_files_used_of": "已用 {used}，共 {total}",
   "tx_files_categories": "分类",
-  "tx_files_places": "快捷方式",
   "tx_files_favorites": "收藏",
   "tx_files_recent": "最近打开",
   "tx_files_clear": "清除",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "隐藏文件",
   "tx_files_folders_first": "文件夹优先",
   "tx_files_swipe": "滑动操作",
-  "tx_files_swipe_s": "左滑：移到回收站。右滑：选择。",
   "tx_files_refresh": "刷新",
   "tx_files_unreadable": "无法读取此文件夹",
   "tx_files_unreadable_s": "系统限制了访问。",
   "tx_files_empty": "空文件夹",
   "tx_files_empty_s": "长按可新建文件夹或导入",
-  "tx_files_new": "新建",
   "tx_files_new_folder": "新建文件夹",
   "tx_files_new_file": "新建文本文件",
   "tx_files_create": "创建",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "登录",
     "tx_files_cl_disconnect": "退出登录",
     "tx_files_cl_connected": "已登录",
-    "tx_files_cl_not_connected": "未登录",
     "tx_files_cl_id": "客户端 ID",
     "tx_files_cl_secret": "客户端密钥",
     "tx_files_cl_missing": "待填写",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "停止同步",
     "tx_files_sync_with": "同时保存在 {name}",
     "tx_files_sync_running": "正在同步",
-    "tx_files_sync_done": "已同步：发送 {sent}，接收 {received}"
+    "tx_files_sync_done": "已同步：发送 {sent}，接收 {received}",
+    "tx_files_sync_gone": "云端文件夹已被删除。请停止同步，然后重新选择“同时保存到云端”。"
   }
 }

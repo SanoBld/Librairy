@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} متاحة",
   "tx_files_used_of": "المستخدم {used} من {total}",
   "tx_files_categories": "الفئات",
-  "tx_files_places": "الاختصارات",
   "tx_files_favorites": "المفضلة",
   "tx_files_recent": "المفتوحة مؤخرًا",
   "tx_files_clear": "مسح",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "الملفات المخفية",
   "tx_files_folders_first": "المجلدات أولًا",
   "tx_files_swipe": "إجراءات السحب",
-  "tx_files_swipe_s": "لليسار: المهملات. لليمين: تحديد.",
   "tx_files_refresh": "تحديث",
   "tx_files_unreadable": "تعذرت قراءة المجلد",
   "tx_files_unreadable_s": "يقيّد النظام الوصول إليه.",
   "tx_files_empty": "مجلد فارغ",
   "tx_files_empty_s": "اضغط مطولًا لإنشاء مجلد أو الاستيراد",
-  "tx_files_new": "جديد",
   "tx_files_new_folder": "مجلد جديد",
   "tx_files_new_file": "ملف نصي جديد",
   "tx_files_create": "إنشاء",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "تسجيل الدخول",
     "tx_files_cl_disconnect": "تسجيل الخروج",
     "tx_files_cl_connected": "متصل",
-    "tx_files_cl_not_connected": "غير متصل",
     "tx_files_cl_id": "معرّف العميل",
     "tx_files_cl_secret": "سر العميل",
     "tx_files_cl_missing": "يجب ملؤه",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "إيقاف المزامنة",
     "tx_files_sync_with": "محفوظ أيضًا في {name}",
     "tx_files_sync_running": "جارٍ المزامنة",
-    "tx_files_sync_done": "محدَّث: أُرسل {sent} واستُلم {received}"
+    "tx_files_sync_done": "محدَّث: أُرسل {sent} واستُلم {received}",
+    "tx_files_sync_gone": "حُذف المجلد على الإنترنت. أوقف المزامنة ثم اختر «الاحتفاظ به في السحابة أيضًا» من جديد."
   }
 }

@@ -18,7 +18,7 @@ fun Explorer.syncNow(pair: SyncPair) = task(tx("files_sync_running")) { progress
         val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
         name.substring(0, dot) + " (${pair.kind.title})" + name.substring(dot)
     }
-    val done = FolderSync(cloud(pair.kind), engine, syncState(pair), copy, progress).run(pair.local, pair.remoteId)
+    val done = FolderSync(cloud(pair.kind), engine, syncState(pair), copy, progress, tx("files_sync_gone")).run(pair.local, pair.remoteId)
     if (done.received > 0) filesChanged(listOf(pair.local))
     M3Overlay.toast(tx("files_sync_done", mapOf("sent" to "${done.sent}", "received" to "${done.received}")))
 }

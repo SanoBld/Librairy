@@ -18,7 +18,6 @@
   "tx_files_free_unit": "{unit} 空き",
   "tx_files_used_of": "{total} 中 {used} 使用中",
   "tx_files_categories": "カテゴリ",
-  "tx_files_places": "ショートカット",
   "tx_files_favorites": "お気に入り",
   "tx_files_recent": "最近開いた項目",
   "tx_files_clear": "消去",
@@ -56,13 +55,11 @@
   "tx_files_hidden": "隠しファイル",
   "tx_files_folders_first": "フォルダを先頭に",
   "tx_files_swipe": "スワイプ操作",
-  "tx_files_swipe_s": "左へ：ゴミ箱。右へ：選択。",
   "tx_files_refresh": "更新",
   "tx_files_unreadable": "このフォルダは読めません",
   "tx_files_unreadable_s": "システムがアクセスを制限しています。",
   "tx_files_empty": "空のフォルダ",
   "tx_files_empty_s": "長押しでフォルダー作成やインポート",
-  "tx_files_new": "新規",
   "tx_files_new_folder": "新しいフォルダ",
   "tx_files_new_file": "新しいテキスト",
   "tx_files_create": "作成",
@@ -193,7 +190,6 @@
     "tx_files_cl_connect": "ログイン",
     "tx_files_cl_disconnect": "ログアウト",
     "tx_files_cl_connected": "ログイン中",
-    "tx_files_cl_not_connected": "未ログイン",
     "tx_files_cl_id": "クライアント ID",
     "tx_files_cl_secret": "クライアント シークレット",
     "tx_files_cl_missing": "未入力",
@@ -256,6 +252,7 @@
     "tx_files_sync_stop": "同期をやめる",
     "tx_files_sync_with": "{name} にも保存",
     "tx_files_sync_running": "同期中",
-    "tx_files_sync_done": "最新です：送信 {sent}、受信 {received}"
+    "tx_files_sync_done": "最新です：送信 {sent}、受信 {received}",
+    "tx_files_sync_gone": "オンラインのフォルダーが削除されました。同期をやめて、もう一度「クラウドにも保存」を選んでください。"
   }
 }
