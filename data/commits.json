@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-27T09:02:08Z",
+  "updated": "2026-12-27T09:45:58Z",
   "commits": [
+    {
+      "sha": "9ecb1aabd21466312800c46400ea7fa5ca38d8a3",
+      "message": "chore: sync app version with changelog [skip ci]",
+      "date": "2026-12-27T09:45:54Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/9ecb1aabd21466312800c46400ea7fa5ca38d8a3",
+      "tags": []
+    },
+    {
+      "sha": "9d810cf7ae351f6577c580eef335e946396f9c0f",
+      "message": "Map 1.0.1: no trip simulation button, album cover on the play button, title only\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-27T09:45:39Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/9d810cf7ae351f6577c580eef335e946396f9c0f",
+      "tags": []
+    },
     {
       "sha": "f179da0029850aee10678d1dbfad086bbc91df03",
       "message": "Add screenshots of every app to the site (#23)\n\nImages produced by the desktop tests of each app, with sample data.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\nCo-authored-by: Claude <noreply@anthropic.com>",
