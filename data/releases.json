@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T05:32:48Z",
+  "updated": "2026-12-27T09:02:07Z",
   "stars": 0,
   "releases": [
     {
@@ -517,7 +517,7 @@
         {
           "name": "Librairy-android-arm64.apk",
           "size": 9450132,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-arm64.apk"
         },
         {
@@ -643,7 +643,7 @@
         {
           "name": "Map-android-arm64.apk",
           "size": 37092299,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-arm64.apk"
         },
         {
@@ -769,7 +769,7 @@
         {
           "name": "Meteo-android-arm64.apk",
           "size": 10938404,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-arm64.apk"
         },
         {
