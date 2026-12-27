@@ -26,7 +26,10 @@ STYLES = [
     (
         "grid_on",
         ("Nothing", "Nothing"),
-        ("Noir, blanc, un point rouge. Rien de trop.", "Black, white, one red dot. Nothing more."),
+        (
+            "Noir, blanc, un point rouge. Chiffres et titres en points, ou avec une police façon journal.",
+            "Black, white, one red dot. Numbers and titles in dots, or in a newspaper-like serif.",
+        ),
     ),
 ]
 
@@ -48,6 +51,13 @@ HUB = {
             ("Une notification à chaque nouveauté, si vous la voulez.", "A notification for new versions, if you want it."),
         ),
         (("Choisir sa version", "Pick a version"), ("Les anciennes restent disponibles.", "Older ones stay available.")),
+        (
+            ("Sauvegarder", "Back up"),
+            (
+                "Les données de toute la suite dans un seul fichier, sur Android et ordinateur.",
+                "The data of the whole suite in one file, on Android and computers.",
+            ),
+        ),
     ],
 }
 
@@ -93,6 +103,13 @@ APPS = [
                     "The time between two days, or a date plus or minus a duration.",
                 ),
             ),
+            (
+                ("Partager l'addition", "Split the bill"),
+                (
+                    "Le pourboire et la part de chacun.",
+                    "The tip and each person's share.",
+                ),
+            ),
         ],
     },
     {
@@ -123,13 +140,23 @@ APPS = [
             ),
             (
                 ("Minuteurs et chronomètre", "Timers and stopwatch"),
-                ("Plusieurs minuteurs, un chronomètre avec tours.", "Several timers, a stopwatch with laps."),
+                (
+                    "Plusieurs minuteurs avec les dernières durées en raccourcis, un chronomètre avec tours.",
+                    "Several timers with recent durations as shortcuts, a stopwatch with laps.",
+                ),
             ),
             (
                 ("Widgets Android", "Android widgets"),
                 (
                     "Trois widgets pour l'écran d'accueil, et les demandes d'alarme des assistants.",
                     "Three home screen widgets, and alarm requests from assistants.",
+                ),
+            ),
+            (
+                ("Coucher", "Bedtime"),
+                (
+                    "Un rappel pour aller dormir et des sons pour s'endormir.",
+                    "A reminder to go to bed and sounds to fall asleep.",
                 ),
             ),
         ],
@@ -170,8 +197,8 @@ APPS = [
             (
                 ("Sur Android", "On Android"),
                 (
-                    "Un widget et des notifications de pluie et d'alerte, au choix.",
-                    "A widget and optional rain and warning notifications.",
+                    "Un widget et, au choix, la météo du matin et les alertes de pluie en notification.",
+                    "A widget and, if you want, the morning forecast and rain alerts as notifications.",
                 ),
             ),
         ],
@@ -191,8 +218,8 @@ APPS = [
             (
                 ("Enregistrement", "Recording"),
                 (
-                    "Pause, repères et enregistrement en arrière-plan.",
-                    "Pause, markers and recording in the background.",
+                    "Pause, repères, arrière-plan, et un nom à donner dès l'arrêt si vous voulez.",
+                    "Pause, markers, background recording, and naming on stop if you want.",
                 ),
             ),
             (
@@ -263,6 +290,13 @@ APPS = [
                 (
                     "Possible avec vos propres identifiants Google ou Microsoft.",
                     "Possible with your own Google or Microsoft identifiers.",
+                ),
+            ),
+            (
+                ("Au quotidien", "Day to day"),
+                (
+                    "Application par défaut possible sur Android, et un dossier gardé à jour avec Drive ou OneDrive.",
+                    "Can be the default app on Android, and keeps a folder in step with Drive or OneDrive.",
                 ),
             ),
         ],
@@ -372,14 +406,28 @@ HELP = [
                 ),
             ),
             (
+                ("Comment garder mes données ?", "How do I keep my data?"),
+                (
+                    "La page « Sauvegarde » des réglages enregistre tout dans un fichier à restaurer plus tard. Ce fichier n'est pas chiffré.",
+                    "The “Backup” page of the settings saves everything to a file you can restore later. That file is not encrypted.",
+                ),
+            ),
+            (
+                ("Comment supprimer un élément ?", "How do I delete something?"),
+                (
+                    "Faites-le glisser sur le côté. « Annuler » le fait revenir.",
+                    "Swipe it sideways. “Undo” brings it back.",
+                ),
+            ),
+            (
                 ("Faut-il un compte ?", "Do I need an account?"),
                 ("Non. Aucune application n'en demande.", "No. None of the apps asks for one."),
             ),
             (
                 ("Comment mettre à jour ?", "How do I update?"),
                 (
-                    "Téléchargez la nouvelle version et installez-la par-dessus : vos réglages restent.",
-                    "Download the new version and install it over the old one: your settings are kept.",
+                    "Depuis Librairy, ou depuis la page « Mise à jour » de chaque application. Vos réglages restent.",
+                    "From Librairy, or from the “Update” page of each app. Your settings are kept.",
                 ),
             ),
         ],
@@ -434,6 +482,14 @@ LEGAL = [
                 "GitHub, which hosts the site and the files, receives your IP address. Some pages query the "
                 "GitHub API. The “Translate” button, when you use it, sends the text to Google Translate. The "
                 "description page loads the marked library from cdnjs.",
+            ),
+            (
+                "Les applications demandent à GitHub s'il existe une nouvelle version. La page qui suit un trajet "
+                "partagé par Map charge la carte depuis unpkg et OpenFreeMap, et passe par le serveur public PeerJS "
+                "pour relier directement les deux appareils.",
+                "The apps ask GitHub whether there is a new version. The page that follows a trip shared from Map "
+                "loads the map from unpkg and OpenFreeMap, and uses the public PeerJS server to link the two "
+                "devices directly.",
             ),
         ],
     ),
