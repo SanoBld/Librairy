@@ -15,6 +15,12 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## v1.0.1
+
+### Improvements
+- **Map:** the music buttons show the album cover on play and the title alone underneath
+- **Map:** the trip simulation button is gone; "Start" guides you for real
+
 ## v1.0.0
 
 First version of the suite: seven apps for Android, Windows, Linux, macOS and iPhone, free and without ads.

@@ -116,12 +116,11 @@ internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
     }
 }
 
-/** Under the routes, always in sight: go, or watch the trip without moving. */
+/** Under the routes, always in sight: go. */
 @Composable
-internal fun StartBar(onStart: (Boolean) -> Unit) {
+internal fun StartBar(onStart: () -> Unit) {
     M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
-        Joined(0, 2, tx("maps_start"), Icons.Rounded.Navigation, { onStart(false) }, main = true, height = 60.dp)
-        Joined(1, 2, tx("maps_simulate"), Icons.Rounded.PlayArrow, { onStart(true) }, width = 72.dp, height = 60.dp)
+        Joined(0, 1, tx("maps_start"), Icons.Rounded.Navigation, onStart, main = true, height = 60.dp)
     }
 }
 

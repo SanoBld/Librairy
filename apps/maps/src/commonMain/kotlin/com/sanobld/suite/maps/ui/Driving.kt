@@ -321,8 +321,7 @@ internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) 
         Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(durationText(trip.progress.secondsLeft), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary, maxLines = 1)
             Text(
-                distanceText(trip.progress.remaining, units) + " · " + arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()) +
-                    if (trip.simulated) " · " + tx("maps_simulation") else "",
+                distanceText(trip.progress.remaining, units) + " · " + arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()),
                 style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -579,7 +578,7 @@ internal fun MusicPill() {
     Column(Modifier.padding(bottom = 8.dp).width(168.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
             Joined(0, 3, tx("maps_music_previous"), Icons.Rounded.SkipPrevious, { musicKey(0) }, width = 56.dp)
-            Joined(1, 3, tx("maps_music_play"), if (track?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, { musicKey(1) }, main = false, width = 56.dp)
+            Joined(1, 3, tx("maps_music_play"), if (track?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, { musicKey(1) }, main = false, width = 56.dp, art = track?.art)
             Joined(2, 3, tx("maps_music_next"), Icons.Rounded.SkipNext, { musicKey(2) }, width = 56.dp)
         }
         val playing = track
@@ -589,7 +588,6 @@ internal fun MusicPill() {
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(playing?.title ?: tx("maps_music_allow"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!playing?.artist.isNullOrEmpty()) Text(playing?.artist.orEmpty(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

@@ -1,5 +1,11 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -115,14 +121,21 @@ internal fun M3PressRowScope.Joined(
     /** Only the icon, as wide as [width]. */
     width: Dp? = null,
     height: Dp = 56.dp,
+    /** A picture behind the icon, which turns white over it. */
+    art: ImageBitmap? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val (rest, pressed) = joined(i, n)
-    val ink = if (main) scheme.onPrimary else scheme.onSecondaryContainer
+    val ink = if (art != null) Color.White else if (main) scheme.onPrimary else scheme.onSecondaryContainer
     M3MorphSurface(
         rest = rest, pressed = pressed, color = if (main) scheme.primary else scheme.secondaryContainer,
         modifier = (if (width != null) Modifier.ownWidth().width(width) else Modifier.weight(1f)).height(height), onClick = onClick,
     ) {
+        if (art != null) {
+            Image(art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // Darkened a little so that the icon reads over a pale cover
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+        }
         Row(Modifier.padding(horizontal = if (width != null) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, if (width != null) label else null, Modifier.size(22.dp), tint = ink)
             if (width == null) Text(

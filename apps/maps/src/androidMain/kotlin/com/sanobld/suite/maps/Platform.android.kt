@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import androidx.compose.ui.graphics.asImageBitmap
 import android.media.session.PlaybackState
 import android.media.session.MediaSessionManager
 import android.media.MediaMetadata
@@ -312,7 +313,7 @@ actual fun askTrackAccess() {
     runCatching { AndroidPlatform.app.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
-/** Only the title and the artist of the player are read: no notification is. */
+/** Only the title and the cover of the player are read: no notification is. */
 actual fun nowPlaying(): Track? = runCatching {
     val app = AndroidPlatform.app
     val players = app.getSystemService(MediaSessionManager::class.java)
@@ -320,8 +321,9 @@ actual fun nowPlaying(): Track? = runCatching {
     val player = players.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: players.firstOrNull() ?: return null
     val told = player.metadata ?: return null
     val title = told.getString(MediaMetadata.METADATA_KEY_TITLE) ?: return null
-    val artist = told.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: told.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty()
-    Track(title, artist, player.playbackState?.state == PlaybackState.STATE_PLAYING)
+    val cover = told.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: told.getBitmap(MediaMetadata.METADATA_KEY_ART)
+        ?: told.description.iconBitmap
+    Track(title, player.playbackState?.state == PlaybackState.STATE_PLAYING, cover?.asImageBitmap())
 }.getOrNull()
 
 @Composable

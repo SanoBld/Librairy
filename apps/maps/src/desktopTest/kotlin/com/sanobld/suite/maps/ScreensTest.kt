@@ -190,7 +190,7 @@ class ScreensTest {
     @Test
     fun viewsWhileGuiding() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[route.points.size / 3], speed = 12.0, accuracy = 5f)) }
         shot("driving-tilted")
@@ -202,7 +202,7 @@ class ScreensTest {
     @Test
     fun northUpAndOverview() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         ui { c.gps.listener!!(Fix(Start.point, speed = 12.0, accuracy = 5f)) }
         onNodeWithContentDescription("Vue inclinée").performClick()
         settle()
@@ -221,7 +221,7 @@ class ScreensTest {
     @Test
     fun liveSharing() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[2], speed = 10.0, accuracy = 5f)) }
         onNodeWithContentDescription("Quitter").performTouchInput { swipe(Offset(200f, center.y), Offset(200f, center.y - 400f), 200) }
@@ -244,7 +244,7 @@ class ScreensTest {
     @Test
     fun convoy() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[1], speed = 14.0, accuracy = 5f)) }
         ui { c.nav.convoy.start("Noham") }
@@ -266,7 +266,7 @@ class ScreensTest {
     fun speedWithOnlyTheSound() = mapsTest { c ->
         c.nav.settings.put(MapsPrefs.speedWarn, "sound")
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[2], speed = 40.0, accuracy = 5f)) }
         assertEquals(1, c.voice.chimes)
@@ -287,7 +287,7 @@ class ScreensTest {
     fun drivingSheet() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
         onNodeWithText("× Travaux", substring = true).assertExists()
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[2], speed = 30.0, accuracy = 5f)) }
         assertTrue("Attention, vitesse." in c.voice.said, "${c.voice.said}")
@@ -454,7 +454,7 @@ class TurnTest {
     @Test
     fun comingToATurn() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         val turn = route.steps.first { it.at > 0 && com.sanobld.suite.maps.map.notable(it.turn) && route.along[it.at] > 600 }
         for ((label, back) in listOf("far" to 500.0, "near" to 120.0, "at" to 40.0)) {
@@ -485,7 +485,7 @@ class TurnTest {
         shot("side-home")
         ui { c.nav.plan(Goal, from = Start) }
         shot("side-routes")
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         ui { c.gps.listener!!(Fix(route.points[route.points.size / 2], speed = 20.0, accuracy = 5f)) }
         settle()
@@ -496,7 +496,7 @@ class TurnTest {
     @Test
     fun arrivingOffersParking() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         val route = (c.nav.trip.value as Trip.Driving).route
         val i = route.along.indexOfFirst { it > route.length - 450 }
         ui { for (p in listOf(route.points[i / 2], route.points[i])) c.gps.listener!!(Fix(p, speed = 8.0, accuracy = 5f)) }
@@ -521,7 +521,7 @@ class TurnTest {
         c.backend.jams = listOf(
             RoadEvent(EventKind.Jam, (40..56).map { at(0.0, it * 50.0) }, "D 1", "", delay = 600, live = true),
         )
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         ui { c.gps.listener!!(Fix(at(0.0, 100.0), speed = 10.0, accuracy = 5f)) }
         settle()
         assertTrue((c.nav.trip.value as Trip.Driving).faster != null)
@@ -556,7 +556,7 @@ class SizesTest {
             ui { c.nav.plan(Goal, from = Start) }
             ui { c.nav.addStop(Poi("Parc de la Tête d’Or", "", LatLon(45.772, 4.852))) }
             shot("size-$name-2routes")
-            ui { c.nav.start(simulated = false) }
+            ui { c.nav.start() }
             val route = (c.nav.trip.value as Trip.Driving).route
             val i = route.points.size / 2
             ui { c.gps.listener!!(Fix(route.points[i - 1], speed = 14.0, accuracy = 5f)) }
@@ -632,7 +632,7 @@ class SizesTest {
         c.backend.bumps = listOf(RoadEvent(EventKind.Bump, listOf(points[points.size / 3 + 2]), "", ""))
         ui { c.nav.settings.put(MapsPrefs.music, true) }
         ui { c.nav.plan(Goal, from = Start) }
-        ui { c.nav.start(simulated = false) }
+        ui { c.nav.start() }
         ui { c.gps.listener!!(Fix(points[points.size / 3], speed = 12.0, accuracy = 5f)) }
         settle()
         assertTrue((c.nav.trip.value as Trip.Driving).route.events.any { it.event.kind == EventKind.Bump })

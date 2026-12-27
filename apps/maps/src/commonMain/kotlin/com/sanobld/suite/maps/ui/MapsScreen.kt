@@ -204,7 +204,7 @@ fun MapsScreen() {
     var byPrice by remember { mutableStateOf(false) }
     var moreAround by remember { mutableStateOf(false) }
     var layers by remember { mutableStateOf(false) }
-    var pendingStart by remember { mutableStateOf<Boolean?>(null) }
+    var pendingStart by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var detent by remember { mutableStateOf(Detent.Low) }
     val focus = remember { FocusRequester() }
@@ -767,8 +767,8 @@ fun MapsScreen() {
                 foldable = !wide || driving != null,
                 shown = panel,
                 footer = when {
-                    panel == Panel.Routes && planning?.routes?.getOrNull(planning.chosen)?.legs?.isEmpty() == true -> {
-                        { StartBar { simulated -> if (reminded) navigator.start(simulated) else pendingStart = simulated } }
+                    panel == Panel.Routes && navigator.canLocate && planning?.routes?.getOrNull(planning.chosen)?.legs?.isEmpty() == true -> {
+                        { StartBar { if (reminded) navigator.start() else pendingStart = true } }
                     }
                     panel == Panel.Place && selected != null -> {
                         {
@@ -931,20 +931,20 @@ fun MapsScreen() {
         }
     }
 
-    pendingStart?.let { simulated ->
+    if (pendingStart) {
         AlertDialog(
-            onDismissRequest = { pendingStart = null },
+            onDismissRequest = { pendingStart = false },
             title = { Text(tx("maps_drive_title")) },
             text = { Text(tx("maps_drive_text")) },
             confirmButton = {
                 M3DialogButtons(
                     dismissLabel = tx("maps_cancel"),
-                    onDismiss = { pendingStart = null },
+                    onDismiss = { pendingStart = false },
                     confirmLabel = tx("maps_understood"),
                     onConfirm = {
-                        pendingStart = null
+                        pendingStart = false
                         settings.put(MapsPrefs.reminded, true)
-                        navigator.start(simulated)
+                        navigator.start()
                     },
                 )
             },

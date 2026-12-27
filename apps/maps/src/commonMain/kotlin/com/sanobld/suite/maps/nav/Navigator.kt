@@ -425,8 +425,8 @@ class Navigator(
     private var rerouted = TimeSource.Monotonic.markNow()
     private var rerouting: Job? = null
 
-    /** Starts the guidance on the chosen route. [simulated] drives along it without moving. */
-    fun start(simulated: Boolean = false) {
+    /** Starts the guidance on the chosen route. Started far from it, the way is computed again from here. */
+    fun start() {
         val t = _trip.value as? Trip.Planning ?: return
         val route = t.routes.getOrNull(t.chosen) ?: return
         // Public transport is followed on its list of parts, not guided turn by turn
@@ -434,10 +434,7 @@ class Navigator(
         remember(t.to)
         told = mutableSetOf()
         strayed = 0
-        // Starting from a chosen place rather than from here is only a preview of the trip
-        val away = _position.value?.point?.let { distance(it, route.points.first()) > 500 } ?: false
-        val fake = simulated || positioner == null || (t.from != null && away)
-        _trip.value = Trip.Driving(t.to, t.via, route, progress(route, route.points.first()), travel, fake)
+        _trip.value = Trip.Driving(t.to, t.via, route, progress(route, route.points.first()), travel, simulated = false)
         guide(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
         turnedDown.clear()
@@ -452,7 +449,7 @@ class Navigator(
         watchTraffic()
         // Asked again on leaving: the routes may have waited on the screen
         if (settings.get(MapsPrefs.trafficKey).isNotEmpty()) loadEvents()
-        if (fake) simulate() else restart()
+        restart()
     }
 
     /** Adds the works, accidents and jams to the routes shown or driven, when they arrive. */
@@ -556,6 +553,7 @@ class Navigator(
         through(t, t.via)
     }
 
+    /** Drives the guidance along its route without moving: only Android Auto asks for it, to check a navigation app. */
     fun simulate() {
         val t = _trip.value as? Trip.Driving ?: return
         positioner?.stop()

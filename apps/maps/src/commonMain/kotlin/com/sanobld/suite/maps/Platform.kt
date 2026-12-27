@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.sanobld.suite.maps.nav.LiveLink
 import androidx.compose.runtime.Composable
 import com.sanobld.suite.maps.nav.Fix
@@ -48,7 +49,7 @@ expect fun canControlMusic(): Boolean
 expect fun musicKey(key: Int)
 
 /** What the phone is playing. */
-data class Track(val title: String, val artist: String, val playing: Boolean)
+data class Track(val title: String, val playing: Boolean, /** The cover of the album, if the player gives it. */ val art: ImageBitmap? = null)
 
 /** Reading it is allowed by the person, in the settings of the phone ("notification access"). */
 expect fun canReadTracks(): Boolean
