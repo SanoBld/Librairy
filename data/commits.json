@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-27T02:56:04Z",
+  "updated": "2026-12-27T02:56:21Z",
   "commits": [
+    {
+      "sha": "5ce65351e3cd9a73b71b238ec4047b09396d7620",
+      "message": "Merge pull request #21 from SanoBld/claude/project-thread-3x1el0\n\nDescribe on the site what the apps do now",
+      "date": "2026-12-27T02:56:06Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/5ce65351e3cd9a73b71b238ec4047b09396d7620",
+      "tags": []
+    },
     {
       "sha": "599491e23b38385d35148d1316c285d7fd65d674",
       "message": "Merge pull request #20 from SanoBld/claude/project-thread-1sm275\n\nSave and restore the data of the apps, one or all at once",
@@ -125,6 +134,24 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/e5d28a9e702287756e8ad1a2c8113a97393c66a4",
+      "tags": []
+    },
+    {
+      "sha": "ee5576f8341c306fa80e3a5ea7286f71e636aec6",
+      "message": "Keep long app names inside a phone screen\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV",
+      "date": "2026-12-27T00:05:11Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/ee5576f8341c306fa80e3a5ea7286f71e636aec6",
+      "tags": []
+    },
+    {
+      "sha": "320ae61d5278403a49755d0e5485d80ba6732945",
+      "message": "Describe on the site what the apps do now\n\nBedtime, bill split, recent timers, morning forecast, naming a recording, serif option, backup,\nswipe and undo, built-in updates, and what else goes on the network.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV",
+      "date": "2026-12-27T00:04:27Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/320ae61d5278403a49755d0e5485d80ba6732945",
       "tags": []
     },
     {

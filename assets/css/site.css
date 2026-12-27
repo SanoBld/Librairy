@@ -104,7 +104,8 @@ main section.hub { padding: 2rem; }
 
 /* app page and page titles */
 .app-head { display: flex; align-items: center; gap: 1.25rem; padding: 3rem 0 1.5rem; }
-.app-head h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); }
+.app-head h1 { font-size: clamp(1.8rem, 8.6vw, 3.4rem); overflow-wrap: anywhere; }
+.app-head > div { min-width: 0; }
 .app-head p, .page-head p { color: var(--md-on-surface-variant); }
 .app-page .lead { font-size: 1.15rem; margin: 2.5rem 0 1.5rem; max-width: 36rem; }
 .app-page .panels { margin-bottom: 4rem; }
