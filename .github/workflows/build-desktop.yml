@@ -64,7 +64,10 @@ jobs:
           for app in $APPS; do
             TASKS+=(":apps:${app%%:*}:desktop:createDistributable")
           done
-          ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" --no-daemon --stacktrace 2>&1 | tee build.log
+          build() { ./gradlew "${TASKS[@]}" -PversionName="$VERSION" -PversionCode="$BUILD" --no-daemon --stacktrace 2>&1 | tee build.log; }
+          # Gradle sometimes gives up while closing on Windows ARM, after every task succeeded: that error
+          # alone gets a second try, so that it does not stop a release
+          build || { grep -q 'Timeout waiting for concurrent jobs' build.log && echo '::warning::Gradle timed out, building again' && build; }
 
       - name: Show errors
         if: failure()
