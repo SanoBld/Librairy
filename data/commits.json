@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-27T02:56:21Z",
+  "updated": "2026-12-27T02:57:18Z",
   "commits": [
+    {
+      "sha": "d1150f1f59e7e964f553c4bb59b5716b35233256",
+      "message": "Merge pull request #22 from SanoBld/claude/project-thread-s0w8c4\n\nRelease 1.0.0",
+      "date": "2026-12-27T02:57:04Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d1150f1f59e7e964f553c4bb59b5716b35233256",
+      "tags": []
+    },
+    {
+      "sha": "84206eda84aa942f7dc9543f994903b64efec223",
+      "message": "Release 1.0.0: changelog and README in English\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-27T02:56:54Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/84206eda84aa942f7dc9543f994903b64efec223",
+      "tags": []
+    },
     {
       "sha": "5ce65351e3cd9a73b71b238ec4047b09396d7620",
       "message": "Merge pull request #21 from SanoBld/claude/project-thread-3x1el0\n\nDescribe on the site what the apps do now",
