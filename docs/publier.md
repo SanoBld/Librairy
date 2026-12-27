@@ -4,7 +4,9 @@ Toutes les applications sortent ensemble, avec un seul numéro, à partir de `1.
 
 ## À chaque version
 
-1. Dans `CHANGELOG.md`, remplacer « ## Prochaine version » par le numéro, par exemple `## v1.0.0`
+Le changelog est en anglais, comme sur LastStats.
+
+1. Dans `CHANGELOG.md`, remplacer « ## Next version » par le numéro, par exemple `## v1.0.0`
    (`## v1.1.0-beta` pour une pré-version).
 2. Pousser sur `main`, ou fusionner la demande qui contient ce changement.
 
@@ -13,7 +15,7 @@ version GitHub avec les notes et les fichiers. Compter environ une heure. Si une
 relancer avec **Re-run failed jobs**.
 
 Une version déjà publiée n'est jamais republiée. Pour préparer la suivante, ajouter une nouvelle section
-« ## Prochaine version » au-dessus.
+« ## Next version » au-dessus.
 
 ## Ce qui suit la publication
 
