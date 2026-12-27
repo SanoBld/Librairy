@@ -269,21 +269,28 @@ APPS = [
     },
     {
         "id": "maps",
-        "name": ("GPS", "GPS"),
+        "name": ("Map", "Map"),
         "short": (
-            "Carte et guidage vocal.",
-            "Map and voice guidance.",
+            "Carte, lieux et guidage vocal.",
+            "Map, places and voice guidance.",
         ),
         "about": (
-            "Disponible en Material You seulement. Pas d'alerte radar : la loi française l'interdit.",
-            "Material You only. No speed camera alerts: French law forbids them.",
+            "Disponible en Material You seulement. Zones de danger en France, sans jamais montrer les radars (la loi l'interdit).",
+            "Material You only. Danger zones in France, never showing speed cameras (the law forbids it).",
         ),
         "features": [
             (
                 ("Itinéraires", "Routes"),
                 (
-                    "En voiture, à vélo et à pied, avec des variantes et des étapes.",
-                    "By car, bike and on foot, with alternatives and stops.",
+                    "En voiture, à vélo, à pied et en transports en commun, avec des variantes et des étapes.",
+                    "By car, bike, on foot and by public transport, with alternatives and stops.",
+                ),
+            ),
+            (
+                ("Carte et lieux", "Map and places"),
+                (
+                    "Commerces, bâtiments en relief, vues satellite, transports et vélo, lieux autour et prix du carburant.",
+                    "Shops, raised buildings, satellite, transit and cycling views, places nearby and fuel prices.",
                 ),
             ),
             (
@@ -442,11 +449,11 @@ LEGAL = [
         ("Les applications", "The apps"),
         [
             (
-                "Les applications n'ont ni publicité ni mesure d'audience. La météo et le GPS envoient la "
+                "Les applications n'ont ni publicité ni mesure d'audience. La météo et Map envoient la "
                 "position ou le lieu cherché aux services qui répondent (par exemple Open-Meteo, l'IGN ou "
                 "FOSSGIS), la calculatrice demande les taux de change à Frankfurter, et le dictaphone "
                 "télécharge ses modèles de transcription.",
-                "The apps have no ads and no analytics. Weather and GPS send your position or the place you "
+                "The apps have no ads and no analytics. Weather and Map send your position or the place you "
                 "search to the services that answer (for example Open-Meteo, IGN or FOSSGIS), the calculator "
                 "asks Frankfurter for exchange rates, and the recorder downloads its transcription models.",
             )
