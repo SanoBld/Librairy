@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "news_1798369560",
+      "type": "update",
+      "title": "Librairy v1.0.1",
+      "body": "### Improvements\n- **Map:** the music buttons show the album cover on play and the title alone underneath\n- **Map:** the trip simulation button is gone; \"Start\" guides you for real"
+    },
+    {
       "id": "news_1798348226",
       "type": "update",
       "title": "Librairy v1.0.0",
