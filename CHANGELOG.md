@@ -27,6 +27,7 @@
 - **Horloge :** alarmes, horloge mondiale de plus de 4 400 villes, minuteurs, chronomètre et widgets Android
 - **Météo :** prévisions sur 16 jours, pluie des deux prochaines heures, qualité de l'air, pollens, alertes et radar
 - **Dictaphone :** enregistrement en arrière-plan, repères, coupe, et transcription faite sur l'appareil
+- **Fichiers :** explorateur avec corbeille, archives, recherche, analyse de l'espace, visionneuses de documents, images et vidéos, Google Drive et OneDrive, dossiers synchronisés avec le cloud
 - **Map :** carte, lieux, itinéraires, guidage vocal avec la position sur l'écran verrouillé, zones de danger, cartes à télécharger, statistiques et suivi en direct (en test)
 - **Map en plus :** bâtiments en relief, logos des enseignes, filtres sur la carte, dos d’âne et passages à niveau, lieux personnalisés, trajets habituels et contacts sur la carte (au choix), dénivelé et vélos en libre-service
 - **Partage de l'addition :** pourboire et part de chacun, dans la calculatrice
