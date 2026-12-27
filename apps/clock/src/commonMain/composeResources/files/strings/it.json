@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "in pausa da {from} a {to}",
   "tx_clock_next_on": "prossima: {date}",
   "tx_clock_alarm_time": "Ora della sveglia",
+  "tx_clock_timer_deleted": "Timer eliminato",
   "tx_clock_alarm_deleted": "Sveglia eliminata",
   "tx_clock_undo": "Annulla",
   "tx_clock_delete": "Elimina",

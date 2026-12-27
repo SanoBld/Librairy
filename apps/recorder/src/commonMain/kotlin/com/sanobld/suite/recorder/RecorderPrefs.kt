@@ -3,6 +3,7 @@ package com.sanobld.suite.recorder
 import com.sanobld.suite.core.LocaleManager
 import com.sanobld.suite.core.SupportedLocales
 import com.sanobld.suite.data.SettingsStore
+import com.sanobld.suite.data.BoolPref
 import com.sanobld.suite.data.StringPref
 import com.sanobld.suite.recorder.audio.PcmFormat
 
@@ -18,6 +19,8 @@ object RecorderPrefs {
     val countdown = StringPref("recorder_countdown", "0")
 
     /** Order of the list, a [Sort] key. */
+    /** Asks for a name as soon as a recording ends. */
+    val askName = BoolPref("recorder_ask_name", false)
     val sort = StringPref("recorder_sort", Sort.Newest.key)
 }
 

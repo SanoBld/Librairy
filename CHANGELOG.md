@@ -29,7 +29,13 @@
 - **Dictaphone :** enregistrement en arrière-plan, repères, coupe, et transcription faite sur l'appareil
 - **Map :** carte, lieux, itinéraires, guidage vocal avec la position sur l'écran verrouillé, zones de danger, cartes à télécharger, statistiques et suivi en direct (en test)
 - **Map en plus :** bâtiments en relief, logos des enseignes, filtres sur la carte, dos d’âne et passages à niveau, lieux personnalisés, trajets habituels et contacts sur la carte (au choix), dénivelé et vélos en libre-service
+- **Partage de l'addition :** pourboire et part de chacun, dans la calculatrice
+- **Minuteur :** les dernières durées tapées reviennent en raccourcis
+- **Dictaphone :** option pour nommer l'enregistrement dès qu'on l'arrête
+- **Météo du matin :** la journée en une notification, sur Android (à activer)
 - **Deux styles dans chaque application :** Material You ou Nothing
+- **Police « journal » :** dans le style Nothing, grands chiffres et titres avec une police à empattements, au choix ; la calculatrice l'applique aussi à ses touches
+- **Supprimer d'un glissement :** le même geste partout, avec « Annuler » ; un petit mouvement ne supprime rien
 - **Dix langues**
 - **Mises à jour intégrées :** chaque application cherche ses nouvelles versions, prend le fichier fait pour l'appareil et garde la liste des anciennes
 - **Cinq systèmes :** Android, Windows, Linux, macOS et iPhone

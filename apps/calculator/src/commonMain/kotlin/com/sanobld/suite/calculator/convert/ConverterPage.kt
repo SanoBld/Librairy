@@ -1,5 +1,6 @@
 package com.sanobld.suite.calculator.convert
 
+import com.sanobld.suite.calculator.ui.JournalType
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -106,9 +107,12 @@ import kotlinx.datetime.LocalDate
 private fun unitName(unit: MeasureUnit, category: UnitCategory): String =
     if (category.id == CURRENCY) (currencyName(unit.id, LocaleManager.code.value) ?: unit.id).replaceFirstChar { it.uppercaseChar() } else tx("calculator_u_${unit.id}")
 
+@Composable
+fun ConverterPage(nav: NavController) = JournalType { ConverterPageScreen(nav) }
+
 /** Units and currencies: two amounts, each with its unit. Typing on one side changes the other. */
 @Composable
-fun ConverterPage(nav: NavController) {
+private fun ConverterPageScreen(nav: NavController) {
     val settings = SuiteContainer.instance.settings
     val state = remember(settings) { ConverterState(settings) }
     val style = rememberNumberStyle()

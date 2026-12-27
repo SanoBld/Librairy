@@ -188,13 +188,20 @@ private fun NarrowLayout(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             // Style chosen in the Appearance settings (NavStyle)
-            // One screen only (a calculator): no bar
-            if (tabs.size > 1) when (style) {
-                NavStyle.FLOATING -> ExpressiveTabToolbar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
-                NavStyle.DOCKED -> DockedTabBar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
-                NavStyle.PILL -> PillTabBar(tabs, selectedIndex = selectedIndex, onSelect = onSelect)
-                NavStyle.MINIMAL -> MinimalTabBar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
-                else -> ClassicTabBar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
+            // Very large text is held back in the bar only: five labels would all end in dots
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides
+                    androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.1f)),
+            ) {
+                // One screen only (a calculator): no bar
+                if (tabs.size > 1) when (style) {
+                    NavStyle.FLOATING -> ExpressiveTabToolbar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
+                    NavStyle.DOCKED -> DockedTabBar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
+                    NavStyle.PILL -> PillTabBar(tabs, selectedIndex = selectedIndex, onSelect = onSelect)
+                    NavStyle.MINIMAL -> MinimalTabBar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
+                    else -> ClassicTabBar(tabs, selectedIndex = selectedIndex, showLabels = showLabels, onSelect = onSelect)
+                }
             }
         },
     ) { inner: PaddingValues ->

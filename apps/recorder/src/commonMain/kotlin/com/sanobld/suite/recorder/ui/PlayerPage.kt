@@ -55,6 +55,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.launchSafely
 import com.sanobld.suite.core.tx
@@ -86,8 +87,8 @@ private fun PlayerPage(nav: NavController, id: String) {
     // The page still shows it while it leaves the screen after a deletion
     val last = remember { arrayOfNulls<Recording>(1) }
     val r = all.firstOrNull { it.id == id }?.also { last[0] = it } ?: last[0] ?: return
-    PageScaffold(r.title, onBack = { nav.pop() }, actions = { PlayerActions(r) { nav.pop() } }, actionCount = 3) { pad ->
-        PlayerBody(r, pad)
+    PageScaffold(tx("recorder_recording"), onBack = { nav.pop() }, actions = { PlayerActions(r) { nav.pop() } }, actionCount = 3) { pad ->
+        PlayerBody(r, pad, showTitle = true)
     }
 }
 
@@ -153,8 +154,8 @@ private fun PlayerActions(r: Recording, first: Int = 1, onGone: () -> Unit) {
                     More.Cut -> nav.push("cut:${r.id}") { n -> CutPage(n, r.id) }
                     More.Delete -> {
                         if (services.player.current.value == r.id) services.player.close()
-                        services.library.moveToBin(r.id)
-                        M3Overlay.toast(tx("recorder_binned"))
+                        // With a way back, as from the list
+                        bin(services, listOf(r))
                         onGone()
                     }
                 }
@@ -170,7 +171,7 @@ private fun PlayerActions(r: Recording, first: Int = 1, onGone: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlayerBody(r: Recording, pad: PaddingValues) {
+private fun PlayerBody(r: Recording, pad: PaddingValues, showTitle: Boolean = false) {
     val services = remember { RecorderServices.instance }
     val player = services.player
     val current by player.current.collectAsState()
@@ -218,6 +219,8 @@ private fun PlayerBody(r: Recording, pad: PaddingValues) {
             Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // The bar above has little room beside its buttons: the whole name is here
+            if (showTitle) Text(r.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
             Text("${dateText(r.createdAt)} · ${clock(r.durationMs)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TimeText(position)
             if (nothing) Tape(

@@ -68,7 +68,7 @@ fun SettingsPage(nav: NavController) {
                 }
             }
         }
-        // An app without the "Update" tab keeps it here
+        // Updates are a page of the settings, not a button of the bar
         if (!app.updatesAsTab && com.sanobld.suite.update.Updater.supported) {
             SettingsGroup(tx("upd_tab")) {
                 PageRow(Icons.Rounded.SystemUpdate, tx("upd_tab"), app.version, first = true, last = true) { nav.openUpdatesPage() }
