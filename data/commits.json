@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-27T04:45:44Z",
+  "updated": "2026-12-27T05:32:49Z",
   "commits": [
+    {
+      "sha": "3538bd2e2ff9adef272516b3b31309aa18560cdb",
+      "message": "chore: bump version to 1.0.0 [skip ci]",
+      "date": "2026-12-27T05:32:30Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/3538bd2e2ff9adef272516b3b31309aa18560cdb",
+      "tags": []
+    },
     {
       "sha": "fabc28f45e4e8c5e192e2df758a475dec8040111",
       "message": "chore: sync app version with changelog [skip ci]",
@@ -17,7 +26,9 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/d1150f1f59e7e964f553c4bb59b5716b35233256",
-      "tags": []
+      "tags": [
+        "v1.0.0"
+      ]
     },
     {
       "sha": "84206eda84aa942f7dc9543f994903b64efec223",
