@@ -1,6 +1,33 @@
 {
-  "updated": "2026-12-27T02:35:50Z",
+  "updated": "2026-12-27T02:55:46Z",
   "commits": [
+    {
+      "sha": "599491e23b38385d35148d1316c285d7fd65d674",
+      "message": "Merge pull request #20 from SanoBld/claude/project-thread-1sm275\n\nSave and restore the data of the apps, one or all at once",
+      "date": "2026-12-27T02:55:32Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/599491e23b38385d35148d1316c285d7fd65d674",
+      "tags": []
+    },
+    {
+      "sha": "0da75e4201fcd481ac3da75c1447c104ea8fb0d9",
+      "message": "Keep the synced folders of Files out of its backup\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRj1xywekRHAXJP4tN",
+      "date": "2026-12-27T02:35:24Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0da75e4201fcd481ac3da75c1447c104ea8fb0d9",
+      "tags": []
+    },
+    {
+      "sha": "51ad68335724dd2baf9382f5befe6cba277f7495",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-1sm275",
+      "date": "2026-12-27T02:35:17Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/51ad68335724dd2baf9382f5befe6cba277f7495",
+      "tags": []
+    },
     {
       "sha": "ca038960a28850466ae2adfc479d6ae166aaf685",
       "message": "Merge pull request #6 from SanoBld/claude/project-thread-wq52fv\n\nFiles: a complete file manager, in Material You and Nothing",
@@ -26,6 +53,15 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/0581b905765a7a0de78646b02fc6324f49658849",
+      "tags": []
+    },
+    {
+      "sha": "3cf64e91caeae508f3235fb299c84128bf8c78ac",
+      "message": "Merge main (PR 7, 18, 19) and keep Map's offline areas and voice out of its backup\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRj1xywekRHAXJP4tN",
+      "date": "2026-12-27T01:56:21Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/3cf64e91caeae508f3235fb299c84128bf8c78ac",
       "tags": []
     },
     {
@@ -155,12 +191,30 @@
       "tags": []
     },
     {
+      "sha": "34e2c848bfe966df64e523097c820fd303975f24",
+      "message": "Margin around the question of the other apps; remove the temporary emulator check\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRj1xywekRHAXJP4tN",
+      "date": "2026-12-26T19:29:51Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/34e2c848bfe966df64e523097c820fd303975f24",
+      "tags": []
+    },
+    {
       "sha": "25b1d798c50845042069e153c71d3e3692810567",
       "message": "Fichiers: folders kept in step with Drive or OneDrive, the cloud folders of a computer on the home screen\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
       "date": "2026-12-26T19:20:39Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/25b1d798c50845042069e153c71d3e3692810567",
+      "tags": []
+    },
+    {
+      "sha": "6d9efbae02cbd8261e0a845da688bfc52f0be6ac",
+      "message": "Pass the backup file in the clip data, so the other app can be started\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRj1xywekRHAXJP4tN",
+      "date": "2026-12-26T19:15:45Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6d9efbae02cbd8261e0a845da688bfc52f0be6ac",
       "tags": []
     },
     {
@@ -182,12 +236,30 @@
       "tags": []
     },
     {
+      "sha": "8b78f4792a2873710d6ec6d34bf98d66ee4fb1db",
+      "message": "Log why an app could not be asked\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRj1xywekRHAXJP4tN",
+      "date": "2026-12-26T18:54:25Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/8b78f4792a2873710d6ec6d34bf98d66ee4fb1db",
+      "tags": []
+    },
+    {
       "sha": "7f447aaf76b50ac26d4280d2d544438f34b5d79c",
       "message": "Fichiers: clean home screen to arrange, cloud accounts in the settings, preview pane on wide screens, no floating button\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
       "date": "2026-12-26T18:50:51Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/7f447aaf76b50ac26d4280d2d544438f34b5d79c",
+      "tags": []
+    },
+    {
+      "sha": "e8af91a377601a89949c1efb3fd721345c6e4723",
+      "message": "Save and restore the data of the apps, one or all at once\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRj1xywekRHAXJP4tN",
+      "date": "2026-12-26T18:37:31Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e8af91a377601a89949c1efb3fd721345c6e4723",
       "tags": []
     },
     {
