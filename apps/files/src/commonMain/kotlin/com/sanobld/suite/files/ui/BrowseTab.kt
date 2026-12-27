@@ -653,12 +653,12 @@ private fun Folder(explorer: Explorer, at: Location) {
                                     key(explorer.revision) {
                                     SwipeRow(
                                         toEnd?.second, toStart?.second,
-                                        Modifier.semantics { customActions = listOfNotNull(toStart, toEnd).map { (label, a) -> CustomAccessibilityAction(label) { a.run(); true } } },
+                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp).semantics { customActions = listOfNotNull(toStart, toEnd).map { (label, a) -> CustomAccessibilityAction(label) { a.run(); true } } },
                                         shape = MaterialTheme.shapes.medium,
                                     ) {
                                         FileRow(
                                             explorer, e, selected = e.path in explorer.selection, focused = pane && e.path == focused,
-                                            columns = wide, onClick = { click(e) }, onLong = { long(e) },
+                                            columns = wide, framed = false, onClick = { click(e) }, onLong = { long(e) },
                                         )
                                     }
                                     }
@@ -789,6 +789,7 @@ fun FileRow(
     showPlace: Boolean = false,
     focused: Boolean = false,
     columns: Boolean = false,
+    framed: Boolean = true,
     onClick: () -> Unit,
     onLong: (() -> Unit)? = null,
     trailing: @Composable () -> Unit = {},
@@ -796,7 +797,7 @@ fun FileRow(
     val scheme = MaterialTheme.colorScheme
     val compact by explorer.settings.collectAsState(FilesPrefs.compact)
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp)
+        Modifier.fillMaxWidth().padding(horizontal = if (framed) 8.dp else 0.dp, vertical = if (framed) 2.dp else 0.dp)
             .m3Clickable(onClick, onLongClick = onLong, shape = MaterialTheme.shapes.medium)
             .background(if (selected) scheme.secondaryContainer else if (focused) scheme.surfaceContainerHigh else scheme.surface)
             .heightIn(min = if (compact) 48.dp else 64.dp)
