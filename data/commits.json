@@ -1,6 +1,33 @@
 {
-  "updated": "2026-12-27T01:56:08Z",
+  "updated": "2026-12-27T02:35:32Z",
   "commits": [
+    {
+      "sha": "ca038960a28850466ae2adfc479d6ae166aaf685",
+      "message": "Merge pull request #6 from SanoBld/claude/project-thread-wq52fv\n\nFiles: a complete file manager, in Material You and Nothing",
+      "date": "2026-12-27T02:35:10Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/ca038960a28850466ae2adfc479d6ae166aaf685",
+      "tags": []
+    },
+    {
+      "sha": "8d15f838e5115fe67df4ea9d4716b230d2266da9",
+      "message": "Fichiers: the swiped card lines up with the colour under it\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-27T02:07:06Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/8d15f838e5115fe67df4ea9d4716b230d2266da9",
+      "tags": []
+    },
+    {
+      "sha": "0581b905765a7a0de78646b02fc6324f49658849",
+      "message": "Merge main; files: the swipe shared by every app\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-27T02:02:49Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0581b905765a7a0de78646b02fc6324f49658849",
+      "tags": []
+    },
     {
       "sha": "918ce829ea8ed27b53ed726775e922cbb225fb6c",
       "message": "Merge pull request #7 from SanoBld/claude/project-thread-njgtsk\n\nAjoute Map, le GPS de la suite (Material You, Android Auto)",
@@ -53,6 +80,15 @@
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/55ba860e4dc8cf678c07f20c6995d22bf46ba9af",
+      "tags": []
+    },
+    {
+      "sha": "e5d28a9e702287756e8ad1a2c8113a97393c66a4",
+      "message": "Fichiers: nothing is sent into an online folder that was thrown away, unused texts removed\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-27T00:09:40Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e5d28a9e702287756e8ad1a2c8113a97393c66a4",
       "tags": []
     },
     {
@@ -119,6 +155,15 @@
       "tags": []
     },
     {
+      "sha": "25b1d798c50845042069e153c71d3e3692810567",
+      "message": "Fichiers: folders kept in step with Drive or OneDrive, the cloud folders of a computer on the home screen\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-26T19:20:39Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/25b1d798c50845042069e153c71d3e3692810567",
+      "tags": []
+    },
+    {
       "sha": "c2f974010c2a7bbc990f66c7970c437f91104125",
       "message": "Map: walking and cycling get relief, effort, way preferences and shared bikes\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
       "date": "2026-12-26T19:04:25Z",
@@ -134,6 +179,15 @@
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/a6f1e30fef3b294db7674e54b4c10dac733a5d7a",
+      "tags": []
+    },
+    {
+      "sha": "7f447aaf76b50ac26d4280d2d544438f34b5d79c",
+      "message": "Fichiers: clean home screen to arrange, cloud accounts in the settings, preview pane on wide screens, no floating button\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-26T18:50:51Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/7f447aaf76b50ac26d4280d2d544438f34b5d79c",
       "tags": []
     },
     {
@@ -170,6 +224,15 @@
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/304173ba530ea9e1ab8de95d7c17f4c00c5a0708",
+      "tags": []
+    },
+    {
+      "sha": "9d743a872ff245eb0b10db11f1f74b9ec8f24b6b",
+      "message": "Merge main; add the Files app to the README and the changelog\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-26T14:54:27Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/9d743a872ff245eb0b10db11f1f74b9ec8f24b6b",
       "tags": []
     },
     {
@@ -227,12 +290,39 @@
       "tags": []
     },
     {
+      "sha": "d5f155292643fc6c42fabc1e19d8e1ad3787db78",
+      "message": "Fichiers: clearer name for the swipe switch\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-26T12:53:21Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d5f155292643fc6c42fabc1e19d8e1ad3787db78",
+      "tags": []
+    },
+    {
       "sha": "bf26d44f3d2b2e3d11416668564874dd1ffdd3f8",
       "message": "Guide: use the shared swipe row\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
       "date": "2026-12-26T12:50:25Z",
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/bf26d44f3d2b2e3d11416668564874dd1ffdd3f8",
+      "tags": []
+    },
+    {
+      "sha": "7ff08400f6f41b724d8174d2486888ce2882594a",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-wq52fv",
+      "date": "2026-12-26T12:46:22Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/7ff08400f6f41b724d8174d2486888ce2882594a",
+      "tags": []
+    },
+    {
+      "sha": "f472f1e79428f438e79387273c20b54e9993fe90",
+      "message": "Fichiers: landscape layout, checksum, more selection tools, old downloads, compact list, new logo\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-26T12:46:21Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f472f1e79428f438e79387273c20b54e9993fe90",
       "tags": []
     },
     {
@@ -299,6 +389,15 @@
       "tags": []
     },
     {
+      "sha": "c71c4db413388f9832b5290cd0382567bbb00877",
+      "message": "Fichiers: swipe rebuilt and customisable, archive options, duplicate, batch rename, shortcuts, settings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-26T12:38:33Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c71c4db413388f9832b5290cd0382567bbb00877",
+      "tags": []
+    },
+    {
       "sha": "b02391048584b4a7e5a1a1936829cc9ecd43d4a6",
       "message": "Map: clear driving screen, live traffic with a personal key, area picker\n\n- alerts under a smaller banner, nothing over the position\n- optional TomTom key: jams, accidents, flow layer, way round offered while it can be taken\n- leaving the road the wrong way is seen sooner\n- an area to download is framed on the map from the settings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
       "date": "2026-12-25T03:38:41Z",
@@ -353,6 +452,24 @@
       "tags": []
     },
     {
+      "sha": "6915b9b05aedd88498d13be2498aa8bcd37c9c9f",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-wq52fv",
+      "date": "2026-12-24T13:25:52Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6915b9b05aedd88498d13be2498aa8bcd37c9c9f",
+      "tags": []
+    },
+    {
+      "sha": "1a253957751e199d1360e9a0858c90e6c19ed431",
+      "message": "Fichiers: group the cards like in the other apps\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T13:22:32Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1a253957751e199d1360e9a0858c90e6c19ed431",
+      "tags": []
+    },
+    {
       "sha": "f312fb10fab4da823518cc96c466cd9c6a0aa462",
       "message": "Older versions of every app (#12)\n\nLibrairy lists all the versions of each app, and each app's updates page lists its own.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
       "date": "2026-12-24T13:01:45Z",
@@ -371,12 +488,39 @@
       "tags": []
     },
     {
+      "sha": "c378b4deabf7aafff9e02dafd03788ab64c61650",
+      "message": "Merge main into the Files branch\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T11:28:13Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c378b4deabf7aafff9e02dafd03788ab64c61650",
+      "tags": []
+    },
+    {
       "sha": "f8dc26d2277cb3fe0095f9ccae6e1d8938343cb2",
       "message": "Add the Librairy app and built-in updates (#10)\n\n* Add the Librairy app and built-in updates for every app\n\nEvery app asks the GitHub releases for a newer version (settings, Updates), downloads its file,\nchecks its size and SHA-256 and opens the installer. On Android a daily job can notify.\napps/library lists the other apps and installs, updates, opens and removes them.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\n* Clock tests: wait for a test's jobs before the next one\n\nA timer job left by one test could add its \"missed\" message to the notes of the next\n(nobodyAnswers failed now and then).\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
       "date": "2026-12-24T11:21:35Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/f8dc26d2277cb3fe0095f9ccae6e1d8938343cb2",
+      "tags": []
+    },
+    {
+      "sha": "771af0086a16a4cee94877e335b7555408950158",
+      "message": "Fichiers: Google Drive and OneDrive inside the app\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T11:06:19Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/771af0086a16a4cee94877e335b7555408950158",
+      "tags": []
+    },
+    {
+      "sha": "a27c29d684e988245e848a64d40bb46f132441f5",
+      "message": "Fichiers: gestures in the viewers and players, info sheet, PDF reopened where left\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T10:55:03Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/a27c29d684e988245e848a64d40bb46f132441f5",
       "tags": []
     },
     {
@@ -407,6 +551,33 @@
       "tags": []
     },
     {
+      "sha": "1d2ccdfaa66d638dcfbdbfb45d17219f54c410af",
+      "message": "Fichiers: video buttons leave by themselves, shared hour format\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T10:33:24Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1d2ccdfaa66d638dcfbdbfb45d17219f54c410af",
+      "tags": []
+    },
+    {
+      "sha": "225eda8e65d06d837679f7278f7f96437cf94b14",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-wq52fv",
+      "date": "2026-12-24T10:25:27Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/225eda8e65d06d837679f7278f7f96437cf94b14",
+      "tags": []
+    },
+    {
+      "sha": "3fd2fc99e86863643ca778c23bc64b2e80173daf",
+      "message": "Fichiers: players rebuilt around one seek bar, fewer buttons on documents\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T10:25:26Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/3fd2fc99e86863643ca778c23bc64b2e80173daf",
+      "tags": []
+    },
+    {
       "sha": "16463e56eaf6f6569c2fd33799aa58c5cc797ad3",
       "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
       "date": "2026-12-24T10:23:21Z",
@@ -422,6 +593,15 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/d19a264293d23794d8fa58a5635054e20c9ee6a7",
+      "tags": []
+    },
+    {
+      "sha": "5f30e4783687e36124cc7dd629fc4ed35fb8f20f",
+      "message": "Fichiers: LastStats buttons, more formats, import from cloud apps\n\nGlued buttons in the viewers, the cookie play button and the wide pill with its heart for music.\nEPUB, RTF, HTML, SVG, moving pictures, subtitles, 7z, bzip2 and xz.\nFiles of Drive, OneDrive and other apps can be imported through the chooser of Android.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T10:09:51Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/5f30e4783687e36124cc7dd629fc4ed35fb8f20f",
       "tags": []
     },
     {
@@ -443,6 +623,15 @@
       "tags": []
     },
     {
+      "sha": "0e98d6cbb016f6dbdb7abba68d9ed07a3fe9f4bd",
+      "message": "Fichiers: full screen viewers, player, office documents, default app and file picker\n\nPDF, pictures, video and audio, Word/Excel/PowerPoint/OpenDocument/CSV/Markdown shown inside the app.\nOther apps can open files and folders with it, or ask it to choose a file.\nMenus and buttons now use the components of the common base.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T09:38:15Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0e98d6cbb016f6dbdb7abba68d9ed07a3fe9f4bd",
+      "tags": []
+    },
+    {
       "sha": "41a90b607e2c7d716b0aa7d1137c58325e822ef8",
       "message": "Map : refonte du GPS\n\nRenommé en Map. Carte redessinée (commerces, bâtiments en relief, satellite,\ntransports, vélo), panneau du bas, lieux autour, fiches, prix du carburant,\ntransports en commun (Transitous), place de la voiture, rotation à deux doigts.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
       "date": "2026-12-24T09:38:02Z",
@@ -461,12 +650,30 @@
       "tags": []
     },
     {
+      "sha": "ad213edc48c0228cef879b83bd4bb6a08f65027d",
+      "message": "Files: fix the iPhone build\n\nForwardingSink and runInterruptible only exist on the JVM.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T04:56:17Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/ad213edc48c0228cef879b83bd4bb6a08f65027d",
+      "tags": []
+    },
+    {
       "sha": "e15ead5c2c025a5a1cf462f8dfc25b174e22177d",
       "message": "Ajoute l'appli GPS (Material You, Android Auto)\n\nCarte OpenFreeMap dessinée par l'appli, recherche IGN et Open-Meteo,\nitinéraires Valhalla (IGN en secours), guidage vocal et écran éteint,\nservice Android Auto, sans compte, sans clé et sans alerte radar.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
       "date": "2026-12-24T04:54:55Z",
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/e15ead5c2c025a5a1cf462f8dfc25b174e22177d",
+      "tags": []
+    },
+    {
+      "sha": "e9e4bb9740314d2b48440d6f461c169538acfa2f",
+      "message": "Files: a complete file manager, in Material You and Nothing\n\nBrowse, copy, move, trash with undo, search, zip and tar, space analysis,\nimage viewer and text editor.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNwjN5xR9TCRwGcGMj",
+      "date": "2026-12-24T04:26:31Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e9e4bb9740314d2b48440d6f461c169538acfa2f",
       "tags": []
     },
     {
