@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-27T01:55:31Z",
+  "updated": "2026-12-27T01:55:49Z",
   "commits": [
+    {
+      "sha": "918ce829ea8ed27b53ed726775e922cbb225fb6c",
+      "message": "Merge pull request #7 from SanoBld/claude/project-thread-njgtsk\n\nAjoute Map, le GPS de la suite (Material You, Android Auto)",
+      "date": "2026-12-27T01:55:33Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/918ce829ea8ed27b53ed726775e922cbb225fb6c",
+      "tags": []
+    },
     {
       "sha": "417f8fe09632c42eaf65af9f51e16736cbdcb5b6",
       "message": "Merge pull request #18 from SanoBld/claude/project-thread-73mr4r\n\nSafer swipes, serif option for Nothing, and a few new functions",
@@ -20,12 +29,111 @@
       "tags": []
     },
     {
+      "sha": "e415d271415154d13c775cc09664dc86e9be11a3",
+      "message": "Merge claude/project-thread-73mr4r (PR 18): updates stay in the settings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-27T00:28:19Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e415d271415154d13c775cc09664dc86e9be11a3",
+      "tags": []
+    },
+    {
+      "sha": "d8a1e80092982061b652bd5a6cef6c91f60f7f56",
+      "message": "Map: speed beside the road name, track title under the music buttons, shares below the stops, speed bump sign, clearer male voices\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-27T00:25:44Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d8a1e80092982061b652bd5a6cef6c91f60f7f56",
+      "tags": []
+    },
+    {
       "sha": "55ba860e4dc8cf678c07f20c6995d22bf46ba9af",
       "message": "Titles and bar labels stay whole with very large text, big bill amounts stay on screen\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
       "date": "2026-12-27T00:15:59Z",
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/55ba860e4dc8cf678c07f20c6995d22bf46ba9af",
+      "tags": []
+    },
+    {
+      "sha": "0079bcf5e96e699dabf4314f8eeff466bd5289ca",
+      "message": "Map: live share during the trip only, with speed and road; positions glide between updates\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T23:40:28Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0079bcf5e96e699dabf4314f8eeff466bd5289ca",
+      "tags": []
+    },
+    {
+      "sha": "8e648551d1371285851dd8212aae6631fb972058",
+      "message": "Map: smoother start of guidance, convoy cars marked like oneself, live position without a trip, movable home buttons\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T23:21:32Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/8e648551d1371285851dd8212aae6631fb972058",
+      "tags": []
+    },
+    {
+      "sha": "9eb5420b8a502b6e00bee626bd7a96f3c5a72ead",
+      "message": "Map: ask GitHub again when it refuses the voice engine for a moment\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T21:27:22Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/9eb5420b8a502b6e00bee626bd7a96f3c5a72ead",
+      "tags": []
+    },
+    {
+      "sha": "d5dcfe9d36511202a4be6fd3631bdac1f7f9cb97",
+      "message": "Map: ask for the turn text in a way the string check understands\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T21:23:36Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d5dcfe9d36511202a4be6fd3631bdac1f7f9cb97",
+      "tags": []
+    },
+    {
+      "sha": "f0c743034455c1cb42e32b4612bed65889518c0b",
+      "message": "Map: numbers in words for Arabic and Chinese voices, voice loaded ahead and freed after the trip, cached name tags\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T21:13:31Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f0c743034455c1cb42e32b4612bed65889518c0b",
+      "tags": []
+    },
+    {
+      "sha": "5459a4357f4e588087993fdd9df0e73745016f07",
+      "message": "Map: convoy mode, natural voices in every language, sentence banner, one speed pill, marks fade\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T21:07:25Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/5459a4357f4e588087993fdd9df0e73745016f07",
+      "tags": []
+    },
+    {
+      "sha": "0923a83283a47405e4e8f4f92c559fe013a0af4d",
+      "message": "Map: downloadable neural voices, pictures in search, redrawn position, lighter 3D\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T19:33:36Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0923a83283a47405e4e8f4f92c559fe013a0af4d",
+      "tags": []
+    },
+    {
+      "sha": "c2f974010c2a7bbc990f66c7970c437f91104125",
+      "message": "Map: walking and cycling get relief, effort, way preferences and shared bikes\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T19:04:25Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c2f974010c2a7bbc990f66c7970c437f91104125",
+      "tags": []
+    },
+    {
+      "sha": "a6f1e30fef3b294db7674e54b4c10dac733a5d7a",
+      "message": "Map: solid buildings, raised position, shop logos, filters, learnt ways, own places, driving screen\n\nFixes the 30 images a second mode (two loops drew on alternate frames) and the simulation\nthat never saw the speed limits.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T18:59:30Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/a6f1e30fef3b294db7674e54b4c10dac733a5d7a",
       "tags": []
     },
     {
@@ -38,12 +146,30 @@
       "tags": []
     },
     {
+      "sha": "81e32b0b4d37c35dd4060d05184b5451a8248cf5",
+      "message": "Map: no more flicker on leaned satellite view, line cut at the arrow, speed warning choice, filters, flat or raised buildings, floating pill, battery saver\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T15:50:02Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/81e32b0b4d37c35dd4060d05184b5451a8248cf5",
+      "tags": []
+    },
+    {
       "sha": "c429f70db5464ac11253b5af8eac9e448349f43f",
       "message": "Updates back in the settings, journal writing on the whole calculator\n\n- No Update button in the bar of any app; the page is in the settings (same code as the Map branch)\n- Nothing style with the newspaper writing on: calculator keys, sums and results use it too\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
       "date": "2026-12-26T15:38:29Z",
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/c429f70db5464ac11253b5af8eac9e448349f43f",
+      "tags": []
+    },
+    {
+      "sha": "304173ba530ea9e1ab8de95d7c17f4c00c5a0708",
+      "message": "Merge main: new README and publishing, Map added to them\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T15:07:22Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/304173ba530ea9e1ab8de95d7c17f4c00c5a0708",
       "tags": []
     },
     {
@@ -83,6 +209,15 @@
       "tags": []
     },
     {
+      "sha": "112a88ca799a43c0c69c5b4f73cd7b2e48a69bd2",
+      "message": "Map: Update page in the settings instead of a bar, new logo, live page layout\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T12:58:33Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/112a88ca799a43c0c69c5b4f73cd7b2e48a69bd2",
+      "tags": []
+    },
+    {
       "sha": "34f46e1de932bfe9086285d008ce9dff305ce9ae",
       "message": "Split a bill, recent timer lengths, name after recording, morning forecast\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
       "date": "2026-12-26T12:58:04Z",
@@ -98,6 +233,24 @@
       "author": "claude",
       "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/bf26d44f3d2b2e3d11416668564874dd1ffdd3f8",
+      "tags": []
+    },
+    {
+      "sha": "6c1eecbe2c9735c44b2a89bb24812eda7bdf3af0",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-26T12:45:59Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6c1eecbe2c9735c44b2a89bb24812eda7bdf3af0",
+      "tags": []
+    },
+    {
+      "sha": "9f520b3f0205261b8ab2c02247c8897c83b721ba",
+      "message": "Map: fluid position, lock screen and small window, stats, leg shades, live sharing from the phone (testing)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-26T12:45:57Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/9f520b3f0205261b8ab2c02247c8897c83b721ba",
       "tags": []
     },
     {
@@ -146,12 +299,75 @@
       "tags": []
     },
     {
+      "sha": "b02391048584b4a7e5a1a1936829cc9ecd43d4a6",
+      "message": "Map: clear driving screen, live traffic with a personal key, area picker\n\n- alerts under a smaller banner, nothing over the position\n- optional TomTom key: jams, accidents, flow layer, way round offered while it can be taken\n- leaving the road the wrong way is seen sooner\n- an area to download is framed on the map from the settings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-25T03:38:41Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/b02391048584b4a7e5a1a1936829cc9ecd43d4a6",
+      "tags": []
+    },
+    {
+      "sha": "6cb2661619a90c9bc9773ed20edd53c64c011473",
+      "message": "Map: steady turns, smooth zooms, joined buttons, offline areas, backup services\n\n- camera holds its direction through roundabouts; zooms and flights are progressive\n- banner and panels stay under the status bar, landscape layout\n- joined buttons, animated guidance, speed, zones and stops\n- shorter voice, soft alert sound, parking offered near arrival\n- downloadable offline areas, Photon, OSRM and Open-Meteo as backups\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-25T03:03:43Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6cb2661619a90c9bc9773ed20edd53c64c011473",
+      "tags": []
+    },
+    {
+      "sha": "81c15db5eaf5192f6cbba3f38405b5b88b69d168",
+      "message": "Map: smoother map, sheet that follows the finger, turn camera, route and position colours\n\n- Ground drawn off the screen thread; names chosen now and then and cached as pictures\n- Camera follows on springs; dynamic view frames each turn, classic view kept\n- Arrow on the next turn, Material You position marker and destination\n- Grouped map buttons, draggable bottom sheet, map tinted with the phone colours\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-25T01:22:21Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/81c15db5eaf5192f6cbba3f38405b5b88b69d168",
+      "tags": []
+    },
+    {
+      "sha": "435b31099b1b7624e8ed0d24d16f2e5290701c98",
+      "message": "Map : boîte de dialogue et écrans vides du socle, nom Map dans Librairy, tests des gestes\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T13:46:14Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/435b31099b1b7624e8ed0d24d16f2e5290701c98",
+      "tags": []
+    },
+    {
+      "sha": "7b19abfd03ab3312970abb7b1fb45819724ca5e1",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-24T13:27:57Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/7b19abfd03ab3312970abb7b1fb45819724ca5e1",
+      "tags": []
+    },
+    {
+      "sha": "69988176c5b5cc6cc061d7cca65b1ea19bd36e4f",
+      "message": "Map : caméra fluide et boussole, inclinaison au doigt, panneau de guidage complet, travaux et accidents, fiches avec photos\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T13:27:54Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/69988176c5b5cc6cc061d7cca65b1ea19bd36e4f",
+      "tags": []
+    },
+    {
       "sha": "f312fb10fab4da823518cc96c466cd9c6a0aa462",
       "message": "Older versions of every app (#12)\n\nLibrairy lists all the versions of each app, and each app's updates page lists its own.\n\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
       "date": "2026-12-24T13:01:45Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/f312fb10fab4da823518cc96c466cd9c6a0aa462",
+      "tags": []
+    },
+    {
+      "sha": "118de944ae92a5fd4691148eb8560e45197ed6c1",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-24T13:01:30Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/118de944ae92a5fd4691148eb8560e45197ed6c1",
       "tags": []
     },
     {
@@ -164,12 +380,39 @@
       "tags": []
     },
     {
+      "sha": "8a3647c66a2df0391201554f79e006e8dd608eaf",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-24T10:54:41Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/8a3647c66a2df0391201554f79e006e8dd608eaf",
+      "tags": []
+    },
+    {
       "sha": "43f2f5b66a30264818f8fb850a9d4cdf1b98b778",
       "message": "Fix the site build and list every version of each app (#11)\n\n* Fix the site build: use the dot font of the apps\n\nDoto was removed from the common base. The site now uses librairy_dot.ttf, and a change of the\nfonts or of an app builds the site in pull requests too.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* List every version of an app on its page of the site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
       "date": "2026-12-24T10:53:41Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/43f2f5b66a30264818f8fb850a9d4cdf1b98b778",
+      "tags": []
+    },
+    {
+      "sha": "1a1ca46b1a41947a088e65fb2b822c39619dcf7f",
+      "message": "Map : vue inclinée, zones de danger, météo et avis, boutons Material You au-dessus des barres du téléphone\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T10:38:59Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1a1ca46b1a41947a088e65fb2b822c39619dcf7f",
+      "tags": []
+    },
+    {
+      "sha": "16463e56eaf6f6569c2fd33799aa58c5cc797ad3",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-24T10:23:21Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/16463e56eaf6f6569c2fd33799aa58c5cc797ad3",
       "tags": []
     },
     {
@@ -182,12 +425,48 @@
       "tags": []
     },
     {
+      "sha": "c9c33bb437896bc9309ae253aecdbcfb2195c5e7",
+      "message": "Fusionne main (site de téléchargement), GPS renommé Map sur le site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T09:58:23Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c9c33bb437896bc9309ae253aecdbcfb2195c5e7",
+      "tags": []
+    },
+    {
       "sha": "0362713680d4c28ad428b94b0c7460dd9e155aef",
       "message": "Add the download site of the suite (#8)\n\n* Add the download site of the suite\n\nSame style and kinds of pages as the LastStats site: home, one page per app, versions, pushes,\nnews, help, about and legal notice. Downloads read the GitHub releases and open with the first one.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Give the site its own look and plainer texts\n\nOwn layout with a tab bar, two styles to pick (Nothing and Material) without the grid background,\nand the Librairy app, which installs and updates the others, shown first.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n* Bring back the Material You buttons on the site\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
       "date": "2026-12-24T09:53:37Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/0362713680d4c28ad428b94b0c7460dd9e155aef",
+      "tags": []
+    },
+    {
+      "sha": "41a90b607e2c7d716b0aa7d1137c58325e822ef8",
+      "message": "Map : refonte du GPS\n\nRenommé en Map. Carte redessinée (commerces, bâtiments en relief, satellite,\ntransports, vélo), panneau du bas, lieux autour, fiches, prix du carburant,\ntransports en commun (Transitous), place de la voiture, rotation à deux doigts.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T09:38:02Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/41a90b607e2c7d716b0aa7d1137c58325e822ef8",
+      "tags": []
+    },
+    {
+      "sha": "caa39b578f894a022498d3861218e2e843e2b38f",
+      "message": "GPS : noms de la carte lisibles sur Android\n\nAndroid gardait le trait du contour sur le texte rempli.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T05:13:56Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/caa39b578f894a022498d3861218e2e843e2b38f",
+      "tags": []
+    },
+    {
+      "sha": "e15ead5c2c025a5a1cf462f8dfc25b174e22177d",
+      "message": "Ajoute l'appli GPS (Material You, Android Auto)\n\nCarte OpenFreeMap dessinée par l'appli, recherche IGN et Open-Meteo,\nitinéraires Valhalla (IGN en secours), guidage vocal et écran éteint,\nservice Android Auto, sans compte, sans clé et sans alerte radar.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-24T04:54:55Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e15ead5c2c025a5a1cf462f8dfc25b174e22177d",
       "tags": []
     },
     {
