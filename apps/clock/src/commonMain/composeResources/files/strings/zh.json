@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "{from}至{to}暂停",
   "tx_clock_next_on": "下次：{date}",
   "tx_clock_alarm_time": "闹钟时间",
+  "tx_clock_timer_deleted": "计时器已删除",
   "tx_clock_alarm_deleted": "闹钟已删除",
   "tx_clock_undo": "撤销",
   "tx_clock_delete": "删除",

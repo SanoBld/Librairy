@@ -79,6 +79,8 @@ import com.sanobld.suite.ui.components.M3Chip
 import com.sanobld.suite.ui.components.M3Overlay
 import com.sanobld.suite.ui.components.M3SearchField
 import com.sanobld.suite.ui.components.M3SegmentTile
+import com.sanobld.suite.ui.components.SwipeAction
+import com.sanobld.suite.ui.components.SwipeRow
 import com.sanobld.suite.ui.components.TabPage
 import com.sanobld.suite.ui.navigation.LocalBottomBarSpace
 import com.sanobld.suite.ui.navigation.currentNav
@@ -161,19 +163,19 @@ fun LibraryTab() {
                                     else Modifier.animateItem(M3Motion.effectsDefault(), M3Motion.spatialDefault(), M3Motion.effectsDefault())
                                 val r = f.recording
                                 val colors = MaterialTheme.colorScheme
-                                val toEnd: Swipe? = when {
+                                val toEnd: SwipeAction? = when {
                                     picking -> null
-                                    filter == Filter.Bin -> Swipe(Icons.Rounded.RestoreFromTrash, colors.primaryContainer, colors.onPrimaryContainer, leaves = true) {
+                                    filter == Filter.Bin -> SwipeAction(Icons.Rounded.RestoreFromTrash, colors.primaryContainer, colors.onPrimaryContainer, leaves = true) {
                                         services.library.restore(r.id)
                                     }
-                                    else -> Swipe(if (r.favorite) Icons.Rounded.StarBorder else Icons.Rounded.Star, colors.primaryContainer, colors.onPrimaryContainer) {
+                                    else -> SwipeAction(if (r.favorite) Icons.Rounded.StarBorder else Icons.Rounded.Star, colors.primaryContainer, colors.onPrimaryContainer) {
                                         services.library.update(r.id) { it.copy(favorite = !it.favorite) }
                                     }
                                 }
                                 // Deleting for good still asks first, with the button of the row
                                 val toStart = if (picking || filter == Filter.Bin) null
-                                    else Swipe(Icons.Rounded.Delete, colors.errorContainer, colors.onErrorContainer, leaves = true) { bin(services, listOf(r)) }
-                                SwipeRow(toEnd, toStart, move) {
+                                    else SwipeAction(Icons.Rounded.Delete, colors.errorContainer, colors.onErrorContainer, leaves = true) { bin(services, listOf(r)) }
+                                SwipeRow(toEnd, toStart, move, gap = 4.dp) {
                                     M3SegmentTile(i, found.size, selected = r.id in picked || (wide && !picking && chosen == r.id)) {
                                         if (filter == Filter.Bin) BinRow(r, services)
                                         else RecordingRow(f, services, picking, r.id in picked, onPick = { pick(r.id) }) {
@@ -300,7 +302,7 @@ private fun List<Found>.sorted(sort: Sort): List<Found> = when (sort) {
 }
 
 /** To the bin, with a way back for a few seconds. */
-private fun bin(services: RecorderServices, recordings: List<Recording>) {
+internal fun bin(services: RecorderServices, recordings: List<Recording>) {
     val text = if (recordings.size == 1) tx("recorder_deleted") else tx("recorder_deleted_many", mapOf("count" to recordings.size.toString()))
     val undo = tx("recorder_undo")
     val playing = recordings.any { it.id == services.player.current.value }

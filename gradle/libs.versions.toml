@@ -19,6 +19,7 @@ graphicsShapes = "1.0.1"
 bignum = "0.4.0"
 jna = "5.19.1"
 whisperJni = "1.7.1"
+carApp = "1.8.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
@@ -47,6 +48,9 @@ material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "m
 bignum = { module = "com.ionspin.kotlin:bignum", version.ref = "bignum" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 whisper-jni = { module = "io.github.givimad:whisper-jni", version.ref = "whisperJni" }
+androidx-car-app = { module = "androidx.car.app:app", version.ref = "carApp" }
+androidx-car-app-projected = { module = "androidx.car.app:app-projected", version.ref = "carApp" }
+androidx-car-app-testing = { module = "androidx.car.app:app-testing", version.ref = "carApp" }
 
 # Gradle plugins, for build-logic
 plugin-agp = { module = "com.android.tools.build:gradle", version.ref = "agp" }

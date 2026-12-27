@@ -1,5 +1,11 @@
 package com.sanobld.suite.files.ui
 
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.key
+import com.sanobld.suite.ui.components.SwipeAction
+import com.sanobld.suite.ui.components.SwipeRow
 import com.sanobld.suite.files.syncPairs
 import com.sanobld.suite.files.syncNow
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -627,19 +633,34 @@ private fun Folder(explorer: Explorer, at: Location) {
                                 Box(Modifier.animateItem().onRightClick { long(e) }) {
                                     val starred = e.path in explorer.decodePaths(favoritesText)
                                     val words = listOf(tx("files_delete"), tx("files_select"), tx(if (starred) "files_unfavorite" else "files_favorite"), tx("files_share"))
-                                    fun action(id: String): SwipeAction? = when (SwipeKind.entries.firstOrNull { it.id == id }) {
-                                        // With a question first, the row stays until the answer
-                                        SwipeKind.Delete -> SwipeAction(Icons.Rounded.Delete, words[0], destructive = true, leaves = !askTrash) { trash(listOf(e.path)) }
-                                        SwipeKind.Select -> SwipeAction(Icons.Rounded.CheckBox, words[1]) { long(e) }
-                                        SwipeKind.Favorite -> SwipeAction(if (starred) Icons.Rounded.StarOutline else Icons.Rounded.Star, words[2]) { explorer.toggleFavorite(e.path) }
-                                        SwipeKind.Share -> if (canShare && !e.dir) SwipeAction(Icons.Rounded.Share, words[3]) { if (!shareFiles(listOf(e.path))) M3Overlay.toast(tx("files_no_app")) } else null
-                                        else -> null
+                                    // The same swipe as in every app of the suite; each side does what the settings say
+                                    val scheme = MaterialTheme.colorScheme
+                                    fun action(id: String): Pair<String, SwipeAction>? {
+                                        fun soft(label: String, icon: ImageVector, run: () -> Unit) = label to SwipeAction(icon, scheme.primary, scheme.onPrimary, run = run)
+                                        return when (SwipeKind.entries.firstOrNull { it.id == id }) {
+                                            // With a question first, the row stays until the answer
+                                            SwipeKind.Delete -> words[0] to SwipeAction(Icons.Rounded.Delete, scheme.error, scheme.onError, leaves = !askTrash) { trash(listOf(e.path)) }
+                                            SwipeKind.Select -> soft(words[1], Icons.Rounded.CheckBox) { long(e) }
+                                            SwipeKind.Favorite -> soft(words[2], if (starred) Icons.Rounded.StarOutline else Icons.Rounded.Star) { explorer.toggleFavorite(e.path) }
+                                            SwipeKind.Share -> if (canShare && !e.dir) soft(words[3], Icons.Rounded.Share) { if (!shareFiles(listOf(e.path))) M3Overlay.toast(tx("files_no_app")) } else null
+                                            else -> null
+                                        }
                                     }
-                                    SwipeRow(enabled = swipe && !selecting && explorer.pick == null, start = action(left), end = action(right)) {
+                                    val usable = swipe && !selecting && explorer.pick == null
+                                    val toStart = if (usable) action(left) else null
+                                    val toEnd = if (usable) action(right) else null
+                                    // A new row after each change: one that left and could not be deleted comes back
+                                    key(explorer.revision) {
+                                    SwipeRow(
+                                        toEnd?.second, toStart?.second,
+                                        Modifier.semantics { customActions = listOfNotNull(toStart, toEnd).map { (label, a) -> CustomAccessibilityAction(label) { a.run(); true } } },
+                                        shape = MaterialTheme.shapes.medium,
+                                    ) {
                                         FileRow(
                                             explorer, e, selected = e.path in explorer.selection, focused = pane && e.path == focused,
                                             columns = wide, onClick = { click(e) }, onLong = { long(e) },
                                         )
+                                    }
                                     }
                                 }
                             }

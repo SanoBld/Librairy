@@ -1,5 +1,6 @@
 package com.sanobld.suite.calculator.dates
 
+import com.sanobld.suite.calculator.ui.JournalType
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -99,9 +100,12 @@ internal fun longDate(day: LocalDate): String {
     return "$week ${day.day} $month ${day.year}"
 }
 
+@Composable
+fun DatesPage(nav: NavController) = JournalType { DatesPageScreen(nav) }
+
 /** Time between two days, or the day reached by adding or taking away a duration. */
 @Composable
-fun DatesPage(nav: NavController) {
+private fun DatesPageScreen(nav: NavController) {
     val settings = SuiteContainer.instance.settings
     val state = remember(settings) { DatesState(settings) }
     val focus = remember { FocusRequester() }

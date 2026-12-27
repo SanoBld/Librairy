@@ -97,6 +97,7 @@
   "tx_clock_paused_range": "{from}～{to}は停止",
   "tx_clock_next_on": "次回：{date}",
   "tx_clock_alarm_time": "アラームの時刻",
+  "tx_clock_timer_deleted": "タイマーを削除しました",
   "tx_clock_alarm_deleted": "アラームを削除しました",
   "tx_clock_undo": "元に戻す",
   "tx_clock_delete": "削除",

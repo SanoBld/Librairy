@@ -1,5 +1,8 @@
 package com.sanobld.suite.weather
 
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import com.sanobld.suite.core.AppJson
 import com.sanobld.suite.core.LocaleManager
 import com.sanobld.suite.weather.data.AirDto
@@ -215,6 +218,13 @@ class LogicTest {
         assertEquals(1, newNotices(Paris, worse, NOW, Units(), told, alerts = true, rain = true).first.size)
         assertTrue(newNotices(Paris, f, NOW, Units(), emptyList(), alerts = false, rain = false).first.isEmpty())
         assertEquals("10°", glance(Paris, f, NOW, Units())!!.temp)
+        // The day is told once each morning, and not in the evening
+        val midnight = Instant.fromEpochMilliseconds(NOW).toLocalDateTime(f.zone).date.atStartOfDayIn(f.zone).toEpochMilliseconds()
+        val eight = midnight + 8 * Forecast.HOUR_MS
+        val (morning, known) = newNotices(Paris, f, eight, Units(), emptyList(), alerts = false, rain = false, morning = true)
+        assertEquals(1, morning.size)
+        assertTrue(newNotices(Paris, f, eight + Forecast.HOUR_MS, Units(), known, alerts = false, rain = false, morning = true).first.isEmpty())
+        assertTrue(newNotices(Paris, f, midnight + 20 * Forecast.HOUR_MS, Units(), emptyList(), alerts = false, rain = false, morning = true).first.isEmpty())
     }
 
     /** Answer of the service for Svalbard in December: the same instant twice. */
