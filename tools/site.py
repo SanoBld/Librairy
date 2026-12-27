@@ -348,7 +348,7 @@ def app_page(app):
     {state}
     {tr(f"{app['id']}.about", app['about'], 'p', 'lead')}
     <div class="panels">{features}</div>
-    {gallery(app, app['id']) if app is not C.HUB else ''}
+    {gallery(app, app['id'])}
     {tr('versions.title', ('Toutes les versions', 'All versions'), 'h2', 'section-title')}
     <div id="versions" class="versions" data-app="{app['id']}"></div>
   </main>
