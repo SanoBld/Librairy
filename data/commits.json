@@ -1,6 +1,69 @@
 {
-  "updated": "2026-12-26T21:26:59Z",
+  "updated": "2026-12-27T01:55:31Z",
   "commits": [
+    {
+      "sha": "417f8fe09632c42eaf65af9f51e16736cbdcb5b6",
+      "message": "Merge pull request #18 from SanoBld/claude/project-thread-73mr4r\n\nSafer swipes, serif option for Nothing, and a few new functions",
+      "date": "2026-12-27T01:55:15Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/417f8fe09632c42eaf65af9f51e16736cbdcb5b6",
+      "tags": []
+    },
+    {
+      "sha": "f35c11c1dfc71d57c87952280df1f7a4c462e0d7",
+      "message": "Merge pull request #19 from SanoBld/claude/project-thread-s0w8c4\n\nDo not let a Gradle timeout on Windows ARM stop a release",
+      "date": "2026-12-27T01:55:13Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f35c11c1dfc71d57c87952280df1f7a4c462e0d7",
+      "tags": []
+    },
+    {
+      "sha": "55ba860e4dc8cf678c07f20c6995d22bf46ba9af",
+      "message": "Titles and bar labels stay whole with very large text, big bill amounts stay on screen\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-27T00:15:59Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/55ba860e4dc8cf678c07f20c6995d22bf46ba9af",
+      "tags": []
+    },
+    {
+      "sha": "48beb4b4dc066676dbc49555d2e5ae6f5e7e46d4",
+      "message": "Build Windows again when Gradle times out while closing\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-26T16:14:28Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/48beb4b4dc066676dbc49555d2e5ae6f5e7e46d4",
+      "tags": []
+    },
+    {
+      "sha": "c429f70db5464ac11253b5af8eac9e448349f43f",
+      "message": "Updates back in the settings, journal writing on the whole calculator\n\n- No Update button in the bar of any app; the page is in the settings (same code as the Map branch)\n- Nothing style with the newspaper writing on: calculator keys, sums and results use it too\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-26T15:38:29Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c429f70db5464ac11253b5af8eac9e448349f43f",
+      "tags": []
+    },
+    {
+      "sha": "97c74f4522f21ad7b47cf921bea090bebf3833fa",
+      "message": "Changelog: add what this branch brings\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-26T14:48:54Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/97c74f4522f21ad7b47cf921bea090bebf3833fa",
+      "tags": []
+    },
+    {
+      "sha": "f4ab830177493433bc5b089ba29feb38cf6c29f6",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-73mr4r",
+      "date": "2026-12-26T14:48:48Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f4ab830177493433bc5b089ba29feb38cf6c29f6",
+      "tags": []
+    },
     {
       "sha": "5ba104167fe451e1eba000ad3b4f81fdc68210c9",
       "message": "Publish a version by pushing its changelog (#15)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
@@ -17,6 +80,42 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/673ee3a1eb70e125a66a45cac5e247603f5fe9ed",
+      "tags": []
+    },
+    {
+      "sha": "34f46e1de932bfe9086285d008ce9dff305ce9ae",
+      "message": "Split a bill, recent timer lengths, name after recording, morning forecast\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-26T12:58:04Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/34f46e1de932bfe9086285d008ce9dff305ce9ae",
+      "tags": []
+    },
+    {
+      "sha": "bf26d44f3d2b2e3d11416668564874dd1ffdd3f8",
+      "message": "Guide: use the shared swipe row\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-26T12:50:25Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/bf26d44f3d2b2e3d11416668564874dd1ffdd3f8",
+      "tags": []
+    },
+    {
+      "sha": "1a33404e9c8eca4c4f388581b7cdee9c7fbd0018",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-73mr4r",
+      "date": "2026-12-26T12:45:56Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1a33404e9c8eca4c4f388581b7cdee9c7fbd0018",
+      "tags": []
+    },
+    {
+      "sha": "6c5b7ec9c182c484d2860a7f4339435e7f2cfe46",
+      "message": "Safer swipes with undo everywhere, newspaper serif for Nothing, small-screen fixes\n\n- One swipe-to-delete row for every app, in core: a short move no longer deletes\n- Timers and calculator history lines can be swiped away, deletions can be undone\n- Nothing style: big numbers in dots, serif or plain, and serif titles (Besley, OFL)\n- Stopwatch leaves room for laps on small screens, player shows the whole title\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-26T12:45:56Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6c5b7ec9c182c484d2860a7f4339435e7f2cfe46",
       "tags": []
     },
     {
