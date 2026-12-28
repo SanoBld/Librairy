@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T21:55:14Z",
+  "updated": "2026-12-28T04:58:27Z",
   "stars": 0,
   "releases": [
     {
@@ -121,7 +121,7 @@
         {
           "name": "Calculatrice-Setup.exe",
           "size": 102361799,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup.exe"
         },
         {
@@ -247,7 +247,7 @@
         {
           "name": "Dictaphone-Setup.exe",
           "size": 106754128,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup.exe"
         },
         {
@@ -265,7 +265,7 @@
         {
           "name": "Fichiers-android-arm64.apk",
           "size": 10730876,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-arm64.apk"
         },
         {
@@ -373,7 +373,7 @@
         {
           "name": "Fichiers-Setup.exe",
           "size": 109046172,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup.exe"
         },
         {
@@ -499,7 +499,7 @@
         {
           "name": "Horloge-Setup.exe",
           "size": 102559461,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup.exe"
         },
         {
@@ -625,7 +625,7 @@
         {
           "name": "Librairy-Setup.exe",
           "size": 102021212,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup.exe"
         },
         {
@@ -751,7 +751,7 @@
         {
           "name": "Map-Setup.exe",
           "size": 103202344,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup.exe"
         },
         {
@@ -877,7 +877,7 @@
         {
           "name": "Meteo-Setup.exe",
           "size": 103861345,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup.exe"
         },
         {
