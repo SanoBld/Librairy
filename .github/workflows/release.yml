@@ -1,21 +1,26 @@
 name: Release suite
 
-# Every app of the suite is released together, with one version number.
-# Three ways to publish a release (see docs/publier.md):
-#  1) Push to main a CHANGELOG.md whose newest section is a new version ("## v1.2.0", or "## v1.2.0-beta")
-#  2) Push a tag like v1.2.0 (or v1.2.0-beta for a pre-release)
+# A version of every app (v1.2.0), or of one app alone (clock-v1.2.1). See docs/publier.md.
+# Three ways to publish a release:
+#  1) Push to main a CHANGELOG.md with new sections at the top ("## v1.2.0", "## Clock v1.2.1")
+#  2) Push a tag like v1.2.0 or clock-v1.2.1
 #  3) Run this workflow manually from the Actions tab
 # A version already published is never published again.
 on:
   push:
     branches: [ main ]
     paths: [ 'CHANGELOG.md' ]
-    tags: [ 'v*.*.*' ]
+    tags: [ 'v*.*.*', '*-v*.*.*' ]
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g. 1.2.0)'
-        required: true
+        description: 'Version to release (e.g. 1.2.0). Empty: what CHANGELOG.md announces'
+        required: false
+      app:
+        description: 'One app only'
+        type: choice
+        required: false
+        options: [ '', calculator, clock, files, library, maps, recorder, weather ]
       prerelease:
         description: 'Mark as pre-release? (beta, rc...)'
         type: boolean
@@ -40,6 +45,9 @@ jobs:
       version:    ${{ steps.meta.outputs.version }}
       prerelease: ${{ steps.meta.outputs.prerelease }}
       apps:       ${{ steps.meta.outputs.apps }}
+      app:        ${{ steps.meta.outputs.app }}
+      title:      ${{ steps.meta.outputs.title }}
+      chain:      ${{ steps.meta.outputs.chain }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -47,36 +55,18 @@ jobs:
         id: meta
         env:
           IN_VERSION: ${{ inputs.version }}
+          IN_APP: ${{ inputs.app }}
           IN_PRERELEASE: ${{ inputs.prerelease }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           skip() { echo "::notice::$1"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0; }
 
-          if [ "$GITHUB_REF_TYPE" = "branch" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            VERSION=$(python3 tools/release.py version)
-            [ -n "$VERSION" ] || skip "The newest section of CHANGELOG.md is not a version: nothing to publish."
-            # A tag pushed by hand has its own run
-            if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then skip "v$VERSION has its tag already."; fi
-          else
-            VERSION="${IN_VERSION:-$GITHUB_REF_NAME}"
-          fi
-          VERSION="${VERSION#v}"
-          # Box ticked and no suffix yet: the version says it too
-          if [ "$IN_PRERELEASE" = "true" ] && [[ "$VERSION" != *-* ]]; then VERSION="$VERSION-beta"; fi
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::Not a version: $VERSION"; exit 1
-          fi
-          # macOS and Linux packages cannot be numbered 0.x
-          if [[ "$VERSION" == 0.* ]]; then echo "::error::The first version is 1.0.0, not $VERSION"; exit 1; fi
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > /dev/null 2>&1; then skip "v$VERSION is already published."; fi
-          if [[ "$VERSION" == *-* ]]; then PRE=true; else PRE=false; fi
-          {
-            echo "release=true"
-            echo "tag=v$VERSION"
-            echo "version=$VERSION"
-            echo "prerelease=$PRE"
-            echo "apps=$(python3 tools/apps.py)"
-          } >> "$GITHUB_OUTPUT"
+          python3 tools/release.py resolve > resolved
+          cat resolved
+          if grep -q '^reason=' resolved; then skip "$(sed -n 's/^reason=//p' resolved)"; fi
+          TAG=$(sed -n 's/^tag=//p' resolved)
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > /dev/null 2>&1; then skip "$TAG is already published."; fi
+          { echo "release=true"; cat resolved; } >> "$GITHUB_OUTPUT"
 
   tests:
     needs: resolve
@@ -113,6 +103,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
       VERSION: ${{ needs.resolve.outputs.version }}
@@ -150,24 +141,39 @@ jobs:
         with:
           tag:                  ${{ needs.resolve.outputs.tag }}
           commit:               ${{ github.sha }}
-          name:                 "Librairy ${{ needs.resolve.outputs.tag }}"
+          name:                 ${{ needs.resolve.outputs.title }}
           artifacts:            "flat-assets/*"
           bodyFile:             notes.md
-          generateReleaseNotes: true
+          generateReleaseNotes: ${{ needs.resolve.outputs.app == '' }}
           prerelease:           ${{ needs.resolve.outputs.prerelease }}
-          makeLatest:           ${{ needs.resolve.outputs.prerelease == 'false' }}
+          # "latest" stays on a release holding every app: the download links of the README point at it
+          makeLatest:           ${{ needs.resolve.outputs.app == '' && needs.resolve.outputs.prerelease == 'false' }}
           token:                ${{ secrets.GITHUB_TOKEN }}
 
       # Local builds then report the right version too.
       - name: Update version.properties on main
+        env:
+          APP: ${{ needs.resolve.outputs.app }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout -B main origin/main
-          sed -i "s/^VERSION_NAME=.*/VERSION_NAME=$VERSION/; s/^VERSION_CODE=.*/VERSION_CODE=${{ github.run_number }}/" version.properties
+          sed -i "s/^VERSION_CODE=.*/VERSION_CODE=${{ github.run_number }}/" version.properties
+          # the number of one app alone is not the number of the suite
+          if [ -z "$APP" ]; then sed -i "s/^VERSION_NAME=.*/VERSION_NAME=$VERSION/" version.properties; fi
           if ! git diff --quiet -- version.properties; then
             git add version.properties
             git commit -m "chore: bump version to $VERSION [skip ci]"
             git push origin main
           fi
+
+      # One run publishes one version: start the next one when the changelog announces more.
+      - name: Publish the next version of the changelog
+        if: needs.resolve.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git checkout -q "$GITHUB_SHA"
+          NEXT=$(python3 tools/release.py pending)
+          if [ -n "$NEXT" ]; then echo "Next: $NEXT"; gh workflow run release.yml --ref main; fi

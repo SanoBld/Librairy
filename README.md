@@ -48,6 +48,8 @@ The easiest way is to install **Librairy**, then add the other apps from it. Fil
 | Linux | `Librairy-linux.AppImage`, `.deb`, `.rpm` or `.zip`; the same names with `-arm64` for ARM64 |
 | iPhone and iPad | `Librairy-iphone.ipa`, unsigned: install it with AltStore or Sideloadly |
 
+These links give the last version published for the whole suite. An app updated on its own since then updates itself once installed; its newest file is in its own release, such as `clock-v1.1.1`.
+
 If Android blocks the install, allow "Install unknown apps" for the app that opened the file, then try again.
 
 ## Updates

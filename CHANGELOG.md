@@ -4,13 +4,15 @@
   HOW TO PUBLISH A VERSION
 
   1. The top section describes the version to come, under the heading "Next version".
-  2. To publish it, replace that heading with the number, after "## v":
-         ## v1.1.0          stable version
-         ## v1.2.0-beta     pre-release
+  2. To publish it, replace that heading:
+         ## v1.2.0           every app
+         ## Clock v1.2.1     the clock alone: only the clock offers an update
+         ## v1.3.0-beta      pre-release
+     Several apps alone: one section each.
   3. Push (or merge) this file to main: the release starts by itself.
 
-  Nothing is published while the top heading is not a number. The text of the section becomes the notes of
-  the version (GitHub, the apps, the site). See docs/publier.md.
+  Nothing is published while the top heading is not a version. The text of a section becomes the notes of its
+  version (GitHub, the apps, the site). See docs/publier.md.
 
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
