@@ -26,6 +26,7 @@ import com.sanobld.suite.maps.data.LatLon
 import com.sanobld.suite.maps.data.MapsPrefs
 import com.sanobld.suite.maps.data.NoRouteException
 import com.sanobld.suite.maps.data.Poi
+import com.sanobld.suite.maps.data.orderedAlong
 import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.RouteRequest
 import com.sanobld.suite.maps.data.TileStore
@@ -285,6 +286,14 @@ class Navigator(
     fun addStop(stop: Poi) {
         val t = _trip.value as? Trip.Planning ?: return
         _trip.value = t.copy(via = t.via + stop, busy = true)
+        compute()
+    }
+
+    /** A stop chosen along the way shown: placed in the order the road meets it. */
+    fun addStopAlong(stop: Poi) {
+        val t = _trip.value as? Trip.Planning ?: return
+        val route = t.routes.getOrNull(t.chosen) ?: return addStop(stop)
+        _trip.value = t.copy(via = orderedAlong(route, t.via, stop), busy = true)
         compute()
     }
 

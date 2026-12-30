@@ -139,6 +139,8 @@ internal fun RoutesContent(
     weather: Weather? = null,
     /** The relief of the chosen way, on foot or by bike. */
     climb: Climb? = null,
+    /** What stands under the routes: saving the trip, the stops of a long one. */
+    extra: @Composable (Route) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     Group {
@@ -173,6 +175,7 @@ internal fun RoutesContent(
             if (travel == Travel.Car && best != null && best.metres < 1500) Text(tx("maps_walk_instead"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = scheme.tertiary)
             if (travel == Travel.Transit) Text(tx("maps_transit_credit"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             else if (best != null) {
+                extra(best)
                 if (climb != null) ClimbCard(climb, travel, best.seconds)
                 if (weather != null) Group(Modifier.padding(top = 8.dp)) { WeatherRow(weather, tx("maps_weather_arrival")) }
                 if (best.events.isNotEmpty()) Group(Modifier.padding(top = 8.dp)) { for (e in best.events.take(5)) EventRow(e, e.at, units) }

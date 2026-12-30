@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.Poi
 import kotlin.coroutines.EmptyCoroutineContext
 import com.sanobld.suite.maps.data.EventKind
 import com.sanobld.suite.maps.data.RoadEvent
@@ -334,6 +335,25 @@ class LogicTest {
         val route = com.sanobld.suite.maps.data.Route(points, listOf(step), 0.0, 0.0)
         fun looks(metres: Double) = com.sanobld.suite.maps.map.roadBearing(route, metres).let { if (it > 180) it - 360 else it }
         for (metres in 60..160 step 5) assertTrue(kotlin.math.abs(looks(metres.toDouble())) < 8, "$metres: ${looks(metres.toDouble())}")
+    }
+
+    /** A long road has its fills before the tank is low, and a break every two hours that does not double them. */
+    @Test
+    fun longTripStops() {
+        fun at(km: Int) = LatLon(45.0 + km / 111.32, 4.0)
+        val road = com.sanobld.suite.maps.data.Route((0..900).map(::at), emptyList(), 900_000.0, 9 * 3600.0)
+        val stops = com.sanobld.suite.maps.data.stopPoints(road, 600, electric = false)
+        assertEquals(1, stops.count { it.kind == PlaceKind.Fuel })
+        assertTrue(kotlin.math.abs(stops.first { it.kind == PlaceKind.Fuel }.metres - 450_000) < 1)
+        assertEquals(3, stops.count { it.kind == PlaceKind.Rest })
+        assertEquals(stops.sortedBy { it.metres }, stops)
+        val electric = com.sanobld.suite.maps.data.stopPoints(road, 300, electric = true)
+        assertTrue(electric.count { it.kind == PlaceKind.Charging } >= 3)
+        val short = com.sanobld.suite.maps.data.Route((0..40).map(::at), emptyList(), 40_000.0, 1500.0)
+        assertTrue(com.sanobld.suite.maps.data.stopPoints(short, 600, electric = false).isEmpty())
+        val far = Poi("far", "", at(700), "fuel")
+        val soon = Poi("soon", "", at(100), "fuel")
+        assertEquals(listOf(soon, far), com.sanobld.suite.maps.data.orderedAlong(road, listOf(far), soon))
     }
 
     @Test

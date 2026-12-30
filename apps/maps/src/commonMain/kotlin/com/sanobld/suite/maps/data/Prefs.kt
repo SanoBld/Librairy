@@ -95,4 +95,13 @@ object MapsPrefs {
     val reminded = BoolPref("maps_reminded", false)
     /** "lat,lon" of the last position, so that the map opens where the person was. */
     val lastPosition = StringPref("maps_last_position")
+
+    /** Trips saved for later, with their day; off until asked for. */
+    val trips = BoolPref("maps_trips", false)
+    val plans = ListPref("maps_plans")
+    /** Stations, chargers and breaks offered on a long trip; off until asked for. */
+    val longStops = BoolPref("maps_long_stops", false)
+    val energy = StringPref("maps_energy", "fuel")      // fuel | electric
+    /** How far the car goes on a full tank or a full charge, in km; empty for the usual. */
+    val range = StringPref("maps_range")
 }

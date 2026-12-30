@@ -3,6 +3,9 @@ package com.sanobld.suite.maps
 import com.sanobld.suite.maps.ui.StatsPage
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.NotificationImportant
+import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Map
@@ -16,6 +19,9 @@ import com.sanobld.suite.core.tx
 import com.sanobld.suite.data.BackupSpec
 import com.sanobld.suite.maps.resources.Res
 import com.sanobld.suite.maps.ui.GuidancePage
+import com.sanobld.suite.maps.ui.LookPage
+import com.sanobld.suite.maps.ui.AlertsPage
+import com.sanobld.suite.maps.ui.RoutePage
 import com.sanobld.suite.maps.ui.MapsScreen
 import com.sanobld.suite.maps.ui.OfflinePage
 import com.sanobld.suite.maps.ui.PrivacyPage
@@ -32,7 +38,10 @@ val MapsApp = SuiteApp(
     updatesAsTab = false,
     strings = { code -> Res.readBytes("files/strings/$code.json") },
     settingsPages = listOf(
+        SuiteSettingsPage("route", Icons.Rounded.AltRoute, { tx("maps_routes") }, { tx("maps_routes_s") }) { RoutePage(it) },
         SuiteSettingsPage("guidance", Icons.Rounded.Navigation, { tx("maps_guidance") }, { tx("maps_guidance_s") }) { GuidancePage(it) },
+        SuiteSettingsPage("alerts", Icons.Rounded.NotificationImportant, { tx("maps_alerts_page") }, { tx("maps_alerts_page_s") }) { AlertsPage(it) },
+        SuiteSettingsPage("look", Icons.Rounded.Palette, { tx("maps_map") }, { tx("maps_map_s") }) { LookPage(it) },
         SuiteSettingsPage("stats", Icons.Rounded.BarChart, { tx("maps_stats") }, { tx("maps_stats_s") }) { StatsPage(it) },
         SuiteSettingsPage("offline", Icons.Rounded.Download, { tx("maps_offline_maps") }, { tx("maps_offline_maps_s") }) { OfflinePage(it) },
         SuiteSettingsPage("privacy", Icons.Rounded.PrivacyTip, { tx("maps_privacy") }, { tx("maps_privacy_s") }) { PrivacyPage(it) },

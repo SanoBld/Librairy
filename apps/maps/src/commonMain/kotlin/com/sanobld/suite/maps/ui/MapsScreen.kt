@@ -846,7 +846,13 @@ fun MapsScreen() {
                         pinned = pinnedKinds,
                         order = homeOrder,
                         onOrder = { settings.put(MapsPrefs.order, it) },
-                        more = { ConvoySection(settings, units) },
+                        more = {
+                            PlanList(settings) { p ->
+                                settings.put(MapsPrefs.travel, p.travel)
+                                navigator.plan(p.to, p.from, p.via)
+                            }
+                            ConvoySection(settings, units)
+                        },
                     )
                     Panel.Search -> {
                         val kept = listOfNotNull(home?.let { it to 0 }, work?.let { it to 1 }) + favorites.map { it to 2 } +
@@ -902,6 +908,11 @@ fun MapsScreen() {
                             onRetry = navigator::replan,
                             weather = there,
                             climb = climb,
+                            extra = { best ->
+                                if (Travel.of(travelKey) == Travel.Car) LongStops(settings, navigator.backend, best, units, navigator::addStopAlong)
+                                val kept by settings.collectAsState(MapsPrefs.trips)
+                                if (kept) SavePlan(settings, t.to, t.from, t.via, travelKey)
+                            },
                         )
                     }
                     Panel.Driving -> driving?.let { d ->

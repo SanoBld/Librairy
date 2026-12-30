@@ -33,6 +33,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -197,6 +198,28 @@ class ScreensTest {
         onNodeWithContentDescription("Vue inclinée").performClick()
         settle()
         shot("driving-flat")
+    }
+
+    @Test
+    fun savedTripsAndSettings() = mapsTest { c ->
+        ui { c.nav.settings.put(MapsPrefs.trips, true) }
+        ui { c.nav.plan(Goal, from = Start) }
+        mainClock.autoAdvance = true
+        onNodeWithText("Enregistrer ce trajet").performScrollTo().performClick()
+        mainClock.autoAdvance = false
+        settle()
+        shot("plan-save")
+        onNodeWithText("Valider").performClick()
+        settle()
+        assertEquals(1, c.nav.settings.get(MapsPrefs.plans).size)
+        ui { c.nav.stop() }
+        onNodeWithText("Trajets prévus").assertExists()
+        onNodeWithContentDescription("Paramètres").performClick()
+        settle()
+        shot("settings")
+        onNodeWithText("Trajets").performClick()
+        settle()
+        shot("settings-routes")
     }
 
     @Test
