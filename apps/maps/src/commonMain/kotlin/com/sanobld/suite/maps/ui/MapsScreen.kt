@@ -771,7 +771,15 @@ fun MapsScreen() {
                 shown = panel,
                 footer = when {
                     panel == Panel.Routes && navigator.canLocate && planning?.routes?.getOrNull(planning.chosen)?.legs?.isEmpty() == true -> {
-                        { StartBar { if (reminded) navigator.start() else pendingStart = true } }
+                        {
+                            StartBar(
+                                onStart = { if (reminded) navigator.start() else pendingStart = true },
+                                onTest = if (Maps.testDrive) ({
+                                    navigator.start()
+                                    navigator.simulate()
+                                }) else null,
+                            )
+                        }
                     }
                     panel == Panel.Place && selected != null -> {
                         {

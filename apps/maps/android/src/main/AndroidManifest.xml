@@ -52,6 +52,10 @@
             </intent-filter>
         </activity>
 
+        <meta-data
+            android:name="com.sanobld.suite.maps.testDrive"
+            android:value="${testDrive}" />
+
         <receiver
             android:name="com.sanobld.suite.maps.TripReceiver"
             android:exported="false">

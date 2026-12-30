@@ -321,7 +321,8 @@ internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) 
         Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(durationText(trip.progress.secondsLeft), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary, maxLines = 1)
             Text(
-                distanceText(trip.progress.remaining, units) + " · " + arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()),
+                distanceText(trip.progress.remaining, units) + " · " + arrivalText(trip.progress.secondsLeft, h24 = rememberIs24Hours()) +
+                    if (trip.simulated) " · " + tx("maps_simulation") else "",
                 style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }

@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "{p}へ出発する時間です",
   "tx_maps_stops_find": "おすすめの立ち寄り ({n})",
   "tx_maps_stops_at": "約{d}地点の{k}",
-  "tx_maps_stops_none": "この付近には見つかりません"
+  "tx_maps_stops_none": "この付近には見つかりません",
+  "tx_maps_test_drive": "試走",
+  "tx_maps_simulation": "シミュレーション"
  }
 }

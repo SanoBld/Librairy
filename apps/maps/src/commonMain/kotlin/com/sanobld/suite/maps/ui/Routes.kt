@@ -118,9 +118,11 @@ internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
 
 /** Under the routes, always in sight: go. */
 @Composable
-internal fun StartBar(onStart: () -> Unit) {
+internal fun StartBar(onStart: () -> Unit, /** Trial builds only. */ onTest: (() -> Unit)? = null) {
     M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
-        Joined(0, 1, tx("maps_start"), Icons.Rounded.Navigation, onStart, main = true, height = 60.dp)
+        val n = if (onTest != null) 2 else 1
+        Joined(0, n, tx("maps_start"), Icons.Rounded.Navigation, onStart, main = true, height = 60.dp)
+        if (onTest != null) Joined(1, n, tx("maps_test_drive"), Icons.Rounded.PlayArrow, onTest, height = 60.dp)
     }
 }
 

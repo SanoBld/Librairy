@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "Time to leave for {p}",
   "tx_maps_stops_find": "Suggested stops ({n})",
   "tx_maps_stops_at": "{k} after about {d}",
-  "tx_maps_stops_none": "Nothing found here"
+  "tx_maps_stops_none": "Nothing found here",
+  "tx_maps_test_drive": "Test drive",
+  "tx_maps_simulation": "Simulation"
  }
 }

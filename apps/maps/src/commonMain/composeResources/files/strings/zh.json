@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "该出发去{p}了",
   "tx_maps_stops_find": "建议停靠点 ({n})",
   "tx_maps_stops_at": "约{d}处的{k}",
-  "tx_maps_stops_none": "此处未找到"
+  "tx_maps_stops_none": "此处未找到",
+  "tx_maps_test_drive": "试跑",
+  "tx_maps_simulation": "模拟"
  }
 }

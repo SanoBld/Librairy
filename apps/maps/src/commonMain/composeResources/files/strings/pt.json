@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "Hora de sair para {p}",
   "tx_maps_stops_find": "Paradas sugeridas ({n})",
   "tx_maps_stops_at": "{k} após cerca de {d}",
-  "tx_maps_stops_none": "Nada encontrado aqui"
+  "tx_maps_stops_none": "Nada encontrado aqui",
+  "tx_maps_test_drive": "Simular",
+  "tx_maps_simulation": "Simulação"
  }
 }

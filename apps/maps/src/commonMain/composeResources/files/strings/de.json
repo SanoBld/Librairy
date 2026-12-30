@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "Zeit für die Fahrt nach {p}",
   "tx_maps_stops_find": "Vorgeschlagene Stopps ({n})",
   "tx_maps_stops_at": "{k} nach etwa {d}",
-  "tx_maps_stops_none": "Hier nichts gefunden"
+  "tx_maps_stops_none": "Hier nichts gefunden",
+  "tx_maps_test_drive": "Testfahrt",
+  "tx_maps_simulation": "Simulation"
  }
 }

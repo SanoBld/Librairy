@@ -200,6 +200,25 @@ class ScreensTest {
         shot("driving-flat")
     }
 
+    /** A trial build drives the trip on screen; the published one has no such button. */
+    @Test
+    fun testDrive() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        onNodeWithText("Simuler").assertDoesNotExist()
+        Maps.testDrive = true
+        try {
+            ui { c.nav.plan(Goal, from = Start) }
+            ui { c.nav.replan() }
+            onNodeWithText("Simuler").performClick()
+            settle(3000)
+            assertEquals(true, (c.nav.trip.value as Trip.Driving).simulated)
+            shot("test-drive")
+            ui { c.nav.stop() }
+        } finally {
+            Maps.testDrive = false
+        }
+    }
+
     @Test
     fun savedTripsAndSettings() = mapsTest { c ->
         ui { c.nav.settings.put(MapsPrefs.trips, true) }

@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "C’est l’heure de partir vers {p}",
   "tx_maps_stops_find": "Arrêts conseillés ({n})",
   "tx_maps_stops_at": "{k} vers {d}",
-  "tx_maps_stops_none": "Rien trouvé à cet endroit"
+  "tx_maps_stops_none": "Rien trouvé à cet endroit",
+  "tx_maps_test_drive": "Simuler",
+  "tx_maps_simulation": "Simulation"
  }
 }

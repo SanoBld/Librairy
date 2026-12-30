@@ -566,7 +566,7 @@ class Navigator(
         through(t, t.via)
     }
 
-    /** Drives the guidance along its route without moving: only Android Auto asks for it, to check a navigation app. */
+    /** Drives the guidance along its route without moving: for Android Auto's check of a navigation app, and trial builds. */
     fun simulate() {
         val t = _trip.value as? Trip.Driving ?: return
         positioner?.stop()

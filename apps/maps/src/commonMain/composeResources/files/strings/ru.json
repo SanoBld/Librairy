@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "Пора выезжать: {p}",
   "tx_maps_stops_find": "Рекомендуемые остановки ({n})",
   "tx_maps_stops_at": "{k} примерно через {d}",
-  "tx_maps_stops_none": "Здесь ничего не найдено"
+  "tx_maps_stops_none": "Здесь ничего не найдено",
+  "tx_maps_test_drive": "Пробный",
+  "tx_maps_simulation": "Симуляция"
  }
 }

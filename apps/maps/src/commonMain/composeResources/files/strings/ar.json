@@ -387,6 +387,8 @@
   "tx_maps_plan_due": "حان وقت الانطلاق إلى {p}",
   "tx_maps_stops_find": "المحطات المقترحة ({n})",
   "tx_maps_stops_at": "{k} بعد {d} تقريبًا",
-  "tx_maps_stops_none": "لم يُعثر على شيء هنا"
+  "tx_maps_stops_none": "لم يُعثر على شيء هنا",
+  "tx_maps_test_drive": "تجربة",
+  "tx_maps_simulation": "محاكاة"
  }
 }

@@ -9,6 +9,7 @@ import android.app.PictureInPictureParams
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import com.sanobld.suite.SuiteApplication
@@ -29,6 +30,7 @@ class MapsApplication : SuiteApplication(MapsApp) {
     override fun onCreate() {
         super.onCreate()
         Voices.packs = NeuralVoices(this)
+        Maps.testDrive = packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA).metaData?.getBoolean("com.sanobld.suite.maps.testDrive") == true
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, state: Bundle?) {
                 if (state == null) open(activity.intent)
