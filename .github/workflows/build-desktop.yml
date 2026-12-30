@@ -189,7 +189,8 @@ jobs:
       - name: Open every app
         shell: bash
         run: |
-          sudo apt-get install -y xvfb
+          # libEGL and libGL come with any desktop, not with the bare ARM runner
+          sudo apt-get install -y xvfb libegl1 libgl1
           FAILED=0
           for app in $APPS; do
             ID="${app%%:*}"; NAME="${app##*:}"
