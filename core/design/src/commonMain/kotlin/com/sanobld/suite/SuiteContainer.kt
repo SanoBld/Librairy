@@ -12,6 +12,7 @@ import com.sanobld.suite.data.Backup
 import com.sanobld.suite.data.BackupDescriptor
 import com.sanobld.suite.data.CustomFontStore
 import com.sanobld.suite.data.NothingFontStore
+import com.sanobld.suite.data.NothingSerifStore
 import com.sanobld.suite.data.Prefs
 import com.sanobld.suite.data.SettingsStore
 import com.sanobld.suite.update.Updater
@@ -72,6 +73,7 @@ object SuiteBootstrap {
         LocaleManager.init(code)
         CustomFontStore.load(settings)
         NothingFontStore.load(settings)
+        NothingSerifStore.load(settings)
         val state = AppState(settings, scope)
         val container = SuiteContainer(app, scope, settings, state)
         SuiteContainer.install(container)

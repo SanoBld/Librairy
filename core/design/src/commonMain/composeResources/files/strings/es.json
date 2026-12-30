@@ -11,6 +11,7 @@
   ]
  },
  "s": {
+  "tx_nothing_serif_font_t": "Importar una fuente de títulos",
   "tx_sel_count": "Selección: {n}",
   "ap_custom_color_tooltip": "Color personalizado",
   "ap_haptic_feedback_sub": "Vibraciones en toques, selecciones y gestos",

@@ -24,6 +24,9 @@ object CustomFontStore : ImportedFont(Prefs.customFontB64, Prefs.customFontName,
 /** Dot font of the Nothing design imported by the person, in place of the free one the app ships. */
 object NothingFontStore : ImportedFont(Prefs.nothingFontB64, Prefs.nothingFontName, "nothing_font")
 
+/** The file picked for the titles of the Nothing design. */
+object NothingSerifStore : ImportedFont(Prefs.nothingSerifB64, Prefs.nothingSerifName, "nothing_serif")
+
 /** A font file (.ttf or .otf) the person picked. It is saved as base64 in the settings, so it stays with them. */
 @OptIn(ExperimentalEncodingApi::class)
 open class ImportedFont(

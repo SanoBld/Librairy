@@ -71,7 +71,7 @@ fun segmentedGroupShape(
     isFirst: Boolean,
     isLast: Boolean,
     pressed: Boolean,
-    outer: Dp = 20.dp,
+    outer: Dp = if (LocalDesignStyle.current == DesignStyle.Nothing) 16.dp else 20.dp,
     inner: Dp = if (LocalDesignStyle.current == DesignStyle.Nothing) 0.dp else 5.dp,
 ): Shape {
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()

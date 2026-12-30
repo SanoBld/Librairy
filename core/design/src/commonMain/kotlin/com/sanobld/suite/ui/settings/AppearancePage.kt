@@ -71,6 +71,7 @@ import com.sanobld.suite.core.L
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.data.CustomFontStore
 import com.sanobld.suite.data.NothingFontStore
+import com.sanobld.suite.data.NothingSerifStore
 import com.sanobld.suite.ui.theme.LocalNothingFonts
 import com.sanobld.suite.ui.theme.NothingFigures
 import androidx.compose.material.icons.rounded.Newspaper
@@ -128,6 +129,10 @@ fun AppearancePage(nav: NavController) {
     val nothingFont by NothingFontStore.name.collectFlowAsState()
     val pickDotFont = rememberFilePicker { name, bytes ->
         if (NothingFontStore.import(settings, bytes, name) != null) M3Overlay.toast(tx("font_bad"))
+    }
+    val serifFont by NothingSerifStore.name.collectFlowAsState()
+    val pickSerifFont = rememberFilePicker { name, bytes ->
+        if (NothingSerifStore.import(settings, bytes, name) != null) M3Overlay.toast(tx("font_bad"))
     }
     var dialog by remember { mutableStateOf<String?>(null) }
 
@@ -261,6 +266,21 @@ fun AppearancePage(nav: NavController) {
                         title = tx("font_remove"),
                         icon = Icons.Rounded.DeleteOutline,
                         onClick = { NothingFontStore.remove(settings) },
+                    )
+                }
+                if (serifTitles || figures == NothingFigures.Serif) row {
+                    SettingTile(
+                        title = tx("nothing_serif_font_t"),
+                        icon = Icons.Rounded.UploadFile,
+                        subtitle = serifFont.ifEmpty { tx("nothing_font_s") },
+                        onClick = pickSerifFont,
+                    )
+                }
+                if ((serifTitles || figures == NothingFigures.Serif) && serifFont.isNotEmpty()) row {
+                    SettingTile(
+                        title = tx("font_remove"),
+                        icon = Icons.Rounded.DeleteOutline,
+                        onClick = { NothingSerifStore.remove(settings) },
                     )
                 }
                 if (PlatformCaps.dynamicColor) row {
