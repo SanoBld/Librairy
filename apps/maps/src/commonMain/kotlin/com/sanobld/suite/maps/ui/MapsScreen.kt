@@ -101,6 +101,7 @@ import com.sanobld.suite.maps.data.Zone
 import com.sanobld.suite.maps.data.slice
 import com.sanobld.suite.maps.map.MapLook
 import com.sanobld.suite.maps.map.bearingAfter
+import com.sanobld.suite.maps.map.OVERHEAD_TILT
 import com.sanobld.suite.maps.map.guideView
 import com.sanobld.suite.maps.map.roadBearing
 import com.sanobld.suite.maps.map.notable
@@ -415,7 +416,7 @@ fun MapsScreen() {
         if (driving != null) map.follow = true else map.tilt = 0f
     }
     // The view asked while guiding; how far it leans then depends on the turns
-    LaunchedEffect(driving != null, view) { if (driving != null) map.tilt = if (view == "tilted") 52f else 0f }
+    LaunchedEffect(driving != null, view) { if (driving != null) map.tilt = when (view) { "tilted" -> 52f; "flat" -> OVERHEAD_TILT; else -> 0f } }
     // How long between two positions, so that the map glides from one to the next without stopping
     val pace = remember { Pace() }
 
@@ -563,6 +564,8 @@ fun MapsScreen() {
             val along = d.route.along
             d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
+        turnName = driving?.progress?.next?.takeIf { notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
+        turnAt = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let { d.route.points[it.at.coerceIn(0, d.route.points.lastIndex)] } },
     )
 
     val trafficKey by settings.collectAsState(MapsPrefs.trafficKey)

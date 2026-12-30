@@ -200,6 +200,16 @@ class ScreensTest {
     }
 
     @Test
+    fun nightNearATurn() = mapsTest(dark = true) { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start() }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[route.points.size / 2], speed = 9.0, accuracy = 5f)) }
+        settle()
+        shot("driving-night")
+    }
+
+    @Test
     fun northUpAndOverview() = mapsTest { c ->
         ui { c.nav.plan(Goal, from = Start) }
         ui { c.nav.start() }

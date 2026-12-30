@@ -111,6 +111,9 @@ data class Overlay(
     val eventKinds: List<EventKind> = emptyList(),
     /** The part of the route where the next turn is made, drawn as an arrow. */
     val turn: List<LatLon> = emptyList(),
+    /** The road the next turn leads to and where, written in a bubble. */
+    val turnName: String = "",
+    val turnAt: LatLon? = null,
     /** The destination dropping into place: its size, and the ring it sends out, from 0 to 1. */
     val drop: Float = 1f,
     val ring: Float = 1f,
@@ -148,7 +151,10 @@ internal val cookiePath = Path().apply {
 
 /** The most squares drawn at once; the stores of tiles hold more. */
 private const val MOST_CELLS = 90
-private const val MOST_SOLIDS = 600
+private const val MOST_SOLIDS = 900
+private const val FEWEST_SOLIDS = 250
+/** A little taller than life, so that the volumes read from a car. */
+private const val BUILDING_RISE = 1.35f
 
 /**
  * Draws the map. Keeps the pictures of the ground and the names from one frame to the next. With a [scope], the
@@ -223,14 +229,15 @@ class MapRenderer(
             ground(camera, drawn, colors, built, raised && !standing)
             if (flow != null && alerts) satellite(camera, flow, lens)
         }
-        // Stood up after the ground and before the route, which stays in sight
-        if (standing && lens != null) solids(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors)
-        leaned {
+        fun ways() = leaned {
             // Under one's own route: where the ways are the same, only ours is seen
             for (car in overlay.cars) if (car.way.size > 1) carWay(camera, car)
             routes(camera, overlay, colors, me)
             turnArrow(camera, overlay.turn)
         }
+        // The route lies on the ground and the buildings stand on it: those that would hide it are seen through
+        ways()
+        if (standing && lens != null) solids(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, inSight(camera, lens, area, overlay, me))
         fun seen(p: LatLon): Offset {
             val flat = camera.toScreen(p, size, density)
             return lens?.project(flat) ?: flat
@@ -267,21 +274,73 @@ class MapRenderer(
         overlay.labels.forEachIndexed { i, (p, text) -> show(p) { label(it, text, i == overlay.chosen, colors) } }
         val events = if (alerts) overlay.events.mapIndexed { i, p -> p to overlay.eventKinds.getOrNull(i) } else emptyList()
         for ((e, a) in eventsFade.frame(events)) show(e.first) { at -> faded(a, at, 60f * density) { event(at, e.second) } }
+        overlay.turnAt?.takeIf { overlay.turnName.isNotEmpty() }?.let { p -> show(p) { road(it, overlay.turnName, colors) } }
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
+    /** What must stay visible through the buildings: the way ahead, where one is, the other cars, the end. */
+    private fun DrawScope.inSight(camera: Camera, lens: Lens, area: Rect, overlay: Overlay, me: LatLon?): Clear {
+        val clear = Clear(28f * density)
+        fun seen(p: LatLon): Offset? = camera.toScreen(p, size, density).let { if (area.inflate(64f).contains(it)) lens.project(it) else null }
+        val route = overlay.routes.getOrNull(overlay.chosen).orEmpty()
+        var last: Offset? = null
+        var walked = 0f
+        for (i in overlay.passed.coerceAtLeast(0) until route.size) {
+            val at = seen(route[i])
+            val from = last
+            if (at != null && from != null) {
+                clear.line(from, at)
+                walked += (at - from).getDistance()
+                // Farther than the screen is high, nothing of the route is in view any more
+                if (walked > size.height * 2.5f) break
+            }
+            last = at
+        }
+        me?.let { seen(it) }?.let { clear.disc(it, 64f * density) }
+        overlay.destination?.let { seen(it) }?.let { clear.disc(it, 40f * density) }
+        for (car in overlay.cars) seen(car.point)?.let { clear.disc(it, 40f * density) }
+        return clear
+    }
+
+    /** A bubble naming a road, its point down on the place. */
+    private fun DrawScope.road(at: Offset, name: String, c: MapColors) {
+        val written = tag(if (name.length > 28) name.take(27) + "…" else name, c.onRoute)
+        val w = written.size.width + 20f * density
+        val h = written.size.height + 10f * density
+        val corner = Offset((at.x - w * 0.3f).coerceIn(4f, maxOf(4f, size.width - w - 68f * density)), at.y - h - 18f * density)
+        val tail = Path().apply {
+            moveTo(corner.x + w * 0.22f, corner.y + h - 2f * density)
+            lineTo(at.x, at.y - 6f * density)
+            lineTo(corner.x + w * 0.42f, corner.y + h - 2f * density)
+            close()
+        }
+        drawRoundRect(Color(0x40000000), corner + Offset(0f, 2f * density), Size(w, h), CornerRadius(10f * density))
+        drawPath(tail, c.route)
+        drawRoundRect(c.route, corner, Size(w, h), CornerRadius(10f * density))
+        drawRoundRect(c.onRoute.copy(alpha = 0.6f), corner, Size(w, h), CornerRadius(10f * density), style = Stroke(1.5f * density))
+        drawText(written, topLeft = corner + Offset(10f * density, 5f * density))
+    }
+
     // Few at first: the first frame of a trip has everything else to draw too, then as many as the phone follows
-    private var solidBudget = 150
+    private var solidBudget = 350
     private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
     private var rising = false
 
     private class Solid(val ring: FloatArray, val height: Float, val near: Float)
 
+    private class Faces(val front: Path = Path(), val side: Path = Path(), val roof: Path = Path()) {
+        fun rewind() {
+            front.rewind()
+            side.rewind()
+            roof.rewind()
+        }
+    }
+
     /**
      * Buildings in three dimensions: each wall that faces the eye, then the roof, seen through the same lens as
      * the ground. The farthest first; drawn in bands, a few hundred buildings cost a few dozen strokes.
      */
-    private fun DrawScope.solids(camera: Camera, lens: Lens, area: Rect, held: List<Pair<TileId, TileData>>, c: MapColors) {
+    private fun DrawScope.solids(camera: Camera, lens: Lens, area: Rect, held: List<Pair<TileId, TileData>>, c: MapColors, clear: Clear) {
         val world = camera.worldSize(density)
         val perMetre = (world / (40_075_016.0 * kotlin.math.cos(camera.center.lat * kotlin.math.PI / 180))).toFloat()
         // They rise as one comes closer rather than popping up
@@ -308,62 +367,90 @@ class MapRenderer(
                 // Far off they sink into the ground, and rise from it as one comes: nothing pops
                 val near = ((lens.depth(y) - 0.6f) / 0.25f).coerceIn(0f, 1f)
                 if (near <= 0f) continue
+                // A shed of a few dots across adds nothing but work
+                var far = 0f
+                for (i in 2 until r.size - 1 step 2) far = maxOf(far, abs(r[i] - r[0]) + abs(r[i + 1] - r[1]))
+                if (far * ex.x.let { abs(it) + abs(ex.y) } < 9f * density) continue
                 val flat = FloatArray(r.size)
                 for (i in 0 until r.size - 1 step 2) {
                     flat[i] = origin.x + ex.x * r[i] + ey.x * r[i + 1]
                     flat[i + 1] = origin.y + ex.y * r[i] + ey.y * r[i + 1]
                 }
-                found += Solid(flat, b.height * perMetre * grown * near * arrival, y)
+                found += Solid(flat, b.height * BUILDING_RISE * perMetre * grown * near * arrival, y)
             }
         }
         // The nearest matter most
         found.sortBy { it.near }
         val seen = if (found.size > solidBudget) found.subList(found.size - solidBudget, found.size) else found
         val eye = lens.eye
-        val front = Path()
-        val side = Path()
-        val roof = Path()
-        val dark = androidx.compose.ui.graphics.lerp(c.buildingWall, Color.Black, 0.12f)
+        val solidLook = Faces()
+        // Those that would hide the way, and those right under the camera: glass rather than stone
+        val glassLook = Faces()
+        // Walls darker than the roofs, or the volumes do not show on a light map. At night the city stands out of
+        // the ground with a little of the colour of the route.
+        fun mix(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
+        val roof = if (c.dark) mix(c.building, c.route, 0.2f) else c.building
+        val edge = if (c.dark) mix(c.building, c.route, 0.42f) else c.buildingEdge
+        val lit = if (c.dark) mix(c.building, c.route, 0.09f) else mix(c.buildingWall, Color.Black, 0.07f)
+        val dark = if (c.dark) mix(c.building, Color.Black, 0.12f) else mix(c.buildingWall, Color.Black, 0.2f)
         for (band in seen.chunked(maxOf(1, seen.size / 40))) {
-            front.rewind()
-            side.rewind()
-            roof.rewind()
+            solidLook.rewind()
+            glassLook.rewind()
             for (b in band) {
                 val r = b.ring
                 var turn = 0f
                 for (i in 0 until r.size - 3 step 2) turn += r[i] * r[i + 3] - r[i + 2] * r[i + 1]
                 val way = if (turn >= 0) 1f else -1f
-                for (i in 0 until r.size - 3 step 2) {
-                    val dx = r[i + 2] - r[i]
-                    val dy = r[i + 3] - r[i + 1]
+                val points = r.size / 2
+                val base = FloatArray(points * 2)
+                val top = FloatArray(points * 2)
+                var left = Float.MAX_VALUE
+                var up = Float.MAX_VALUE
+                var right = -Float.MAX_VALUE
+                var down = -Float.MAX_VALUE
+                for (i in 0 until points) {
+                    val a = lens.lift(r[i * 2], r[i * 2 + 1], 0f)
+                    val z = lens.lift(r[i * 2], r[i * 2 + 1], b.height)
+                    base[i * 2] = a.x
+                    base[i * 2 + 1] = a.y
+                    top[i * 2] = z.x
+                    top[i * 2 + 1] = z.y
+                    left = minOf(left, a.x, z.x)
+                    right = maxOf(right, a.x, z.x)
+                    up = minOf(up, a.y, z.y)
+                    down = maxOf(down, a.y, z.y)
+                }
+                // So close that it fills a good part of the screen: the camera would be inside it
+                val near = lens.depth(b.near) < 0.82f && down - up > size.height * 0.16f
+                val look = if (near || clear.meets(left, up, right, down)) glassLook else solidLook
+                for (i in 0 until points - 1) {
+                    val dx = r[i * 2 + 2] - r[i * 2]
+                    val dy = r[i * 2 + 3] - r[i * 2 + 1]
                     val nx = dy * way
                     val ny = -dx * way
-                    if (nx * (eye.x - r[i]) + ny * (eye.y - r[i + 1]) <= 0) continue
-                    val a = lens.lift(r[i], r[i + 1], 0f)
-                    val z = lens.lift(r[i + 2], r[i + 3], 0f)
-                    val za = lens.lift(r[i + 2], r[i + 3], b.height)
-                    val aa = lens.lift(r[i], r[i + 1], b.height)
-                    val wall = if (abs(nx) > abs(ny)) side else front
-                    wall.moveTo(a.x, a.y)
-                    wall.lineTo(z.x, z.y)
-                    wall.lineTo(za.x, za.y)
-                    wall.lineTo(aa.x, aa.y)
+                    if (nx * (eye.x - r[i * 2]) + ny * (eye.y - r[i * 2 + 1]) <= 0) continue
+                    val wall = if (abs(nx) > abs(ny)) look.side else look.front
+                    wall.moveTo(base[i * 2], base[i * 2 + 1])
+                    wall.lineTo(base[i * 2 + 2], base[i * 2 + 3])
+                    wall.lineTo(top[i * 2 + 2], top[i * 2 + 3])
+                    wall.lineTo(top[i * 2], top[i * 2 + 1])
                     wall.close()
                 }
-                for (i in 0 until r.size - 1 step 2) {
-                    val p = lens.lift(r[i], r[i + 1], b.height)
-                    if (i == 0) roof.moveTo(p.x, p.y) else roof.lineTo(p.x, p.y)
-                }
-                roof.close()
+                for (i in 0 until points) if (i == 0) look.roof.moveTo(top[0], top[1]) else look.roof.lineTo(top[i * 2], top[i * 2 + 1])
+                look.roof.close()
             }
-            drawPath(front, c.buildingWall, style = Fill)
-            drawPath(side, dark, style = Fill)
-            drawPath(roof, c.building, style = Fill)
-            drawPath(roof, c.buildingEdge, style = stroke(1f * density))
+            drawPath(solidLook.front, lit, style = Fill)
+            drawPath(solidLook.side, dark, style = Fill)
+            drawPath(solidLook.roof, roof, style = Fill)
+            drawPath(solidLook.roof, edge, style = stroke(1f * density))
+            drawPath(glassLook.front, lit.copy(alpha = 0.3f), style = Fill)
+            drawPath(glassLook.side, dark.copy(alpha = 0.34f), style = Fill)
+            drawPath(glassLook.roof, roof.copy(alpha = 0.2f), style = Fill)
+            drawPath(glassLook.roof, edge.copy(alpha = 0.8f), style = stroke(1f * density))
         }
         // As many as this phone draws without falling behind
         val took = began.elapsedNow().inWholeMicroseconds
-        solidBudget = if (took > 7_000) maxOf(120, solidBudget * 85 / 100) else if (took < 3_500) minOf(MOST_SOLIDS, solidBudget + 25) else solidBudget
+        solidBudget = if (took > 9_000) maxOf(FEWEST_SOLIDS, solidBudget * 85 / 100) else if (took < 5_000) minOf(MOST_SOLIDS, solidBudget + 25) else solidBudget
     }
 
     private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>, lens: Lens?) {
@@ -766,8 +853,15 @@ class MapRenderer(
         if (from > 0 || cut != null) drawPath(joined(0, from), c.routeOther, style = stroke(6f * density))
         if (from < points.lastIndex) {
             val ahead = after(from, points.lastIndex)
-            drawPath(ahead, c.routeCasing, style = stroke(11f * density))
-            drawPath(ahead, c.route, style = stroke(7f * density))
+            // While guiding the way glows, to be found at a glance
+            val glow = overlay.quiet
+            if (glow) {
+                drawPath(ahead, c.route.copy(alpha = 0.14f), style = stroke(30f * density))
+                drawPath(ahead, c.route.copy(alpha = 0.3f), style = stroke(19f * density))
+            }
+            drawPath(ahead, c.routeCasing, style = stroke((if (glow) 13f else 11f) * density))
+            drawPath(ahead, c.route, style = stroke((if (glow) 10f else 7f) * density))
+            if (glow) drawPath(ahead, androidx.compose.ui.graphics.lerp(c.route, Color.White, 0.55f), style = stroke(3f * density))
         }
         // Each stretch between two stops in its shade
         var start = 0

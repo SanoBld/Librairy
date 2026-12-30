@@ -11,6 +11,9 @@ data class GuideView(val zoom: Double, val bearing: Double, val anchorX: Float, 
 
 private fun mix(a: Double, b: Double, t: Double) = a + (b - a) * t
 
+/** How far the view from above is leaned: enough to see farther ahead and the buildings stand. */
+const val OVERHEAD_TILT = 35f
+
 /** Which side a turn goes to: 1 right, -1 left, 0 straight on. */
 private fun side(turn: Turn?) = when (turn) {
     Turn.SlightRight, Turn.Right, Turn.SharpRight, Turn.ExitRight, Turn.UturnRight, Turn.KeepRight -> 1
@@ -36,12 +39,16 @@ fun guideView(
     // A long way on a fast road: farther still, and looking farther ahead
     val open = if (walking || !smart) 0.0 else ((speed - 22) / 8).coerceIn(0.0, 1.0) * ((toNext - 900) / 900).coerceIn(0.0, 1.0)
     cruise -= 0.4 * open
+    // Leaned, the far road is in view anyway: closer, so that the buildings show their volumes
+    if (tilted && !walking) cruise += 0.5
     val from = if (walking) 90.0 else 260 + speed * 6
     val full = if (walking) 25.0 else 70.0
     val t = ((from - toNext) / (from - full)).coerceIn(0.0, 1.0)
     val near = if (notable(turn)) t * t * (3 - 2 * t) else 0.0
     val bearing = if (north) 0.0 else incoming
     val anchorY = if (north) 0.5f else 0.7f
+    // From above, slightly leaned and calm: only the distance follows the speed, the turns move nothing
+    if (view == "flat") return GuideView(cruise, bearing, 0.5f, anchorY, OVERHEAD_TILT)
     if (!smart) return GuideView(mix(cruise, maxOf(cruise, 17.2), near), bearing, 0.5f, anchorY, if (tilted) 52f else 0f)
     val way = side(turn)
     val off = if (outgoing == null || turn == Turn.Roundabout) 0.0 else (outgoing - incoming + 540) % 360 - 180

@@ -29,7 +29,10 @@ data class MapColors(
     val onMe: Color = Color.White,
     /** The colour of the phone, that warms the marks. */
     val accent: Color = route,
-)
+) {
+    /** What is written over the colour of the route. */
+    val onRoute: Color get() = if (route.red * 0.3f + route.green * 0.6f + route.blue * 0.1f > 0.62f) Color(0xFF10131C) else Color.White
+}
 
 /** What the person chose for the look: the colour of the route and of the position, a map in the colours of the phone. */
 data class MapLook(val route: String = "accent", val me: String = "accent", val tinted: Boolean = true)

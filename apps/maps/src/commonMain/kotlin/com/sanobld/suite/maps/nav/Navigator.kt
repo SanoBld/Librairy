@@ -84,6 +84,9 @@ sealed interface Trip {
     data class Arrived(val to: Poi, val metres: Double = 0.0, val seconds: Double = 0.0) : Trip
 }
 
+/** Beyond this doubt, in metres, a position does not move the guidance. */
+const val ROUGH_FIX = 80f
+
 /**
  * The part of the app that lives as long as it does, shared by the screens, the car and the service that keeps
  * guiding with the screen off. Everything here runs on the main thread.
@@ -661,6 +664,8 @@ class Navigator(
         if (!t.simulated && t.travel == Travel.Car && settings.get(MapsPrefs.learn) && fix.accuracy < 40f &&
             (trace.isEmpty() || distance(trace.last(), fix.point) > 60) && trace.size < 3_000
         ) trace += fix.point
+        // A rough position (between tall buildings, leaving a tunnel) says nothing about the road: waited out
+        if (!t.simulated && fix.accuracy > ROUGH_FIX) return
         val p = progress(t.route, fix.point, t.progress.index)
         val tolerance = (if (t.travel == Travel.Walk) 35.0 else 50.0) + fix.accuracy.coerceAtMost(50f)
         // Going straight on where the road leaves: off and heading elsewhere is told sooner than a blurred position
