@@ -20,23 +20,34 @@ OUT = ROOT / "iosApp"
 LANGUAGES = {"values": "en", "values-zh": "zh-Hans"}
 
 
-def localized_names(app_id):
-    """The name under the icon in every language, from the Android app_name strings."""
+def localized_texts(app_id):
+    """InfoPlist.strings in every language: the name under the icon (Android app_name strings) and the
+    permission texts (apps/<id>/ios/permissions.json; the English ones are in app.properties)."""
+    english = {k.removeprefix("iosInfo."): v for k, v in properties(app_id).items() if k.endswith("UsageDescription")}
+    file = ROOT / "apps" / app_id / "ios/permissions.json"
+    permissions = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+    languages = []
     for folder in sorted((ROOT / "apps" / app_id / "android/src/main/res").glob("values*")):
         strings = folder / "strings.xml"
         if not strings.is_file():
             continue
         name = next((s.text for s in ET.parse(strings).getroot() if s.get("name") == "app_name"), None)
-        if name:
-            language = LANGUAGES.get(folder.name, folder.name.removeprefix("values-"))
-            target = OUT / "generated" / app_id / f"{language}.lproj" / "InfoPlist.strings"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(f'"CFBundleDisplayName" = {json.dumps(name, ensure_ascii=False)};\n', encoding="utf-8")
+        if not name:
+            continue
+        language = LANGUAGES.get(folder.name, folder.name.removeprefix("values-"))
+        short = language.split("-")[0]
+        texts = {"CFBundleDisplayName": name}
+        texts.update({key: value if short == "en" else permissions[key][short] for key, value in english.items()})
+        target = OUT / "generated" / app_id / f"{language}.lproj" / "InfoPlist.strings"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("".join(f'"{k}" = {json.dumps(v, ensure_ascii=False)};\n' for k, v in texts.items()), encoding="utf-8")
+        languages.append(language)
+    return languages
 
 
 def target(app_id):
     p = properties(app_id)
-    localized_names(app_id)
+    languages = localized_texts(app_id)
     portrait, down, left, right = (
         f"UIInterfaceOrientation{o}" for o in ("Portrait", "PortraitUpsideDown", "LandscapeLeft", "LandscapeRight")
     )
@@ -44,6 +55,7 @@ def target(app_id):
         "CFBundleDisplayName": p["name"],
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
+        "CFBundleLocalizations": languages,
         "UILaunchScreen": {},
         "CADisableMinimumFrameDurationOnPhone": True,
         "UISupportedInterfaceOrientations": [portrait, left, right],

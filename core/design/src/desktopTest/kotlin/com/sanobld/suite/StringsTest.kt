@@ -34,6 +34,21 @@ class StringsTest {
         }
     }
 
+    /** A sentence left in English in another language was added and never translated. */
+    @Test
+    fun sentencesAreTranslated() {
+        val folders = listOf(File(root, "core/design")) + File(root, "apps").listFiles().orEmpty().filter { File(it, "app.properties").isFile }
+        for (f in folders) {
+            val dir = File(f, "src/commonMain/composeResources/files/strings")
+            fun texts(code: String) = Json.parseToJsonElement(File(dir, "$code.json").readText()).jsonObject.getValue("s").jsonObject.mapValues { it.value.jsonPrimitive.content }
+            val sentences = texts("en").filterValues { Regex("[A-Za-z]{2,}").findAll(it).count() >= 3 }
+            for (code in listOf("fr", "es", "zh", "pt", "de", "it", "ja", "ru", "ar")) {
+                val t = texts(code)
+                assertEquals(emptyList(), sentences.keys.filter { t[it] == sentences[it] }, "${dir.path}/$code is still in English")
+            }
+        }
+    }
+
     private fun places(s: String) = Regex("\\{\\w+\\}|%\\d*\\$?[sd]").findAll(s).map { it.value }.sorted().toList()
 
     /** A text asked by the code and missing from the file would show its key. */

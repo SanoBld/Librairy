@@ -1,0 +1,24 @@
+{
+ "NSMicrophoneUsageDescription": {
+  "fr": "Sert à faire vos enregistrements. Ils restent sur cet appareil.",
+  "es": "Se usa para hacer tus grabaciones. Se quedan en este dispositivo.",
+  "zh": "用于录音。录音保留在本设备上。",
+  "pt": "Usado para fazer suas gravações. Elas ficam neste aparelho.",
+  "de": "Wird für deine Aufnahmen verwendet. Sie bleiben auf diesem Gerät.",
+  "it": "Serve per fare le tue registrazioni. Restano su questo dispositivo.",
+  "ja": "録音に使用します。録音データはこのデバイスに保存されたままです。",
+  "ru": "Нужен для ваших записей. Они остаются на этом устройстве.",
+  "ar": "يُستخدم لإجراء تسجيلاتك. تبقى التسجيلات على هذا الجهاز."
+ },
+ "NSSpeechRecognitionUsageDescription": {
+  "fr": "Sert à transformer vos enregistrements en texte, sur cet appareil.",
+  "es": "Se usa para convertir tus grabaciones en texto, en este dispositivo.",
+  "zh": "用于在本设备上将录音转成文字。",
+  "pt": "Usado para transformar suas gravações em texto, neste aparelho.",
+  "de": "Wird verwendet, um deine Aufnahmen auf diesem Gerät in Text umzuwandeln.",
+  "it": "Serve a trasformare le tue registrazioni in testo, su questo dispositivo.",
+  "ja": "録音をこのデバイス上で文字に変換するために使用します。",
+  "ru": "Нужно, чтобы превращать ваши записи в текст на этом устройстве.",
+  "ar": "يُستخدم لتحويل تسجيلاتك إلى نص على هذا الجهاز."
+ }
+}
