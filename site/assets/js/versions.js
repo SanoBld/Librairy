@@ -5,18 +5,14 @@
   if (!box) return;
   const app = (window.SUITE_APPS || []).find((a) => a.id === box.dataset.app);
 
-  const TEXT = {
-    fr: { none: 'Aucune version publiée pour l’instant.', error: 'Impossible de charger les versions. Réessayez plus tard.', latest: 'Dernière', pre: 'Bêta', setup: 'installateur', zip: 'sans installation' },
-    en: { none: 'No version published yet.', error: 'Could not load the versions. Try again later.', latest: 'Latest', pre: 'Beta', setup: 'installer', zip: 'portable' },
-  };
-  const lang = () => (window.i18n && i18n.lang === 'en' ? 'en' : 'fr');
-  const t = (k) => TEXT[lang()][k];
+  const lang = () => (window.i18n ? i18n.lang : 'fr');
+  const t = (k) => (window.i18n ? i18n.t('vr.' + k) : k);
 
   // "-Setup-arm64.exe" -> "Windows ARM64, installer (.exe)"
   function label(rest) {
     const arm = /arm64/i.test(rest);
     const ext = rest.slice(rest.lastIndexOf('.'));
-    if (/^-android/i.test(rest)) return 'Android (.apk)';
+    if (/^-android/i.test(rest)) return `Android${(rest.match(/^-android-(.+)\.apk$/i) || [])[1] ? ' ' + rest.match(/^-android-(.+)\.apk$/i)[1] : ''} (.apk)`;
     if (/^-iphone/i.test(rest)) return 'iPhone (.ipa)';
     if (/^-setup/i.test(rest)) return `Windows${arm ? ' ARM64' : ''}, ${t('setup')} (.exe)`;
     if (/^-windows/i.test(rest)) return `Windows${arm ? ' ARM64' : ''}, ${t('zip')} (.zip)`;
@@ -45,12 +41,13 @@
       files: prefix ? (release.assets || []).filter((a) => a.name.toLowerCase().startsWith(prefix)) : [],
     })).filter((v) => v.files.length);
     if (!found.length) { box.appendChild(el('p', 'note', t('none'))); return; }
-    const latest = found.find((v) => !v.release.prerelease);
+    const best = ghData.releaseFor(releases, app.file);
+    const latest = found.find((v) => v.release === best);
     found.forEach((v) => {
       const details = el('details', 'version');
       details.open = v === (latest || found[0]);
       const summary = el('summary');
-      summary.appendChild(el('strong', '', v.release.tag_name));
+      summary.appendChild(el('strong', '', ghData.versionOf(v.release.tag_name)));
       if (v === latest) summary.appendChild(el('span', 'soon', t('latest')));
       if (v.release.prerelease) summary.appendChild(el('span', 'soon', t('pre')));
       if (v.release.published_at) {

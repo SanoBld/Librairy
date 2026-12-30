@@ -14,23 +14,13 @@ TAGLINE = (
     "Free, with no ads and no account. On your phone and on your computer.",
 )
 
-STYLES = [
-    (
-        "palette",
-        ("Material You", "Material You"),
-        (
-            "De la couleur, des formes rondes, des animations souples. Vous réglez presque tout.",
-            "Colour, round shapes, smooth motion. You can set almost everything.",
-        ),
-    ),
-    (
-        "grid_on",
-        ("Nothing", "Nothing"),
-        (
-            "Noir, blanc, un point rouge. Chiffres et titres en points, ou avec une police façon journal.",
-            "Black, white, one red dot. Numbers and titles in dots, or in a newspaper-like serif.",
-        ),
-    ),
+CHIPS = [
+    ("Android, Windows, Linux, macOS et iPhone", "Android, Windows, Linux, macOS and iPhone"),
+    ("Gratuit, sans pub", "Free, no ads"),
+    ("Sans compte", "No account"),
+    ("Material You", "Material You"),
+    ("Dix langues", "Ten languages"),
+    ("Code ouvert", "Open source"),
 ]
 
 # the app that installs and updates the others

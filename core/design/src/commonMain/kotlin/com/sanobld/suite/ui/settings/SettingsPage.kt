@@ -1,5 +1,6 @@
 package com.sanobld.suite.ui.settings
 
+import com.sanobld.suite.ui.theme.groupGap
 import com.sanobld.suite.update.openUpdatesPage
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.animation.animateColorAsState
@@ -113,7 +114,7 @@ private fun SettingsGroup(title: String, rows: @Composable () -> Unit) {
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp).semantics { heading() },
         )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { rows() }
+        Column(verticalArrangement = Arrangement.spacedBy(groupGap())) { rows() }
     }
 }
 

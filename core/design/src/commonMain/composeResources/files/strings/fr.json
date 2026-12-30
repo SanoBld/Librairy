@@ -11,6 +11,8 @@
   ]
  },
  "s": {
+  "tx_nothing_serif_font_t": "Importer une police de titres",
+  "tx_sel_count": "Sélection : {n}",
   "ap_custom_color_tooltip": "Couleur personnalisée",
   "ap_haptic_feedback_sub": "Vibrations sur les appuis, sélections et gestes",
   "ap_interactions_section": "Interactions",

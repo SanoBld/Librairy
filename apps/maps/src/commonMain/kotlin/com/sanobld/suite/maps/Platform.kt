@@ -11,6 +11,8 @@ interface Positioner {
     /** [precise] uses the satellites. A new call replaces the previous one. */
     fun start(precise: Boolean, onFix: (Fix) -> Unit)
     fun stop()
+    /** True while guiding: positions must go on with the screen locked. */
+    fun background(on: Boolean) {}
 }
 
 /** The voice of the system. */

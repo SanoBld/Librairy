@@ -1,17 +1,28 @@
 # Publier une version
 
-Toutes les applications sortent ensemble, avec un seul numéro, à partir de `1.0.0`.
+Deux sortes de versions, à partir de `1.0.0` :
+
+| Titre dans `CHANGELOG.md` | Ce qui sort | Étiquette |
+|---|---|---|
+| `## Clock v1.1.1` | l'horloge seule : elle seule propose une mise à jour | `clock-v1.1.1` |
+| `## v1.2.0` | toutes les applications | `v1.2.0` |
+
+Noms acceptés : `Calculator`, `Clock`, `Files`, `Library` (ou `Librairy`), `Maps` (ou `Map`), `Recorder`, `Weather`.
+Le numéro doit être plus haut que le dernier publié pour cette application (pour toutes : plus haut que tous).
+
+Si le code commun (`core/`) a changé, les applications non republiées gardent l'ancien : publier alors une version
+de toutes les applications.
 
 ## À chaque version
 
 Le changelog est en anglais, comme sur LastStats.
 
-1. Dans `CHANGELOG.md`, remplacer « ## Next version » par le numéro, par exemple `## v1.0.0`
-   (`## v1.1.0-beta` pour une pré-version).
+1. Dans `CHANGELOG.md`, remplacer « ## Next version » par le titre voulu, par exemple `## Clock v1.1.1` ou `## v1.2.0`
+   (`## v1.2.0-beta` pour une pré-version). Pour plusieurs applications seules, mettre une section pour chacune.
 2. Pousser sur `main`, ou fusionner la demande qui contient ce changement.
 
 Le workflow « Release suite » (onglet **Actions**) teste, compile les cinq systèmes, puis crée l'étiquette et la
-version GitHub avec les notes et les fichiers. Compter environ une heure. Si une étape échoue, rien n'est publié :
+version GitHub avec les notes et les fichiers. Compter environ une heure par version : les sections sont publiées l'une après l'autre, de bas en haut. Si une étape échoue, rien n'est publié :
 relancer avec **Re-run failed jobs**.
 
 Une version déjà publiée n'est jamais republiée. Pour préparer la suivante, ajouter une nouvelle section
@@ -29,8 +40,8 @@ Une version déjà publiée n'est jamais republiée. Pour préparer la suivante,
 
 ## Autres façons
 
-- Pousser une étiquette : `git tag v1.0.0 && git push origin v1.0.0`.
-- Onglet **Actions › Release suite › Run workflow**, en tapant le numéro.
+- Pousser une étiquette : `git tag clock-v1.1.1 && git push origin clock-v1.1.1`.
+- Onglet **Actions › Release suite › Run workflow**, en tapant le numéro et en choisissant l'application au besoin.
 
 Dans les deux cas, les notes viennent de la section de `CHANGELOG.md` qui porte le même numéro.
 

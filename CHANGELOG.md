@@ -4,16 +4,38 @@
   HOW TO PUBLISH A VERSION
 
   1. The top section describes the version to come, under the heading "Next version".
-  2. To publish it, replace that heading with the number, after "## v":
-         ## v1.1.0          stable version
-         ## v1.2.0-beta     pre-release
+  2. To publish it, replace that heading:
+         ## v1.2.0           every app
+         ## Clock v1.2.1     the clock alone: only the clock offers an update
+         ## v1.3.0-beta      pre-release
+     Several apps alone: one section each.
   3. Push (or merge) this file to main: the release starts by itself.
 
-  Nothing is published while the top heading is not a number. The text of the section becomes the notes of
-  the version (GitHub, the apps, the site). See docs/publier.md.
+  Nothing is published while the top heading is not a version. The text of a section becomes the notes of its
+  version (GitHub, the apps, the site). See docs/publier.md.
 
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
+
+## Next version
+
+### Highlights
+- **Librairy:** a new "Discover" tab searches GitHub, GitLab, Codeberg and F-Droid, or takes a pasted address, and adds apps to your list
+- **Librairy:** a new "Storage" tab shows the room the apps take, clears kept installers, and apps can be removed on computers too
+- **Librairy:** LastStats is in the list, updated from its own releases
+
+### Improvements
+- **Librairy:** redesigned list with filters and one page per app
+- **All apps:** an app can now get its own update, without the others
+- Picked items look the same in every app, with a count above the list.
+- Vibrations now feel different for a switch turned on or off.
+- Nothing design closer to Nothing's own apps: black pages, serif titles, tighter corners, a ring around picked items, lists as one card with thin lines, separate dialog buttons.
+- Nothing design: you can now import your own title font too.
+
+### Fixes
+- **Computers:** dates, times and decimals follow your language again (French showed "1.5" and "2026-12-30")
+- **Map on iPhone:** guidance and its voice go on with the screen locked
+- **Map on iPhone:** sharing opens the share sheet instead of only copying
 
 ## v1.0.1
 

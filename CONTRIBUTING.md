@@ -16,4 +16,4 @@
 
 Voir [docs/publier.md](docs/publier.md). En bref : donner son numéro à la section du haut de `CHANGELOG.md` (`## vX.Y.Z`) et pousser sur `main`. Toutes les applications sortent ensemble.
 
-Chaque changement visible s'ajoute à la section « Next version » de `CHANGELOG.md`, en anglais.
+Chaque changement visible s'ajoute à la section « Next version » de `CHANGELOG.md`, en anglais. Dire l'application concernée : elle peut être publiée seule ([docs/publier.md](docs/publier.md)).

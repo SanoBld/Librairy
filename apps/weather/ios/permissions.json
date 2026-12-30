@@ -1,0 +1,13 @@
+{
+ "NSLocationWhenInUseUsageDescription": {
+  "fr": "Votre position approximative sert à afficher la météo là où vous êtes.",
+  "es": "Tu posición aproximada se usa para mostrar el tiempo donde estás.",
+  "zh": "你的大致位置用于显示你所在地的天气。",
+  "pt": "Sua localização aproximada é usada para mostrar o clima onde você está.",
+  "de": "Dein ungefährer Standort wird verwendet, um das Wetter an deinem Ort anzuzeigen.",
+  "it": "La tua posizione approssimativa serve a mostrare il meteo dove ti trovi.",
+  "ja": "おおよその現在地は、いる場所の天気を表示するために使用します。",
+  "ru": "Ваше приблизительное местоположение нужно, чтобы показывать погоду там, где вы находитесь.",
+  "ar": "يُستخدم موقعك التقريبي لعرض الطقس في مكانك."
+ }
+}

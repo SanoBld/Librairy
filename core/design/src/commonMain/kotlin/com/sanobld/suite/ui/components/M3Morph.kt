@@ -1,5 +1,8 @@
 package com.sanobld.suite.ui.components
 
+import com.sanobld.suite.ui.theme.groupGap
+import com.sanobld.suite.ui.theme.selectionRing
+import com.sanobld.suite.ui.theme.selectedContainerColor
 import androidx.compose.animation.animateColorAsState
 import com.sanobld.suite.ui.theme.m3Clickable
 import androidx.compose.material.icons.rounded.Check
@@ -273,16 +276,18 @@ fun M3SegmentTile(
     // Metrolist settings rows: 20/5 dp group corners, a pressed row rounds all its corners.
     var pressed by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
+    val picked = selectedContainerColor()
     val color by animateColorAsState(
-        if (selected) scheme.primaryContainer else scheme.settingsRowContainerColor(pressed),
+        if (selected) picked else scheme.settingsRowContainerColor(pressed),
         motionEffects<Color>(), label = "tile",
     )
     val shape = segmentedGroupShape(index == 0, index == count - 1, pressed)
     Box(
         modifier
-            .padding(bottom = 4.dp)
+            .padding(bottom = groupGap())
             .clip(shape)
             .background(color)
+            .selectionRing(selected, shape)
             .observePress { pressed = it },
         content = content,
     )

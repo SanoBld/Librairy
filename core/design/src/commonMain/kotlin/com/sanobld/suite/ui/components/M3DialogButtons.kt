@@ -1,5 +1,10 @@
 package com.sanobld.suite.ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import com.sanobld.suite.ui.theme.LocalDesignStyle
+import com.sanobld.suite.ui.theme.DesignStyle
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -43,26 +48,27 @@ fun M3DialogButtons(
         destructive -> s.onError
         else -> s.onPrimary
     }
-    M3PressRow(modifier.fillMaxWidth().widthIn(min = 220.dp), spacing = 3.dp, expandedRatio = 0.18f, minGrowth = 12.dp) {
+    val nothing = LocalDesignStyle.current == DesignStyle.Nothing
+    M3PressRow(modifier.fillMaxWidth().widthIn(min = 220.dp), spacing = if (nothing) 8.dp else 3.dp, expandedRatio = 0.18f, minGrowth = 12.dp) {
         M3MorphSurface(
-            rest = M3Corners(24.dp, 8.dp, 8.dp, 24.dp),
-            pressed = M3Corners(16.dp, 6.dp, 6.dp, 16.dp),
-            color = s.secondaryContainer,
-            modifier = Modifier.weight(1f),
+            rest = if (nothing) M3Corners(24.dp, 24.dp, 24.dp, 24.dp) else M3Corners(24.dp, 8.dp, 8.dp, 24.dp),
+            pressed = if (nothing) M3Corners(16.dp, 16.dp, 16.dp, 16.dp) else M3Corners(16.dp, 6.dp, 6.dp, 16.dp),
+            color = if (nothing) Color.Transparent else s.secondaryContainer,
+            modifier = Modifier.weight(1f).then(if (nothing) Modifier.border(1.dp, s.outline, CircleShape) else Modifier),
             height = 48.dp,
             padding = PaddingValues(horizontal = 12.dp),
             enabled = dismissEnabled,
             onClick = if (dismissEnabled) onDismiss else null,
         ) {
             Text(
-                dismissLabel, color = s.onSecondaryContainer, fontWeight = FontWeight.SemiBold,
+                dismissLabel, color = if (nothing) s.onSurface else s.onSecondaryContainer, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelLarge,
             )
         }
         M3MorphSurface(
-            rest = M3Corners(8.dp, 24.dp, 24.dp, 8.dp),
-            pressed = M3Corners(6.dp, 16.dp, 16.dp, 6.dp),
+            rest = if (nothing) M3Corners(24.dp, 24.dp, 24.dp, 24.dp) else M3Corners(8.dp, 24.dp, 24.dp, 8.dp),
+            pressed = if (nothing) M3Corners(16.dp, 16.dp, 16.dp, 16.dp) else M3Corners(6.dp, 16.dp, 16.dp, 6.dp),
             color = confirmBg,
             modifier = Modifier.weight(1f),
             height = 48.dp,

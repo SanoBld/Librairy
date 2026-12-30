@@ -1,5 +1,7 @@
 package com.sanobld.suite.files.ui
 
+import com.sanobld.suite.ui.theme.selectionRing
+import com.sanobld.suite.ui.theme.selectedContainerColor
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -799,7 +801,8 @@ fun FileRow(
     Row(
         Modifier.fillMaxWidth().padding(horizontal = if (framed) 8.dp else 0.dp, vertical = if (framed) 2.dp else 0.dp)
             .m3Clickable(onClick, onLongClick = onLong, shape = MaterialTheme.shapes.medium)
-            .background(if (selected) scheme.secondaryContainer else if (focused) scheme.surfaceContainerHigh else scheme.surface)
+            .background(if (selected) selectedContainerColor() else if (focused) scheme.surfaceContainerHigh else scheme.surface)
+            .selectionRing(selected, MaterialTheme.shapes.medium)
             .heightIn(min = if (compact) 48.dp else 64.dp)
             .padding(horizontal = 12.dp, vertical = if (compact) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -829,7 +832,8 @@ private fun GridItem(e: Entry, selected: Boolean, modifier: Modifier, onClick: (
     Column(
         modifier.padding(4.dp)
             .m3Clickable(onClick, onLongClick = onLong, shape = MaterialTheme.shapes.medium)
-            .background(if (selected) scheme.secondaryContainer else scheme.surface)
+            .background(if (selected) selectedContainerColor() else scheme.surface)
+            .selectionRing(selected, MaterialTheme.shapes.medium)
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),

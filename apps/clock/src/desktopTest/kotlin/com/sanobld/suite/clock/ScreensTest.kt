@@ -127,7 +127,7 @@ class ScreensTest {
         clockUi(before = { it.put(Prefs.locale, "ar") }) {
             fill()
             waitForIdle(); shot("arabic-1")
-            for ((i, t) in listOf("الساعة", "مؤقت", "إيقاف", "النوم").withIndex()) { open(t); shot("arabic-${i + 2}") }
+            for ((i, t) in listOf("الساعة", "مؤقت", "ساعة الإيقاف", "النوم").withIndex()) { open(t); shot("arabic-${i + 2}") }
         }
         clockUi(before = { it.put(Prefs.hourFormat, "12"); it.put(ClockPrefs.face, "analog"); it.put(ClockPrefs.seconds, true) }) { fill(); tour("analog-material") }
         clockUi(DesignStyle.Nothing, true, before = { it.put(Prefs.hourFormat, "12"); it.put(ClockPrefs.face, "analog"); it.put(ClockPrefs.seconds, true) }) { fill(); tour("analog-nothing") }

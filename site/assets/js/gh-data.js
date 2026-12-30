@@ -87,5 +87,17 @@
     });
   }
 
-  window.ghData = { repo: repo, get() { return promise || (promise = load()); } };
+  const versionOf = (tag) => String(tag || '').replace(/^([a-z]+-)?v/i, '');
+  const newer = (a, b) => {
+    const x = versionOf(a).split(/[.-]/), y = versionOf(b).split(/[.-]/);
+    for (let i = 0; i < 3; i++) { const d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d > 0; }
+    return false;
+  };
+  const filesFor = (release, file) => (release.assets || []).filter((a) => a.name.toLowerCase().startsWith((file + '-').toLowerCase()));
+  // the highest stable version that has files for this app, null when there is none
+  const releaseFor = (releases, file) => releases.reduce((best, r) => (
+    !r.draft && !r.prerelease && filesFor(r, file).length && (!best || newer(r.tag_name, best.tag_name)) ? r : best), null);
+
+  window.ghData = {
+    versionOf, releaseFor, filesFor, repo: repo, get() { return promise || (promise = load()); } };
 })();

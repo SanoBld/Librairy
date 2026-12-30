@@ -14,7 +14,7 @@ Cotes, durées et couleurs d'interface sont des **estimations**, faites à parti
 - Ndot n'a pas `° × ÷ √ π ² ³` et ses chiffres n'ont pas tous la même largeur : écrire les expressions en Geist Mono, et placer chaque chiffre d'une horloge dans une case fixe.
 - Pour animer point par point, dessiner une matrice sur un Canvas : une police ne le permet pas.
 
-Les fonds sombres (`#1B1B1B`, cartes `#292929`) ont été relevés sur les captures officielles de Nothing Weather.
+Les fonds sombres (noir `#000000`, cartes `#1C1C1C`) ont été mesurés sur les captures officielles de Nothing X et Nothing Gallery (30/12/2026). Nothing Weather utilise un noir plus doux (`#1B1B1B`), non repris.
 
 ## Le langage Nothing
 
@@ -50,6 +50,18 @@ Retenir `#D71921` pour l'interface. L'écart avec `#D71920` est invisible.
 - Météo : voir plus bas.
 - Un guide tiers populaire interdit ressorts et flou. Il contredit OS 4 et OS 5 sur ces deux points : ne pas le suivre là-dessus.
 
+## Constaté sur des images officielles (30/12/2026)
+
+Images de Nothing OS 5 (lk.nothing.tech/nothing-os) et de la fiche Play de Nothing Weather.
+
+- Un choix retenu est **entouré d'un anneau clair**, sans aplat de couleur ; son nom passe dans une pilule pleine.
+- Une liste est **une seule carte** coupée de filets fins.
+- Dialogue : « Annuler » en pilule à contour, l'action en pilule pleine, les deux séparées.
+- Titres d'écran à empattements (NType 82) dans Weather, Nothing X et Gallery : « Titres en écriture journal » est donc coché d'origine (Besley, libre).
+- Cartes aux coins d'environ 16 dp.
+- Couleurs du site nothing.tech : rouge `#C8102E`, gris `#B1B3B3`, fonds sombres `#040404` et `#181818`. Dans les applis le rouge est plus vif (environ `#EC232B`) ; le thème garde `#D71921`.
+- Polices : Ndot, NType 82 (Nothing, partage interdit dans leurs fichiers) et Lettera (Lineto, payante) ne sont pas intégrées. Les deux premières s'importent dans Apparence.
+
 ## Valeurs prêtes à reprendre pour le socle
 
 Les deux points de départ sont les textes officiels et deux systèmes non officiels.
@@ -57,8 +69,8 @@ Les deux points de départ sont les textes officiels et deux systèmes non offic
 ### Couleurs
 | Rôle | Sombre | Clair |
 |---|---|---|
-| Fond | `#1B1B1B` | `#F2F2F2` |
-| Surface (carte) | `#292929` | `#FFFFFF` |
+| Fond | `#000000` | `#F2F2F2` |
+| Surface (carte) | `#1C1C1C` | `#FFFFFF` |
 | Surface haute (menu, feuille) | `#333333` | `#FFFFFF` |
 | Contour discret | `#262626` | `#E2E2E2` |
 | Contour visible | `#3A3A3A` | `#C8C8C8` |

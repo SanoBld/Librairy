@@ -37,6 +37,8 @@
   let navItems = [];
 
   // beta = flagged pre-release on GitHub, or alpha/beta in the tag name
+  // the release of one app (clock-v1.1.1) shows its name, a release of the whole suite its tag
+  const titleOf = (r) => (/^[a-z]+-v/i.test(r.tag_name || '') ? r.name || r.tag_name : r.tag_name || r.name);
   const isBeta = (r) => !!r.prerelease || /alpha|beta/i.test(r.tag_name || '');
 
   // same id on the card, the rail link and the URL hash
@@ -219,7 +221,7 @@
 
     const total = assets.reduce((n, a) => n + (a.download_count || 0), 0);
     el.innerHTML = `
-      <div class="rel-head"><h2 class="rel-tag">${esc(rel.tag_name || rel.name)}</h2>${badges}</div>
+      <div class="rel-head"><h2 class="rel-tag">${esc(titleOf(rel))}</h2>${badges}</div>
       <p class="rel-date">${esc(date)}<span class="rel-dl" title="${esc(t('releases.downloads'))}"><span class="ms" aria-hidden="true">download</span><b class="rel-dl-n" data-n="${total}">${total.toLocaleString(lang())}</b> ${esc(t('releases.downloads'))}</span></p>
       <h3 class="rel-files-title">${esc(t('releases.notes'))}</h3>
       <div class="rel-notes">${body ? md(body) : '<p>' + esc(t('releases.no_notes')) + '</p>'}</div>
@@ -314,7 +316,7 @@
       const a = document.createElement('a');
       a.className = 'rel-nav-item';
       a.href = '#' + idOf(r);
-      a.textContent = r.tag_name || r.name;
+      a.textContent = titleOf(r);
       if (isBeta(r)) a.insertAdjacentHTML('beforeend', '<span class="rel-nav-pre">pre</span>');
       a.addEventListener('click', (e) => { e.preventDefault(); goTo(idOf(r), true); });
       railInner.appendChild(a);

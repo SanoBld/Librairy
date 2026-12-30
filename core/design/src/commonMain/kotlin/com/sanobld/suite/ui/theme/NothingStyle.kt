@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sanobld.suite.core.systemDotFont
 import com.sanobld.suite.data.NothingFontStore
+import com.sanobld.suite.data.NothingSerifStore
 import com.sanobld.suite.resources.Res
 import com.sanobld.suite.resources.besley_400
 import com.sanobld.suite.resources.besley_500
@@ -44,18 +45,18 @@ import org.jetbrains.compose.resources.FontResource
 object NothingStyle {
     val Red = Color(0xFFD71921)
 
-    /** Dark pages: the soft black seen on the screenshots of Nothing Weather, with cards in #292929. */
-    val Page = Color(0xFF1B1B1B)
+    /** Dark pages: black with cards in #1C1C1C, as measured on the screenshots of Nothing X and Nothing Gallery. */
+    val Page = Color(0xFF000000)
 
     /** Pages: a fade and a 24 dp slide in 300 ms, on one sober curve. */
     val motion = StyleMotion(bouncy = false, plain = true, pageInMs = 300, pageOutMs = 180, pageShift = 24f, easing = M3Motion.Standard)
 
     val shapes = Shapes(
-        extraSmall = RoundedCornerShape(12.dp),
-        small = RoundedCornerShape(16.dp),
-        medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(28.dp),
+        extraSmall = RoundedCornerShape(8.dp),
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(16.dp),
+        large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(24.dp),
     )
 
     /** [accent] marks a state (running, now, main action), once per screen. In the scheme it is "tertiary". */
@@ -64,15 +65,15 @@ object NothingStyle {
 
     private fun dark(accent: Color, onAccent: Color) = darkColorScheme(
         primary = Color.White, onPrimary = Color.Black,
-        primaryContainer = Color(0xFF383838), onPrimaryContainer = Color.White,
+        primaryContainer = Color(0xFF303030), onPrimaryContainer = Color.White,
         inversePrimary = Color.Black,
         secondary = Color(0xFFC8C8C8), onSecondary = Color.Black,
-        secondaryContainer = Color(0xFF383838), onSecondaryContainer = Color.White,
+        secondaryContainer = Color(0xFF2A2A2A), onSecondaryContainer = Color.White,
         tertiary = accent, onTertiary = onAccent,
-        tertiaryContainer = Color(0xFF383838), onTertiaryContainer = Color.White,
+        tertiaryContainer = Color(0xFF2A2A2A), onTertiaryContainer = Color.White,
         background = Page, onBackground = Color.White,
         surface = Page, onSurface = Color.White,
-        surfaceVariant = Color(0xFF292929), onSurfaceVariant = Color(0xFF9E9E9E),
+        surfaceVariant = Color(0xFF1C1C1C), onSurfaceVariant = Color(0xFF9E9E9E),
         surfaceTint = Color.Transparent,
         inverseSurface = Color.White, inverseOnSurface = Color.Black,
         // Small red texts need a lighter red on black (the brand red only has a contrast of 4)
@@ -80,10 +81,10 @@ object NothingStyle {
         errorContainer = Red, onErrorContainer = Color.White,
         outline = Color(0xFF4A4A4A), outlineVariant = Color(0xFF333333),
         scrim = Color.Black,
-        surfaceBright = Color(0xFF383838), surfaceDim = Page,
-        surfaceContainerLowest = Color(0xFF141414), surfaceContainerLow = Color(0xFF232323),
-        surfaceContainer = Color(0xFF292929), surfaceContainerHigh = Color(0xFF333333),
-        surfaceContainerHighest = Color(0xFF3D3D3D),
+        surfaceBright = Color(0xFF303030), surfaceDim = Page,
+        surfaceContainerLowest = Color(0xFF0C0C0C), surfaceContainerLow = Color(0xFF121212),
+        surfaceContainer = Color(0xFF1C1C1C), surfaceContainerHigh = Color(0xFF262626),
+        surfaceContainerHighest = Color(0xFF303030),
     )
 
     private fun light(accent: Color, onAccent: Color) = lightColorScheme(
@@ -197,6 +198,7 @@ fun rememberNothingFonts(): NothingFonts {
     // Besley, a free serif close to the one of Nothing (NType 82, which may not be shared)
     val regular = Font(Res.font.besley_400, FontWeight.Normal)
     val medium = Font(Res.font.besley_500, FontWeight.Medium)
-    val serif = remember(regular, medium) { FontFamily(regular, medium) }
+    val importedSerif by NothingSerifStore.family.collectAsState()
+    val serif = importedSerif ?: remember(regular, medium) { FontFamily(regular, medium) }
     return remember(dots, text, mono, serif) { NothingFonts(dots, text, mono, serif) }
 }

@@ -21,6 +21,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Release script tests
+        run: python3 tools/test_release.py
+
       - name: Run tests
         shell: bash
         run: |
