@@ -185,6 +185,19 @@ jobs:
           done
           ls -la dist
 
+      # Compiling is not enough: every app must open and stay open
+      - name: Open every app
+        shell: bash
+        run: |
+          # libEGL and libGL come with any desktop, not with the bare ARM runner
+          sudo apt-get install -y xvfb libegl1 libgl1
+          FAILED=0
+          for app in $APPS; do
+            ID="${app%%:*}"; NAME="${app##*:}"
+            xvfb-run -a .github/scripts/open_desktop.sh "apps/$ID/desktop/build/compose/binaries/main/app/$NAME/bin/$NAME" "$NAME" || FAILED=1
+          done
+          exit $FAILED
+
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-linux-${{ matrix.arch }}
@@ -240,6 +253,25 @@ jobs:
             cp "$SRC"/dmg/*.dmg "dist/$NAME-macos-$ARCH.dmg"
           done
           ls -la dist
+
+      # Compiling is not enough: every app must open and stay open
+      - name: Open every app
+        shell: bash
+        run: |
+          FAILED=0
+          for app in $APPS; do
+            ID="${app%%:*}"; NAME="${app##*:}"
+            .github/scripts/open_desktop.sh "apps/$ID/desktop/build/compose/binaries/main/app/$NAME.app/Contents/MacOS/$NAME" "$NAME" || FAILED=1
+          done
+          exit $FAILED
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-launch-${{ matrix.arch }}
+          path: launch
+          if-no-files-found: ignore
+          retention-days: 7
 
       - uses: actions/upload-artifact@v4
         with:

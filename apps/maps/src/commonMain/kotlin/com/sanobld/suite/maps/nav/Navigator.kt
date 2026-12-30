@@ -435,6 +435,7 @@ class Navigator(
         told = mutableSetOf()
         strayed = 0
         _trip.value = Trip.Driving(t.to, t.via, route, progress(route, route.points.first()), travel, simulated = false)
+        positioner?.background(true)
         guide(spokenInstruction(route.steps.firstOrNull(), null))
         loadSpeeds(route)
         turnedDown.clear()
@@ -604,6 +605,7 @@ class Navigator(
         Voices.packs?.rest()
         val wasSimulated = (_trip.value as? Trip.Driving)?.simulated == true
         _trip.value = Trip.None
+        positioner?.background(false)
         if (wasSimulated) {
             _position.value = null
             if (listening > 0) restart()
@@ -675,6 +677,7 @@ class Navigator(
             trace.clear()
             val (metres, seconds) = keepCount()
             _trip.value = Trip.Arrived(t.to, metres, seconds)
+            positioner?.background(false)
             return
         }
         if (strayed >= 3) {

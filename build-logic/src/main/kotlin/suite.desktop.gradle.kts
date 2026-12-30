@@ -52,7 +52,10 @@ compose.desktop {
             vendor = "SanoBld"
             copyright = "Copyright \u00A9 ${Year.now().value} SanoBld. Free software under the GNU GPL v3."
             licenseFile.set(rootProject.file("LICENSE"))
-            modules("java.instrument", "java.management", "java.naming", "java.sql", "jdk.unsupported")
+            // jdk.localedata: without it Java only knows English, and a French computer gets "1.5" and "2026-12-30"
+            modules("java.instrument", "java.management", "java.naming", "java.sql", "jdk.unsupported", "jdk.localedata")
+            // Screen readers of Windows; this module only exists there
+            if (System.getProperty("os.name").startsWith("Windows")) modules("jdk.accessibility")
 
             windows {
                 iconFile.set(project.file("icons/icon.ico"))

@@ -32,6 +32,11 @@
 - Nothing design closer to Nothing's own apps: black pages, serif titles, tighter corners, a ring around picked items, lists as one card with thin lines, separate dialog buttons.
 - Nothing design: you can now import your own title font too.
 
+### Fixes
+- **Computers:** dates, times and decimals follow your language again (French showed "1.5" and "2026-12-30")
+- **Map on iPhone:** guidance and its voice go on with the screen locked
+- **Map on iPhone:** sharing opens the share sheet instead of only copying
+
 ## v1.0.1
 
 ### Improvements
