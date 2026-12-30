@@ -9,6 +9,11 @@ import kotlinx.cinterop.usePinned
 import platform.Foundation.create
 import platform.Foundation.NSData
 import platform.AVFAudio.AVAudioPlayer
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryOptionDuckOthers
+import platform.AVFAudio.AVAudioSessionCategoryOptionMixWithOthers
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
+import platform.AVFAudio.AVAudioSessionCategorySoloAmbient
 import com.sanobld.suite.core.tx
 import com.sanobld.suite.ui.components.M3Overlay
 import androidx.compose.runtime.Composable
@@ -31,7 +36,9 @@ import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLLocationAccuracyBestForNavigation
+import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
+import platform.UIKit.popoverPresentationController
 import platform.darwin.NSObject
 
 private fun granted(manager: CLLocationManager) =
@@ -79,6 +86,20 @@ private class IosPositioner : Positioner {
     override fun start(precise: Boolean, onFix: (Fix) -> Unit) {
         Location.listener.onFix = onFix
         Location.manager.startUpdatingLocation()
+    }
+
+    // Needs "location" in UIBackgroundModes (app.properties): without it iOS closes the app here
+    override fun background(on: Boolean) {
+        Location.manager.allowsBackgroundLocationUpdates = on
+        Location.manager.pausesLocationUpdatesAutomatically = !on
+        Location.manager.showsBackgroundLocationIndicator = on
+        val session = AVAudioSession.sharedInstance()
+        if (on) {
+            // The voice and the chime are heard with the screen locked, over the music, which is only turned down
+            session.setCategory(AVAudioSessionCategoryPlayback, AVAudioSessionCategoryOptionDuckOthers or AVAudioSessionCategoryOptionMixWithOthers, null)
+        } else {
+            session.setCategory(AVAudioSessionCategorySoloAmbient, null)
+        }
     }
 
     override fun stop() {
@@ -147,7 +168,17 @@ actual fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit {
     }
 }
 
-actual fun shareText(text: String) = M3Overlay.copy(text, tx("maps_copied"))
+actual fun shareText(text: String) {
+    var top = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return M3Overlay.copy(text, tx("maps_copied"))
+    while (true) top = top.presentedViewController ?: break
+    val sheet = UIActivityViewController(listOf(text), null)
+    // An iPad shows it as a bubble, which needs a place to come from
+    sheet.popoverPresentationController?.run {
+        sourceView = top.view
+        sourceRect = top.view.bounds
+    }
+    top.presentViewController(sheet, true, null)
+}
 
 actual fun platformLiveLink(): LiveLink? = null
 

@@ -15,6 +15,13 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Next version
+
+### Fixes
+- **Computers:** dates, times and decimals follow your language again (French showed "1.5" and "2026-12-30")
+- **Map on iPhone:** guidance and its voice go on with the screen locked
+- **Map on iPhone:** sharing opens the share sheet instead of only copying
+
 ## v1.0.1
 
 ### Improvements
