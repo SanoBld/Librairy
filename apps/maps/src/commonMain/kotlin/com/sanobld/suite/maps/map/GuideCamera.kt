@@ -41,7 +41,9 @@ fun guideView(
     cruise -= 0.4 * open
     // Leaned, the far road is in view anyway: closer, so that the buildings show their volumes
     if (tilted && !walking) cruise += 0.5
-    val from = if (walking) 90.0 else 260 + speed * 6
+    val from = if (walking) 90.0 else 320 + speed * 7
+    // In town there is a lot to tell apart at a junction: much closer than on a fast road
+    val town = !walking && speed < 17
     val full = if (walking) 25.0 else 70.0
     val t = ((from - toNext) / (from - full)).coerceIn(0.0, 1.0)
     val near = if (notable(turn)) t * t * (3 - 2 * t) else 0.0
@@ -49,11 +51,11 @@ fun guideView(
     val anchorY = if (north) 0.5f else 0.7f
     // From above, slightly leaned and calm: only the distance follows the speed, the turns move nothing
     if (view == "flat") return GuideView(cruise, bearing, 0.5f, anchorY, OVERHEAD_TILT)
-    if (!smart) return GuideView(mix(cruise, maxOf(cruise, 17.2), near), bearing, 0.5f, anchorY, if (tilted) 52f else 0f)
+    if (!smart) return GuideView(mix(cruise, maxOf(cruise, if (town) 18.0 else 17.2), near), bearing, 0.5f, anchorY, if (tilted) 52f else 0f)
     val way = side(turn)
     val off = if (outgoing == null || turn == Turn.Roundabout) 0.0 else (outgoing - incoming + 540) % 360 - 180
     return GuideView(
-        zoom = mix(cruise, maxOf(cruise, if (turn == Turn.Roundabout) 17.4 else 17.8), near),
+        zoom = mix(cruise, maxOf(cruise, if (turn == Turn.Roundabout) (if (town) 17.9 else 17.4) else if (town) 18.4 else 17.8), near),
         // Turned part of the way towards the road that comes
         bearing = if (north) 0.0 else (bearing + (off * 0.4).coerceIn(-40.0, 40.0) * near + 360) % 360,
         // The side of the turn gets more room

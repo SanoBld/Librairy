@@ -154,6 +154,9 @@ private class Pace {
     }
 }
 
+/** How far past a turn the name of the new road is written, in metres. */
+private const val NAME_AFTER_TURN = 55.0
+
 @Composable
 fun MapsScreen() {
     val navigator = Maps.navigator
@@ -565,7 +568,11 @@ fun MapsScreen() {
             d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
         turnName = driving?.progress?.next?.takeIf { notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
-        turnAt = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let { d.route.points[it.at.coerceIn(0, d.route.points.lastIndex)] } },
+        turnAt = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let {
+            // Named a little way down the road it leads to, so that the junction itself stays clear
+            val from = d.route.along[it.at.coerceIn(0, d.route.points.lastIndex)]
+            d.route.slice(Zone(from, (from + NAME_AFTER_TURN).coerceAtMost(d.route.length).coerceAtLeast(from + 1))).last()
+        } },
     )
 
     val trafficKey by settings.collectAsState(MapsPrefs.trafficKey)

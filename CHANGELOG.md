@@ -25,11 +25,13 @@
 - **Map:** on long trips, suggested stops to refuel, charge or rest (to turn on in the settings)
 
 ### Improvements
+- **Map:** closer view at junctions in town, road name kept off the junction, softer danger zones
 - **Map:** the view from above is now slightly tilted and calm
 - **Map:** settings split into four clear pages
 - **Map:** fast chargers from the official French list, with their power
 
 ### Fixes
+- **Map:** 3D buildings no longer flicker, and cost less to draw
 - **Map:** a very imprecise position no longer moves the guidance
 
 ## v1.1.0

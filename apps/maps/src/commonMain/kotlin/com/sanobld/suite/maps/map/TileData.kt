@@ -21,7 +21,14 @@ internal class Name(val text: String, val x: Float, val y: Float, val kind: Name
 internal class Spot(val name: String, val kind: PlaceKind, val x: Float, val y: Float, val rank: Int)
 
 /** The outline of one building, x, y, x, y in tile units, and its height in metres. */
-internal class Block(val ring: FloatArray, val height: Float)
+internal class Block(val ring: FloatArray, val height: Float) {
+    /** Which way round the outline goes (1 or -1), and so which side of a wall is out: worked out once. */
+    val way: Float = run {
+        var turn = 0f
+        for (i in 0 until ring.size - 3 step 2) turn += ring[i] * ring[i + 3] - ring[i + 2] * ring[i + 1]
+        if (turn >= 0) 1f else -1f
+    }
+}
 
 /** A tile ready to draw: one path for each kind of drawing, in units of 0..4096. */
 class TileData internal constructor(

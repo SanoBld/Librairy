@@ -213,7 +213,7 @@ private fun <T : Any> Passing(value: T?, content: @Composable (T) -> Unit) {
     ) { last?.let { content(it) } }
 }
 
-internal val DangerColor = Color(0xFFF08A00)
+internal val DangerColor = com.sanobld.suite.maps.map.DangerTint
 
 /** In a zone de danger, or about to enter one. Nothing says where in it, and nothing may. */
 @Composable
@@ -235,7 +235,7 @@ internal fun DangerSign(trip: Trip.Driving, units: String) {
                 scaleY = knock.value
                 transformOrigin = TransformOrigin(0f, 0.5f)
             },
-            shape = RoundedCornerShape(22.dp), color = DangerColor, contentColor = Color.Black, shadowElevation = 4.dp,
+            shape = RoundedCornerShape(22.dp), color = DangerColor, contentColor = Color.White, shadowElevation = 4.dp,
         ) {
             Column(Modifier.width(220.dp).padding(horizontal = 12.dp, vertical = 7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,8 +249,8 @@ internal fun DangerSign(trip: Trip.Driving, units: String) {
                         )
                     }
                 }
-                if (inside) Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color(0x40000000))) {
-                    Box(Modifier.fillMaxWidth(through).height(4.dp).clip(CircleShape).background(Color.Black))
+                if (inside) Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color(0x40FFFFFF))) {
+                    Box(Modifier.fillMaxWidth(through).height(4.dp).clip(CircleShape).background(Color.White))
                 }
             }
         }

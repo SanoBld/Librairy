@@ -150,9 +150,19 @@ internal val cookiePath = Path().apply {
 }
 
 /** The most squares drawn at once; the stores of tiles hold more. */
+/** The colour of a zone de danger, on the map and in its banner. */
+internal val DangerTint = Color(0xFFE9595F)
+
 private const val MOST_CELLS = 90
-private const val MOST_SOLIDS = 900
-private const val FEWEST_SOLIDS = 160
+private const val MOST_SOLIDS = 700
+/** So near that walls of one stand in front of the roof of another: each is drawn on its own. */
+private const val ONE_BY_ONE = 70
+/** How far buildings stand, as the depth of the lens (1 at the pivot): never closer than this. */
+private const val LEAST_REACH = 1.08f
+private const val MOST_REACH = 2.6f
+/** A building seen through stays so this long after it stopped hiding the way, not to blink. */
+private const val GLASS_HOLD = 900L
+private const val GLASS_STEPS = 3
 /** A little taller than life, so that the volumes read from a car. */
 private const val BUILDING_RISE = 1.35f
 
@@ -302,43 +312,51 @@ class MapRenderer(
         return clear
     }
 
-    /** A bubble naming a road, its point down on the place. */
+    /** A bubble naming a road, held above the place and apart from it: nothing points into the junction. */
     private fun DrawScope.road(at: Offset, name: String, c: MapColors) {
         val written = tag(if (name.length > 28) name.take(27) + "…" else name, c.onRoute)
         val w = written.size.width + 20f * density
         val h = written.size.height + 10f * density
-        val corner = Offset((at.x - w * 0.3f).coerceIn(4f, maxOf(4f, size.width - w - 68f * density)), at.y - h - 18f * density)
-        val tail = Path().apply {
-            moveTo(corner.x + w * 0.22f, corner.y + h - 2f * density)
-            lineTo(at.x, at.y - 6f * density)
-            lineTo(corner.x + w * 0.42f, corner.y + h - 2f * density)
-            close()
-        }
+        val corner = Offset((at.x - w * 0.3f).coerceIn(4f, maxOf(4f, size.width - w - 68f * density)), at.y - h - 26f * density)
         drawRoundRect(Color(0x40000000), corner + Offset(0f, 2f * density), Size(w, h), CornerRadius(10f * density))
-        drawPath(tail, c.route)
         drawRoundRect(c.route, corner, Size(w, h), CornerRadius(10f * density))
         drawRoundRect(c.onRoute.copy(alpha = 0.6f), corner, Size(w, h), CornerRadius(10f * density), style = Stroke(1.5f * density))
         drawText(written, topLeft = corner + Offset(10f * density, 5f * density))
     }
 
-    // Few at first: the first frame of a trip has everything else to draw too, then as many as the phone follows
-    private var solidBudget = 350
     private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
     private var rising = false
 
-    private class Solid(val ring: FloatArray, val height: Float, val near: Float)
+    /** How far buildings stand, moved little by little so that none ever pops in or out. */
+    private var reach = 1.7f
 
-    private class Faces(val front: Path = Path(), val side: Path = Path(), val roof: Path = Path()) {
+    /** What a building was at the last frame: how much of glass, and when it last hid the way. */
+    private class Glass(var amount: Float, var hid: Long, var seen: Long)
+
+    private val glass = HashMap<Block, Glass>()
+
+    private class Solid(val block: Block, val ring: FloatArray, val height: Float, val y: Float)
+
+    /** The walls, lit by where they face, and the roofs of the buildings of one degree of glass. */
+    private class Faces {
+        val walls = arrayOf(Path(), Path(), Path())
+        val roof = Path()
+        var used = false
         fun rewind() {
-            front.rewind()
-            side.rewind()
+            for (w in walls) w.rewind()
             roof.rewind()
+            used = false
         }
     }
 
+    private val faces = Array(GLASS_STEPS + 1) { Faces() }
+    private var base = FloatArray(64)
+    private var top = FloatArray(64)
+
     /**
      * Buildings in three dimensions: each wall that faces the eye, then the roof, seen through the same lens as
-     * the ground. The farthest first; drawn in bands, a few hundred buildings cost a few dozen strokes.
+     * the ground. The farthest first. Nothing about them jumps from one frame to the next: far ones sink into
+     * the ground, a wall keeps its shade whichever way the map turns, and those in the way fade into glass.
      */
     private fun DrawScope.solids(camera: Camera, lens: Lens, area: Rect, held: List<Pair<TileId, TileData>>, c: MapColors, clear: Clear) {
         val world = camera.worldSize(density)
@@ -348,7 +366,8 @@ class MapRenderer(
         val began = TimeSource.Monotonic.markNow()
         val found = ArrayList<Solid>()
         rising = false
-        if (arrivals.size > 200) arrivals.clear()
+        if (arrivals.size > 60) arrivals.keys.retainAll(held.mapTo(HashSet()) { it.first })
+        val eye = lens.eye
         for ((id, tile) in held) {
             if (id.z < 14 || tile.blocks.isEmpty()) continue
             // A square of the map that has just arrived raises its buildings in half a second
@@ -359,98 +378,128 @@ class MapRenderer(
             val origin = camera.toScreen(id.x / n, id.y / n, size, density)
             val ex = (camera.toScreen((id.x + 1) / n, id.y / n, size, density) - origin) / EXTENT.toFloat()
             val ey = (camera.toScreen(id.x / n, (id.y + 1) / n, size, density) - origin) / EXTENT.toFloat()
+            val scale = abs(ex.x) + abs(ex.y)
             for (b in tile.blocks) {
                 val r = b.ring
                 val x = origin.x + ex.x * r[0] + ey.x * r[1]
                 val y = origin.y + ex.y * r[0] + ey.y * r[1]
                 if (!area.contains(Offset(x, y))) continue
-                // Far off they sink into the ground, and rise from it as one comes: nothing pops
-                val near = ((lens.depth(y) - 0.6f) / 0.25f).coerceIn(0f, 1f)
-                if (near <= 0f) continue
-                // A shed of a few dots across adds nothing but work
-                var far = 0f
-                for (i in 2 until r.size - 1 step 2) far = maxOf(far, abs(r[i] - r[0]) + abs(r[i + 1] - r[1]))
-                if (far * ex.x.let { abs(it) + abs(ex.y) } < 9f * density) continue
+                val depth = lens.depth(y)
+                // Sunk at the far edge and right under the camera, grown in between
+                val standing = ((depth - 0.6f) / 0.25f).coerceIn(0f, 1f) * ((reach - depth) / 0.18f).coerceIn(0f, 1f)
+                if (standing <= 0f) continue
+                // A shed of a few dots across adds nothing but work; it grows with the zoom rather than blinking
+                var across = 0f
+                for (i in 2 until r.size - 1 step 2) across = maxOf(across, abs(r[i] - r[0]) + abs(r[i + 1] - r[1]))
+                val sized = ((across * scale / density - 7f) / 5f).coerceIn(0f, 1f)
+                if (sized <= 0f) continue
+                // The corners of the screen's rectangle that the leaned view does not show
+                val at = lens.project(Offset(x, y))
+                val margin = across * scale + 80f * density
+                if (at.x < -margin || at.x > size.width + margin) continue
                 val flat = FloatArray(r.size)
+                var sum = 0f
                 for (i in 0 until r.size - 1 step 2) {
                     flat[i] = origin.x + ex.x * r[i] + ey.x * r[i + 1]
                     flat[i + 1] = origin.y + ex.y * r[i] + ey.y * r[i + 1]
+                    sum += flat[i + 1]
                 }
-                found += Solid(flat, b.height * BUILDING_RISE * perMetre * grown * near * arrival, y)
+                found += Solid(b, flat, b.height * BUILDING_RISE * perMetre * grown * standing * sized * arrival, sum / (r.size / 2))
             }
         }
-        // The nearest matter most
-        found.sortBy { it.near }
-        val seen = if (found.size > solidBudget) found.subList(found.size - solidBudget, found.size) else found
-        val eye = lens.eye
-        val solidLook = Faces()
-        // Those that would hide the way, and those right under the camera: glass rather than stone
-        val glassLook = Faces()
+        found.sortBy { it.y }
+        val seen = if (found.size > MOST_SOLIDS) found.subList(found.size - MOST_SOLIDS, found.size) else found
+
         // Walls darker than the roofs, or the volumes do not show on a light map. At night the city stands out of
         // the ground with a little of the colour of the route.
         fun mix(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
         val roof = if (c.dark) mix(c.building, c.route, 0.2f) else c.building
         val edge = if (c.dark) mix(c.building, c.route, 0.42f) else c.buildingEdge
-        val lit = if (c.dark) mix(c.building, c.route, 0.09f) else mix(c.buildingWall, Color.Black, 0.07f)
-        val dark = if (c.dark) mix(c.building, Color.Black, 0.12f) else mix(c.buildingWall, Color.Black, 0.2f)
-        for (band in seen.chunked(maxOf(1, seen.size / 40))) {
-            solidLook.rewind()
-            glassLook.rewind()
-            for (b in band) {
-                val r = b.ring
-                var turn = 0f
-                for (i in 0 until r.size - 3 step 2) turn += r[i] * r[i + 3] - r[i + 2] * r[i + 1]
-                val way = if (turn >= 0) 1f else -1f
-                val points = r.size / 2
-                val base = FloatArray(points * 2)
-                val top = FloatArray(points * 2)
-                var left = Float.MAX_VALUE
-                var up = Float.MAX_VALUE
-                var right = -Float.MAX_VALUE
-                var down = -Float.MAX_VALUE
-                for (i in 0 until points) {
-                    val a = lens.lift(r[i * 2], r[i * 2 + 1], 0f)
-                    val z = lens.lift(r[i * 2], r[i * 2 + 1], b.height)
-                    base[i * 2] = a.x
-                    base[i * 2 + 1] = a.y
-                    top[i * 2] = z.x
-                    top[i * 2 + 1] = z.y
-                    left = minOf(left, a.x, z.x)
-                    right = maxOf(right, a.x, z.x)
-                    up = minOf(up, a.y, z.y)
-                    down = maxOf(down, a.y, z.y)
-                }
-                // So close that it fills a good part of the screen: the camera would be inside it
-                val near = lens.depth(b.near) < 0.82f && down - up > size.height * 0.16f
-                val look = if (near || clear.meets(left, up, right, down)) glassLook else solidLook
-                for (i in 0 until points - 1) {
-                    val dx = r[i * 2 + 2] - r[i * 2]
-                    val dy = r[i * 2 + 3] - r[i * 2 + 1]
-                    val nx = dy * way
-                    val ny = -dx * way
-                    if (nx * (eye.x - r[i * 2]) + ny * (eye.y - r[i * 2 + 1]) <= 0) continue
-                    val wall = if (abs(nx) > abs(ny)) look.side else look.front
-                    wall.moveTo(base[i * 2], base[i * 2 + 1])
-                    wall.lineTo(base[i * 2 + 2], base[i * 2 + 3])
-                    wall.lineTo(top[i * 2 + 2], top[i * 2 + 3])
-                    wall.lineTo(top[i * 2], top[i * 2 + 1])
-                    wall.close()
-                }
-                for (i in 0 until points) if (i == 0) look.roof.moveTo(top[0], top[1]) else look.roof.lineTo(top[i * 2], top[i * 2 + 1])
-                look.roof.close()
+        val lit = if (c.dark) mix(c.building, c.route, 0.09f) else mix(c.buildingWall, Color.Black, 0.05f)
+        val shaded = if (c.dark) mix(c.building, Color.Black, 0.18f) else mix(c.buildingWall, Color.Black, 0.22f)
+        val shades = arrayOf(shaded, mix(shaded, lit, 0.5f), lit)
+        val line = stroke(1f * density)
+
+        fun paint() {
+            for (level in 0..GLASS_STEPS) {
+                val f = faces[level]
+                if (!f.used) continue
+                val t = level / GLASS_STEPS.toFloat()
+                for (i in 0..2) drawPath(f.walls[i], shades[i].copy(alpha = 1f - 0.68f * t), style = Fill)
+                drawPath(f.roof, roof.copy(alpha = 1f - 0.8f * t), style = Fill)
+                drawPath(f.roof, edge.copy(alpha = 1f - 0.2f * t), style = line)
+                f.rewind()
             }
-            drawPath(solidLook.front, lit, style = Fill)
-            drawPath(solidLook.side, dark, style = Fill)
-            drawPath(solidLook.roof, roof, style = Fill)
-            drawPath(solidLook.roof, edge, style = stroke(1f * density))
-            drawPath(glassLook.front, lit.copy(alpha = 0.3f), style = Fill)
-            drawPath(glassLook.side, dark.copy(alpha = 0.34f), style = Fill)
-            drawPath(glassLook.roof, roof.copy(alpha = 0.2f), style = Fill)
-            drawPath(glassLook.roof, edge.copy(alpha = 0.8f), style = stroke(1f * density))
         }
-        // As many as this phone draws without falling behind
+        for (f in faces) f.rewind()
+
+        val now = started.elapsedNow().inWholeMilliseconds
+        for ((index, solid) in seen.withIndex()) {
+            val r = solid.ring
+            val points = r.size / 2
+            if (base.size < r.size) {
+                base = FloatArray(r.size * 2)
+                top = FloatArray(r.size * 2)
+            }
+            var left = Float.MAX_VALUE
+            var up = Float.MAX_VALUE
+            var right = -Float.MAX_VALUE
+            var down = -Float.MAX_VALUE
+            for (i in 0 until points) {
+                val a = lens.lift(r[i * 2], r[i * 2 + 1], 0f)
+                val z = lens.lift(r[i * 2], r[i * 2 + 1], solid.height)
+                base[i * 2] = a.x
+                base[i * 2 + 1] = a.y
+                top[i * 2] = z.x
+                top[i * 2 + 1] = z.y
+                left = minOf(left, a.x, z.x)
+                right = maxOf(right, a.x, z.x)
+                up = minOf(up, a.y, z.y)
+                down = maxOf(down, a.y, z.y)
+            }
+            if (right < 0 || left > size.width || down < 0 || up > size.height) continue
+
+            // So close that it fills a good part of the screen (the camera would be inside it), or over the way
+            val hides = (lens.depth(solid.y) < 0.82f && down - up > size.height * 0.16f) || clear.meets(left, up, right, down)
+            val state = glass.getOrPut(solid.block) { Glass(if (hides) 1f else 0f, if (hides) now else -GLASS_HOLD, now) }
+            if (hides) state.hid = now
+            val wanted = if (now - state.hid < GLASS_HOLD) 1f else 0f
+            val step = (now - state.seen).coerceIn(0L, 100L) / 250f
+            state.amount = if (wanted > state.amount) minOf(wanted, state.amount + step) else maxOf(wanted, state.amount - step)
+            state.seen = now
+            if (state.amount != wanted || (wanted == 1f && !hides)) rising = true
+            val level = (state.amount * GLASS_STEPS + 0.5f).toInt()
+
+            val own = solid.block.ring
+            val way = solid.block.way
+            val look = faces[level]
+            look.used = true
+            for (i in 0 until points - 1) {
+                val nx = (r[i * 2 + 3] - r[i * 2 + 1]) * way
+                val ny = -(r[i * 2 + 2] - r[i * 2]) * way
+                if (nx * (eye.x - r[i * 2]) + ny * (eye.y - r[i * 2 + 1]) <= 0) continue
+                // Lit from the south-west of the world, not of the screen: a wall never changes shade
+                val wx = (own[i * 2 + 3] - own[i * 2 + 1]) * way
+                val wy = -(own[i * 2 + 2] - own[i * 2]) * way
+                val facing = (-0.6f * wx + 0.8f * wy) / kotlin.math.sqrt(wx * wx + wy * wy).coerceAtLeast(0.001f)
+                val wall = look.walls[if (facing < -0.35f) 0 else if (facing < 0.35f) 1 else 2]
+                wall.moveTo(base[i * 2], base[i * 2 + 1])
+                wall.lineTo(base[i * 2 + 2], base[i * 2 + 3])
+                wall.lineTo(top[i * 2 + 2], top[i * 2 + 3])
+                wall.lineTo(top[i * 2], top[i * 2 + 1])
+                wall.close()
+            }
+            for (i in 0 until points) if (i == 0) look.roof.moveTo(top[0], top[1]) else look.roof.lineTo(top[i * 2], top[i * 2 + 1])
+            look.roof.close()
+            val left2 = seen.size - 1 - index
+            if (left2 < ONE_BY_ONE || left2 % 8 == 0) paint()
+        }
+        paint()
+        if (glass.size > 3 * MOST_SOLIDS) glass.values.removeAll { now - it.seen > 2_000 }
+        // As far as this phone draws without falling behind, little by little
         val took = began.elapsedNow().inWholeMicroseconds
-        solidBudget = if (took > 9_000) maxOf(FEWEST_SOLIDS, solidBudget * 85 / 100) else if (took < 5_000) minOf(MOST_SOLIDS, solidBudget + 25) else solidBudget
+        if (took > 9_000 || found.size > MOST_SOLIDS) reach = maxOf(LEAST_REACH, reach - 0.015f)
+        else if (took < 5_000 && found.size < MOST_SOLIDS * 3 / 4) reach = minOf(MOST_REACH, reach + 0.008f)
     }
 
     private fun DrawScope.satellite(camera: Camera, store: TileStore<ImageBitmap>, lens: Lens?) {
@@ -821,7 +870,13 @@ class MapRenderer(
             drawPath(path(points, 0, points.lastIndex), c.routeOther, style = stroke(6f * density))
         }
         val points = overlay.routes.getOrNull(overlay.chosen)?.takeIf { it.size > 1 } ?: return
-        for (zone in overlay.zones) if (zone.size > 1) drawPath(path(zone, 0, zone.lastIndex), Color(0xCCF08A00), style = stroke(22f * density))
+        for (zone in overlay.zones) if (zone.size > 1) {
+            // A soft coral halo round the way, bright enough to be seen and quiet enough to read through
+            val stretch = path(zone, 0, zone.lastIndex)
+            drawPath(stretch, DangerTint.copy(alpha = 0.16f), style = stroke(38f * density))
+            drawPath(stretch, DangerTint.copy(alpha = 0.32f), style = stroke(27f * density))
+            drawPath(stretch, DangerTint.copy(alpha = 0.9f), style = stroke(18f * density))
+        }
         var from = overlay.passed.coerceIn(0, points.lastIndex)
         // Where the arrow is now, between two points of the route
         var cut: LatLon? = null
