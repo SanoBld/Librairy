@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T13:44:14Z",
+  "updated": "2026-12-30T21:10:14Z",
   "stars": 0,
   "releases": [
     {
@@ -541,7 +541,7 @@
         {
           "name": "Librairy-iphone.ipa",
           "size": 21341335,
-          "download_count": 0,
+          "download_count": 4,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-iphone.ipa"
         },
         {
@@ -805,7 +805,7 @@
         {
           "name": "Meteo-linux-arm64.deb",
           "size": 108048878,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.deb"
         },
         {
@@ -841,7 +841,7 @@
         {
           "name": "Meteo-linux.zip",
           "size": 120939437,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.zip"
         },
         {

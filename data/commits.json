@@ -1,6 +1,141 @@
 {
-  "updated": "2026-12-30T13:44:16Z",
+  "updated": "2026-12-30T21:10:16Z",
   "commits": [
+    {
+      "sha": "251ec4a6f97ae9cda22811a55d0bf6a8cfbf2451",
+      "message": "Merge pull request #26 from SanoBld/claude/project-thread-s0w8c4\n\nRéunir les PR 24 à 29 : version par appli, Librairy, site, style, traductions, plateformes",
+      "date": "2026-12-30T21:09:59Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/251ec4a6f97ae9cda22811a55d0bf6a8cfbf2451",
+      "tags": []
+    },
+    {
+      "sha": "d0e8ece2a9e15caf0911447daa402aaa19b94359",
+      "message": "Merge branch 'pr29' into integ\n\n# Conflicts:\n#\tCHANGELOG.md",
+      "date": "2026-12-30T20:13:30Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d0e8ece2a9e15caf0911447daa402aaa19b94359",
+      "tags": []
+    },
+    {
+      "sha": "e893b5042df83cedafd450689aab6b75e1445bcc",
+      "message": "Merge branch 'pr25' into integ\n\n# Conflicts:\n#\tCHANGELOG.md",
+      "date": "2026-12-30T20:13:30Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e893b5042df83cedafd450689aab6b75e1445bcc",
+      "tags": []
+    },
+    {
+      "sha": "67c1fdeb5e72f8113c178baeb7bad4ba9e0a87cd",
+      "message": "Merge branch 'pr24' into integ",
+      "date": "2026-12-30T20:13:22Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/67c1fdeb5e72f8113c178baeb7bad4ba9e0a87cd",
+      "tags": []
+    },
+    {
+      "sha": "1afcdaaea76aebe07328973c2f095dffda2de3da",
+      "message": "Merge branch 'pr28' into integ",
+      "date": "2026-12-30T20:13:22Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1afcdaaea76aebe07328973c2f095dffda2de3da",
+      "tags": []
+    },
+    {
+      "sha": "26b55c27862394e7929147642eb3ac33b964bfa7",
+      "message": "Merge branch 'pr27' into integ",
+      "date": "2026-12-30T20:13:22Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/26b55c27862394e7929147642eb3ac33b964bfa7",
+      "tags": []
+    },
+    {
+      "sha": "69ef76e859d35af314ae17b609e1b48fca40e555",
+      "message": "Nothing theme from Nothing's own apps: black pages, serif titles, tighter corners, title font import\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRMpztkQEKuPqNDSsB",
+      "date": "2026-12-30T17:08:31Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/69ef76e859d35af314ae17b609e1b48fca40e555",
+      "tags": []
+    },
+    {
+      "sha": "bcae022f8695b43472419f19d316faea5c563bba",
+      "message": "CI: give the ARM Linux runner the graphics libraries of a desktop\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-30T16:47:03Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/bcae022f8695b43472419f19d316faea5c563bba",
+      "tags": []
+    },
+    {
+      "sha": "13eecf95ab46199b3a0eeb845c03380eda54b80d",
+      "message": "Redo the site after LastStats' design, drop the Nothing style\n\nTen languages, and each app offers its own latest version.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV",
+      "date": "2026-12-30T16:36:40Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/13eecf95ab46199b3a0eeb845c03380eda54b80d",
+      "tags": []
+    },
+    {
+      "sha": "ddc564ff25ba83fd924b4982f45683b3867e3502",
+      "message": "Librairy: discover, storage, LastStats, redesigned pages, updates per app\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv",
+      "date": "2026-12-30T16:33:20Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/ddc564ff25ba83fd924b4982f45683b3867e3502",
+      "tags": []
+    },
+    {
+      "sha": "589ada8d77af882ddcbef4dca4c938c8e677741a",
+      "message": "Publish one app alone from the changelog\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-30T16:32:58Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/589ada8d77af882ddcbef4dca4c938c8e677741a",
+      "tags": []
+    },
+    {
+      "sha": "0ab44f743ee49c0bb6417e65ba6f6f2520cd0214",
+      "message": "Clock screens test: open the Arabic stopwatch tab by its new label\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNGbthx8rTnCAcHvPA",
+      "date": "2026-12-30T16:26:16Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0ab44f743ee49c0bb6417e65ba6f6f2520cd0214",
+      "tags": []
+    },
+    {
+      "sha": "6c85d38b8fb784e67a6ff86ba48693b11c8e25b4",
+      "message": "Share the selection look, port new vibrations, bring Nothing closer to Nothing OS 5\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpRMpztkQEKuPqNDSsB",
+      "date": "2026-12-30T16:24:05Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6c85d38b8fb784e67a6ff86ba48693b11c8e25b4",
+      "tags": []
+    },
+    {
+      "sha": "2c1d076f7381af9abc110544b91d25891da51762",
+      "message": "Open every app on every system in CI; fix French formats on computers and Map on iPhone\n\nInstalled desktop apps lacked jdk.localedata, so Java only knew English formats.\nMap on iPhone now guides with the screen locked and shares through the share sheet.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-30T16:18:12Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/2c1d076f7381af9abc110544b91d25891da51762",
+      "tags": []
+    },
+    {
+      "sha": "0cb6c90e485eb1cc12b6bbbf20640d120f6e2800",
+      "message": "Translate the animation settings and the iPhone permission texts in the ten languages\n\nA test now refuses a sentence left in English in another language.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpNGbthx8rTnCAcHvPA",
+      "date": "2026-12-30T16:15:00Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/0cb6c90e485eb1cc12b6bbbf20640d120f6e2800",
+      "tags": []
+    },
     {
       "sha": "927893e372238fad205218b047b2ef48c554eabc",
       "message": "chore: bump version to 1.0.1 [skip ci]",

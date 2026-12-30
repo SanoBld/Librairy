@@ -6,48 +6,54 @@
 <title>Calculatrice · Librairy</title>
 <meta name="description" content="Calculs, conversions et dates.">
 <meta name="theme-color" content="#10617D">
-<script>try{document.documentElement.dataset.look=localStorage.getItem("look")||"nothing"}catch(e){document.documentElement.dataset.look="nothing"}</script>
+<script src="assets/js/page-transition.js"></script>
 <script src="assets/js/palette-data.js"></script>
 <script src="assets/js/palette.js"></script>
+<link rel="preload" href="assets/fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GoogleSansFlex-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/GoogleSansFlex-Headline.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/logos/suite.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/project.css">
-<link rel="stylesheet" href="assets/css/help.css">
+<link rel="stylesheet" href="assets/css/news.css">
 <link rel="stylesheet" href="assets/css/expressive.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/home.css">
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body>
-  <nav class="nav topbar">
-    <a href="index.html" class="brand">Librairy</a>
-    <div class="tabs"><a class="tab is-active" href="index.html" data-i18n="tab.0">Applis</a><a class="tab" href="releases.html" data-i18n="tab.1">Versions</a><a class="tab" href="news.html" data-i18n="tab.2">Actus</a><a class="tab" href="help.html" data-i18n="tab.3">Aide</a></div>
+<body class="home app">
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+  <nav class="tabbar" aria-label="Librairy"><a href="index.html" class="tab md-ripple is-active" aria-current="page" aria-label="Accueil" data-i18n-aria="common.home"><span class="ms" aria-hidden="true">home</span><span class="tab-label" data-i18n="common.home">Accueil</span></a><a href="releases.html" class="tab md-ripple" aria-label="Versions" data-i18n-aria="releases.nav"><span class="ms" aria-hidden="true">deployed_code</span><span class="tab-label" data-i18n="releases.nav">Versions</span></a><a href="news.html" class="tab md-ripple" aria-label="Actus" data-i18n-aria="news.nav"><span class="ms" aria-hidden="true">newspaper</span><span class="tab-label" data-i18n="news.nav">Actus</span></a><a href="help.html" class="tab md-ripple" aria-label="Aide" data-i18n-aria="common.help"><span class="ms" aria-hidden="true">help</span><span class="tab-label" data-i18n="common.help">Aide</span></a></nav>
+  <div class="nav">
     <div class="nav-toggles">
-      <button type="button" class="look-toggle md-ripple" id="look-toggle"></button>
-      <button type="button" class="lang-toggle md-ripple" aria-label="Français">FR</button>
+      <button type="button" class="lang-toggle md-ripple" aria-label="Langue">FR</button>
       <button id="theme-toggle" class="theme-toggle md-ripple" aria-label="Changer de thème"><span class="dot"></span></button>
     </div>
-  </nav>
+  </div>
 
-  <main class="app-page">
-    <header class="app-head">
-      <span class="app-icon big"><img src="assets/logos/calculator.svg" alt="" width="96" height="96"></span>
-      <div>
-        <h1 data-i18n="calculator.name">Calculatrice</h1>
-        <p data-i18n="calculator.short">Calculs, conversions et dates.</p>
-      </div>
-    </header>
-    <div class="project-actions">
-      <button type="button" class="md-ripple " data-download="calculator"><span class="ms" style="font-size:18px" aria-hidden="true">download</span><span data-i18n="common.download">Télécharger</span></button>
-      <a href="https://github.com/SanoBld/Librairy/tree/main/apps/calculator" target="_blank" rel="noopener" class="md-ripple tonal"><span data-i18n="app.code">Code source</span><span class="ms" style="font-size:16px" aria-hidden="true">open_in_new</span></a>
+  <section class="project-page-header app-header">
+    <div class="project-hero-bg" aria-hidden="true"></div>
+    <div class="project-hero-grid" aria-hidden="true"></div>
+    <span class="project-logo suite-logo reveal"><img src="assets/logos/calculator.svg" alt="" width="104" height="104"></span>
+    <h1 class="project-page-title reveal brand-title" data-i18n="calculator.name">Calculatrice</h1>
+    <p class="project-page-desc reveal" data-i18n="calculator.about">Des résultats justes, un historique, et les unités et devises à portée de main.</p>
+    <div class="project-actions reveal"><button type="button" class="md-ripple " data-download="calculator"><span class="ms" style="font-size:18px" aria-hidden="true">download</span><span data-i18n="common.download">Télécharger</span></button>
+      <a href="https://github.com/SanoBld/Librairy/tree/main/apps/calculator" target="_blank" rel="noopener" class="md-ripple tonal"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-i18n="app.code">Code source</span></a>
     </div>
     <p class="latest" data-latest="calculator" hidden></p>
     
-    <p class="lead" data-i18n="calculator.about">Des résultats justes, un historique, et les unités et devises à portée de main.</p>
-    <div class="panels"><div class="panel reveal"><h3 data-i18n="calculator.f0.title">Calculs exacts</h3><p data-i18n="calculator.f0.text">Touches scientifiques, pourcentages, aperçu du résultat en direct et fraction exacte.</p></div><div class="panel reveal"><h3 data-i18n="calculator.f1.title">Historique et mémoire</h3><p data-i18n="calculator.f1.text">L&#x27;historique est enregistré, avec des touches mémoire et le clavier physique.</p></div><div class="panel reveal"><h3 data-i18n="calculator.f2.title">Convertisseur</h3><p data-i18n="calculator.f2.text">Treize catégories d&#x27;unités et les devises, qui restent disponibles hors ligne.</p></div><div class="panel reveal"><h3 data-i18n="calculator.f3.title">Calcul de dates</h3><p data-i18n="calculator.f3.text">Le temps entre deux jours, ou une date plus ou moins une durée.</p></div><div class="panel reveal"><h3 data-i18n="calculator.f4.title">Partager l&#x27;addition</h3><p data-i18n="calculator.f4.text">Le pourboire et la part de chacun.</p></div></div>
-    <h2 class="section-title" data-i18n="gallery.title">Captures d&#x27;écran</h2><div class="shots reveal"><figure class="shot lightbox-trigger"><img src="assets/screens/calculator/1.webp" alt="Calculatrice 1" loading="lazy" decoding="async"></figure><figure class="shot lightbox-trigger"><img src="assets/screens/calculator/2.webp" alt="Calculatrice 2" loading="lazy" decoding="async"></figure><figure class="shot lightbox-trigger"><img src="assets/screens/calculator/3.webp" alt="Calculatrice 3" loading="lazy" decoding="async"></figure></div>
-    <h2 class="section-title" data-i18n="versions.title">Toutes les versions</h2>
+  </section>
+
+  <section class="app-page">
+    <div class="showcase"><article class="showcase-row tone-a is-text reveal"><div class="showcase-text"><h3 data-i18n="calculator.f0.title">Calculs exacts</h3><p data-i18n="calculator.f0.text">Touches scientifiques, pourcentages, aperçu du résultat en direct et fraction exacte.</p></div></article><article class="showcase-row tone-c is-text reveal"><div class="showcase-text"><h3 data-i18n="calculator.f1.title">Historique et mémoire</h3><p data-i18n="calculator.f1.text">L&#x27;historique est enregistré, avec des touches mémoire et le clavier physique.</p></div></article><article class="showcase-row tone-c is-text reveal"><div class="showcase-text"><h3 data-i18n="calculator.f2.title">Convertisseur</h3><p data-i18n="calculator.f2.text">Treize catégories d&#x27;unités et les devises, qui restent disponibles hors ligne.</p></div></article><article class="showcase-row tone-c is-text reveal"><div class="showcase-text"><h3 data-i18n="calculator.f3.title">Calcul de dates</h3><p data-i18n="calculator.f3.text">Le temps entre deux jours, ou une date plus ou moins une durée.</p></div></article><article class="showcase-row tone-b is-text reveal"><div class="showcase-text"><h3 data-i18n="calculator.f4.title">Partager l&#x27;addition</h3><p data-i18n="calculator.f4.text">Le pourboire et la part de chacun.</p></div></article></div>
+    <h2 class="gallery-section-title reveal" data-i18n="index.gallery">Galerie</h2>
+    <div class="m3-carousel reveal" id="m3-carousel" role="region" aria-roledescription="carousel">
+      <div class="m3-carousel-track" id="m3-carousel-track" tabindex="0"><figure class="m3-carousel-item lightbox-trigger"><img src="assets/screens/calculator/1.webp" alt="Calculatrice" loading="lazy" decoding="async" draggable="false"></figure><figure class="m3-carousel-item lightbox-trigger"><img src="assets/screens/calculator/2.webp" alt="Calculatrice" loading="lazy" decoding="async" draggable="false"></figure><figure class="m3-carousel-item lightbox-trigger"><img src="assets/screens/calculator/3.webp" alt="Calculatrice" loading="lazy" decoding="async" draggable="false"></figure></div>
+      <div class="m3-carousel-controls"><button type="button" class="m3-carousel-btn" data-carousel="prev" aria-label="Image précédente" data-i18n-aria="index.gallery_prev"><span class="ms" style="font-size:24px" aria-hidden="true">chevron_left</span></button><div class="m3-carousel-dots" id="m3-carousel-dots"></div><button type="button" class="m3-carousel-btn" data-carousel="next" aria-label="Image suivante" data-i18n-aria="index.gallery_next"><span class="ms" style="font-size:24px" aria-hidden="true">chevron_right</span></button></div>
+    </div>
+    <h2 class="gallery-section-title reveal" data-i18n="versions.title">Toutes les versions</h2>
     <div id="versions" class="versions" data-app="calculator"></div>
-  </main>
+  </section>
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="lightbox-bar" id="lightbox-bar">
       <button type="button" class="lightbox-btn md-ripple" id="lightbox-zoom" aria-label="Zoomer" data-i18n-aria="lightboxZoomInLabel" aria-pressed="false"><span class="ms" aria-hidden="true">add</span></button>
@@ -60,22 +66,25 @@
 
   <footer class="footer">
     <p>© 2026 Sano Bld · GPL-3.0</p>
-    <div class="footer-links footer-buttons"><a class="md-ripple" href="commits.html" data-i18n="footer.0">Changements du code</a><a class="md-ripple" href="about.html" data-i18n="footer.1">Le projet</a><a class="md-ripple" href="https://github.com/SanoBld/Librairy" target="_blank" rel="noopener" data-i18n="footer.2">GitHub</a><a class="md-ripple" href="legal.html" data-i18n="footer.3">Mentions légales</a></div>
+    <div class="footer-links footer-buttons"><a class="md-ripple" href="releases.html" data-i18n="releases.nav">Versions</a><a class="md-ripple" href="commits.html" data-i18n="commits.nav">Pushs</a><a class="md-ripple" href="help.html" data-i18n="common.help">Aide</a><a class="md-ripple" href="https://github.com/SanoBld/Librairy" target="_blank" rel="noopener" data-i18n="footer.github">GitHub</a><a class="md-ripple" href="legal.html" data-i18n="common.legal_notice">Mentions légales</a><a class="md-ripple" href="about.html" data-i18n="common.project_description">Description du projet</a></div>
   </footer>
 
   <script src="assets/js/theme.js"></script>
-  <script src="assets/js/look.js"></script>
   <script src="assets/js/i18n-load.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/cursor.js"></script>
   <script src="assets/js/ripple.js"></script>
   <script src="assets/js/expressive.js"></script>
-  <script src="assets/js/nav-autohide.js"></script>
   <script src="assets/js/lightbox.js"></script>
+  <script src="assets/js/carousel.js"></script>
   <script src="assets/js/gh-data.js"></script>
   <script src="assets/js/apps.js"></script>
   <script src="assets/js/download-modal.js"></script>
   <script src="assets/js/versions.js"></script>
   <script src="assets/js/latest.js"></script>
+  <script src="assets/js/nav-autohide.js"></script>
+  <script src="assets/js/page-ready.js"></script>
+  <span id="page-end"></span>
 </body>
 </html>
