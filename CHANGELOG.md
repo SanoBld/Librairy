@@ -17,6 +17,17 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Next version
+
+### Highlights
+- **Librairy:** a new "Discover" tab searches GitHub, GitLab, Codeberg and F-Droid, or takes a pasted address, and adds apps to your list
+- **Librairy:** a new "Storage" tab shows the room the apps take, clears kept installers, and apps can be removed on computers too
+- **Librairy:** LastStats is in the list, updated from its own releases
+
+### Improvements
+- **Librairy:** redesigned list with filters and one page per app
+- **All apps:** an app can now get its own update, without the others
+
 ## v1.0.1
 
 ### Improvements

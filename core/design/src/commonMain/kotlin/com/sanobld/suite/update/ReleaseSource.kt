@@ -64,6 +64,21 @@ object ReleaseSource {
         }
     }
 
+    /** The answer of a web address, as text. For the other sources of Librairy. */
+    suspend fun text(url: String): String = withContext(IoDispatcher) {
+        require(url.startsWith("https://"))
+        client.prepareGet(url) {
+            header("Accept", "application/json")
+            header("User-Agent", "Librairy")
+        }.execute { res ->
+            when (res.status.value) {
+                200 -> res.bodyAsText()
+                403, 429 -> throw RateLimited()
+                else -> error("http ${res.status.value}")
+            }
+        }
+    }
+
     /**
      * Downloads [asset] into [folder] and checks its size and checksum. A complete file that is already there
      * (an install that had to be allowed first) is used again. Returns the path of the file.
@@ -76,7 +91,8 @@ object ReleaseSource {
         val dir = folder.toPath()
         fs.createDirectories(dir)
         val file = dir / asset.name
-        if (fs.exists(file) && matches(file.toString(), asset)) return@withContext file.toString()
+        // Without a size or a checksum, an old file cannot be told from the new one
+        if ((asset.size > 0 || asset.sha256 != null) && fs.exists(file) && matches(file.toString(), asset)) return@withContext file.toString()
         val part = dir / (asset.name + ".part")
         try {
             client.prepareGet(asset.url) { header("User-Agent", "Librairy") }.execute { res ->

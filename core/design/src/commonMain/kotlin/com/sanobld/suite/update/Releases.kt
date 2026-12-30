@@ -12,7 +12,7 @@ import com.sanobld.suite.core.text
 /** One file of a release. [sha256] is the checksum GitHub computed for it, when it gives one. */
 data class ReleaseAsset(val name: String, val url: String, val size: Long, val sha256: String?)
 
-/** One GitHub release. The whole suite is released together, with one version number. */
+/** One release. A tag is "v1.2.0" (the whole suite) or "clock-v1.2.0" (one app). */
 data class Release(val version: String, val pageUrl: String, val notes: String, val beta: Boolean, val assets: List<ReleaseAsset>, val date: String = "") {
     fun asset(name: String?): ReleaseAsset? = assets.firstOrNull { it.name == name }
 
@@ -30,7 +30,7 @@ object Releases {
         val list = requireNotNull(parseJson(json).asArray()) { "not a list of releases" }
         return list.mapNotNull { it.asObject() }.filter { !it["draft"].bool() }.map { r ->
             Release(
-                version = r["tag_name"].text().removePrefix("v"),
+                version = versionOf(r["tag_name"].text()),
                 pageUrl = r["html_url"].text(),
                 notes = r["body"].text(),
                 beta = r["prerelease"].bool(),
@@ -47,6 +47,16 @@ object Releases {
         }
     }
 
+    /** "v1.2.0" and "clock-v1.2.0" are version 1.2.0. */
+    fun versionOf(tag: String): String = Regex("""^(?:[A-Za-z]+[-_])?[vV]?(\d.*)$""").find(tag)?.groupValues?.get(1) ?: tag
+
+    /**
+     * The newest release that has [app]'s file for this system: an app can be released alone, so the newest
+     * release of the project is not always the newest of this app.
+     */
+    fun latestOf(releases: List<Release>, app: String, platform: String, kind: PackageKind, beta: Boolean): Release? =
+        latest(history(releases, app, platform, kind), beta)
+
     /** The highest version, pre-releases included only with [beta]. */
     fun latest(releases: List<Release>, beta: Boolean): Release? =
         releases.filter { beta || !it.beta }.maxWithOrNull { a, b -> compare(a.version, b.version) }
@@ -54,7 +64,8 @@ object Releases {
     /** Every release that has [app]'s file for this system (all of them where nothing installs), newest first. */
     fun history(releases: List<Release>, app: String, platform: String, kind: PackageKind): List<Release> {
         val name = assetName(app, platform, kind)
-        return releases.filter { name == null || it.file(app, platform, kind) != null }.sortedWith { a, b -> compare(b.version, a.version) }
+        return releases
+            .filter { r -> if (name == null) r.assets.any { it.name.startsWith("$app-") } else r.file(app, platform, kind) != null }.sortedWith { a, b -> compare(b.version, a.version) }
     }
 
     /** Compares "1.2.3" versions. A pre-release ("1.2.3-beta") is lower than its release. */
