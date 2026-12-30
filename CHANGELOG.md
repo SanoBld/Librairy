@@ -27,6 +27,10 @@
 ### Improvements
 - **Librairy:** redesigned list with filters and one page per app
 - **All apps:** an app can now get its own update, without the others
+- Picked items look the same in every app, with a count above the list.
+- Vibrations now feel different for a switch turned on or off.
+- Nothing design closer to Nothing's own apps: black pages, serif titles, tighter corners, a ring around picked items, lists as one card with thin lines, separate dialog buttons.
+- Nothing design: you can now import your own title font too.
 
 ## v1.0.1
 

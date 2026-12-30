@@ -11,6 +11,8 @@
   ]
  },
  "s": {
+  "tx_nothing_serif_font_t": "استيراد خط للعناوين",
+  "tx_sel_count": "المحدد: {n}",
   "ap_custom_color_tooltip": "لون مخصص",
   "ap_haptic_feedback_sub": "اهتزازات عند اللمس والاختيار والإيماءات",
   "ap_interactions_section": "التفاعلات",

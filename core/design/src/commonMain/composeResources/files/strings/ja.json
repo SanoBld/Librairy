@@ -11,6 +11,8 @@
   ]
  },
  "s": {
+  "tx_nothing_serif_font_t": "見出しフォントを読み込む",
+  "tx_sel_count": "{n}件選択中",
   "ap_custom_color_tooltip": "カスタムカラー",
   "ap_haptic_feedback_sub": "タップ、選択、ジェスチャー時の振動",
   "ap_interactions_section": "操作",

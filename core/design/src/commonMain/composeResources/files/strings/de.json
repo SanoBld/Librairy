@@ -11,6 +11,8 @@
   ]
  },
  "s": {
+  "tx_nothing_serif_font_t": "Titelschrift importieren",
+  "tx_sel_count": "{n} ausgewählt",
   "ap_custom_color_tooltip": "Benutzerdefinierte Farbe",
   "ap_haptic_feedback_sub": "Vibrationen bei Tipps, Auswahlen und Gesten",
   "ap_interactions_section": "Interaktionen",

@@ -11,6 +11,8 @@
   ]
  },
  "s": {
+  "tx_nothing_serif_font_t": "Импортировать шрифт заголовков",
+  "tx_sel_count": "Выбрано: {n}",
   "ap_custom_color_tooltip": "Свой цвет",
   "ap_haptic_feedback_sub": "Вибрация при нажатиях, выборе и жестах",
   "ap_interactions_section": "Взаимодействия",

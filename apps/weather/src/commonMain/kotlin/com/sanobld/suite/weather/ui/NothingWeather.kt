@@ -99,8 +99,8 @@ internal fun WeatherSurface(content: @Composable () -> Unit) {
     }
     val base = MaterialTheme.colorScheme
     val scheme = if (base.background.luminance() < 0.5f) {
-        val page = Color(0xFF1B1B1B)
-        val card = Color(0xFF292929)
+        val page = Color(0xFF000000)
+        val card = Color(0xFF1C1C1C)
         base.copy(
             background = page, surface = page, surfaceContainer = card, surfaceContainerLow = card, surfaceContainerHigh = card,
             surfaceContainerHighest = Color(0xFF353535), outlineVariant = Color(0xFF3C3C3C),

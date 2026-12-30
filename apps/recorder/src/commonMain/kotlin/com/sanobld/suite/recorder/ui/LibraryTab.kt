@@ -1,5 +1,6 @@
 package com.sanobld.suite.recorder.ui
 
+import com.sanobld.suite.ui.components.SelectionHeader
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -330,9 +331,7 @@ private fun PickBar(picked: List<Recording>, onClose: () -> Unit, onAll: () -> U
     val scope = rememberCoroutineScope()
     var renaming by remember { mutableStateOf<Recording?>(null) }
     val one = picked.singleOrNull()
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClose) { Icon(Icons.Rounded.Close, tx("recorder_cancel")) }
-        Text(picked.size.toString(), Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge)
+    SelectionHeader(picked.size, tx("recorder_cancel"), onClose) {
         if (one != null) {
             IconButton({ renaming = one }) { Icon(Icons.Rounded.Edit, tx("recorder_rename")) }
             IconButton({

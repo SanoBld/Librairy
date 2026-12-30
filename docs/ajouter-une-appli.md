@@ -59,7 +59,8 @@ Toutes les applications doivent se ressembler. Utiliser les composants du socle 
 | Écran principal | `TabPage` : titre à gauche, actions puis réglages à droite |
 | Écran ouvert par-dessus | `PageScaffold` |
 | Réglages | `SettingsPageFrame`, `SettingsSection`, les lignes `Setting…Row` |
-| Liste de cartes | groupées : `segmentedGroupShape`, 4 dp entre deux, `settingsRowContainerColor()` |
+| Liste de cartes | groupées : `segmentedGroupShape`, `groupGap()` entre deux, `settingsRowContainerColor()` |
+| Sélection | appui long, `SelectionHeader`, `selectedContainerColor()` et `selectionRing()` |
 | Boîte de dialogue | `AlertDialog` avec `M3DialogButtons` |
 | Choix entre quelques vues | `M3FilterGroup` |
 | Écran vide | `EmptyState` |

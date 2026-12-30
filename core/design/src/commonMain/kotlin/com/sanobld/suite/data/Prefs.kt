@@ -13,10 +13,12 @@ object Prefs {
      * on/off setting. Then the serif for titles, the imported dot font, and the red accent (off: the system colour).
      */
     val nothingFigures = StringPref("suite_nothing_figures", "")
-    val nothingSerifTitles = BoolPref("suite_nothing_serif_titles", false)
+    val nothingSerifTitles = BoolPref("suite_nothing_serif_titles", true)
     val nothingDots = BoolPref("suite_nothing_dots", true)
     val nothingFontB64 = StringPref("suite_nothing_font_b64")
     val nothingFontName = StringPref("suite_nothing_font_name")
+    val nothingSerifB64 = StringPref("suite_nothing_serif_b64")
+    val nothingSerifName = StringPref("suite_nothing_serif_name")
     val nothingRed = BoolPref("suite_nothing_red", true)
 
     /** How times are written: "auto" (like the device), "24" or "12". */
