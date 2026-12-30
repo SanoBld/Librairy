@@ -1,7 +1,515 @@
 {
-  "updated": "2026-12-30T21:10:32Z",
+  "updated": "2026-12-30T23:18:52Z",
   "stars": 0,
   "releases": [
+    {
+      "tag_name": "v1.1.0",
+      "name": "Librairy v1.1.0",
+      "published_at": "2026-12-30T23:03:49Z",
+      "prerelease": false,
+      "draft": false,
+      "body": "### Highlights\n- **Librairy:** a new \"Discover\" tab searches GitHub, GitLab, Codeberg and F-Droid, or takes a pasted address, and adds apps to your list\n- **Librairy:** a new \"Storage\" tab shows the room the apps take, clears kept installers, and apps can be removed on computers too\n- **Librairy:** LastStats is in the list, updated from its own releases\n\n### Improvements\n- **Librairy:** redesigned list with filters and one page per app\n- **All apps:** an app can now get its own update, without the others\n- Picked items look the same in every app, with a count above the list.\n- Vibrations now feel different for a switch turned on or off.\n- Nothing design closer to Nothing's own apps: black pages, serif titles, tighter corners, a ring around picked items, lists as one card with thin lines, separate dialog buttons.\n- Nothing design: you can now import your own title font too.\n\n### Fixes\n- **Computers:** dates, times and decimals follow your language again (French showed \"1.5\" and \"2026-12-30\")\n- **Map on iPhone:** guidance and its voice go on with the screen locked\n- **Map on iPhone:** sharing opens the share sheet instead of only copying\n\n| App | Android | Windows | Linux | macOS | iPhone |\n|---|---|---|---|---|---|\n| **Calculatrice** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-iphone.ipa) |\n| **Horloge** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-iphone.ipa) |\n| **Fichiers** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-iphone.ipa) |\n| **Librairy** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-iphone.ipa) |\n| **Map** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-iphone.ipa) |\n| **Dictaphone** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-iphone.ipa) |\n| **Meteo** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-iphone.ipa) |\n\nPortable (.zip), Linux ARM64 and other Android files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.\n\n## What's Changed\n* Réunir les PR 24 à 29 : version par appli, Librairy, site, style, traductions, plateformes by @SanoBld in https://github.com/SanoBld/Librairy/pull/26\n* Translate the animation settings and iPhone permission texts by @SanoBld in https://github.com/SanoBld/Librairy/pull/24\n* Same selection look in every app, Nothing closer to Nothing OS 5 by @SanoBld in https://github.com/SanoBld/Librairy/pull/25\n* Librairy: discover apps, storage, LastStats, redesigned pages, updates per app by @SanoBld in https://github.com/SanoBld/Librairy/pull/27\n* Redo the site after LastStats, in ten languages by @SanoBld in https://github.com/SanoBld/Librairy/pull/28\n* Open every app on every system, fix French formats on computers and Map on iPhone by @SanoBld in https://github.com/SanoBld/Librairy/pull/29\n* Publier la 1.1.0 by @SanoBld in https://github.com/SanoBld/Librairy/pull/32\n\n\n**Full Changelog**: https://github.com/SanoBld/Librairy/compare/v1.0.1...v1.1.0",
+      "assets": [
+        {
+          "name": "Meteo.png",
+          "size": 108598,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo.png"
+        },
+        {
+          "name": "Meteo.log",
+          "size": 186,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo.log"
+        },
+        {
+          "name": "Meteo-windows.zip",
+          "size": 127568257,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-windows.zip"
+        },
+        {
+          "name": "Meteo-windows-arm64.zip",
+          "size": 124774217,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-windows-arm64.zip"
+        },
+        {
+          "name": "Meteo-macos-x64.zip",
+          "size": 125480530,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-macos-x64.zip"
+        },
+        {
+          "name": "Meteo-macos-x64.dmg",
+          "size": 131977013,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-macos-x64.dmg"
+        },
+        {
+          "name": "Meteo-macos-arm64.zip",
+          "size": 123868570,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-macos-arm64.zip"
+        },
+        {
+          "name": "Meteo-macos-arm64.dmg",
+          "size": 129868487,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-macos-arm64.dmg"
+        },
+        {
+          "name": "Meteo-linux.zip",
+          "size": 131050998,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.zip"
+        },
+        {
+          "name": "Meteo-linux.rpm",
+          "size": 113163279,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.rpm"
+        },
+        {
+          "name": "Meteo-linux.deb",
+          "size": 113096016,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.deb"
+        },
+        {
+          "name": "Meteo-linux.AppImage",
+          "size": 125635064,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux.AppImage"
+        },
+        {
+          "name": "Meteo-linux-arm64.zip",
+          "size": 130314253,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux-arm64.zip"
+        },
+        {
+          "name": "Meteo-linux-arm64.rpm",
+          "size": 130006102,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux-arm64.rpm"
+        },
+        {
+          "name": "Meteo-linux-arm64.deb",
+          "size": 112595326,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux-arm64.deb"
+        },
+        {
+          "name": "Meteo-linux-arm64.AppImage",
+          "size": 124791304,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-linux-arm64.AppImage"
+        },
+        {
+          "name": "Meteo-iphone.ipa",
+          "size": 23642684,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-iphone.ipa"
+        },
+        {
+          "name": "Meteo-android.apk",
+          "size": 11036700,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-android.apk"
+        },
+        {
+          "name": "Meteo-android-x86_64.apk",
+          "size": 10937870,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-android-x86_64.apk"
+        },
+        {
+          "name": "Meteo-android-armv7.apk",
+          "size": 10936072,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-android-armv7.apk"
+        },
+        {
+          "name": "Meteo-android-arm64.apk",
+          "size": 10938764,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-android-arm64.apk"
+        },
+        {
+          "name": "Meteo-Setup.exe",
+          "size": 107861373,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-Setup.exe"
+        },
+        {
+          "name": "Meteo-Setup-arm64.exe",
+          "size": 106031834,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Meteo-Setup-arm64.exe"
+        },
+        {
+          "name": "Map.png",
+          "size": 773883,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map.png"
+        },
+        {
+          "name": "Map.log",
+          "size": 186,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map.log"
+        },
+        {
+          "name": "Map-windows.zip",
+          "size": 126927310,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-windows.zip"
+        },
+        {
+          "name": "Map-windows-arm64.zip",
+          "size": 124133646,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-windows-arm64.zip"
+        },
+        {
+          "name": "Map-macos-x64.zip",
+          "size": 124790405,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-macos-x64.zip"
+        },
+        {
+          "name": "Map-macos-x64.dmg",
+          "size": 131218315,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-macos-x64.dmg"
+        },
+        {
+          "name": "Map-macos-arm64.zip",
+          "size": 123178439,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-macos-arm64.zip"
+        },
+        {
+          "name": "Map-macos-arm64.dmg",
+          "size": 129145949,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-macos-arm64.dmg"
+        },
+        {
+          "name": "Map-linux.zip",
+          "size": 130400016,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.zip"
+        },
+        {
+          "name": "Map-linux.rpm",
+          "size": 112517523,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.rpm"
+        },
+        {
+          "name": "Map-linux.deb",
+          "size": 112440720,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.deb"
+        },
+        {
+          "name": "Map-linux.AppImage",
+          "size": 124991992,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux.AppImage"
+        },
+        {
+          "name": "Map-linux-arm64.zip",
+          "size": 129663271,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux-arm64.zip"
+        },
+        {
+          "name": "Map-linux-arm64.rpm",
+          "size": 129356518,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux-arm64.rpm"
+        },
+        {
+          "name": "Map-linux-arm64.deb",
+          "size": 111971646,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux-arm64.deb"
+        },
+        {
+          "name": "Map-linux-arm64.AppImage",
+          "size": 124144136,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-linux-arm64.AppImage"
+        },
+        {
+          "name": "Map-iphone.ipa",
+          "size": 22803742,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-iphone.ipa"
+        },
+        {
+          "name": "Map-android.apk",
+          "size": 118672699,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-android.apk"
+        },
+        {
+          "name": "Map-android-x86_64.apk",
+          "size": 40847707,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-android-x86_64.apk"
+        },
+        {
+          "name": "Map-android-armv7.apk",
+          "size": 28851699,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-android-armv7.apk"
+        },
+        {
+          "name": "Map-android-arm64.apk",
+          "size": 37092335,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-android-arm64.apk"
+        },
+        {
+          "name": "Map-Setup.exe",
+          "size": 107195307,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-Setup.exe"
+        },
+        {
+          "name": "Map-Setup-arm64.exe",
+          "size": 105372740,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Map-Setup-arm64.exe"
+        },
+        {
+          "name": "Librairy.png",
+          "size": 150570,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy.png"
+        },
+        {
+          "name": "Librairy.log",
+          "size": 186,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy.log"
+        },
+        {
+          "name": "Librairy-windows.zip",
+          "size": 125891059,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-windows.zip"
+        },
+        {
+          "name": "Librairy-windows-arm64.zip",
+          "size": 123096875,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-windows-arm64.zip"
+        },
+        {
+          "name": "Librairy-macos-x64.zip",
+          "size": 123780692,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-macos-x64.zip"
+        },
+        {
+          "name": "Librairy-macos-x64.dmg",
+          "size": 130203107,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-macos-x64.dmg"
+        },
+        {
+          "name": "Librairy-macos-arm64.zip",
+          "size": 122168745,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-macos-arm64.zip"
+        },
+        {
+          "name": "Librairy-macos-arm64.dmg",
+          "size": 128159655,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-macos-arm64.dmg"
+        },
+        {
+          "name": "Librairy-linux.zip",
+          "size": 129371096,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.zip"
+        },
+        {
+          "name": "Librairy-linux.rpm",
+          "size": 111479152,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.rpm"
+        },
+        {
+          "name": "Librairy-linux.deb",
+          "size": 111426628,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.deb"
+        },
+        {
+          "name": "Librairy-linux.AppImage",
+          "size": 123951608,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux.AppImage"
+        },
+        {
+          "name": "Librairy-linux-arm64.zip",
+          "size": 128634351,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux-arm64.zip"
+        },
+        {
+          "name": "Librairy-linux-arm64.rpm",
+          "size": 128318456,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux-arm64.rpm"
+        },
+        {
+          "name": "Librairy-linux-arm64.deb",
+          "size": 110925008,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux-arm64.deb"
+        },
+        {
+          "name": "Librairy-linux-arm64.AppImage",
+          "size": 123107848,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-linux-arm64.AppImage"
+        },
+        {
+          "name": "Librairy-iphone.ipa",
+          "size": 21543785,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-iphone.ipa"
+        },
+        {
+          "name": "Librairy-android.apk",
+          "size": 9610707,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-android.apk"
+        },
+        {
+          "name": "Librairy-android-x86_64.apk",
+          "size": 9511877,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-android-x86_64.apk"
+        },
+        {
+          "name": "Librairy-android-armv7.apk",
+          "size": 9510079,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-android-armv7.apk"
+        },
+        {
+          "name": "Librairy-android-arm64.apk",
+          "size": 9512771,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-android-arm64.apk"
+        },
+        {
+          "name": "Librairy-Setup.exe",
+          "size": 106172603,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-Setup.exe"
+        },
+        {
+          "name": "Librairy-Setup-arm64.exe",
+          "size": 104343335,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-Setup-arm64.exe"
+        },
+        {
+          "name": "Horloge.png",
+          "size": 105183,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge.png"
+        },
+        {
+          "name": "Horloge.log",
+          "size": 186,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge.log"
+        },
+        {
+          "name": "Horloge-windows.zip",
+          "size": 126268080,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-windows.zip"
+        },
+        {
+          "name": "Horloge-windows-arm64.zip",
+          "size": 123474155,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-windows-arm64.zip"
+        },
+        {
+          "name": "Horloge-macos-x64.zip",
+          "size": 124172919,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-macos-x64.zip"
+        },
+        {
+          "name": "Horloge-macos-x64.dmg",
+          "size": 130649617,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-macos-x64.dmg"
+        },
+        {
+          "name": "Horloge-macos-arm64.zip",
+          "size": 122560965,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-macos-arm64.zip"
+        },
+        {
+          "name": "Horloge-macos-arm64.dmg",
+          "size": 128614980,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-macos-arm64.dmg"
+        },
+        {
+          "name": "Horloge-linux.zip",
+          "size": 129747362,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.zip"
+        },
+        {
+          "name": "Horloge-linux.rpm",
+          "size": 111846161,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.rpm"
+        },
+        {
+          "name": "Horloge-linux.deb",
+          "size": 111809244,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.deb"
+        },
+        {
+          "name": "Horloge-linux.AppImage",
+          "size": 124332536,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux.AppImage"
+        },
+        {
+          "name": "Horloge-linux-arm64.zip",
+          "size": 129010617,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux-arm64.zip"
+        },
+        {
+          "name": "Horloge-linux-arm64.rpm",
+          "size": 128693041,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-linux-arm64.rpm"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.1",
       "name": "Librairy v1.0.1",
@@ -11,874 +519,10 @@
       "body": "### Improvements\n- **Map:** the music buttons show the album cover on play and the title alone underneath\n- **Map:** the trip simulation button is gone; \"Start\" guides you for real\n\n| App | Android | Windows | Linux | macOS | iPhone |\n|---|---|---|---|---|---|\n| **Calculatrice** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-iphone.ipa) |\n| **Horloge** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-iphone.ipa) |\n| **Fichiers** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-iphone.ipa) |\n| **Librairy** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-iphone.ipa) |\n| **Map** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-iphone.ipa) |\n| **Dictaphone** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-iphone.ipa) |\n| **Meteo** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-iphone.ipa) |\n\nPortable (.zip), Linux ARM64 and other Android files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.\n\n## What's Changed\n* Add screenshots of every app to the site by @SanoBld in https://github.com/SanoBld/Librairy/pull/23\n\n\n**Full Changelog**: https://github.com/SanoBld/Librairy/compare/v1.0.0...v1.0.1",
       "assets": [
         {
-          "name": "Calculatrice-android-arm64.apk",
-          "size": 9392915,
+          "name": "Meteo-windows.zip",
+          "size": 117031522,
           "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-arm64.apk"
-        },
-        {
-          "name": "Calculatrice-android-armv7.apk",
-          "size": 9390223,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-armv7.apk"
-        },
-        {
-          "name": "Calculatrice-android-x86_64.apk",
-          "size": 9392021,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-x86_64.apk"
-        },
-        {
-          "name": "Calculatrice-android.apk",
-          "size": 9490851,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android.apk"
-        },
-        {
-          "name": "Calculatrice-iphone.ipa",
-          "size": 21944729,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-iphone.ipa"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.AppImage",
-          "size": 115784200,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.AppImage"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.deb",
-          "size": 106575540,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.deb"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.rpm",
-          "size": 118469273,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.rpm"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.zip",
-          "size": 118732760,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.zip"
-        },
-        {
-          "name": "Calculatrice-linux.AppImage",
-          "size": 116627960,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.AppImage"
-        },
-        {
-          "name": "Calculatrice-linux.deb",
-          "size": 107098024,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.deb"
-        },
-        {
-          "name": "Calculatrice-linux.rpm",
-          "size": 107147799,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.rpm"
-        },
-        {
-          "name": "Calculatrice-linux.zip",
-          "size": 119469392,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.zip"
-        },
-        {
-          "name": "Calculatrice-macos-arm64.dmg",
-          "size": 117545969,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-arm64.dmg"
-        },
-        {
-          "name": "Calculatrice-macos-arm64.zip",
-          "size": 112213418,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-arm64.zip"
-        },
-        {
-          "name": "Calculatrice-macos-x64.dmg",
-          "size": 119587386,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-x64.dmg"
-        },
-        {
-          "name": "Calculatrice-macos-x64.zip",
-          "size": 113825555,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-x64.zip"
-        },
-        {
-          "name": "Calculatrice-Setup-arm64.exe",
-          "size": 100535424,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup-arm64.exe"
-        },
-        {
-          "name": "Calculatrice-Setup.exe",
-          "size": 102361799,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup.exe"
-        },
-        {
-          "name": "Calculatrice-windows-arm64.zip",
-          "size": 112794140,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-windows-arm64.zip"
-        },
-        {
-          "name": "Calculatrice-windows.zip",
-          "size": 115567100,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-windows.zip"
-        },
-        {
-          "name": "Dictaphone-android-arm64.apk",
-          "size": 12937079,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-arm64.apk"
-        },
-        {
-          "name": "Dictaphone-android-armv7.apk",
-          "size": 10414465,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-armv7.apk"
-        },
-        {
-          "name": "Dictaphone-android-x86_64.apk",
-          "size": 10637837,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-x86_64.apk"
-        },
-        {
-          "name": "Dictaphone-android.apk",
-          "size": 15338957,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android.apk"
-        },
-        {
-          "name": "Dictaphone-iphone.ipa",
-          "size": 21684513,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-iphone.ipa"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.AppImage",
-          "size": 120179208,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.AppImage"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.deb",
-          "size": 110931160,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.deb"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.rpm",
-          "size": 122855887,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.rpm"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.zip",
-          "size": 123117004,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.zip"
-        },
-        {
-          "name": "Dictaphone-linux.AppImage",
-          "size": 121022968,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.AppImage"
-        },
-        {
-          "name": "Dictaphone-linux.deb",
-          "size": 111485562,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.deb"
-        },
-        {
-          "name": "Dictaphone-linux.rpm",
-          "size": 111530006,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.rpm"
-        },
-        {
-          "name": "Dictaphone-linux.zip",
-          "size": 123853636,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.zip"
-        },
-        {
-          "name": "Dictaphone-macos-arm64.dmg",
-          "size": 121950061,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-arm64.dmg"
-        },
-        {
-          "name": "Dictaphone-macos-arm64.zip",
-          "size": 116618145,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-arm64.zip"
-        },
-        {
-          "name": "Dictaphone-macos-x64.dmg",
-          "size": 124050411,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-x64.dmg"
-        },
-        {
-          "name": "Dictaphone-macos-x64.zip",
-          "size": 118205166,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-x64.zip"
-        },
-        {
-          "name": "Dictaphone-Setup-arm64.exe",
-          "size": 104923907,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup-arm64.exe"
-        },
-        {
-          "name": "Dictaphone-Setup.exe",
-          "size": 106754128,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup.exe"
-        },
-        {
-          "name": "Dictaphone-windows-arm64.zip",
-          "size": 117181503,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-windows-arm64.zip"
-        },
-        {
-          "name": "Dictaphone-windows.zip",
-          "size": 119954336,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-windows.zip"
-        },
-        {
-          "name": "Fichiers-android-arm64.apk",
-          "size": 10730876,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-arm64.apk"
-        },
-        {
-          "name": "Fichiers-android-armv7.apk",
-          "size": 10728184,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-armv7.apk"
-        },
-        {
-          "name": "Fichiers-android-x86_64.apk",
-          "size": 10729982,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-x86_64.apk"
-        },
-        {
-          "name": "Fichiers-android.apk",
-          "size": 10828812,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android.apk"
-        },
-        {
-          "name": "Fichiers-iphone.ipa",
-          "size": 22925741,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-iphone.ipa"
-        },
-        {
-          "name": "Fichiers-linux-arm64.AppImage",
-          "size": 122501640,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.AppImage"
-        },
-        {
-          "name": "Fichiers-linux-arm64.deb",
-          "size": 113205188,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.deb"
-        },
-        {
-          "name": "Fichiers-linux-arm64.rpm",
-          "size": 125218806,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.rpm"
-        },
-        {
-          "name": "Fichiers-linux-arm64.zip",
-          "size": 125474057,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.zip"
-        },
-        {
-          "name": "Fichiers-linux.AppImage",
-          "size": 123349496,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.AppImage"
-        },
-        {
-          "name": "Fichiers-linux.deb",
-          "size": 113756690,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.deb"
-        },
-        {
-          "name": "Fichiers-linux.rpm",
-          "size": 113810331,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.rpm"
-        },
-        {
-          "name": "Fichiers-linux.zip",
-          "size": 126210689,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.zip"
-        },
-        {
-          "name": "Fichiers-macos-arm64.dmg",
-          "size": 124499113,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-arm64.dmg"
-        },
-        {
-          "name": "Fichiers-macos-arm64.zip",
-          "size": 119023125,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-arm64.zip"
-        },
-        {
-          "name": "Fichiers-macos-x64.dmg",
-          "size": 126541203,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-x64.dmg"
-        },
-        {
-          "name": "Fichiers-macos-x64.zip",
-          "size": 120634728,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-x64.zip"
-        },
-        {
-          "name": "Fichiers-Setup-arm64.exe",
-          "size": 107215958,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup-arm64.exe"
-        },
-        {
-          "name": "Fichiers-Setup.exe",
-          "size": 109046172,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup.exe"
-        },
-        {
-          "name": "Fichiers-windows-arm64.zip",
-          "size": 119537722,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-windows-arm64.zip"
-        },
-        {
-          "name": "Fichiers-windows.zip",
-          "size": 122310919,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-windows.zip"
-        },
-        {
-          "name": "Horloge-android-arm64.apk",
-          "size": 9746206,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-arm64.apk"
-        },
-        {
-          "name": "Horloge-android-armv7.apk",
-          "size": 9743514,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-armv7.apk"
-        },
-        {
-          "name": "Horloge-android-x86_64.apk",
-          "size": 9745312,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-x86_64.apk"
-        },
-        {
-          "name": "Horloge-android.apk",
-          "size": 9844142,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android.apk"
-        },
-        {
-          "name": "Horloge-iphone.ipa",
-          "size": 22537548,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-iphone.ipa"
-        },
-        {
-          "name": "Horloge-linux-arm64.AppImage",
-          "size": 115956232,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.AppImage"
-        },
-        {
-          "name": "Horloge-linux-arm64.deb",
-          "size": 106762916,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.deb"
-        },
-        {
-          "name": "Horloge-linux-arm64.rpm",
-          "size": 118643167,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.rpm"
-        },
-        {
-          "name": "Horloge-linux-arm64.zip",
-          "size": 118899099,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.zip"
-        },
-        {
-          "name": "Horloge-linux.AppImage",
-          "size": 116799992,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.AppImage"
-        },
-        {
-          "name": "Horloge-linux.deb",
-          "size": 107274914,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.deb"
-        },
-        {
-          "name": "Horloge-linux.rpm",
-          "size": 107325605,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.rpm"
-        },
-        {
-          "name": "Horloge-linux.zip",
-          "size": 119635731,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.zip"
-        },
-        {
-          "name": "Horloge-macos-arm64.dmg",
-          "size": 117815621,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-arm64.dmg"
-        },
-        {
-          "name": "Horloge-macos-arm64.zip",
-          "size": 112427299,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-arm64.zip"
-        },
-        {
-          "name": "Horloge-macos-x64.dmg",
-          "size": 119916272,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-x64.dmg"
-        },
-        {
-          "name": "Horloge-macos-x64.zip",
-          "size": 114039538,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-x64.zip"
-        },
-        {
-          "name": "Horloge-Setup-arm64.exe",
-          "size": 100725283,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup-arm64.exe"
-        },
-        {
-          "name": "Horloge-Setup.exe",
-          "size": 102559461,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup.exe"
-        },
-        {
-          "name": "Horloge-windows-arm64.zip",
-          "size": 112958402,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-windows-arm64.zip"
-        },
-        {
-          "name": "Horloge-windows.zip",
-          "size": 115731273,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-windows.zip"
-        },
-        {
-          "name": "Librairy-android-arm64.apk",
-          "size": 9450132,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-arm64.apk"
-        },
-        {
-          "name": "Librairy-android-armv7.apk",
-          "size": 9447440,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-armv7.apk"
-        },
-        {
-          "name": "Librairy-android-x86_64.apk",
-          "size": 9449238,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-x86_64.apk"
-        },
-        {
-          "name": "Librairy-android.apk",
-          "size": 9548068,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android.apk"
-        },
-        {
-          "name": "Librairy-iphone.ipa",
-          "size": 21341335,
-          "download_count": 4,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-iphone.ipa"
-        },
-        {
-          "name": "Librairy-linux-arm64.AppImage",
-          "size": 115431944,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.AppImage"
-        },
-        {
-          "name": "Librairy-linux-arm64.deb",
-          "size": 106228726,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.deb"
-        },
-        {
-          "name": "Librairy-linux-arm64.rpm",
-          "size": 118118110,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.rpm"
-        },
-        {
-          "name": "Librairy-linux-arm64.zip",
-          "size": 118378841,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.zip"
-        },
-        {
-          "name": "Librairy-linux.AppImage",
-          "size": 116275704,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.AppImage"
-        },
-        {
-          "name": "Librairy-linux.deb",
-          "size": 106756854,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.deb"
-        },
-        {
-          "name": "Librairy-linux.rpm",
-          "size": 106807929,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.rpm"
-        },
-        {
-          "name": "Librairy-linux.zip",
-          "size": 119115473,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.zip"
-        },
-        {
-          "name": "Librairy-macos-arm64.dmg",
-          "size": 117227839,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-arm64.dmg"
-        },
-        {
-          "name": "Librairy-macos-arm64.zip",
-          "size": 111890788,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-arm64.zip"
-        },
-        {
-          "name": "Librairy-macos-x64.dmg",
-          "size": 119423679,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-x64.dmg"
-        },
-        {
-          "name": "Librairy-macos-x64.zip",
-          "size": 113503017,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-x64.zip"
-        },
-        {
-          "name": "Librairy-Setup-arm64.exe",
-          "size": 100191652,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup-arm64.exe"
-        },
-        {
-          "name": "Librairy-Setup.exe",
-          "size": 102021212,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup.exe"
-        },
-        {
-          "name": "Librairy-windows-arm64.zip",
-          "size": 112436870,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-windows-arm64.zip"
-        },
-        {
-          "name": "Librairy-windows.zip",
-          "size": 115210000,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-windows.zip"
-        },
-        {
-          "name": "Map-android-arm64.apk",
-          "size": 37091971,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-arm64.apk"
-        },
-        {
-          "name": "Map-android-armv7.apk",
-          "size": 28851335,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-armv7.apk"
-        },
-        {
-          "name": "Map-android-x86_64.apk",
-          "size": 40847343,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-x86_64.apk"
-        },
-        {
-          "name": "Map-android.apk",
-          "size": 118672335,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android.apk"
-        },
-        {
-          "name": "Map-iphone.ipa",
-          "size": 22790871,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-iphone.ipa"
-        },
-        {
-          "name": "Map-linux-arm64.AppImage",
-          "size": 116615688,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.AppImage"
-        },
-        {
-          "name": "Map-linux-arm64.deb",
-          "size": 107399288,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.deb"
-        },
-        {
-          "name": "Map-linux-arm64.rpm",
-          "size": 119294806,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.rpm"
-        },
-        {
-          "name": "Map-linux-arm64.zip",
-          "size": 119551048,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.zip"
-        },
-        {
-          "name": "Map-linux.AppImage",
-          "size": 117459448,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.AppImage"
-        },
-        {
-          "name": "Map-linux.deb",
-          "size": 107939554,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.deb"
-        },
-        {
-          "name": "Map-linux.rpm",
-          "size": 107966071,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.rpm"
-        },
-        {
-          "name": "Map-linux.zip",
-          "size": 120287680,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.zip"
-        },
-        {
-          "name": "Map-macos-arm64.dmg",
-          "size": 118322389,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-arm64.dmg"
-        },
-        {
-          "name": "Map-macos-arm64.zip",
-          "size": 113044004,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-arm64.zip"
-        },
-        {
-          "name": "Map-macos-x64.dmg",
-          "size": 120402197,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-x64.dmg"
-        },
-        {
-          "name": "Map-macos-x64.zip",
-          "size": 114656251,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-x64.zip"
-        },
-        {
-          "name": "Map-Setup-arm64.exe",
-          "size": 101373320,
-          "download_count": 0,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup-arm64.exe"
-        },
-        {
-          "name": "Map-Setup.exe",
-          "size": 103202344,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup.exe"
-        },
-        {
-          "name": "Map-windows-arm64.zip",
-          "size": 113617268,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-windows-arm64.zip"
-        },
-        {
-          "name": "Map-windows.zip",
-          "size": 116389876,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-windows.zip"
-        },
-        {
-          "name": "Meteo-android-arm64.apk",
-          "size": 10938404,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-arm64.apk"
-        },
-        {
-          "name": "Meteo-android-armv7.apk",
-          "size": 10935712,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-armv7.apk"
-        },
-        {
-          "name": "Meteo-android-x86_64.apk",
-          "size": 10937510,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-x86_64.apk"
-        },
-        {
-          "name": "Meteo-android.apk",
-          "size": 11036340,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android.apk"
-        },
-        {
-          "name": "Meteo-iphone.ipa",
-          "size": 23635214,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-iphone.ipa"
-        },
-        {
-          "name": "Meteo-linux-arm64.AppImage",
-          "size": 117258760,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.AppImage"
-        },
-        {
-          "name": "Meteo-linux-arm64.deb",
-          "size": 108048878,
-          "download_count": 2,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.deb"
-        },
-        {
-          "name": "Meteo-linux-arm64.rpm",
-          "size": 119944567,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.rpm"
-        },
-        {
-          "name": "Meteo-linux-arm64.zip",
-          "size": 120202805,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.zip"
-        },
-        {
-          "name": "Meteo-linux.AppImage",
-          "size": 118102520,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.AppImage"
-        },
-        {
-          "name": "Meteo-linux.deb",
-          "size": 108570918,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.deb"
-        },
-        {
-          "name": "Meteo-linux.rpm",
-          "size": 108630039,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.rpm"
-        },
-        {
-          "name": "Meteo-linux.zip",
-          "size": 120939437,
-          "download_count": 2,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.zip"
-        },
-        {
-          "name": "Meteo-macos-arm64.dmg",
-          "size": 119092251,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-arm64.dmg"
-        },
-        {
-          "name": "Meteo-macos-arm64.zip",
-          "size": 113734966,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-arm64.zip"
-        },
-        {
-          "name": "Meteo-macos-x64.dmg",
-          "size": 121186251,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-x64.dmg"
-        },
-        {
-          "name": "Meteo-macos-x64.zip",
-          "size": 115347221,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-x64.zip"
-        },
-        {
-          "name": "Meteo-Setup-arm64.exe",
-          "size": 102032356,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup-arm64.exe"
-        },
-        {
-          "name": "Meteo-Setup.exe",
-          "size": 103861345,
-          "download_count": 2,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup.exe"
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-windows.zip"
         },
         {
           "name": "Meteo-windows-arm64.zip",
@@ -887,10 +531,874 @@
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-windows-arm64.zip"
         },
         {
-          "name": "Meteo-windows.zip",
-          "size": 117031522,
+          "name": "Meteo-macos-x64.zip",
+          "size": 115347221,
           "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-windows.zip"
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-x64.zip"
+        },
+        {
+          "name": "Meteo-macos-x64.dmg",
+          "size": 121186251,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-x64.dmg"
+        },
+        {
+          "name": "Meteo-macos-arm64.zip",
+          "size": 113734966,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-arm64.zip"
+        },
+        {
+          "name": "Meteo-macos-arm64.dmg",
+          "size": 119092251,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-macos-arm64.dmg"
+        },
+        {
+          "name": "Meteo-linux.zip",
+          "size": 120939437,
+          "download_count": 2,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.zip"
+        },
+        {
+          "name": "Meteo-linux.rpm",
+          "size": 108630039,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.rpm"
+        },
+        {
+          "name": "Meteo-linux.deb",
+          "size": 108570918,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.deb"
+        },
+        {
+          "name": "Meteo-linux.AppImage",
+          "size": 118102520,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux.AppImage"
+        },
+        {
+          "name": "Meteo-linux-arm64.zip",
+          "size": 120202805,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.zip"
+        },
+        {
+          "name": "Meteo-linux-arm64.rpm",
+          "size": 119944567,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.rpm"
+        },
+        {
+          "name": "Meteo-linux-arm64.deb",
+          "size": 108048878,
+          "download_count": 2,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.deb"
+        },
+        {
+          "name": "Meteo-linux-arm64.AppImage",
+          "size": 117258760,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-linux-arm64.AppImage"
+        },
+        {
+          "name": "Meteo-iphone.ipa",
+          "size": 23635214,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-iphone.ipa"
+        },
+        {
+          "name": "Meteo-android.apk",
+          "size": 11036340,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android.apk"
+        },
+        {
+          "name": "Meteo-android-x86_64.apk",
+          "size": 10937510,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-x86_64.apk"
+        },
+        {
+          "name": "Meteo-android-armv7.apk",
+          "size": 10935712,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-armv7.apk"
+        },
+        {
+          "name": "Meteo-android-arm64.apk",
+          "size": 10938404,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-android-arm64.apk"
+        },
+        {
+          "name": "Meteo-Setup.exe",
+          "size": 103861345,
+          "download_count": 2,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup.exe"
+        },
+        {
+          "name": "Meteo-Setup-arm64.exe",
+          "size": 102032356,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Meteo-Setup-arm64.exe"
+        },
+        {
+          "name": "Map-windows.zip",
+          "size": 116389876,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-windows.zip"
+        },
+        {
+          "name": "Map-windows-arm64.zip",
+          "size": 113617268,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-windows-arm64.zip"
+        },
+        {
+          "name": "Map-macos-x64.zip",
+          "size": 114656251,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-x64.zip"
+        },
+        {
+          "name": "Map-macos-x64.dmg",
+          "size": 120402197,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-x64.dmg"
+        },
+        {
+          "name": "Map-macos-arm64.zip",
+          "size": 113044004,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-arm64.zip"
+        },
+        {
+          "name": "Map-macos-arm64.dmg",
+          "size": 118322389,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-macos-arm64.dmg"
+        },
+        {
+          "name": "Map-linux.zip",
+          "size": 120287680,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.zip"
+        },
+        {
+          "name": "Map-linux.rpm",
+          "size": 107966071,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.rpm"
+        },
+        {
+          "name": "Map-linux.deb",
+          "size": 107939554,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.deb"
+        },
+        {
+          "name": "Map-linux.AppImage",
+          "size": 117459448,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux.AppImage"
+        },
+        {
+          "name": "Map-linux-arm64.zip",
+          "size": 119551048,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.zip"
+        },
+        {
+          "name": "Map-linux-arm64.rpm",
+          "size": 119294806,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.rpm"
+        },
+        {
+          "name": "Map-linux-arm64.deb",
+          "size": 107399288,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.deb"
+        },
+        {
+          "name": "Map-linux-arm64.AppImage",
+          "size": 116615688,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-linux-arm64.AppImage"
+        },
+        {
+          "name": "Map-iphone.ipa",
+          "size": 22790871,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-iphone.ipa"
+        },
+        {
+          "name": "Map-android.apk",
+          "size": 118672335,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android.apk"
+        },
+        {
+          "name": "Map-android-x86_64.apk",
+          "size": 40847343,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-x86_64.apk"
+        },
+        {
+          "name": "Map-android-armv7.apk",
+          "size": 28851335,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-armv7.apk"
+        },
+        {
+          "name": "Map-android-arm64.apk",
+          "size": 37091971,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-android-arm64.apk"
+        },
+        {
+          "name": "Map-Setup.exe",
+          "size": 103202344,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup.exe"
+        },
+        {
+          "name": "Map-Setup-arm64.exe",
+          "size": 101373320,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Map-Setup-arm64.exe"
+        },
+        {
+          "name": "Librairy-windows.zip",
+          "size": 115210000,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-windows.zip"
+        },
+        {
+          "name": "Librairy-windows-arm64.zip",
+          "size": 112436870,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-windows-arm64.zip"
+        },
+        {
+          "name": "Librairy-macos-x64.zip",
+          "size": 113503017,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-x64.zip"
+        },
+        {
+          "name": "Librairy-macos-x64.dmg",
+          "size": 119423679,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-x64.dmg"
+        },
+        {
+          "name": "Librairy-macos-arm64.zip",
+          "size": 111890788,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-arm64.zip"
+        },
+        {
+          "name": "Librairy-macos-arm64.dmg",
+          "size": 117227839,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-macos-arm64.dmg"
+        },
+        {
+          "name": "Librairy-linux.zip",
+          "size": 119115473,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.zip"
+        },
+        {
+          "name": "Librairy-linux.rpm",
+          "size": 106807929,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.rpm"
+        },
+        {
+          "name": "Librairy-linux.deb",
+          "size": 106756854,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.deb"
+        },
+        {
+          "name": "Librairy-linux.AppImage",
+          "size": 116275704,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux.AppImage"
+        },
+        {
+          "name": "Librairy-linux-arm64.zip",
+          "size": 118378841,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.zip"
+        },
+        {
+          "name": "Librairy-linux-arm64.rpm",
+          "size": 118118110,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.rpm"
+        },
+        {
+          "name": "Librairy-linux-arm64.deb",
+          "size": 106228726,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.deb"
+        },
+        {
+          "name": "Librairy-linux-arm64.AppImage",
+          "size": 115431944,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-linux-arm64.AppImage"
+        },
+        {
+          "name": "Librairy-iphone.ipa",
+          "size": 21341335,
+          "download_count": 5,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-iphone.ipa"
+        },
+        {
+          "name": "Librairy-android.apk",
+          "size": 9548068,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android.apk"
+        },
+        {
+          "name": "Librairy-android-x86_64.apk",
+          "size": 9449238,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-x86_64.apk"
+        },
+        {
+          "name": "Librairy-android-armv7.apk",
+          "size": 9447440,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-armv7.apk"
+        },
+        {
+          "name": "Librairy-android-arm64.apk",
+          "size": 9450132,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-android-arm64.apk"
+        },
+        {
+          "name": "Librairy-Setup.exe",
+          "size": 102021212,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup.exe"
+        },
+        {
+          "name": "Librairy-Setup-arm64.exe",
+          "size": 100191652,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Librairy-Setup-arm64.exe"
+        },
+        {
+          "name": "Horloge-windows.zip",
+          "size": 115731273,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-windows.zip"
+        },
+        {
+          "name": "Horloge-windows-arm64.zip",
+          "size": 112958402,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-windows-arm64.zip"
+        },
+        {
+          "name": "Horloge-macos-x64.zip",
+          "size": 114039538,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-x64.zip"
+        },
+        {
+          "name": "Horloge-macos-x64.dmg",
+          "size": 119916272,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-x64.dmg"
+        },
+        {
+          "name": "Horloge-macos-arm64.zip",
+          "size": 112427299,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-arm64.zip"
+        },
+        {
+          "name": "Horloge-macos-arm64.dmg",
+          "size": 117815621,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-macos-arm64.dmg"
+        },
+        {
+          "name": "Horloge-linux.zip",
+          "size": 119635731,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.zip"
+        },
+        {
+          "name": "Horloge-linux.rpm",
+          "size": 107325605,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.rpm"
+        },
+        {
+          "name": "Horloge-linux.deb",
+          "size": 107274914,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.deb"
+        },
+        {
+          "name": "Horloge-linux.AppImage",
+          "size": 116799992,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux.AppImage"
+        },
+        {
+          "name": "Horloge-linux-arm64.zip",
+          "size": 118899099,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.zip"
+        },
+        {
+          "name": "Horloge-linux-arm64.rpm",
+          "size": 118643167,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.rpm"
+        },
+        {
+          "name": "Horloge-linux-arm64.deb",
+          "size": 106762916,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.deb"
+        },
+        {
+          "name": "Horloge-linux-arm64.AppImage",
+          "size": 115956232,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-linux-arm64.AppImage"
+        },
+        {
+          "name": "Horloge-iphone.ipa",
+          "size": 22537548,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-iphone.ipa"
+        },
+        {
+          "name": "Horloge-android.apk",
+          "size": 9844142,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android.apk"
+        },
+        {
+          "name": "Horloge-android-x86_64.apk",
+          "size": 9745312,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-x86_64.apk"
+        },
+        {
+          "name": "Horloge-android-armv7.apk",
+          "size": 9743514,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-armv7.apk"
+        },
+        {
+          "name": "Horloge-android-arm64.apk",
+          "size": 9746206,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-android-arm64.apk"
+        },
+        {
+          "name": "Horloge-Setup.exe",
+          "size": 102559461,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup.exe"
+        },
+        {
+          "name": "Horloge-Setup-arm64.exe",
+          "size": 100725283,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Horloge-Setup-arm64.exe"
+        },
+        {
+          "name": "Fichiers-windows.zip",
+          "size": 122310919,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-windows.zip"
+        },
+        {
+          "name": "Fichiers-windows-arm64.zip",
+          "size": 119537722,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-windows-arm64.zip"
+        },
+        {
+          "name": "Fichiers-macos-x64.zip",
+          "size": 120634728,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-x64.zip"
+        },
+        {
+          "name": "Fichiers-macos-x64.dmg",
+          "size": 126541203,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-x64.dmg"
+        },
+        {
+          "name": "Fichiers-macos-arm64.zip",
+          "size": 119023125,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-arm64.zip"
+        },
+        {
+          "name": "Fichiers-macos-arm64.dmg",
+          "size": 124499113,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-macos-arm64.dmg"
+        },
+        {
+          "name": "Fichiers-linux.zip",
+          "size": 126210689,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.zip"
+        },
+        {
+          "name": "Fichiers-linux.rpm",
+          "size": 113810331,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.rpm"
+        },
+        {
+          "name": "Fichiers-linux.deb",
+          "size": 113756690,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.deb"
+        },
+        {
+          "name": "Fichiers-linux.AppImage",
+          "size": 123349496,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux.AppImage"
+        },
+        {
+          "name": "Fichiers-linux-arm64.zip",
+          "size": 125474057,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.zip"
+        },
+        {
+          "name": "Fichiers-linux-arm64.rpm",
+          "size": 125218806,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.rpm"
+        },
+        {
+          "name": "Fichiers-linux-arm64.deb",
+          "size": 113205188,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.deb"
+        },
+        {
+          "name": "Fichiers-linux-arm64.AppImage",
+          "size": 122501640,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-linux-arm64.AppImage"
+        },
+        {
+          "name": "Fichiers-iphone.ipa",
+          "size": 22925741,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-iphone.ipa"
+        },
+        {
+          "name": "Fichiers-android.apk",
+          "size": 10828812,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android.apk"
+        },
+        {
+          "name": "Fichiers-android-x86_64.apk",
+          "size": 10729982,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-x86_64.apk"
+        },
+        {
+          "name": "Fichiers-android-armv7.apk",
+          "size": 10728184,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-armv7.apk"
+        },
+        {
+          "name": "Fichiers-android-arm64.apk",
+          "size": 10730876,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-android-arm64.apk"
+        },
+        {
+          "name": "Fichiers-Setup.exe",
+          "size": 109046172,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup.exe"
+        },
+        {
+          "name": "Fichiers-Setup-arm64.exe",
+          "size": 107215958,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Fichiers-Setup-arm64.exe"
+        },
+        {
+          "name": "Dictaphone-windows.zip",
+          "size": 119954336,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-windows.zip"
+        },
+        {
+          "name": "Dictaphone-windows-arm64.zip",
+          "size": 117181503,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-windows-arm64.zip"
+        },
+        {
+          "name": "Dictaphone-macos-x64.zip",
+          "size": 118205166,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-x64.zip"
+        },
+        {
+          "name": "Dictaphone-macos-x64.dmg",
+          "size": 124050411,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-x64.dmg"
+        },
+        {
+          "name": "Dictaphone-macos-arm64.zip",
+          "size": 116618145,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-arm64.zip"
+        },
+        {
+          "name": "Dictaphone-macos-arm64.dmg",
+          "size": 121950061,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-macos-arm64.dmg"
+        },
+        {
+          "name": "Dictaphone-linux.zip",
+          "size": 123853636,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.zip"
+        },
+        {
+          "name": "Dictaphone-linux.rpm",
+          "size": 111530006,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.rpm"
+        },
+        {
+          "name": "Dictaphone-linux.deb",
+          "size": 111485562,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.deb"
+        },
+        {
+          "name": "Dictaphone-linux.AppImage",
+          "size": 121022968,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux.AppImage"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.zip",
+          "size": 123117004,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.zip"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.rpm",
+          "size": 122855887,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.rpm"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.deb",
+          "size": 110931160,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.deb"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.AppImage",
+          "size": 120179208,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-linux-arm64.AppImage"
+        },
+        {
+          "name": "Dictaphone-iphone.ipa",
+          "size": 21684513,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-iphone.ipa"
+        },
+        {
+          "name": "Dictaphone-android.apk",
+          "size": 15338957,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android.apk"
+        },
+        {
+          "name": "Dictaphone-android-x86_64.apk",
+          "size": 10637837,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-x86_64.apk"
+        },
+        {
+          "name": "Dictaphone-android-armv7.apk",
+          "size": 10414465,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-armv7.apk"
+        },
+        {
+          "name": "Dictaphone-android-arm64.apk",
+          "size": 12937079,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-android-arm64.apk"
+        },
+        {
+          "name": "Dictaphone-Setup.exe",
+          "size": 106754128,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup.exe"
+        },
+        {
+          "name": "Dictaphone-Setup-arm64.exe",
+          "size": 104923907,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Dictaphone-Setup-arm64.exe"
+        },
+        {
+          "name": "Calculatrice-windows.zip",
+          "size": 115567100,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-windows.zip"
+        },
+        {
+          "name": "Calculatrice-windows-arm64.zip",
+          "size": 112794140,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-windows-arm64.zip"
+        },
+        {
+          "name": "Calculatrice-macos-x64.zip",
+          "size": 113825555,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-x64.zip"
+        },
+        {
+          "name": "Calculatrice-macos-x64.dmg",
+          "size": 119587386,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-x64.dmg"
+        },
+        {
+          "name": "Calculatrice-macos-arm64.zip",
+          "size": 112213418,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-arm64.zip"
+        },
+        {
+          "name": "Calculatrice-macos-arm64.dmg",
+          "size": 117545969,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-macos-arm64.dmg"
+        },
+        {
+          "name": "Calculatrice-linux.zip",
+          "size": 119469392,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.zip"
+        },
+        {
+          "name": "Calculatrice-linux.rpm",
+          "size": 107147799,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.rpm"
+        },
+        {
+          "name": "Calculatrice-linux.deb",
+          "size": 107098024,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.deb"
+        },
+        {
+          "name": "Calculatrice-linux.AppImage",
+          "size": 116627960,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux.AppImage"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.zip",
+          "size": 118732760,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.zip"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.rpm",
+          "size": 118469273,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.rpm"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.deb",
+          "size": 106575540,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.deb"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.AppImage",
+          "size": 115784200,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-linux-arm64.AppImage"
+        },
+        {
+          "name": "Calculatrice-iphone.ipa",
+          "size": 21944729,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-iphone.ipa"
+        },
+        {
+          "name": "Calculatrice-android.apk",
+          "size": 9490851,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android.apk"
+        },
+        {
+          "name": "Calculatrice-android-x86_64.apk",
+          "size": 9392021,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-x86_64.apk"
+        },
+        {
+          "name": "Calculatrice-android-armv7.apk",
+          "size": 9390223,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-armv7.apk"
+        },
+        {
+          "name": "Calculatrice-android-arm64.apk",
+          "size": 9392915,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-android-arm64.apk"
+        },
+        {
+          "name": "Calculatrice-Setup.exe",
+          "size": 102361799,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup.exe"
+        },
+        {
+          "name": "Calculatrice-Setup-arm64.exe",
+          "size": 100535424,
+          "download_count": 0,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.1/Calculatrice-Setup-arm64.exe"
         }
       ]
     },
@@ -903,874 +1411,10 @@
       "body": "First version of the suite: seven apps for Android, Windows, Linux, macOS and iPhone, free and without ads.\n\n### Highlights\n- **Librairy:** the main app, which installs the others and keeps them up to date\n- **Calculator:** exact results, scientific mode, history, unit and currency converter, date calculation, bill splitting with a tip\n- **Clock:** alarms, world clock with more than 4,400 cities, timers with your recent durations, stopwatch and Android widgets\n- **Weather:** 16-day forecast, rain for the next two hours, air quality, pollen, alerts, radar and an optional morning forecast on Android\n- **Voice recorder:** background recording, markers, trimming, and transcription done on the device\n- **Files:** explorer with trash, archives, search, space analysis, viewers for documents, pictures and videos, Google Drive, OneDrive and folders synced with the cloud\n- **Map:** places, routes by car, bike, foot and public transport, voice guidance with the position on the lock screen, Android Auto, danger zones, downloadable maps, trip statistics, live sharing and convoy mode (in testing)\n- **Two styles:** Material You or Nothing in every app except Map\n- **Backup:** each app saves and restores its data, and Librairy saves the whole suite at once (Android and computers)\n\n### Improvements\n- **Built-in updates:** each app looks for new versions, takes the file made for your device and keeps the list of older versions\n- **Swipe to delete:** the same gesture everywhere, with \"Undo\"; a small move deletes nothing\n- **Newspaper font:** in the Nothing style, an optional serif for big numbers and titles; the calculator uses it on its keys too\n- **Map:** 3D buildings, brand logos, filters, speed bumps and level crossings, your own places, usual trips and contacts on the map (optional), elevation and shared bikes, natural voices\n- **Ten languages**\n\n### Website\n- Download site with the file recommended for your device and the list of every version\n\n| App | Android | Windows | Linux | macOS | iPhone |\n|---|---|---|---|---|---|\n| **Calculatrice** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-iphone.ipa) |\n| **Horloge** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-iphone.ipa) |\n| **Fichiers** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-iphone.ipa) |\n| **Librairy** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-iphone.ipa) |\n| **Map** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-iphone.ipa) |\n| **Dictaphone** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-iphone.ipa) |\n| **Meteo** | [ARM64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-arm64.apk) (most phones) · [all phones](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android.apk) | [x64](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-Setup.exe) · [ARM](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-Setup-arm64.exe) | [deb](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.deb) · [rpm](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.rpm) · [AppImage](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.AppImage) | [Apple silicon](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-arm64.dmg) · [Intel](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-x64.dmg) | [ipa](https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-iphone.ipa) |\n\nPortable (.zip), Linux ARM64 and other Android files are in the list below. The iPhone files are not signed: install them with AltStore or Sideloadly.\n\n## What's Changed\n* Calculator: complete app by @SanoBld in https://github.com/SanoBld/Librairy/pull/1\n* Calculator: date calculation, units and formats per country by @SanoBld in https://github.com/SanoBld/Librairy/pull/3\n* Weather app by @SanoBld in https://github.com/SanoBld/Librairy/pull/2\n* Clock: complete app by @SanoBld in https://github.com/SanoBld/Librairy/pull/5\n* Dictaphone: record, play, cut and transcribe, in both styles by @SanoBld in https://github.com/SanoBld/Librairy/pull/4\n* Add the download site of the suite by @SanoBld in https://github.com/SanoBld/Librairy/pull/8\n* Clearer dot font in every app, shared hour format by @SanoBld in https://github.com/SanoBld/Librairy/pull/9\n* Fix the site build and list every version of each app by @SanoBld in https://github.com/SanoBld/Librairy/pull/11\n* Add the Librairy app and built-in updates by @SanoBld in https://github.com/SanoBld/Librairy/pull/10\n* List and download the older versions of every app by @SanoBld in https://github.com/SanoBld/Librairy/pull/12\n* Show every app and the published version on the site by @SanoBld in https://github.com/SanoBld/Librairy/pull/17\n* Same style in every app by @SanoBld in https://github.com/SanoBld/Librairy/pull/14\n* An Update tab, the same in every app by @SanoBld in https://github.com/SanoBld/Librairy/pull/13\n* Better logos, one colour per app by @SanoBld in https://github.com/SanoBld/Librairy/pull/16\n* Publish a version by pushing its changelog by @SanoBld in https://github.com/SanoBld/Librairy/pull/15\n* Do not let a Gradle timeout on Windows ARM stop a release by @SanoBld in https://github.com/SanoBld/Librairy/pull/19\n* Safer swipes, serif option for Nothing, and a few new functions by @SanoBld in https://github.com/SanoBld/Librairy/pull/18\n* Ajoute Map, le GPS de la suite (Material You, Android Auto) by @SanoBld in https://github.com/SanoBld/Librairy/pull/7\n* Files: a complete file manager, in Material You and Nothing by @SanoBld in https://github.com/SanoBld/Librairy/pull/6\n* Save and restore the data of the apps, one or all at once by @SanoBld in https://github.com/SanoBld/Librairy/pull/20\n* Describe on the site what the apps do now by @SanoBld in https://github.com/SanoBld/Librairy/pull/21\n* Release 1.0.0 by @SanoBld in https://github.com/SanoBld/Librairy/pull/22\n\n## New Contributors\n* @SanoBld made their first contribution in https://github.com/SanoBld/Librairy/pull/1\n\n**Full Changelog**: https://github.com/SanoBld/Librairy/commits/v1.0.0",
       "assets": [
         {
-          "name": "Calculatrice-android-arm64.apk",
-          "size": 9392915,
+          "name": "Meteo-windows.zip",
+          "size": 117031525,
           "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-arm64.apk"
-        },
-        {
-          "name": "Calculatrice-android-armv7.apk",
-          "size": 9390223,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-armv7.apk"
-        },
-        {
-          "name": "Calculatrice-android-x86_64.apk",
-          "size": 9392021,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-x86_64.apk"
-        },
-        {
-          "name": "Calculatrice-android.apk",
-          "size": 9490851,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android.apk"
-        },
-        {
-          "name": "Calculatrice-iphone.ipa",
-          "size": 21944724,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-iphone.ipa"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.AppImage",
-          "size": 115784200,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.AppImage"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.deb",
-          "size": 106575450,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.deb"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.rpm",
-          "size": 118469376,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.rpm"
-        },
-        {
-          "name": "Calculatrice-linux-arm64.zip",
-          "size": 118732770,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.zip"
-        },
-        {
-          "name": "Calculatrice-linux.AppImage",
-          "size": 116627960,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.AppImage"
-        },
-        {
-          "name": "Calculatrice-linux.deb",
-          "size": 107098064,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.deb"
-        },
-        {
-          "name": "Calculatrice-linux.rpm",
-          "size": 107147829,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.rpm"
-        },
-        {
-          "name": "Calculatrice-linux.zip",
-          "size": 119469402,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.zip"
-        },
-        {
-          "name": "Calculatrice-macos-arm64.dmg",
-          "size": 117536787,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.dmg"
-        },
-        {
-          "name": "Calculatrice-macos-arm64.zip",
-          "size": 112213422,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.zip"
-        },
-        {
-          "name": "Calculatrice-macos-x64.dmg",
-          "size": 119596616,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.dmg"
-        },
-        {
-          "name": "Calculatrice-macos-x64.zip",
-          "size": 113825561,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.zip"
-        },
-        {
-          "name": "Calculatrice-Setup-arm64.exe",
-          "size": 100532954,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup-arm64.exe"
-        },
-        {
-          "name": "Calculatrice-Setup.exe",
-          "size": 102364090,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup.exe"
-        },
-        {
-          "name": "Calculatrice-windows-arm64.zip",
-          "size": 112794149,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-windows-arm64.zip"
-        },
-        {
-          "name": "Calculatrice-windows.zip",
-          "size": 115567109,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-windows.zip"
-        },
-        {
-          "name": "Dictaphone-android-arm64.apk",
-          "size": 12937075,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-arm64.apk"
-        },
-        {
-          "name": "Dictaphone-android-armv7.apk",
-          "size": 10414461,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-armv7.apk"
-        },
-        {
-          "name": "Dictaphone-android-x86_64.apk",
-          "size": 10637833,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-x86_64.apk"
-        },
-        {
-          "name": "Dictaphone-android.apk",
-          "size": 15338953,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android.apk"
-        },
-        {
-          "name": "Dictaphone-iphone.ipa",
-          "size": 21684490,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-iphone.ipa"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.AppImage",
-          "size": 120179208,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.AppImage"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.deb",
-          "size": 110931264,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.deb"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.rpm",
-          "size": 122856009,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.rpm"
-        },
-        {
-          "name": "Dictaphone-linux-arm64.zip",
-          "size": 123117012,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.zip"
-        },
-        {
-          "name": "Dictaphone-linux.AppImage",
-          "size": 121022968,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.AppImage"
-        },
-        {
-          "name": "Dictaphone-linux.deb",
-          "size": 111485506,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.deb"
-        },
-        {
-          "name": "Dictaphone-linux.rpm",
-          "size": 111530052,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.rpm"
-        },
-        {
-          "name": "Dictaphone-linux.zip",
-          "size": 123853644,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.zip"
-        },
-        {
-          "name": "Dictaphone-macos-arm64.dmg",
-          "size": 121956842,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.dmg"
-        },
-        {
-          "name": "Dictaphone-macos-arm64.zip",
-          "size": 116618160,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.zip"
-        },
-        {
-          "name": "Dictaphone-macos-x64.dmg",
-          "size": 124050818,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.dmg"
-        },
-        {
-          "name": "Dictaphone-macos-x64.zip",
-          "size": 118205170,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.zip"
-        },
-        {
-          "name": "Dictaphone-Setup-arm64.exe",
-          "size": 104923352,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup-arm64.exe"
-        },
-        {
-          "name": "Dictaphone-Setup.exe",
-          "size": 106753440,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup.exe"
-        },
-        {
-          "name": "Dictaphone-windows-arm64.zip",
-          "size": 117181514,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-windows-arm64.zip"
-        },
-        {
-          "name": "Dictaphone-windows.zip",
-          "size": 119954348,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-windows.zip"
-        },
-        {
-          "name": "Fichiers-android-arm64.apk",
-          "size": 10730872,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-arm64.apk"
-        },
-        {
-          "name": "Fichiers-android-armv7.apk",
-          "size": 10728180,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-armv7.apk"
-        },
-        {
-          "name": "Fichiers-android-x86_64.apk",
-          "size": 10729978,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-x86_64.apk"
-        },
-        {
-          "name": "Fichiers-android.apk",
-          "size": 10828808,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android.apk"
-        },
-        {
-          "name": "Fichiers-iphone.ipa",
-          "size": 22925740,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-iphone.ipa"
-        },
-        {
-          "name": "Fichiers-linux-arm64.AppImage",
-          "size": 122501640,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.AppImage"
-        },
-        {
-          "name": "Fichiers-linux-arm64.deb",
-          "size": 113205158,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.deb"
-        },
-        {
-          "name": "Fichiers-linux-arm64.rpm",
-          "size": 125218802,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.rpm"
-        },
-        {
-          "name": "Fichiers-linux-arm64.zip",
-          "size": 125474049,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.zip"
-        },
-        {
-          "name": "Fichiers-linux.AppImage",
-          "size": 123349496,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.AppImage"
-        },
-        {
-          "name": "Fichiers-linux.deb",
-          "size": 113756770,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.deb"
-        },
-        {
-          "name": "Fichiers-linux.rpm",
-          "size": 113804378,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.rpm"
-        },
-        {
-          "name": "Fichiers-linux.zip",
-          "size": 126210681,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.zip"
-        },
-        {
-          "name": "Fichiers-macos-arm64.dmg",
-          "size": 124436439,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-arm64.dmg"
-        },
-        {
-          "name": "Fichiers-macos-arm64.zip",
-          "size": 119023116,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-arm64.zip"
-        },
-        {
-          "name": "Fichiers-macos-x64.dmg",
-          "size": 126497716,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-x64.dmg"
-        },
-        {
-          "name": "Fichiers-macos-x64.zip",
-          "size": 120634720,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-x64.zip"
-        },
-        {
-          "name": "Fichiers-Setup-arm64.exe",
-          "size": 107215177,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-Setup-arm64.exe"
-        },
-        {
-          "name": "Fichiers-Setup.exe",
-          "size": 109047072,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-Setup.exe"
-        },
-        {
-          "name": "Fichiers-windows-arm64.zip",
-          "size": 119537720,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-windows-arm64.zip"
-        },
-        {
-          "name": "Fichiers-windows.zip",
-          "size": 122310920,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-windows.zip"
-        },
-        {
-          "name": "Horloge-android-arm64.apk",
-          "size": 9746206,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-arm64.apk"
-        },
-        {
-          "name": "Horloge-android-armv7.apk",
-          "size": 9743514,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-armv7.apk"
-        },
-        {
-          "name": "Horloge-android-x86_64.apk",
-          "size": 9745312,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-x86_64.apk"
-        },
-        {
-          "name": "Horloge-android.apk",
-          "size": 9844142,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android.apk"
-        },
-        {
-          "name": "Horloge-iphone.ipa",
-          "size": 22537525,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-iphone.ipa"
-        },
-        {
-          "name": "Horloge-linux-arm64.AppImage",
-          "size": 115956232,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.AppImage"
-        },
-        {
-          "name": "Horloge-linux-arm64.deb",
-          "size": 106763314,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.deb"
-        },
-        {
-          "name": "Horloge-linux-arm64.rpm",
-          "size": 118643198,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.rpm"
-        },
-        {
-          "name": "Horloge-linux-arm64.zip",
-          "size": 118899109,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.zip"
-        },
-        {
-          "name": "Horloge-linux.AppImage",
-          "size": 116799992,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.AppImage"
-        },
-        {
-          "name": "Horloge-linux.deb",
-          "size": 107275020,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.deb"
-        },
-        {
-          "name": "Horloge-linux.rpm",
-          "size": 107325658,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.rpm"
-        },
-        {
-          "name": "Horloge-linux.zip",
-          "size": 119635741,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.zip"
-        },
-        {
-          "name": "Horloge-macos-arm64.dmg",
-          "size": 117810412,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-arm64.dmg"
-        },
-        {
-          "name": "Horloge-macos-arm64.zip",
-          "size": 112427315,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-arm64.zip"
-        },
-        {
-          "name": "Horloge-macos-x64.dmg",
-          "size": 119908062,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-x64.dmg"
-        },
-        {
-          "name": "Horloge-macos-x64.zip",
-          "size": 114039544,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-x64.zip"
-        },
-        {
-          "name": "Horloge-Setup-arm64.exe",
-          "size": 100724265,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-Setup-arm64.exe"
-        },
-        {
-          "name": "Horloge-Setup.exe",
-          "size": 102551242,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-Setup.exe"
-        },
-        {
-          "name": "Horloge-windows-arm64.zip",
-          "size": 112958408,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-windows-arm64.zip"
-        },
-        {
-          "name": "Horloge-windows.zip",
-          "size": 115731276,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-windows.zip"
-        },
-        {
-          "name": "Librairy-android-arm64.apk",
-          "size": 9450132,
-          "download_count": 2,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-arm64.apk"
-        },
-        {
-          "name": "Librairy-android-armv7.apk",
-          "size": 9447440,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-armv7.apk"
-        },
-        {
-          "name": "Librairy-android-x86_64.apk",
-          "size": 9449238,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-x86_64.apk"
-        },
-        {
-          "name": "Librairy-android.apk",
-          "size": 9548068,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android.apk"
-        },
-        {
-          "name": "Librairy-iphone.ipa",
-          "size": 21341321,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-iphone.ipa"
-        },
-        {
-          "name": "Librairy-linux-arm64.AppImage",
-          "size": 115431944,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.AppImage"
-        },
-        {
-          "name": "Librairy-linux-arm64.deb",
-          "size": 106229324,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.deb"
-        },
-        {
-          "name": "Librairy-linux-arm64.rpm",
-          "size": 118118151,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.rpm"
-        },
-        {
-          "name": "Librairy-linux-arm64.zip",
-          "size": 118378847,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.zip"
-        },
-        {
-          "name": "Librairy-linux.AppImage",
-          "size": 116275704,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.AppImage"
-        },
-        {
-          "name": "Librairy-linux.deb",
-          "size": 106748242,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.deb"
-        },
-        {
-          "name": "Librairy-linux.rpm",
-          "size": 106807923,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.rpm"
-        },
-        {
-          "name": "Librairy-linux.zip",
-          "size": 119115479,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.zip"
-        },
-        {
-          "name": "Librairy-macos-arm64.dmg",
-          "size": 117223978,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-arm64.dmg"
-        },
-        {
-          "name": "Librairy-macos-arm64.zip",
-          "size": 111890788,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-arm64.zip"
-        },
-        {
-          "name": "Librairy-macos-x64.dmg",
-          "size": 119278004,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-x64.dmg"
-        },
-        {
-          "name": "Librairy-macos-x64.zip",
-          "size": 113503017,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-x64.zip"
-        },
-        {
-          "name": "Librairy-Setup-arm64.exe",
-          "size": 100189783,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-Setup-arm64.exe"
-        },
-        {
-          "name": "Librairy-Setup.exe",
-          "size": 102023242,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-Setup.exe"
-        },
-        {
-          "name": "Librairy-windows-arm64.zip",
-          "size": 112436871,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-windows-arm64.zip"
-        },
-        {
-          "name": "Librairy-windows.zip",
-          "size": 115209998,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-windows.zip"
-        },
-        {
-          "name": "Map-android-arm64.apk",
-          "size": 37092299,
-          "download_count": 3,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-arm64.apk"
-        },
-        {
-          "name": "Map-android-armv7.apk",
-          "size": 28851663,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-armv7.apk"
-        },
-        {
-          "name": "Map-android-x86_64.apk",
-          "size": 40847671,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-x86_64.apk"
-        },
-        {
-          "name": "Map-android.apk",
-          "size": 118672663,
-          "download_count": 2,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android.apk"
-        },
-        {
-          "name": "Map-iphone.ipa",
-          "size": 22789161,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-iphone.ipa"
-        },
-        {
-          "name": "Map-linux-arm64.AppImage",
-          "size": 116615688,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.AppImage"
-        },
-        {
-          "name": "Map-linux-arm64.deb",
-          "size": 107399086,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.deb"
-        },
-        {
-          "name": "Map-linux-arm64.rpm",
-          "size": 119295135,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.rpm"
-        },
-        {
-          "name": "Map-linux-arm64.zip",
-          "size": 119551813,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.zip"
-        },
-        {
-          "name": "Map-linux.AppImage",
-          "size": 117459448,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.AppImage"
-        },
-        {
-          "name": "Map-linux.deb",
-          "size": 107930000,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.deb"
-        },
-        {
-          "name": "Map-linux.rpm",
-          "size": 107964009,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.rpm"
-        },
-        {
-          "name": "Map-linux.zip",
-          "size": 120288445,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.zip"
-        },
-        {
-          "name": "Map-macos-arm64.dmg",
-          "size": 118335460,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-arm64.dmg"
-        },
-        {
-          "name": "Map-macos-arm64.zip",
-          "size": 113044818,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-arm64.zip"
-        },
-        {
-          "name": "Map-macos-x64.dmg",
-          "size": 120462974,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-x64.dmg"
-        },
-        {
-          "name": "Map-macos-x64.zip",
-          "size": 114657062,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-x64.zip"
-        },
-        {
-          "name": "Map-Setup-arm64.exe",
-          "size": 101375755,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-Setup-arm64.exe"
-        },
-        {
-          "name": "Map-Setup.exe",
-          "size": 103205467,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-Setup.exe"
-        },
-        {
-          "name": "Map-windows-arm64.zip",
-          "size": 113617978,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-windows-arm64.zip"
-        },
-        {
-          "name": "Map-windows.zip",
-          "size": 116390584,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-windows.zip"
-        },
-        {
-          "name": "Meteo-android-arm64.apk",
-          "size": 10938404,
-          "download_count": 2,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-arm64.apk"
-        },
-        {
-          "name": "Meteo-android-armv7.apk",
-          "size": 10935712,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-armv7.apk"
-        },
-        {
-          "name": "Meteo-android-x86_64.apk",
-          "size": 10937510,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-x86_64.apk"
-        },
-        {
-          "name": "Meteo-android.apk",
-          "size": 11036340,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android.apk"
-        },
-        {
-          "name": "Meteo-iphone.ipa",
-          "size": 23635145,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-iphone.ipa"
-        },
-        {
-          "name": "Meteo-linux-arm64.AppImage",
-          "size": 117258760,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.AppImage"
-        },
-        {
-          "name": "Meteo-linux-arm64.deb",
-          "size": 108048970,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.deb"
-        },
-        {
-          "name": "Meteo-linux-arm64.rpm",
-          "size": 119944615,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.rpm"
-        },
-        {
-          "name": "Meteo-linux-arm64.zip",
-          "size": 120202814,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.zip"
-        },
-        {
-          "name": "Meteo-linux.AppImage",
-          "size": 118102520,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.AppImage"
-        },
-        {
-          "name": "Meteo-linux.deb",
-          "size": 108571490,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.deb"
-        },
-        {
-          "name": "Meteo-linux.rpm",
-          "size": 108630028,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.rpm"
-        },
-        {
-          "name": "Meteo-linux.zip",
-          "size": 120939446,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.zip"
-        },
-        {
-          "name": "Meteo-macos-arm64.dmg",
-          "size": 119067844,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-arm64.dmg"
-        },
-        {
-          "name": "Meteo-macos-arm64.zip",
-          "size": 113734980,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-arm64.zip"
-        },
-        {
-          "name": "Meteo-macos-x64.dmg",
-          "size": 121200957,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-x64.dmg"
-        },
-        {
-          "name": "Meteo-macos-x64.zip",
-          "size": 115347228,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-x64.zip"
-        },
-        {
-          "name": "Meteo-Setup-arm64.exe",
-          "size": 102032104,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-Setup-arm64.exe"
-        },
-        {
-          "name": "Meteo-Setup.exe",
-          "size": 103862331,
-          "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-Setup.exe"
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-windows.zip"
         },
         {
           "name": "Meteo-windows-arm64.zip",
@@ -1779,10 +1423,874 @@
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-windows-arm64.zip"
         },
         {
-          "name": "Meteo-windows.zip",
-          "size": 117031525,
+          "name": "Meteo-macos-x64.zip",
+          "size": 115347228,
           "download_count": 1,
-          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-windows.zip"
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-x64.zip"
+        },
+        {
+          "name": "Meteo-macos-x64.dmg",
+          "size": 121200957,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-x64.dmg"
+        },
+        {
+          "name": "Meteo-macos-arm64.zip",
+          "size": 113734980,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-arm64.zip"
+        },
+        {
+          "name": "Meteo-macos-arm64.dmg",
+          "size": 119067844,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-macos-arm64.dmg"
+        },
+        {
+          "name": "Meteo-linux.zip",
+          "size": 120939446,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.zip"
+        },
+        {
+          "name": "Meteo-linux.rpm",
+          "size": 108630028,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.rpm"
+        },
+        {
+          "name": "Meteo-linux.deb",
+          "size": 108571490,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.deb"
+        },
+        {
+          "name": "Meteo-linux.AppImage",
+          "size": 118102520,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux.AppImage"
+        },
+        {
+          "name": "Meteo-linux-arm64.zip",
+          "size": 120202814,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.zip"
+        },
+        {
+          "name": "Meteo-linux-arm64.rpm",
+          "size": 119944615,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.rpm"
+        },
+        {
+          "name": "Meteo-linux-arm64.deb",
+          "size": 108048970,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.deb"
+        },
+        {
+          "name": "Meteo-linux-arm64.AppImage",
+          "size": 117258760,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-linux-arm64.AppImage"
+        },
+        {
+          "name": "Meteo-iphone.ipa",
+          "size": 23635145,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-iphone.ipa"
+        },
+        {
+          "name": "Meteo-android.apk",
+          "size": 11036340,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android.apk"
+        },
+        {
+          "name": "Meteo-android-x86_64.apk",
+          "size": 10937510,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-x86_64.apk"
+        },
+        {
+          "name": "Meteo-android-armv7.apk",
+          "size": 10935712,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-armv7.apk"
+        },
+        {
+          "name": "Meteo-android-arm64.apk",
+          "size": 10938404,
+          "download_count": 2,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-android-arm64.apk"
+        },
+        {
+          "name": "Meteo-Setup.exe",
+          "size": 103862331,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-Setup.exe"
+        },
+        {
+          "name": "Meteo-Setup-arm64.exe",
+          "size": 102032104,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Meteo-Setup-arm64.exe"
+        },
+        {
+          "name": "Map-windows.zip",
+          "size": 116390584,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-windows.zip"
+        },
+        {
+          "name": "Map-windows-arm64.zip",
+          "size": 113617978,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-windows-arm64.zip"
+        },
+        {
+          "name": "Map-macos-x64.zip",
+          "size": 114657062,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-x64.zip"
+        },
+        {
+          "name": "Map-macos-x64.dmg",
+          "size": 120462974,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-x64.dmg"
+        },
+        {
+          "name": "Map-macos-arm64.zip",
+          "size": 113044818,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-arm64.zip"
+        },
+        {
+          "name": "Map-macos-arm64.dmg",
+          "size": 118335460,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-macos-arm64.dmg"
+        },
+        {
+          "name": "Map-linux.zip",
+          "size": 120288445,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.zip"
+        },
+        {
+          "name": "Map-linux.rpm",
+          "size": 107964009,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.rpm"
+        },
+        {
+          "name": "Map-linux.deb",
+          "size": 107930000,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.deb"
+        },
+        {
+          "name": "Map-linux.AppImage",
+          "size": 117459448,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux.AppImage"
+        },
+        {
+          "name": "Map-linux-arm64.zip",
+          "size": 119551813,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.zip"
+        },
+        {
+          "name": "Map-linux-arm64.rpm",
+          "size": 119295135,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.rpm"
+        },
+        {
+          "name": "Map-linux-arm64.deb",
+          "size": 107399086,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.deb"
+        },
+        {
+          "name": "Map-linux-arm64.AppImage",
+          "size": 116615688,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-linux-arm64.AppImage"
+        },
+        {
+          "name": "Map-iphone.ipa",
+          "size": 22789161,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-iphone.ipa"
+        },
+        {
+          "name": "Map-android.apk",
+          "size": 118672663,
+          "download_count": 2,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android.apk"
+        },
+        {
+          "name": "Map-android-x86_64.apk",
+          "size": 40847671,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-x86_64.apk"
+        },
+        {
+          "name": "Map-android-armv7.apk",
+          "size": 28851663,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-armv7.apk"
+        },
+        {
+          "name": "Map-android-arm64.apk",
+          "size": 37092299,
+          "download_count": 3,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-android-arm64.apk"
+        },
+        {
+          "name": "Map-Setup.exe",
+          "size": 103205467,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-Setup.exe"
+        },
+        {
+          "name": "Map-Setup-arm64.exe",
+          "size": 101375755,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Map-Setup-arm64.exe"
+        },
+        {
+          "name": "Librairy-windows.zip",
+          "size": 115209998,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-windows.zip"
+        },
+        {
+          "name": "Librairy-windows-arm64.zip",
+          "size": 112436871,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-windows-arm64.zip"
+        },
+        {
+          "name": "Librairy-macos-x64.zip",
+          "size": 113503017,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-x64.zip"
+        },
+        {
+          "name": "Librairy-macos-x64.dmg",
+          "size": 119278004,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-x64.dmg"
+        },
+        {
+          "name": "Librairy-macos-arm64.zip",
+          "size": 111890788,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-arm64.zip"
+        },
+        {
+          "name": "Librairy-macos-arm64.dmg",
+          "size": 117223978,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-macos-arm64.dmg"
+        },
+        {
+          "name": "Librairy-linux.zip",
+          "size": 119115479,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.zip"
+        },
+        {
+          "name": "Librairy-linux.rpm",
+          "size": 106807923,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.rpm"
+        },
+        {
+          "name": "Librairy-linux.deb",
+          "size": 106748242,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.deb"
+        },
+        {
+          "name": "Librairy-linux.AppImage",
+          "size": 116275704,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux.AppImage"
+        },
+        {
+          "name": "Librairy-linux-arm64.zip",
+          "size": 118378847,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.zip"
+        },
+        {
+          "name": "Librairy-linux-arm64.rpm",
+          "size": 118118151,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.rpm"
+        },
+        {
+          "name": "Librairy-linux-arm64.deb",
+          "size": 106229324,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.deb"
+        },
+        {
+          "name": "Librairy-linux-arm64.AppImage",
+          "size": 115431944,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-linux-arm64.AppImage"
+        },
+        {
+          "name": "Librairy-iphone.ipa",
+          "size": 21341321,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-iphone.ipa"
+        },
+        {
+          "name": "Librairy-android.apk",
+          "size": 9548068,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android.apk"
+        },
+        {
+          "name": "Librairy-android-x86_64.apk",
+          "size": 9449238,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-x86_64.apk"
+        },
+        {
+          "name": "Librairy-android-armv7.apk",
+          "size": 9447440,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-armv7.apk"
+        },
+        {
+          "name": "Librairy-android-arm64.apk",
+          "size": 9450132,
+          "download_count": 2,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-android-arm64.apk"
+        },
+        {
+          "name": "Librairy-Setup.exe",
+          "size": 102023242,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-Setup.exe"
+        },
+        {
+          "name": "Librairy-Setup-arm64.exe",
+          "size": 100189783,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Librairy-Setup-arm64.exe"
+        },
+        {
+          "name": "Horloge-windows.zip",
+          "size": 115731276,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-windows.zip"
+        },
+        {
+          "name": "Horloge-windows-arm64.zip",
+          "size": 112958408,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-windows-arm64.zip"
+        },
+        {
+          "name": "Horloge-macos-x64.zip",
+          "size": 114039544,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-x64.zip"
+        },
+        {
+          "name": "Horloge-macos-x64.dmg",
+          "size": 119908062,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-x64.dmg"
+        },
+        {
+          "name": "Horloge-macos-arm64.zip",
+          "size": 112427315,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-arm64.zip"
+        },
+        {
+          "name": "Horloge-macos-arm64.dmg",
+          "size": 117810412,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-macos-arm64.dmg"
+        },
+        {
+          "name": "Horloge-linux.zip",
+          "size": 119635741,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.zip"
+        },
+        {
+          "name": "Horloge-linux.rpm",
+          "size": 107325658,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.rpm"
+        },
+        {
+          "name": "Horloge-linux.deb",
+          "size": 107275020,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.deb"
+        },
+        {
+          "name": "Horloge-linux.AppImage",
+          "size": 116799992,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux.AppImage"
+        },
+        {
+          "name": "Horloge-linux-arm64.zip",
+          "size": 118899109,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.zip"
+        },
+        {
+          "name": "Horloge-linux-arm64.rpm",
+          "size": 118643198,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.rpm"
+        },
+        {
+          "name": "Horloge-linux-arm64.deb",
+          "size": 106763314,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.deb"
+        },
+        {
+          "name": "Horloge-linux-arm64.AppImage",
+          "size": 115956232,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-linux-arm64.AppImage"
+        },
+        {
+          "name": "Horloge-iphone.ipa",
+          "size": 22537525,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-iphone.ipa"
+        },
+        {
+          "name": "Horloge-android.apk",
+          "size": 9844142,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android.apk"
+        },
+        {
+          "name": "Horloge-android-x86_64.apk",
+          "size": 9745312,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-x86_64.apk"
+        },
+        {
+          "name": "Horloge-android-armv7.apk",
+          "size": 9743514,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-armv7.apk"
+        },
+        {
+          "name": "Horloge-android-arm64.apk",
+          "size": 9746206,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-android-arm64.apk"
+        },
+        {
+          "name": "Horloge-Setup.exe",
+          "size": 102551242,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-Setup.exe"
+        },
+        {
+          "name": "Horloge-Setup-arm64.exe",
+          "size": 100724265,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Horloge-Setup-arm64.exe"
+        },
+        {
+          "name": "Fichiers-windows.zip",
+          "size": 122310920,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-windows.zip"
+        },
+        {
+          "name": "Fichiers-windows-arm64.zip",
+          "size": 119537720,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-windows-arm64.zip"
+        },
+        {
+          "name": "Fichiers-macos-x64.zip",
+          "size": 120634720,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-x64.zip"
+        },
+        {
+          "name": "Fichiers-macos-x64.dmg",
+          "size": 126497716,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-x64.dmg"
+        },
+        {
+          "name": "Fichiers-macos-arm64.zip",
+          "size": 119023116,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-arm64.zip"
+        },
+        {
+          "name": "Fichiers-macos-arm64.dmg",
+          "size": 124436439,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-macos-arm64.dmg"
+        },
+        {
+          "name": "Fichiers-linux.zip",
+          "size": 126210681,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.zip"
+        },
+        {
+          "name": "Fichiers-linux.rpm",
+          "size": 113804378,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.rpm"
+        },
+        {
+          "name": "Fichiers-linux.deb",
+          "size": 113756770,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.deb"
+        },
+        {
+          "name": "Fichiers-linux.AppImage",
+          "size": 123349496,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux.AppImage"
+        },
+        {
+          "name": "Fichiers-linux-arm64.zip",
+          "size": 125474049,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.zip"
+        },
+        {
+          "name": "Fichiers-linux-arm64.rpm",
+          "size": 125218802,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.rpm"
+        },
+        {
+          "name": "Fichiers-linux-arm64.deb",
+          "size": 113205158,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.deb"
+        },
+        {
+          "name": "Fichiers-linux-arm64.AppImage",
+          "size": 122501640,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-linux-arm64.AppImage"
+        },
+        {
+          "name": "Fichiers-iphone.ipa",
+          "size": 22925740,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-iphone.ipa"
+        },
+        {
+          "name": "Fichiers-android.apk",
+          "size": 10828808,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android.apk"
+        },
+        {
+          "name": "Fichiers-android-x86_64.apk",
+          "size": 10729978,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-x86_64.apk"
+        },
+        {
+          "name": "Fichiers-android-armv7.apk",
+          "size": 10728180,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-armv7.apk"
+        },
+        {
+          "name": "Fichiers-android-arm64.apk",
+          "size": 10730872,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-android-arm64.apk"
+        },
+        {
+          "name": "Fichiers-Setup.exe",
+          "size": 109047072,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-Setup.exe"
+        },
+        {
+          "name": "Fichiers-Setup-arm64.exe",
+          "size": 107215177,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Fichiers-Setup-arm64.exe"
+        },
+        {
+          "name": "Dictaphone-windows.zip",
+          "size": 119954348,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-windows.zip"
+        },
+        {
+          "name": "Dictaphone-windows-arm64.zip",
+          "size": 117181514,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-windows-arm64.zip"
+        },
+        {
+          "name": "Dictaphone-macos-x64.zip",
+          "size": 118205170,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.zip"
+        },
+        {
+          "name": "Dictaphone-macos-x64.dmg",
+          "size": 124050818,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-x64.dmg"
+        },
+        {
+          "name": "Dictaphone-macos-arm64.zip",
+          "size": 116618160,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.zip"
+        },
+        {
+          "name": "Dictaphone-macos-arm64.dmg",
+          "size": 121956842,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-macos-arm64.dmg"
+        },
+        {
+          "name": "Dictaphone-linux.zip",
+          "size": 123853644,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.zip"
+        },
+        {
+          "name": "Dictaphone-linux.rpm",
+          "size": 111530052,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.rpm"
+        },
+        {
+          "name": "Dictaphone-linux.deb",
+          "size": 111485506,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.deb"
+        },
+        {
+          "name": "Dictaphone-linux.AppImage",
+          "size": 121022968,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux.AppImage"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.zip",
+          "size": 123117012,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.zip"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.rpm",
+          "size": 122856009,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.rpm"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.deb",
+          "size": 110931264,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.deb"
+        },
+        {
+          "name": "Dictaphone-linux-arm64.AppImage",
+          "size": 120179208,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-linux-arm64.AppImage"
+        },
+        {
+          "name": "Dictaphone-iphone.ipa",
+          "size": 21684490,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-iphone.ipa"
+        },
+        {
+          "name": "Dictaphone-android.apk",
+          "size": 15338953,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android.apk"
+        },
+        {
+          "name": "Dictaphone-android-x86_64.apk",
+          "size": 10637833,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-x86_64.apk"
+        },
+        {
+          "name": "Dictaphone-android-armv7.apk",
+          "size": 10414461,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-armv7.apk"
+        },
+        {
+          "name": "Dictaphone-android-arm64.apk",
+          "size": 12937075,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-android-arm64.apk"
+        },
+        {
+          "name": "Dictaphone-Setup.exe",
+          "size": 106753440,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup.exe"
+        },
+        {
+          "name": "Dictaphone-Setup-arm64.exe",
+          "size": 104923352,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Dictaphone-Setup-arm64.exe"
+        },
+        {
+          "name": "Calculatrice-windows.zip",
+          "size": 115567109,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-windows.zip"
+        },
+        {
+          "name": "Calculatrice-windows-arm64.zip",
+          "size": 112794149,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-windows-arm64.zip"
+        },
+        {
+          "name": "Calculatrice-macos-x64.zip",
+          "size": 113825561,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.zip"
+        },
+        {
+          "name": "Calculatrice-macos-x64.dmg",
+          "size": 119596616,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-x64.dmg"
+        },
+        {
+          "name": "Calculatrice-macos-arm64.zip",
+          "size": 112213422,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.zip"
+        },
+        {
+          "name": "Calculatrice-macos-arm64.dmg",
+          "size": 117536787,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-macos-arm64.dmg"
+        },
+        {
+          "name": "Calculatrice-linux.zip",
+          "size": 119469402,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.zip"
+        },
+        {
+          "name": "Calculatrice-linux.rpm",
+          "size": 107147829,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.rpm"
+        },
+        {
+          "name": "Calculatrice-linux.deb",
+          "size": 107098064,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.deb"
+        },
+        {
+          "name": "Calculatrice-linux.AppImage",
+          "size": 116627960,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux.AppImage"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.zip",
+          "size": 118732770,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.zip"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.rpm",
+          "size": 118469376,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.rpm"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.deb",
+          "size": 106575450,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.deb"
+        },
+        {
+          "name": "Calculatrice-linux-arm64.AppImage",
+          "size": 115784200,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-linux-arm64.AppImage"
+        },
+        {
+          "name": "Calculatrice-iphone.ipa",
+          "size": 21944724,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-iphone.ipa"
+        },
+        {
+          "name": "Calculatrice-android.apk",
+          "size": 9490851,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android.apk"
+        },
+        {
+          "name": "Calculatrice-android-x86_64.apk",
+          "size": 9392021,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-x86_64.apk"
+        },
+        {
+          "name": "Calculatrice-android-armv7.apk",
+          "size": 9390223,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-armv7.apk"
+        },
+        {
+          "name": "Calculatrice-android-arm64.apk",
+          "size": 9392915,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-android-arm64.apk"
+        },
+        {
+          "name": "Calculatrice-Setup.exe",
+          "size": 102364090,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup.exe"
+        },
+        {
+          "name": "Calculatrice-Setup-arm64.exe",
+          "size": 100532954,
+          "download_count": 1,
+          "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.0.0/Calculatrice-Setup-arm64.exe"
         }
       ]
     }

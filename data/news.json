@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "news_1798671829",
+      "type": "update",
+      "title": "Librairy v1.1.0",
+      "body": "### Highlights\n- **Librairy:** a new \"Discover\" tab searches GitHub, GitLab, Codeberg and F-Droid, or takes a pasted address, and adds apps to your list\n- **Librairy:** a new \"Storage\" tab shows the room the apps take, clears kept installers, and apps can be removed on computers too\n- **Librairy:** LastStats is in the list, updated from its own releases\n\n### Improvements\n- **Librairy:** redesigned list with filters and one page per app\n- **All apps:** an app can now get its own update, without the others\n- Picked items look the same in every app, with a count above the list.\n- Vibrations now feel different for a switch turned on or off.\n- Nothing design closer to Nothing's own apps: black pages, serif titles, tighter corners, a ring around picked items, lists as one card with thin lines, separate dialog buttons.\n- Nothing design: you can now import your own title font too.\n\n### Fixes\n- **Computers:** dates, times and decimals follow your language again (French showed \"1.5\" and \"2026-12-30\")\n- **Map on iPhone:** guidance and its voice go on with the screen locked\n- **Map on iPhone:** sharing opens the share sheet instead of only copying"
+    },
+    {
       "id": "news_1798369560",
       "type": "update",
       "title": "Librairy v1.0.1",
