@@ -11,6 +11,7 @@
   ]
  },
  "s": {
+  "tx_sel_count": "{n} selected",
   "ap_custom_color_tooltip": "Custom color",
   "ap_haptic_feedback_sub": "Vibrations on taps, selections and gestures",
   "ap_interactions_section": "Interactions",

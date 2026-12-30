@@ -11,6 +11,7 @@
   ]
  },
  "s": {
+  "tx_sel_count": "已选择 {n} 项",
   "ap_custom_color_tooltip": "自定义颜色",
   "ap_haptic_feedback_sub": "点击、选择和手势时的振动反馈",
   "ap_interactions_section": "交互",

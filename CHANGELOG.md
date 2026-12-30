@@ -15,6 +15,13 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Next version
+
+### Improvements
+- Picked items look the same in every app, with a count above the list.
+- Vibrations now feel different for a switch turned on or off.
+- Nothing design closer to Nothing OS 5: a ring around picked items, lists as one card with thin lines, separate dialog buttons.
+
 ## v1.0.1
 
 ### Improvements

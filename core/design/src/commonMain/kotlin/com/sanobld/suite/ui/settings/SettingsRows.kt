@@ -91,11 +91,13 @@ fun SettingTile(
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     danger: Boolean = false,
+    /** What a tap on the row says (a switch row says on or off). */
+    tapHaptic: M3Haptic = M3Haptic.Light,
 ) {
     val scheme = MaterialTheme.colorScheme
     val haptic = rememberHaptics()
     val iconTint = if (danger) scheme.error else scheme.onSurfaceVariant
-    val click = if (enabled && onClick != null) ({ haptic(M3Haptic.Light); onClick() }) else null
+    val click = if (enabled && onClick != null) ({ haptic(tapHaptic); onClick() }) else null
     val longClick = if (enabled && onLongClick != null) ({ haptic(M3Haptic.Medium); onLongClick() }) else null
     val base = modifier
         .fillMaxWidth()
@@ -198,6 +200,7 @@ fun SettingSwitchRow(
             )
         },
         onClick = if (onChanged == null) null else ({ onChanged(!value) }),
+        tapHaptic = if (value) M3Haptic.ToggleOff else M3Haptic.ToggleOn,
     )
 }
 

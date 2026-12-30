@@ -5,7 +5,8 @@ import androidx.compose.runtime.remember
 import com.sanobld.suite.SuiteContainer
 import com.sanobld.suite.data.Prefs
 
-enum class M3Haptic { Selection, Light, Medium, Heavy }
+/** What just happened: each kind has its own feel. [Success] and [Error] say how an action ended. */
+enum class M3Haptic { Selection, Light, Medium, Heavy, ToggleOn, ToggleOff, Success, Error }
 
 /** The vibration of this platform. Does nothing where there is no motor. */
 @Composable

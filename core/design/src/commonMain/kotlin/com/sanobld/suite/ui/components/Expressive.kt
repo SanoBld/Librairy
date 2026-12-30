@@ -72,7 +72,7 @@ fun segmentedGroupShape(
     isLast: Boolean,
     pressed: Boolean,
     outer: Dp = 20.dp,
-    inner: Dp = 5.dp,
+    inner: Dp = if (LocalDesignStyle.current == DesignStyle.Nothing) 0.dp else 5.dp,
 ): Shape {
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
     val top by animateDpAsState(if (isFirst || pressed) outer else inner, spec, label = "segmentTop")
@@ -205,7 +205,7 @@ fun ExpressiveSwitch(
             onCheckedChange?.let { onChange ->
                 { value ->
                     // On: a firm click; off: a lighter tick (as the Pixel settings do)
-                    haptic(if (value) M3Haptic.Light else M3Haptic.Selection)
+                    haptic(if (value) M3Haptic.ToggleOn else M3Haptic.ToggleOff)
                     onChange(value)
                 }
             },

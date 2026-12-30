@@ -50,6 +50,15 @@ Retenir `#D71921` pour l'interface. L'écart avec `#D71920` est invisible.
 - Météo : voir plus bas.
 - Un guide tiers populaire interdit ressorts et flou. Il contredit OS 4 et OS 5 sur ces deux points : ne pas le suivre là-dessus.
 
+## Constaté sur des images officielles (30/12/2026)
+
+Images de Nothing OS 5 (lk.nothing.tech/nothing-os) et de la fiche Play de Nothing Weather.
+
+- Un choix retenu est **entouré d'un anneau clair**, sans aplat de couleur ; son nom passe dans une pilule pleine.
+- Une liste est **une seule carte** coupée de filets fins.
+- Dialogue : « Annuler » en pilule à contour, l'action en pilule pleine, les deux séparées.
+- Titres d'écran à empattements (NType 82) dans Weather : ici c'est l'option « Titres en écriture journal ».
+
 ## Valeurs prêtes à reprendre pour le socle
 
 Les deux points de départ sont les textes officiels et deux systèmes non officiels.
