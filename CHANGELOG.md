@@ -17,6 +17,11 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Next version
+
+### Fixes
+- **Librairy on Windows:** installers in .msi form now open
+
 ## v1.1.0
 
 ### Highlights
