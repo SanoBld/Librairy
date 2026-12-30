@@ -77,7 +77,7 @@
   "tx_maps_units": "Units",
   "tx_maps_buildings": "Buildings",
   "tx_maps_no_radar": "Danger zones: French law forbids showing speed cameras (R. 413-15). The app only flags stretches of road (600 m in town, 2 km outside, 4 km on motorways) built from the public list of fixed cameras of the French road safety agency (Licence Ouverte). No mobile checks.",
-  "tx_maps_privacy_text": "Your start, destination, the area looked at and your IP address are sent to the services that answer: OpenFreeMap (map), IGN (addresses, aerial pictures), Open-Meteo (towns), Valhalla FOSSGIS (routes), Transitous (public transport), data.economie.gouv.fr (fuel prices), Nominatim (opening hours), Panoramax (street pictures). No account, no statistics, no ads. Favorites and history stay on the device. Also: MET Norway (weather), Mangrove (reviews), Wikipedia (articles). Bison Futé (roadworks) is downloaded without telling it anything about your trip.",
+  "tx_maps_privacy_text": "Your start, destination, the area looked at and your IP address are sent to the services that answer: OpenFreeMap (map), IGN (addresses, aerial pictures), Open-Meteo (towns), Valhalla FOSSGIS (routes), Transitous (public transport), data.economie.gouv.fr (fuel prices), Nominatim (opening hours), Panoramax (street pictures). No account, no statistics, no ads. Favorites and history stay on the device. Also: MET Norway (weather), Mangrove (reviews), Wikipedia (articles). Bison Futé (roadworks) is downloaded without telling it anything about your trip. Chargers: data.gouv.fr.",
   "tx_maps_history": "History",
   "tx_maps_history_keep": "Keep recent destinations",
   "tx_maps_erase": "Erase everything",

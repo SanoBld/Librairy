@@ -205,6 +205,14 @@ class OnlineBackend : Backend {
             }.orEmpty()
             if (official.isNotEmpty()) return official.sortedBy { distance(around, it.point) }.take(30)
         }
+        // The national list of chargers says their power; elsewhere the map shows them
+        if (kind == PlaceKind.Charging) {
+            val near = quietly { chargers(around, 0.02, 0) }.orEmpty()
+            // Few close by: the fast ones farther, for those on the road
+            val far = if (near.size < 8) quietly { chargers(around, 0.15, 50) }.orEmpty() else emptyList()
+            val official = (near + far).distinctBy { it.detail to it.point }
+            if (official.isNotEmpty()) return official.sortedBy { distance(around, it.point) }.take(30)
+        }
         // IGN ranks by the words first: many answers are asked, then the nearest are kept
         if (kind == PlaceKind.Rest) {
             return parseIgnPlaces(
@@ -231,6 +239,20 @@ class OnlineBackend : Backend {
             }.awaitAll()
         }
     }
+
+    private suspend fun chargers(around: LatLon, degrees: Double, fromKw: Int): List<Poi> = parseChargers(
+        get(
+            "https://tabular-api.data.gouv.fr/api/resources/eb76d20a-8501-400e-b336-d85724de5435/data/",
+            *listOfNotNull(
+                "consolidated_latitude__greater" to around.lat - degrees,
+                "consolidated_latitude__less" to around.lat + degrees,
+                "consolidated_longitude__greater" to around.lon - degrees * 1.4,
+                "consolidated_longitude__less" to around.lon + degrees * 1.4,
+                ("puissance_nominale__greater" to fromKw - 1).takeIf { fromKw > 0 },
+                "page_size" to 50,
+            ).toTypedArray(),
+        ),
+    )
 
     private val squares = LinkedHashMap<TileId, List<Poi>>()
     private val squaresGate = Mutex()

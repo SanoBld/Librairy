@@ -77,7 +77,7 @@
   "tx_maps_units": "単位",
   "tx_maps_buildings": "建物",
   "tx_maps_no_radar": "危険区間:フランスの法律は速度取締装置の位置表示を禁じています(R. 413-15)。本アプリは公開されている固定式の一覧(Licence Ouverte)から、区間(市街地600 m、郊外2 km、高速4 km)のみを知らせます。移動式の取締りは含みません。",
-  "tx_maps_privacy_text": "出発地、目的地、IPアドレスは計算サービスに送信されます。経路はValhalla（FOSSGIS）、住所はIGN、都市はOpen-Meteo、地図はOpenFreeMapです。アカウント、統計、広告はありません。お気に入りと履歴は端末に残ります。 Transitous, data.economie.gouv.fr, Nominatim, Panoramax. ほかに MET Norway(天気)、Mangrove(レビュー)、Wikipedia(記事)。 Bison Futé(工事情報)は経路を送らずに取得します。",
+  "tx_maps_privacy_text": "出発地、目的地、IPアドレスは計算サービスに送信されます。経路はValhalla（FOSSGIS）、住所はIGN、都市はOpen-Meteo、地図はOpenFreeMapです。アカウント、統計、広告はありません。お気に入りと履歴は端末に残ります。 Transitous, data.economie.gouv.fr, Nominatim, Panoramax. ほかに MET Norway(天気)、Mangrove(レビュー)、Wikipedia(記事)。 Bison Futé(工事情報)は経路を送らずに取得します。充電スタンド: data.gouv.fr。",
   "tx_maps_history": "履歴",
   "tx_maps_history_keep": "最近の目的地を保存",
   "tx_maps_erase": "すべて消去",

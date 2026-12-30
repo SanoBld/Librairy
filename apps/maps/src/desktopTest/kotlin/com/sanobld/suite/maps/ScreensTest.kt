@@ -583,7 +583,7 @@ class TurnTest {
 class SizesTest {
     private fun every(name: String, width: Int, height: Int, fontScale: Float = 1f, dark: Boolean = false, flat: Boolean = false) =
         mapsTest(dark = dark, width = width, height = height, fontScale = fontScale) { c ->
-            if (flat) c.nav.settings.put(MapsPrefs.view, "flat")
+            if (flat) c.nav.settings.put(MapsPrefs.view, "north")
             ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
             shot("size-$name-1home")
             ui { c.nav.plan(Goal, from = Start) }
@@ -603,8 +603,8 @@ class SizesTest {
     @Test fun largeText() = every("text", 360, 740, fontScale = 1.5f)
     @Test fun sideways() = every("side", 740, 360)
     @Test fun square() = every("square", 700, 700)
-    @Test fun tablet() = every("tablet", 800, 1280)
-    // Drawn without a graphics chip here: the large screen is checked flat
+    @Test fun tablet() = every("tablet", 800, 1280, flat = true)
+    // Drawn without a graphics chip here: the large screens are checked from straight above
     @Test fun desktop() = every("desktop", 1440, 900, dark = true, flat = true)
 
     @Test

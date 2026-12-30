@@ -77,7 +77,7 @@
   "tx_maps_units": "Unità",
   "tx_maps_buildings": "Edifici",
   "tx_maps_no_radar": "Zone di pericolo: la legge francese vieta di mostrare gli autovelox (R. 413-15). L'app segnala solo tratti (600 m in città, 2 km fuori, 4 km in autostrada) ricavati dall'elenco pubblico degli autovelox fissi francesi (Licence Ouverte). Nessun controllo mobile.",
-  "tx_maps_privacy_text": "Partenza, arrivo e indirizzo IP sono inviati ai servizi di calcolo: Valhalla (FOSSGIS) per i percorsi, IGN per gli indirizzi, Open-Meteo per le città, OpenFreeMap per la mappa. Nessun account, nessuna statistica, nessuna pubblicità. Preferiti e cronologia restano sul dispositivo. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Inoltre: MET Norway (meteo), Mangrove (recensioni), Wikipedia (articoli). Bison Futé (lavori) viene scaricato senza comunicare nulla del percorso.",
+  "tx_maps_privacy_text": "Partenza, arrivo e indirizzo IP sono inviati ai servizi di calcolo: Valhalla (FOSSGIS) per i percorsi, IGN per gli indirizzi, Open-Meteo per le città, OpenFreeMap per la mappa. Nessun account, nessuna statistica, nessuna pubblicità. Preferiti e cronologia restano sul dispositivo. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. Inoltre: MET Norway (meteo), Mangrove (recensioni), Wikipedia (articoli). Bison Futé (lavori) viene scaricato senza comunicare nulla del percorso. Colonnine di ricarica: data.gouv.fr.",
   "tx_maps_history": "Cronologia",
   "tx_maps_history_keep": "Conserva le destinazioni recenti",
   "tx_maps_erase": "Cancella tutto",

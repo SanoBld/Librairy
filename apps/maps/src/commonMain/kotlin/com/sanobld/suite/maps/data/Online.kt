@@ -40,6 +40,26 @@ fun parseFuel(json: String, fuel: Fuel): List<Poi> = parseJson(json).path("resul
     )
 }
 
+/**
+ * The chargers of the national list (IRVE, data.gouv.fr): one line per plug, gathered here by station, with its
+ * fastest power and its number of plugs.
+ */
+fun parseChargers(json: String): List<Poi> = parseJson(json).path("data").asArray().orEmpty().mapNotNull { r ->
+    val lat = r["consolidated_latitude"].double()
+    val lon = r["consolidated_longitude"].double()
+    if (lat == 0.0 && lon == 0.0) return@mapNotNull null
+    val name = r["nom_enseigne"].text().ifEmpty { r["nom_station"].text() }
+    val kw = r["puissance_nominale"].double().let { if (it > 1000) it / 1000 else it }.toInt()
+    Poi(name, r["nom_station"].text(), LatLon(lat, lon), PlaceKind.Charging.key) to (kw to r["nbre_pdc"].int(1))
+}.groupBy { it.first.detail to it.first.point }.values.map { plugs ->
+    val kw = plugs.maxOf { it.second.first }
+    val count = plugs.maxOf { it.second.second }
+    plugs.first().first.copy(note = listOfNotNull("$kw kW".takeIf { kw > 0 }, "×$count".takeIf { count > 1 }).joinToString(" "))
+}
+
+/** The power written by [parseChargers], 0 when unknown. */
+fun power(charger: Poi): Int = charger.note.substringBefore(" kW", "").toIntOrNull() ?: 0
+
 /** The answer of Transitous (MOTIS): each itinerary is a route made of legs. */
 fun parseTransit(json: String): List<Route> = parseJson(json).path("itineraries").asArray().orEmpty().mapNotNull { trip ->
     val points = ArrayList<LatLon>()

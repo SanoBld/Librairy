@@ -20,11 +20,17 @@
 ## Next version
 
 ### Highlights
+- **Map:** buildings in 3D that turn to glass when they would hide your way, a glowing route and the name of the next road on the map
+- **Map:** save a trip for a chosen day, with a reminder on Android (to turn on in the settings)
+- **Map:** on long trips, suggested stops to refuel, charge or rest (to turn on in the settings)
 - **Librairy:** a new "Discover" tab searches GitHub, GitLab, Codeberg and F-Droid, or takes a pasted address, and adds apps to your list
 - **Librairy:** a new "Storage" tab shows the room the apps take, clears kept installers, and apps can be removed on computers too
 - **Librairy:** LastStats is in the list, updated from its own releases
 
 ### Improvements
+- **Map:** the view from above is now slightly tilted and calm
+- **Map:** settings split into four clear pages
+- **Map:** fast chargers from the official French list, with their power
 - **Librairy:** redesigned list with filters and one page per app
 - **All apps:** an app can now get its own update, without the others
 - Picked items look the same in every app, with a count above the list.
@@ -33,6 +39,7 @@
 - Nothing design: you can now import your own title font too.
 
 ### Fixes
+- **Map:** a very imprecise position no longer moves the guidance
 - **Computers:** dates, times and decimals follow your language again (French showed "1.5" and "2026-12-30")
 - **Map on iPhone:** guidance and its voice go on with the screen locked
 - **Map on iPhone:** sharing opens the share sheet instead of only copying

@@ -77,7 +77,7 @@
   "tx_maps_units": "Unidades",
   "tx_maps_buildings": "Edificios",
   "tx_maps_no_radar": "Zonas de peligro: la ley francesa prohíbe mostrar los radares (R. 413-15). La app solo señala tramos (600 m en ciudad, 2 km fuera, 4 km en autopista) a partir de la lista pública de radares fijos de Francia (Licence Ouverte). Sin controles móviles.",
-  "tx_maps_privacy_text": "La salida, el destino y tu dirección IP se envían a los servicios de cálculo: Valhalla (FOSSGIS) para rutas, IGN para direcciones, Open-Meteo para ciudades, OpenFreeMap para el mapa. Sin cuenta, sin estadísticas, sin anuncios. Favoritos e historial quedan en el dispositivo. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. También: MET Norway (tiempo), Mangrove (opiniones), Wikipedia (artículos). Bison Futé (obras) se descarga sin decirle nada del trayecto.",
+  "tx_maps_privacy_text": "La salida, el destino y tu dirección IP se envían a los servicios de cálculo: Valhalla (FOSSGIS) para rutas, IGN para direcciones, Open-Meteo para ciudades, OpenFreeMap para el mapa. Sin cuenta, sin estadísticas, sin anuncios. Favoritos e historial quedan en el dispositivo. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. También: MET Norway (tiempo), Mangrove (opiniones), Wikipedia (artículos). Bison Futé (obras) se descarga sin decirle nada del trayecto. Puntos de recarga: data.gouv.fr.",
   "tx_maps_history": "Historial",
   "tx_maps_history_keep": "Guardar destinos recientes",
   "tx_maps_erase": "Borrar todo",

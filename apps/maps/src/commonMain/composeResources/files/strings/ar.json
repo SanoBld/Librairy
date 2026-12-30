@@ -77,7 +77,7 @@
   "tx_maps_units": "الوحدات",
   "tx_maps_buildings": "المباني",
   "tx_maps_no_radar": "مناطق الخطر: يمنع القانون الفرنسي إظهار الرادارات (R. 413-15). يشير التطبيق فقط إلى مقاطع (600 م داخل المدن، 2 كم خارجها، 4 كم على الطرق السريعة) استناداً إلى القائمة العامة للرادارات الثابتة (Licence Ouverte). لا يشمل الرقابة المتنقلة.",
-  "tx_maps_privacy_text": "تُرسل نقطة الانطلاق والوجهة وعنوان IP إلى خدمات الحساب: Valhalla (FOSSGIS) للمسارات وIGN للعناوين وOpen-Meteo للمدن وOpenFreeMap للخريطة. لا حساب ولا إحصاءات ولا إعلانات. تبقى المفضلة والسجل على الجهاز. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. وأيضاً: MET Norway (الطقس)، Mangrove (التقييمات)، ويكيبيديا (المقالات). تُنزَّل بيانات Bison Futé (الأشغال) دون إرسال أي شيء عن رحلتك.",
+  "tx_maps_privacy_text": "تُرسل نقطة الانطلاق والوجهة وعنوان IP إلى خدمات الحساب: Valhalla (FOSSGIS) للمسارات وIGN للعناوين وOpen-Meteo للمدن وOpenFreeMap للخريطة. لا حساب ولا إحصاءات ولا إعلانات. تبقى المفضلة والسجل على الجهاز. Transitous, data.economie.gouv.fr, Nominatim, Panoramax. وأيضاً: MET Norway (الطقس)، Mangrove (التقييمات)، ويكيبيديا (المقالات). تُنزَّل بيانات Bison Futé (الأشغال) دون إرسال أي شيء عن رحلتك. محطات الشحن: data.gouv.fr.",
   "tx_maps_history": "السجل",
   "tx_maps_history_keep": "حفظ الوجهات الأخيرة",
   "tx_maps_erase": "مسح كل شيء",

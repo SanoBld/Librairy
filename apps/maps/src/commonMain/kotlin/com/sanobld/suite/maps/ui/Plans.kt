@@ -47,6 +47,7 @@ import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.StopPoint
 import com.sanobld.suite.maps.data.TripPlan
 import com.sanobld.suite.maps.data.distance
+import com.sanobld.suite.maps.data.power
 import com.sanobld.suite.maps.data.readPlans
 import com.sanobld.suite.maps.data.savePlans
 import com.sanobld.suite.maps.data.stopPoints
@@ -176,7 +177,9 @@ private fun StopChoices(backend: Backend, stop: StopPoint, fuel: Fuel, units: St
     var places by remember(stop) { mutableStateOf<List<Poi>?>(null) }
     LaunchedEffect(stop) {
         places = try {
-            backend.nearby(stop.kind, stop.point, fuel).take(3)
+            backend.nearby(stop.kind, stop.point, fuel)
+                // On a long trip the fast chargers come first
+                .sortedByDescending { power(it) >= 50 }.take(3)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

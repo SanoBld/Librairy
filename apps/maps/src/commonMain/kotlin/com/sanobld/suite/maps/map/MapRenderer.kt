@@ -152,7 +152,7 @@ internal val cookiePath = Path().apply {
 /** The most squares drawn at once; the stores of tiles hold more. */
 private const val MOST_CELLS = 90
 private const val MOST_SOLIDS = 900
-private const val FEWEST_SOLIDS = 250
+private const val FEWEST_SOLIDS = 160
 /** A little taller than life, so that the volumes read from a car. */
 private const val BUILDING_RISE = 1.35f
 

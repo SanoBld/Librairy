@@ -357,6 +357,15 @@ class LogicTest {
     }
 
     @Test
+    fun chargersAreGatheredByStation() {
+        fun plug(kw: Int) = """{"nom_station":"Gare","nom_enseigne":"Electra","puissance_nominale":$kw,"nbre_pdc":8,"consolidated_latitude":45.76,"consolidated_longitude":4.83}"""
+        val found = com.sanobld.suite.maps.data.parseChargers("""{"data":[${plug(22)},${plug(300)}]}""")
+        assertEquals(1, found.size)
+        assertEquals("300 kW ×8", found.first().note)
+        assertEquals(300, com.sanobld.suite.maps.data.power(found.first()))
+    }
+
+    @Test
     fun offlineAreas() {
         val area = com.sanobld.suite.maps.data.OfflineArea("Lyon | centre", 45.73, 4.80, 45.79, 4.88, 1234, 1_000_000)
         val read = com.sanobld.suite.maps.data.OfflineArea.read(area.write())!!

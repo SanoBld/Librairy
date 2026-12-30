@@ -54,6 +54,7 @@ val MapsApp = SuiteApp(
         "OpenFreeMap, © OpenMapTiles" to "https://openfreemap.org",
         "IGN Géoplateforme (Licence Ouverte 2.0)" to "https://geoservices.ign.fr",
         "Valhalla, FOSSGIS e.V." to "https://valhalla1.openstreetmap.de",
+        "Bornes de recharge : base nationale IRVE, data.gouv.fr (Licence Ouverte 2.0)" to "https://www.data.gouv.fr/datasets/base-nationale-des-irve-infrastructures-de-recharge-pour-vehicules-electriques",
         "Open-Meteo, GeoNames (CC BY 4.0)" to "https://open-meteo.com",
         "Photon, Komoot (données OpenStreetMap)" to "https://photon.komoot.io",
         "OSRM, FOSSGIS e.V." to "https://routing.openstreetmap.de/about.html",
