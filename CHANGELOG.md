@@ -17,7 +17,7 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
-## Next version
+## v1.1.0
 
 ### Highlights
 - **Librairy:** a new "Discover" tab searches GitHub, GitLab, Codeberg and F-Droid, or takes a pasted address, and adds apps to your list
