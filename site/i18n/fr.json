@@ -40,10 +40,10 @@
  "dlFetchError": "Impossible de récupérer la dernière version. Ouverture de la page des releases…",
  "dlChooseFormat": "Quel format ?",
  "dlBack": "Retour",
-  "dlArchArm64": "La plupart des téléphones",
-  "dlArchArmv7": "Anciens téléphones 32 bits",
-  "dlArchX86": "Émulateurs et Chromebooks",
-  "dlArchUniversal": "Marche partout, fichier un peu plus gros",
+ "dlArchArm64": "La plupart des téléphones",
+ "dlArchArmv7": "Anciens téléphones 32 bits",
+ "dlArchX86": "Émulateurs et Chromebooks",
+ "dlArchUniversal": "Marche partout, fichier un peu plus gros",
  "dlArchPc": "La plupart des PC",
  "dlArchWinArm": "PC Snapdragon (Surface Pro X, PC Copilot+…)",
  "dlArchLinuxArm": "Raspberry Pi, serveurs et PC ARM",
@@ -122,5 +122,12 @@
  "dlChooseApp": "Quelle application ?",
  "dlSoonTitle": "Bientôt disponible",
  "dlSoon": "La première version n’est pas encore publiée. Le téléchargement s’ouvrira ici dès sa sortie.",
- "dlSoonApp": "Cette appli arrivera avec la prochaine version."
+ "dlSoonApp": "Cette appli arrivera avec la prochaine version.",
+ "vr.none": "Aucune version publiée pour l’instant.",
+ "vr.error": "Impossible de charger les versions. Réessayez plus tard.",
+ "vr.latest": "Dernière",
+ "vr.pre": "Bêta",
+ "vr.setup": "installateur",
+ "vr.zip": "sans installation",
+ "vr.version": "Version"
 }

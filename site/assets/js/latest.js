@@ -9,15 +9,14 @@
 
   function render() {
     if (!found) return;
-    const en = window.i18n && i18n.lang === 'en';
-    const date = new Date(found.published_at).toLocaleDateString(en ? 'en' : 'fr', { year: 'numeric', month: 'long', day: 'numeric' });
-    line.textContent = `Version ${found.tag_name.replace(/^v/, '')} · ${date}`;
+    const lang = window.i18n ? i18n.lang : 'fr';
+    const date = new Date(found.published_at).toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric' });
+    line.textContent = `${window.i18n ? i18n.t('vr.version') : 'Version'} ${ghData.versionOf(found.tag_name)} · ${date}`;
     line.hidden = false;
   }
 
   ghData.get().then((d) => {
-    found = d.releases.find((r) => !r.draft && !r.prerelease &&
-      (!app || (r.assets || []).some((a) => a.name.toLowerCase().startsWith((app.file + '-').toLowerCase())))) || null;
+    found = app ? ghData.releaseFor(d.releases, app.file) : d.releases.find((r) => !r.draft && !r.prerelease) || null;
     render();
   }).catch(() => {});
   if (window.i18n) i18n.onChange(render);

@@ -83,7 +83,7 @@ site            the download site
 tools           icons, site, Xcode project, list of apps, changelog
 ```
 
-The site is built with `python3 tools/site.py` (result in `build/site`) and published on GitHub Pages by `.github/workflows/deploy-site.yml`. Its texts are in `site/content.py`, the news in `site/news.json`, the screenshots in `site/screens/`.
+The site is built with `python3 tools/site.py` (result in `build/site`) and published on GitHub Pages by `.github/workflows/deploy-site.yml`. Its texts are in `site/content.py` (French and English) and `site/i18n/` (the eight other languages), the news in `site/news.json`, the screenshots in `site/screens/`.
 
 Before coding (in French): [add or write an app](docs/ajouter-une-appli.md), [the Nothing theme](docs/design-nothing.md), [contributing](CONTRIBUTING.md), [publishing a version](docs/publier.md).
 

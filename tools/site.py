@@ -25,6 +25,8 @@ import content as C  # noqa: E402
 IMAGES = (".png", ".jpg", ".jpeg", ".webp")
 GITHUB = f"https://github.com/{C.REPO}"
 TEXTS = {"fr": {}, "en": {}}
+# the ten languages of the apps; content.py holds French and English, site/i18n the others
+LANGUAGES = ("fr", "en", "de", "es", "it", "pt", "ru", "ja", "zh", "ar")
 
 
 def esc(text):
@@ -96,44 +98,50 @@ def title_of(app):
 # ---------------------------------------------------------------------------- shared parts
 
 TABS = [
-    ("index.html", ("Applis", "Apps")),
-    ("releases.html", ("Versions", "Versions")),
-    ("news.html", ("Actus", "News")),
-    ("help.html", ("Aide", "Help")),
+    ("index.html", "home", "common.home", ("Accueil", "Home")),
+    ("releases.html", "deployed_code", "releases.nav", ("Versions", "Versions")),
+    ("news.html", "newspaper", "news.nav", ("Actus", "News")),
+    ("help.html", "help", "common.help", ("Aide", "Help")),
 ]
 
 FOOTER = [
-    ("commits.html", ("Changements du code", "Code changes")),
-    ("about.html", ("Le projet", "The project")),
-    (GITHUB, ("GitHub", "GitHub")),
-    ("legal.html", ("Mentions légales", "Legal notice")),
+    ("releases.html", "releases.nav", ("Versions", "Versions")),
+    ("commits.html", "commits.nav", ("Pushs", "Pushes")),
+    ("help.html", "common.help", ("Aide", "Help")),
+    (GITHUB, "footer.github", ("GitHub", "GitHub")),
+    ("legal.html", "common.legal_notice", ("Mentions légales", "Legal notice")),
+    ("about.html", "common.project_description", ("Description du projet", "About the project")),
 ]
 
 
 def nav(current):
     # an app page belongs to the first tab
     current = "index.html" if current.startswith("app-") else current
-    links = "".join(
-        tr(f"tab.{i}", label, "a", "tab" + (" is-active" if href == current else ""), f' href="{href}"')
-        for i, (href, label) in enumerate(TABS)
-    )
-    return f"""  <nav class="nav topbar">
-    <a href="index.html" class="brand">Librairy</a>
-    <div class="tabs">{links}</div>
+    tabs = []
+    for href, symbol, key, label in TABS:
+        TEXTS["fr"][key], TEXTS["en"][key] = label
+        active = href == current
+        here = ' aria-current="page"' if active else ""
+        tabs.append(
+            f'<a href="{href}" class="tab md-ripple{" is-active" if active else ""}"{here} aria-label="{label[0]}" '
+            f'data-i18n-aria="{key}">{icon(symbol)}<span class="tab-label" data-i18n="{key}">{label[0]}</span></a>'
+        )
+    return f"""  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+  <nav class="tabbar" aria-label="Librairy">{''.join(tabs)}</nav>
+  <div class="nav">
     <div class="nav-toggles">
-      <button type="button" class="look-toggle md-ripple" id="look-toggle"></button>
-      <button type="button" class="lang-toggle md-ripple" aria-label="Français">FR</button>
+      <button type="button" class="lang-toggle md-ripple" aria-label="Langue">FR</button>
       <button id="theme-toggle" class="theme-toggle md-ripple" aria-label="Changer de thème"><span class="dot"></span></button>
     </div>
-  </nav>
+  </div>
 """
 
 
 def footer():
     links = []
-    for i, (href, label) in enumerate(FOOTER):
+    for href, key, label in FOOTER:
         ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
-        links.append(tr(f"footer.{i}", label, "a", "md-ripple", f' href="{href}"{ext}'))
+        links.append(tr(key, label, "a", "md-ripple", f' href="{href}"{ext}'))
     return f"""  <footer class="footer">
     <p>© 2026 {C.AUTHOR} · GPL-3.0</p>
     <div class="footer-links footer-buttons">{''.join(links)}</div>
@@ -153,15 +161,15 @@ LIGHTBOX = """  <div class="lightbox" id="lightbox" role="dialog" aria-modal="tr
 """
 
 
-def page(filename, title, body, css=(), scripts=(), description=None):
+def page(filename, title, body, css=(), scripts=(), description=None, kind=""):
     styles = "".join(
         f'<link rel="stylesheet" href="assets/css/{name}.css">\n'
-        for name in ("style", "project", *css, "expressive", "site")
+        for name in ("style", "project", "news", *css, "expressive", "app", "home", "site")
     )
     tags = "".join(
         f'  <script src="{s}"></script>\n' if s.startswith("http") else f'  <script src="assets/js/{s}"></script>\n'
-        for s in ("theme.js", "look.js", "i18n-load.js", "i18n.js", "main.js", "ripple.js", "expressive.js",
-                  "nav-autohide.js", *scripts)
+        for s in ("theme.js", "i18n-load.js", "i18n.js", "main.js", "cursor.js", "ripple.js", "expressive.js",
+                  *scripts, "nav-autohide.js", "page-ready.js")
     )
     text = f"""<!DOCTYPE html>
 <html lang="fr">
@@ -171,27 +179,32 @@ def page(filename, title, body, css=(), scripts=(), description=None):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description or C.TAGLINE[0])}">
 <meta name="theme-color" content="#10617D">
-<script>try{{document.documentElement.dataset.look=localStorage.getItem("look")||"nothing"}}catch(e){{document.documentElement.dataset.look="nothing"}}</script>
+<script src="assets/js/page-transition.js"></script>
 <script src="assets/js/palette-data.js"></script>
 <script src="assets/js/palette.js"></script>
+<link rel="preload" href="assets/fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GoogleSansFlex-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/GoogleSansFlex-Headline.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/logos/suite.svg" type="image/svg+xml">
 {styles}</head>
-<body>
+<body{f' class="{kind}"' if kind else ""}>
 {nav(filename)}
 {body}
 {footer()}
-{tags}</body>
+{tags}  <span id="page-end"></span>
+</body>
 </html>
 """
     (OUT / filename).write_text(text, encoding="utf-8")
 
 
 def header(key, title, desc):
-    return f"""  <header class="page-head">
-    {tr(key + '.title', title, 'h1')}
-    {tr(key + '.desc', desc, 'p')}
-  </header>
+    return f"""  <section class="project-page-header help-header">
+    <div class="project-hero-bg" aria-hidden="true"></div>
+    <div class="project-hero-grid" aria-hidden="true"></div>
+    {tr(key + '.title', title, 'h1', 'project-page-title reveal')}
+    {tr(key + '.desc', desc, 'p', 'project-page-desc reveal')}
+  </section>
 """
 
 
@@ -203,158 +216,158 @@ def download_button(app_id=None, label=("Télécharger", "Download"), key="commo
     )
 
 
-def gallery(app, prefix):
-    """The screenshots of an app, or the place kept for them."""
-    shots = screens(app)
-    heading = tr("gallery.title", ("Captures d'écran", "Screenshots"), "h2", "section-title")
-    if not shots:
-        text = (
-            "Les captures arriveront quand toutes les applications seront terminées.",
-            "Screenshots will come once every app is finished.",
-        )
-        slots = "".join(f'<span class="shot-slot">{icon("smartphone", 32)}</span>' for _ in range(3))
-        return f'{heading}<div class="shot-slots reveal">{slots}</div>{tr("gallery.soon", text, "p", "shot-note reveal")}'
-    title = title_of(app)[0]
-    figures = []
-    for i, shot in enumerate(shots, 1):
-        size = image_size(shot)
-        dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
-        figures.append(
-            f'<figure class="shot lightbox-trigger"><img src="assets/screens/{app["id"]}/{esc(shot.name)}" '
-            f'alt="{esc(title)} {i}" loading="lazy" decoding="async"{dims}></figure>'
-        )
-    return f'{heading}<div class="shots reveal">{"".join(figures)}</div>'
+def shot_url(app, shot):
+    return f"assets/screens/{app['id']}/{esc(shot.name)}"
+
+
+def shot_img(app, shot, cls="", lazy=True):
+    size = image_size(shot)
+    dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+    class_attr = f' class="{cls}"' if cls else ""
+    wait = ' loading="lazy"' if lazy else ""
+    return f'<img{class_attr} src="{shot_url(app, shot)}" alt="{esc(title_of(app)[0])}"{wait} decoding="async" draggable="false"{dims}>'
+
+
+def carousel(pictures):
+    """The Material 3 carousel of LastStats, endless."""
+    if not pictures:
+        return ""
+    items = "".join(f'<figure class="m3-carousel-item lightbox-trigger">{shot_img(a, s)}</figure>' for a, s in pictures)
+    arrows = [
+        f'<button type="button" class="m3-carousel-btn" data-carousel="{way}" aria-label="{label}" '
+        f'data-i18n-aria="index.gallery_{way}">{icon(symbol, 24)}</button>'
+        for way, symbol, label in (("prev", "chevron_left", "Image précédente"), ("next", "chevron_right", "Image suivante"))
+    ]
+    TEXTS["fr"]["index.gallery_prev"], TEXTS["en"]["index.gallery_prev"] = "Image précédente", "Previous picture"
+    TEXTS["fr"]["index.gallery_next"], TEXTS["en"]["index.gallery_next"] = "Image suivante", "Next picture"
+    return f"""{tr('index.gallery', ('Galerie', 'Gallery'), 'h2', 'gallery-section-title reveal')}
+    <div class="m3-carousel reveal" id="m3-carousel" role="region" aria-roledescription="carousel">
+      <div class="m3-carousel-track" id="m3-carousel-track" tabindex="0">{items}</div>
+      <div class="m3-carousel-controls">{arrows[0]}<div class="m3-carousel-dots" id="m3-carousel-dots"></div>{arrows[1]}</div>
+    </div>"""
 
 
 # ---------------------------------------------------------------------------- pages
 
-# drawn: the icon font of the site has no "apps" symbol
-SVG_APPS = (
-    '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">'
-    '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/>'
-    '<rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>'
-)
-
-
 def app_visual(app, size):
     image = logo(app)
-    return f'<img src="{image}" alt="" width="{size}" height="{size}">' if image else SVG_APPS
+    return f'<img src="{image}" alt="" width="{size}" height="{size}">' if image else icon("apps", size // 2)
 
 
-def row(app):
+def block(app, tone):
+    """An app on the home page: a block of the "in detail" grid of LastStats, its screen rising from below."""
     soon = app_name(app) is None
     badge = tr("app.soon", ("bientôt", "soon"), "span", "soon") if soon else ""
-    button = "" if soon else (
-        f'<button type="button" class="get md-ripple" data-download="{app["id"]}" aria-label="Télécharger">{icon("download", 20)}</button>'
-    )
-    return f"""<article class="app-row reveal">
-        <a class="app-link" href="app-{app['id']}.html">
-          <span class="app-icon">{app_visual(app, 56)}</span>
-          <span class="app-text">
-            <span class="app-name">{tr(f"{app['id']}.name", title_of(app))}{badge}</span>
-            {tr(f"{app['id']}.short", app['short'], 'span', 'app-short')}
-          </span>
-        </a>
-        {button}
+    get = "" if soon else download_button(app["id"], cls="block-get")
+    more = tr("home.more", ("Découvrir", "Discover"), "a", "block-more md-ripple", f' href="app-{app["id"]}.html"')
+    shots = screens(app)
+    media = f'<a class="showcase-media" href="app-{app["id"]}.html" tabindex="-1" aria-hidden="true">{shot_img(app, shots[0])}</a>' if shots else ""
+    return f"""<article class="showcase-row {tone} reveal">
+        <div class="showcase-text">
+          <h3><a class="block-name" href="app-{app['id']}.html"><span class="app-icon">{app_visual(app, 44)}</span>{tr(f"{app['id']}.name", title_of(app))}</a>{badge}</h3>
+          {tr(f"{app['id']}.short", app['short'], 'p')}
+          <div class="block-actions">{get}{more}</div>
+        </div>
+        {media}
       </article>"""
+
+
+GITHUB_MARK = ('<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>')
 
 
 def home():
     hub = C.HUB
-    has_hub = app_name(hub) is not None
-    if has_hub:
-        main_button = download_button(hub["id"], ("Télécharger Librairy", "Get Librairy"), "home.get")
-        other = download_button(None, ("Une seule appli", "A single app"), "home.one", "tonal")
-    else:
-        main_button = download_button(None, ("Télécharger", "Download"), "home.download")
-        other = tr("home.see", ("Voir les applis", "See the apps"), "a", "md-ripple tonal", ' href="#apps"')
-    tiles = "".join(
-        f'<a href="app-{a["id"]}.html" class="tile" aria-label="{esc(title_of(a)[0])}">{app_visual(a, 64)}</a>'
-        for a in C.APPS
-    )
-    points = "".join(
-        f'<li>{tr(f"hub.f{i}.title", head, "strong")}{tr(f"hub.f{i}.text", text)}</li>'
-        for i, (head, text) in enumerate(hub["features"])
-    )
-    state = "" if has_hub else tr("app.soon", ("bientôt", "soon"), "span", "soon")
-    styles = "".join(
-        f'<div class="panel look-{name[0].lower().split()[0]} reveal">{tr(f"style.{i}.name", name, "h3")}{tr(f"style.{i}.text", text, "p")}</div>'
-        for i, (_, name, text) in enumerate(C.STYLES)
-    )
-    body = f"""  <main class="home">
-    <section class="intro">
-      <div class="intro-text">
-        {tr('headline', C.HEADLINE, 'h1')}
-        {tr('tagline', C.TAGLINE, 'p')}
-        <div class="project-actions">{main_button}{other}</div>
-        <p class="latest" data-latest="" hidden></p>
+    everything = [hub, *C.APPS]
+    main_button = download_button(hub["id"], ("Télécharger Librairy", "Get Librairy"), "home.get")
+    other = download_button(None, ("Une seule appli", "A single app"), "home.one", "tonal")
+    chips = "".join(tr(f"chip.{i}", c) for i, c in enumerate(C.CHIPS))
+    phones = []
+    for app_id, side in (("clock", "is-left"), ("library", "is-center"), ("weather", "is-right")):
+        app = next((a for a in everything if a["id"] == app_id), None)
+        if app and screens(app):
+            phones.append(shot_img(app, screens(app)[0], f"hero-phone {side}", lazy=False))
+    tones = ("tone-b", "tone-a", "tone-c", "tone-c", "tone-a", "tone-c", "tone-c", "tone-b", "tone-c")
+    blocks = "".join(block(a, tones[i % len(tones)]) for i, a in enumerate(everything))
+    colors = f"""<article class="showcase-row tone-c is-colors reveal" id="colors-live">
+        <div class="showcase-text">
+          {tr('colors.title', ('Vos couleurs, en direct', 'Your colours, live'), 'h3')}
+          {tr('colors.text', ('Les mêmes couleurs et les mêmes styles que dans les applis. Touchez-en une : tout le site change avec.', 'The same colours and styles as in the apps. Touch one: the whole site follows.'), 'p')}
+        </div>
+        <div class="colors-pick"><div class="color-swatches"></div><div class="color-modes" role="radiogroup" aria-label="Style"></div></div>
+      </article>"""
+    pictures = [(a, s) for a in everything for s in screens(a)[1:]]
+    body = f"""  <section class="project-page-header">
+    <div class="project-hero-bg" aria-hidden="true"></div>
+    <div class="project-hero-grid" aria-hidden="true"></div>
+    <div class="hero-split">
+      <div class="hero-copy">
+        <span class="project-logo suite-logo reveal"><img src="assets/logos/suite.svg" alt="" width="104" height="104"></span>
+        <h1 class="project-page-title reveal brand-title">Librairy</h1>
+        {tr('tagline', C.TAGLINE, 'p', 'project-page-desc reveal')}
+        <div class="project-actions reveal">{main_button}{other}
+          <a href="{GITHUB}" target="_blank" rel="noopener" class="md-ripple tonal">{GITHUB_MARK}{tr('index.view_on_github', ('Voir sur GitHub', 'View on GitHub'))}</a>
+        </div>
+        <div class="gh-stats reveal" id="gh-stats" aria-hidden="true"></div>
+        <div class="feature-chips reveal">{chips}</div>
       </div>
-      <div class="launcher" aria-hidden="false">{tiles}</div>
-    </section>
+      <div class="hero-phones" aria-hidden="true">{''.join(phones)}</div>
+    </div>
+  </section>
 
-    <section class="panel hub reveal">
-      <div>
-        <h2>{tr('hub.title', hub['title'])}{state}</h2>
-        {tr('hub.about', hub['about'], 'p')}
-        {tr('hub.more', ('En savoir plus', 'Learn more'), 'a', 'more', ' href="app-library.html"')}
-      </div>
-      <ul>{points}</ul>
-    </section>
-
-    <section id="apps">
-      {tr('home.apps', ('Les applis', 'The apps'), 'h2')}
-      <div class="app-list">{''.join(row(a) for a in C.APPS)}</div>
-    </section>
-
-    <section>
-      {tr('home.styles', ('Deux styles, à vous de choisir', 'Two styles, your pick'), 'h2')}
-      <div class="panels">{styles}</div>
-    </section>
-  </main>
-"""
-    page("index.html", "Librairy", body, css=("help",), scripts=("gh-data.js", "apps.js", "download-modal.js", "latest.js"))
+  <section>
+    <div class="about-app reveal">
+      {tr('headline', C.HEADLINE, 'p')}
+      {tr('hub.about', hub['about'], 'p')}
+    </div>
+    {tr('home.apps', ('Les applications', 'The apps'), 'h2', 'gallery-section-title reveal', ' id="apps"')}
+    <div class="showcase" id="showcase">{blocks}{colors}</div>
+    {carousel(pictures)}
+  </section>
+{LIGHTBOX}"""
+    page("index.html", "Librairy", body, kind="home",
+         scripts=("home.js", "lightbox.js", "carousel.js", "gh-data.js", "apps.js", "download-modal.js", f"github-stats.js"))
+    target = OUT / "index.html"
+    target.write_text(target.read_text(encoding="utf-8").replace(
+        'assets/js/github-stats.js"', f'assets/js/github-stats.js" data-repo="{C.REPO}"'), encoding="utf-8")
 
 
 def app_page(app):
     title = title_of(app)
     name = app_name(app)
-    if name:
-        actions = download_button(app["id"])
-        state = ""
-    else:
-        actions = ""
-        state = tr("app.soon.text", (
-            "Pas encore prête. Le bouton de téléchargement apparaîtra ici.",
-            "Not ready yet. The download button will show up here.",
-        ), "p", "note")
+    state = "" if name else tr("app.soon.text", (
+        "Pas encore prête. Le bouton de téléchargement apparaîtra ici.",
+        "Not ready yet. The download button will show up here.",
+    ), "p", "note")
+    tones = ("tone-a", "tone-c", "tone-c", "tone-c", "tone-b", "tone-c")
     features = "".join(
-        f'<div class="panel reveal">{tr(f"{app["id"]}.f{i}.title", head, "h3")}{tr(f"{app["id"]}.f{i}.text", text, "p")}</div>'
+        f'<article class="showcase-row {tones[i % len(tones)]} is-text reveal"><div class="showcase-text">'
+        f'{tr(f"{app["id"]}.f{i}.title", head, "h3")}{tr(f"{app["id"]}.f{i}.text", text, "p")}</div></article>'
         for i, (head, text) in enumerate(app["features"])
     )
     code = f"{GITHUB}/tree/main/apps/{app['id']}" if name else GITHUB
-    body = f"""  <main class="app-page">
-    <header class="app-head">
-      <span class="app-icon big">{app_visual(app, 96)}</span>
-      <div>
-        {tr(f"{app['id']}.name", title, 'h1')}
-        {tr(f"{app['id']}.short", app['short'], 'p')}
-      </div>
-    </header>
-    <div class="project-actions">
-      {actions}
-      <a href="{code}" target="_blank" rel="noopener" class="md-ripple tonal">{tr('app.code', ('Code source', 'Source code'))}{icon('open_in_new', 16)}</a>
+    body = f"""  <section class="project-page-header app-header">
+    <div class="project-hero-bg" aria-hidden="true"></div>
+    <div class="project-hero-grid" aria-hidden="true"></div>
+    <span class="project-logo suite-logo reveal">{app_visual(app, 104)}</span>
+    {tr(f"{app['id']}.name", title, 'h1', 'project-page-title reveal brand-title')}
+    {tr(f"{app['id']}.about", app['about'], 'p', 'project-page-desc reveal')}
+    <div class="project-actions reveal">{download_button(app["id"]) if name else ""}
+      <a href="{code}" target="_blank" rel="noopener" class="md-ripple tonal">{GITHUB_MARK}{tr('app.code', ('Code source', 'Source code'))}</a>
     </div>
     <p class="latest" data-latest="{app['id']}" hidden></p>
     {state}
-    {tr(f"{app['id']}.about", app['about'], 'p', 'lead')}
-    <div class="panels">{features}</div>
-    {gallery(app, app['id'])}
-    {tr('versions.title', ('Toutes les versions', 'All versions'), 'h2', 'section-title')}
+  </section>
+
+  <section class="app-page">
+    <div class="showcase">{features}</div>
+    {carousel([(app, s) for s in screens(app)])}
+    {tr('versions.title', ('Toutes les versions', 'All versions'), 'h2', 'gallery-section-title reveal')}
     <div id="versions" class="versions" data-app="{app['id']}"></div>
-  </main>
+  </section>
 {LIGHTBOX}"""
-    page(f"app-{app['id']}.html", f"{title[0]} · Librairy", body, css=("help",),
-         scripts=("lightbox.js", "gh-data.js", "apps.js", "download-modal.js", "versions.js", "latest.js"), description=app["short"][0])
+    page(f"app-{app['id']}.html", f"{title[0]} · Librairy", body, kind="home app",
+         scripts=("lightbox.js", "carousel.js", "gh-data.js", "apps.js", "download-modal.js", "versions.js", "latest.js"),
+         description=app["short"][0])
 
 
 def releases():
@@ -443,7 +456,7 @@ def news():
     {tr('releases.show_more', ('Afficher plus', 'Show more'), 'button', 'rel-more md-ripple', ' type="button" id="nw-more" hidden')}
   </section>
 """
-    page("news.html", "Actus · Librairy", body, css=("help", "releases", "commits", "news"), scripts=("news.js",))
+    page("news.html", "Actus · Librairy", body, css=("help", "releases", "commits"), scripts=("news.js",))
 
 
 def toc_page(filename, title, key, head, blocks):
@@ -525,9 +538,6 @@ def main():
     (OUT / "data").mkdir()
     shutil.copy(SITE / "news.json", OUT / "data" / "news.json")
     shutil.copy(SITE / "suite.svg", OUT / "assets" / "logos" / "suite.svg")
-    fonts = ROOT / "core" / "design" / "src" / "commonMain" / "composeResources" / "font"
-    for font in ("librairy_dot.ttf", "geist.ttf"):
-        shutil.copy(fonts / font, OUT / "assets" / "fonts" / font)
     everything = [C.HUB, *C.APPS]
     for app in everything:
         if logo(app):
@@ -553,10 +563,13 @@ def main():
     (OUT / "assets" / "js" / "apps.js").write_text(
         f"window.SUITE_APPS = {json.dumps(apps, ensure_ascii=False)};\n", encoding="utf-8")
 
-    for lang in ("fr", "en"):
+    (OUT / "i18n").mkdir(exist_ok=True)
+    for lang in LANGUAGES:
         texts = json.loads((SITE / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
-        texts.update(TEXTS[lang])
-        (OUT / "i18n").mkdir(exist_ok=True)
+        texts.update(TEXTS.get(lang, {}))
+        missing = [k for k in TEXTS["en"] if k not in texts]
+        if missing:
+            print(f"{lang}: {len(missing)} texts not translated yet ({', '.join(missing[:5])}…)")
         (OUT / "i18n" / f"{lang}.js").write_text(
             f"window.I18N = window.I18N || {{}};\nwindow.I18N.{lang} = {json.dumps(texts, ensure_ascii=False)};\n",
             encoding="utf-8")
