@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-30T23:18:54Z",
+  "updated": "2026-12-30T23:34:34Z",
   "commits": [
+    {
+      "sha": "c747b2f3a4b8b249609701e8c3232ef8d2897b41",
+      "message": "chore: bump version to 1.1.0 [skip ci]",
+      "date": "2026-12-30T23:34:13Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c747b2f3a4b8b249609701e8c3232ef8d2897b41",
+      "tags": []
+    },
     {
       "sha": "18f35d8e11dcf93e57b93e08990a826867645d7d",
       "message": "chore: sync app version with changelog [skip ci]",
