@@ -85,7 +85,7 @@ object Updater {
         _state.update { it.copy(checking = true, problem = null) }
         try {
             val all = ReleaseSource.releases()
-            val latest = Releases.latest(all, container.settings.get(Prefs.updateBeta))
+            val latest = Releases.latestOf(all, UpdatePlatform.fileName().orEmpty(), platformKey(), UpdatePlatform.selfKind(), container.settings.get(Prefs.updateBeta))
             val newer = latest?.takeIf { Releases.compare(it.version, container.app.version) > 0 }
             container.settings.put(Prefs.updateLastCheck, now())
             container.settings.put(Prefs.updateSeen, newer?.version ?: "")

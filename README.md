@@ -19,7 +19,7 @@ Librairy is a suite of everyday apps, open source, free and without ads, for And
 
 | | App | What it does |
 |---|---|---|
-| <img src="apps/library/icon.svg" width="48" alt=""> | **Librairy** | The main app: it installs the others and keeps them up to date. |
+| <img src="apps/library/icon.svg" width="48" alt=""> | **Librairy** | The main app: it installs the others and keeps them up to date, finds apps from GitHub, GitLab, Codeberg and F-Droid, and manages their storage. |
 | <img src="apps/calculator/icon.svg" width="48" alt=""> | **Calculator** | Exact results, scientific mode, history, unit and currency converter, date calculation. |
 | <img src="apps/clock/icon.svg" width="48" alt=""> | **Clock** | Alarms, world clock, timers, stopwatch and Android widgets. |
 | <img src="apps/maps/icon.svg" width="48" alt=""> | **Map** | Places, routes by car, bike, foot and public transport, voice guidance and Android Auto. |
@@ -52,7 +52,7 @@ If Android blocks the install, allow "Install unknown apps" for the app that ope
 
 ## Updates
 
-Each app looks for its new versions in the [GitHub releases](https://github.com/SanoBld/Librairy/releases) (settings, "Update") and can tell you with a notification on Android. It takes the file made for your device (processor and kind of install). Librairy installs the other apps too. On iPhone, and for portable copies on computers, the browser downloads the same kind of file.
+Each app looks for its new versions in the [GitHub releases](https://github.com/SanoBld/Librairy/releases) (settings, "Update") and can tell you with a notification on Android. It takes the file made for your device (processor and kind of install). Librairy installs the other apps too, [LastStats](https://github.com/SanoBld/LastStats) included, and the projects you add to its list. On iPhone, and for portable copies on computers, the browser downloads the same kind of file.
 
 ---
 
