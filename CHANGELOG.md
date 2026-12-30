@@ -17,7 +17,7 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
-## Next version
+## v1.1.0
 
 ### Highlights
 - **Map:** buildings in 3D that turn to glass when they would hide your way, a glowing route and the name of the next road on the map
