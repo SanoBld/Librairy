@@ -95,17 +95,19 @@
   let goBack = null;          // what the back button does on this step (null on the first one)
   let lastFocus = null;
 
-  // null when nothing is published yet
+  // The release offered for the chosen app: each app has its own latest version. null when it has none
   function fetchLatestRelease() {
-    if (fetchPromise) return fetchPromise;
-    // shared loader: static copy first, GitHub API only as a fallback
-    fetchPromise = (window.ghData ? ghData.get() : Promise.reject(new Error('no loader')))
-      .then((d) => {
-        latestRelease = d.releases.find((r) => !r.prerelease && !r.draft) || null;
-        return latestRelease;
-      });
-    fetchPromise.catch(() => { fetchPromise = null; }); // a later try can succeed
-    return fetchPromise;
+    const chosen = app;
+    if (!fetchPromise) {
+      // shared loader: static copy first, GitHub API only as a fallback
+      fetchPromise = window.ghData ? ghData.get() : Promise.reject(new Error('no loader'));
+      fetchPromise.catch(() => { fetchPromise = null; }); // a later try can succeed
+    }
+    return fetchPromise.then((d) => {
+      const found = chosen ? ghData.releaseFor(d.releases, chosen.file) : d.releases.find((r) => !r.draft && !r.prerelease) || null;
+      if (app === chosen) latestRelease = chosen ? found : null;
+      return found;
+    });
   }
 
   function t(key, fallback) {
@@ -333,15 +335,13 @@
     if (modal) renderStatus('soon', t('dlSoonTitle', 'Bientôt disponible'), `<p>${t(key, '')}</p>`, back);
   }
 
-  // Nothing published at all, or nothing for this app in the latest version
+  // Nothing published for this app yet
   function checkPublished() {
     const chosen = app;
     const back = fixedApp ? null : () => go(renderAppStep, -1);
+    latestRelease = null;
     fetchLatestRelease().then((release) => {
-      if (app !== chosen) return;
-      const prefix = (chosen.file + '-').toLowerCase();
-      if (!release) soon('dlSoon', back);
-      else if (!(release.assets || []).some((a) => a.name.toLowerCase().startsWith(prefix))) setTimeout(() => soon('dlSoonApp', back), 250);
+      if (app === chosen && !release) setTimeout(() => soon('dlSoon', back), 250);
     }).catch(() => {});
   }
 

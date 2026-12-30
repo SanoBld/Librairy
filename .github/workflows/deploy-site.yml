@@ -75,7 +75,7 @@ jobs:
             { items: ((.[1].releases | map({
                   id: ("news_" + (.published_at | fromdate | tostring)),
                   type: "update",
-                  title: ("Librairy " + .tag_name),
+                  title: (if (.name // "") != "" then .name else "Librairy " + .tag_name end),
                   body: ((.body // "") | split("| App |")[0] | sub("\\s+$"; ""))
                 })) + .[0].items
               | sort_by(.id) | reverse) }' $data/news.json $data/releases.json > $data/news.new
