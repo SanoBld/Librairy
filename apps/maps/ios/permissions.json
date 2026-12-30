@@ -1,0 +1,13 @@
+{
+ "NSLocationWhenInUseUsageDescription": {
+  "fr": "Votre position sert à vous montrer sur la carte et à vous guider.",
+  "es": "Tu posición se usa para mostrarte en el mapa y guiarte.",
+  "zh": "你的位置用于在地图上显示你并为你导航。",
+  "pt": "Sua localização é usada para mostrar você no mapa e guiar você.",
+  "de": "Dein Standort wird verwendet, um dich auf der Karte anzuzeigen und zu führen.",
+  "it": "La tua posizione serve a mostrarti sulla mappa e a guidarti.",
+  "ja": "現在地は、地図に表示して道案内をするために使用します。",
+  "ru": "Ваше местоположение нужно, чтобы показывать вас на карте и вести по маршруту.",
+  "ar": "يُستخدم موقعك لإظهارك على الخريطة وإرشادك."
+ }
+}
