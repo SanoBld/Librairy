@@ -1,6 +1,18 @@
 {
   "items": [
     {
+      "id": "news_1798699833",
+      "type": "update",
+      "title": "Weather v1.1.1",
+      "body": "### Fixes\n- Weather: with no town yet, the search field is ready to type as soon as the Places page opens."
+    },
+    {
+      "id": "news_1798698480",
+      "type": "update",
+      "title": "Library v1.1.1",
+      "body": "### Fixes\n- **Librairy on Windows:** installers in .msi form now open\n- **Librairy:** when GitHub asks to wait, apps are no longer shown as having no file"
+    },
+    {
       "id": "news_1798697017",
       "type": "update",
       "title": "Maps v1.2.0",

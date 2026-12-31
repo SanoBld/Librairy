@@ -1,6 +1,26 @@
 {
-  "updated": "2026-12-31T06:06:56Z",
+  "updated": "2026-12-31T07:16:09Z",
   "commits": [
+    {
+      "sha": "084eaff561c1ebeed58d4faa20f1b3e1bf708774",
+      "message": "chore: bump version to 1.1.1 [skip ci]",
+      "date": "2026-12-31T06:53:18Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/084eaff561c1ebeed58d4faa20f1b3e1bf708774",
+      "tags": []
+    },
+    {
+      "sha": "e9c172bf538147d2a8c661df9deaec63e41c2f86",
+      "message": "chore: bump version to 1.1.1 [skip ci]",
+      "date": "2026-12-31T06:31:25Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e9c172bf538147d2a8c661df9deaec63e41c2f86",
+      "tags": [
+        "weather-v1.1.1"
+      ]
+    },
     {
       "sha": "25cc3da2f78e7ae64d0827fe79d6982084da1dfa",
       "message": "chore: bump version to 1.2.0 [skip ci]",
@@ -8,7 +28,9 @@
       "author": "github-actions[bot]",
       "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/25cc3da2f78e7ae64d0827fe79d6982084da1dfa",
-      "tags": []
+      "tags": [
+        "library-v1.1.1"
+      ]
     },
     {
       "sha": "ea27d901a90b88ce319d81e574b62bb22baca349",
