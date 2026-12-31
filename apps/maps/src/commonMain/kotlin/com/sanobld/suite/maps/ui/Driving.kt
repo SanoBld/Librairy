@@ -1,5 +1,11 @@
 package com.sanobld.suite.maps.ui
 
+import com.sanobld.suite.maps.data.laneArrow
+import com.sanobld.suite.maps.data.Lane
+import com.sanobld.suite.maps.data.Zone
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import kotlinx.coroutines.delay
 import com.sanobld.suite.ui.theme.m3Clickable
 import androidx.compose.material.icons.rounded.Pause
@@ -163,6 +169,15 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         if (p.toNext >= 20) Text(tx("maps_banner_in", mapOf("d" to distanceText(p.toNext, units))), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(actionText(shown), fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (shown.street.isNotEmpty() && shown.turn != Turn.Arrive) Text(shown.street, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (shown.exitNumber.isNotEmpty() || shown.toward.isNotEmpty()) Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (shown.exitNumber.isNotEmpty()) Surface(shape = RoundedCornerShape(8.dp), color = scheme.onPrimary, contentColor = scheme.primary) {
+                                Text(tx("maps_exit_number", mapOf("n" to shown.exitNumber)), Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+                            }
+                            if (shown.toward.isNotEmpty()) Text(
+                                shown.toward, Modifier.padding(start = if (shown.exitNumber.isNotEmpty()) 8.dp else 0.dp),
+                                style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         val after = p.after
                         AnimatedVisibility(after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
                             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -172,6 +187,24 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         }
                     }
                 }
+                if (!rerouting && shown.lanes.size > 1 && p.toNext < 800) Lanes(shown.lanes)
+            }
+        }
+    }
+}
+
+/** The lanes of the road before the turn: the ones to be in stand out. */
+@Composable
+private fun Lanes(lanes: List<Lane>) {
+    Row(
+        Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.14f)).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        val on = MaterialTheme.colorScheme.onPrimary
+        for (lane in lanes) {
+            val good = lane.active != 0
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (good) on else Color.Transparent).padding(vertical = 4.dp), Alignment.Center) {
+                Icon(laneArrow(if (good) lane.active else lane.directions).icon(), null, Modifier.size(24.dp), tint = if (good) MaterialTheme.colorScheme.primary else on.copy(alpha = 0.45f))
             }
         }
     }
@@ -215,44 +248,51 @@ private fun <T : Any> Passing(value: T?, content: @Composable (T) -> Unit) {
 
 internal val DangerColor = com.sanobld.suite.maps.map.DangerTint
 
+/** What the road says, on one line: the zone de danger and the next event side by side, as short as they can be. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RoadAlerts(trip: Trip.Driving, units: String) {
+    val done = trip.progress.done
+    val zone = trip.route.zones.firstOrNull { done < it.to && done > it.from - 400 }
+    val coming = trip.route.events.filter { it.at - done in 0.0..(if (it.event.kind.fixed) 200.0 else 2_000.0) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Passing(zone) { DangerPill(it, done, units) }
+        Passing(coming.firstOrNull()) { next -> EventPill(next, done, units, short = zone != null, more = coming.size - 1) }
+    }
+}
+
 /** In a zone de danger, or about to enter one. Nothing says where in it, and nothing may. */
 @Composable
-internal fun DangerSign(trip: Trip.Driving, units: String) {
-    val done = trip.progress.done
-    Passing(trip.route.zones.firstOrNull { done < it.to && done > it.from - 400 }) { zone ->
-        val inside = done >= zone.from
-        val through by animateFloatAsState(((done - zone.from) / (zone.to - zone.from)).toFloat().coerceIn(0f, 1f), tween(1000, easing = LinearEasing))
-        // The sign knocks once on entering
-        val knock = remember { Animatable(1f) }
-        LaunchedEffect(inside) {
-            if (!inside) return@LaunchedEffect
-            knock.animateTo(1.14f, tween(140))
-            knock.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 300f))
-        }
-        Surface(
-            Modifier.padding(bottom = 8.dp).graphicsLayer {
-                scaleX = knock.value
-                scaleY = knock.value
-                transformOrigin = TransformOrigin(0f, 0.5f)
-            },
-            shape = RoundedCornerShape(22.dp), color = DangerColor, contentColor = Color.White, shadowElevation = 4.dp,
+private fun DangerPill(zone: Zone, done: Double, units: String) {
+    val inside = done >= zone.from
+    val through by animateFloatAsState(((done - zone.from) / (zone.to - zone.from)).toFloat().coerceIn(0f, 1f), tween(1000, easing = LinearEasing))
+    // The sign knocks once on entering
+    val knock = remember { Animatable(1f) }
+    LaunchedEffect(inside) {
+        if (!inside) return@LaunchedEffect
+        knock.animateTo(1.14f, tween(140))
+        knock.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 300f))
+    }
+    Surface(
+        Modifier.padding(bottom = 8.dp).graphicsLayer {
+            scaleX = knock.value
+            scaleY = knock.value
+            transformOrigin = TransformOrigin(0f, 0.5f)
+        },
+        shape = CircleShape, color = DangerColor, contentColor = Color.White, shadowElevation = 4.dp,
+    ) {
+        // Once inside, the pill fills as the zone goes by
+        Row(
+            Modifier.drawBehind { if (inside) drawRect(Color(0x33000000), size = size.copy(width = size.width * through)) }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.width(220.dp).padding(horizontal = 12.dp, vertical = 7.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Warning, null, Modifier.size(22.dp))
-                    Column(Modifier.padding(start = 8.dp)) {
-                        Text(tx("maps_danger_zone") + " · " + distanceText(zone.to - zone.from, units), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            if (inside) tx("maps_danger_left", mapOf("d" to distanceText(zone.to - done, units)))
-                            else tx("maps_danger_in", mapOf("d" to distanceText(zone.from - done, units))),
-                            style = MaterialTheme.typography.labelMedium, maxLines = 1,
-                        )
-                    }
-                }
-                if (inside) Box(Modifier.padding(top = 5.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(Color(0x40FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(through).height(4.dp).clip(CircleShape).background(Color.White))
-                }
-            }
+            Icon(Icons.Rounded.Warning, tx("maps_danger_zone"), Modifier.size(20.dp))
+            val d = distanceText(if (inside) zone.to - done else zone.from - done, units)
+            Text(
+                if (inside) tx("maps_danger_left", mapOf("d" to d)) else tx("maps_danger_zone") + " · " + d,
+                Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+            )
         }
     }
 }
@@ -507,24 +547,25 @@ internal fun EventRow(ahead: RoadAhead, metres: Double, units: String) {
     }
 }
 
-/** The next event of the road, when it is near. */
+/** The next event of the road: named when it is alone, only its sign and distance next to a zone. */
 @Composable
-internal fun EventSign(trip: Trip.Driving, units: String) {
-    Passing(trip.route.events.firstOrNull { it.at - trip.progress.done in 0.0..(if (it.event.kind.fixed) 200.0 else 2_000.0) }) { next ->
-        Surface(
-            Modifier.padding(bottom = 8.dp), shape = RoundedCornerShape(22.dp), shadowElevation = 4.dp,
-            color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        ) {
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(next.event.kind.icon(), null, Modifier.size(22.dp))
-                Column(Modifier.padding(start = 10.dp)) {
-                    Text(
-                        tx("maps_event_${next.event.kind.name.lowercase()}") + if (next.event.delay >= 60) " · +" + durationText(next.event.delay.toDouble()) else "",
-                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                    )
-                    Text(tx("maps_danger_in", mapOf("d" to distanceText((next.at - trip.progress.done).coerceAtLeast(0.0), units))), style = MaterialTheme.typography.bodySmall)
-                }
-            }
+private fun EventPill(next: RoadAhead, done: Double, units: String, short: Boolean, more: Int) {
+    Surface(
+        Modifier.padding(bottom = 8.dp), shape = CircleShape, shadowElevation = 4.dp,
+        color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val name = tx("maps_event_${next.event.kind.name.lowercase()}")
+            Icon(next.event.kind.icon(), name, Modifier.size(20.dp))
+            val parts = listOfNotNull(
+                name.takeUnless { short },
+                distanceText((next.at - done).coerceAtLeast(0.0), units),
+                if (next.event.delay >= 60) "+" + durationText(next.event.delay.toDouble()) else null,
+            )
+            Text(
+                parts.joinToString(" · ") + if (more > 0) "  +$more" else "",
+                Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1,
+            )
         }
     }
 }

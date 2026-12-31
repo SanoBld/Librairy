@@ -147,9 +147,13 @@ class NeuralVoices(private val context: Context) : VoicePacks {
     }
 
     private fun release() {
+        made.clear()
         loaded?.second?.release()
         loaded = null
     }
+
+    /** More cores, sooner said; two are left to the map. */
+    private val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4)
 
     private fun engine(pack: VoicePack): OfflineTts {
         loaded?.takeIf { it.first == pack.archive }?.let { return it.second }
@@ -164,13 +168,13 @@ class NeuralVoices(private val context: Context) : VoicePacks {
                     vectorEstimator = file("vector_estimator.int8.onnx"), vocoder = file("vocoder.int8.onnx"),
                     ttsJson = file("tts.json"), unicodeIndexer = file("unicode_indexer.bin"), voiceStyle = file("voice.bin"),
                 ),
-                numThreads = 2,
+                numThreads = threads,
             )
         } else {
             val onnx = home.listFiles { f -> f.name.endsWith(".onnx") }!!.first()
             OfflineTtsModelConfig(
                 vits = OfflineTtsVitsModelConfig(model = onnx.path, lexicon = file("lexicon.txt"), tokens = file("tokens.txt")),
-                numThreads = 2,
+                numThreads = threads,
             )
         }
         val rules = if (supertonic(pack)) "" else listOf("phone.fst", "date.fst", "number.fst").joinToString(",") { file(it) }
@@ -185,16 +189,32 @@ class NeuralVoices(private val context: Context) : VoicePacks {
         speaking.execute {
             if (turn.get() != mine) return@execute
             runCatching {
-                val tts = engine(voice.pack)
-                val audio = if (supertonic(voice.pack)) {
-                    // Five steps: clear, and several times faster than speech on a recent phone
-                    tts.generateWithConfig(text, GenerationConfig(sid = voice.sid, numSteps = 5, speed = voice.speed, extra = mapOf("lang" to language.take(2))))
-                } else {
-                    tts.generate(text, voice.sid, voice.speed)
-                }
-                if (turn.get() == mine) play(audio.samples, audio.sampleRate, volume, mine)
+                val audio = audio(voice, text, language)
+                if (turn.get() == mine) play(audio.first, audio.second, volume, mine)
             }.onFailure { main.post(otherwise) }
         }
+    }
+
+    /** The last sentences made, kept in case they are asked: only the speaking thread touches them. */
+    private val made = object : LinkedHashMap<String, Pair<FloatArray, Int>>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, Pair<FloatArray, Int>>) = size > 5
+    }
+
+    private fun audio(voice: VoiceModel, text: String, language: String): Pair<FloatArray, Int> {
+        val key = "${voice.id}|$language|$text"
+        made[key]?.let { return it }
+        val tts = engine(voice.pack)
+        val audio = if (supertonic(voice.pack)) {
+            // Five steps: clear, and several times faster than speech on a recent phone
+            tts.generateWithConfig(text, GenerationConfig(sid = voice.sid, numSteps = 5, speed = voice.speed, extra = mapOf("lang" to language.take(2))))
+        } else {
+            tts.generate(text, voice.sid, voice.speed)
+        }
+        return (audio.samples to audio.sampleRate).also { made[key] = it }
+    }
+
+    override fun prepare(voice: VoiceModel, text: String, language: String) {
+        speaking.execute { runCatching { audio(voice, text, language) } }
     }
 
     private fun play(samples: FloatArray, rate: Int, volume: Float, mine: Int) {

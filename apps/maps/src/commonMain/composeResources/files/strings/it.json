@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "{k} dopo circa {d}",
   "tx_maps_stops_none": "Niente trovato qui",
   "tx_maps_test_drive": "Prova",
-  "tx_maps_simulation": "Simulazione"
+  "tx_maps_simulation": "Simulazione",
+  "tx_maps_buildings_auto": "Automatico (piatti nelle grandi città)",
+  "tx_maps_exit_number": "Uscita {n}",
+  "tx_maps_lane_right": "Resti nella corsia di destra",
+  "tx_maps_lane_left": "Resti nella corsia di sinistra",
+  "tx_maps_lane_middle": "Resti nella corsia centrale"
  }
 }

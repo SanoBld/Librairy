@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "{k} after about {d}",
   "tx_maps_stops_none": "Nothing found here",
   "tx_maps_test_drive": "Test drive",
-  "tx_maps_simulation": "Simulation"
+  "tx_maps_simulation": "Simulation",
+  "tx_maps_buildings_auto": "Automatic (flat in big cities)",
+  "tx_maps_exit_number": "Exit {n}",
+  "tx_maps_lane_right": "Stay in the right lane",
+  "tx_maps_lane_left": "Stay in the left lane",
+  "tx_maps_lane_middle": "Stay in the middle lane"
  }
 }

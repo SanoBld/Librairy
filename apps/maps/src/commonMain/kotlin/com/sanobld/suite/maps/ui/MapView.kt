@@ -79,6 +79,8 @@ class MapState(start: Camera) {
     var headingUp by mutableStateOf(false)
     /** Degrees the map leans back, as seen from behind. */
     var tilt by mutableFloatStateOf(0f)
+    /** The town around is a big one, as counted by the last drawing: not observed, only asked. */
+    var dense = false
     var size by mutableStateOf(Size.Zero)
 
     /** A move in progress towards another view. */
@@ -227,6 +229,8 @@ fun MapView(
     /** Half the frames, to spare the battery. */
     calm: Boolean = false,
     raised: Boolean = true,
+    /** Buildings laid flat by themselves in big towns. */
+    adaptive: Boolean = false,
     hidden: Set<MapFilter> = emptySet(),
 ) {
     val lean by animateFloatAsState(state.tilt, spring(dampingRatio = 1f, stiffness = 200f))
@@ -407,7 +411,7 @@ fun MapView(
         if (size.width > 0) {
             val lens = lens(lean)
             val shown = overlay.copy(me = me, heading = facing, drop = drop.value, ring = ring.value, accuracy = doubt, halo = halo)
-            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow, raised, hidden, solid = !calm) }
+            with(renderer) { draw(state.camera, tiles, colors, shown, buildings, pictures, marks, lens, flow, raised, hidden, solid = !calm, adaptive = adaptive); state.dense = renderer.dense }
             if (renderer.fading && !calm) again++
             // The far side of a leaned map fades into the sky
             if (lens != null) drawRect(

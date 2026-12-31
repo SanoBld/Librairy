@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "約{d}地点の{k}",
   "tx_maps_stops_none": "この付近には見つかりません",
   "tx_maps_test_drive": "試走",
-  "tx_maps_simulation": "シミュレーション"
+  "tx_maps_simulation": "シミュレーション",
+  "tx_maps_buildings_auto": "自動（大都市では平面）",
+  "tx_maps_exit_number": "出口 {n}",
+  "tx_maps_lane_right": "右側の車線を走行してください",
+  "tx_maps_lane_left": "左側の車線を走行してください",
+  "tx_maps_lane_middle": "中央の車線を走行してください"
  }
 }

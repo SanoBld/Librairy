@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "{k} hacia los {d}",
   "tx_maps_stops_none": "No se encontró nada aquí",
   "tx_maps_test_drive": "Probar",
-  "tx_maps_simulation": "Simulación"
+  "tx_maps_simulation": "Simulación",
+  "tx_maps_buildings_auto": "Automático (planos en grandes ciudades)",
+  "tx_maps_exit_number": "Salida {n}",
+  "tx_maps_lane_right": "Manténgase en el carril derecho",
+  "tx_maps_lane_left": "Manténgase en el carril izquierdo",
+  "tx_maps_lane_middle": "Manténgase en el carril central"
  }
 }

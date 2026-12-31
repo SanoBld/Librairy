@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.LatLon
+import androidx.compose.ui.geometry.Size
 import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.data.Turn
 import com.sanobld.suite.maps.data.Zone
@@ -31,6 +33,8 @@ fun notable(turn: Turn?) = turn != null && turn != Turn.Depart && turn != Turn.S
  */
 fun guideView(
     view: String, smart: Boolean, walking: Boolean, speed: Double, toNext: Double, turn: Turn?, incoming: Double, outgoing: Double?,
+    /** In a big town, with much to tell apart. */
+    dense: Boolean = false,
 ): GuideView {
     val tilted = view == "tilted"
     val north = view == "north"
@@ -39,11 +43,12 @@ fun guideView(
     // A long way on a fast road: farther still, and looking farther ahead
     val open = if (walking || !smart) 0.0 else ((speed - 22) / 8).coerceIn(0.0, 1.0) * ((toNext - 900) / 900).coerceIn(0.0, 1.0)
     cruise -= 0.4 * open
+    if (dense && !walking) cruise += 0.4
     // Leaned, the far road is in view anyway: closer, so that the buildings show their volumes
     if (tilted && !walking) cruise += 0.5
     val from = if (walking) 90.0 else 320 + speed * 7
     // In town there is a lot to tell apart at a junction: much closer than on a fast road
-    val town = !walking && speed < 17
+    val town = !walking && (speed < 17 || dense)
     val full = if (walking) 25.0 else 70.0
     val t = ((from - toNext) / (from - full)).coerceIn(0.0, 1.0)
     val near = if (notable(turn)) t * t * (3 - 2 * t) else 0.0
@@ -63,6 +68,25 @@ fun guideView(
         anchorY = if (north) 0.5f else mix(0.7, 0.66, near).toFloat(),
         tilt = if (tilted) mix(55.0 + 4 * open, 34.0, near).toFloat() else 0f,
     )
+}
+
+/**
+ * The zoom at which the junction of the coming turn is on screen, between the banner above and the position
+ * below: the zoom of [view], or a little farther when that one would leave it out.
+ */
+fun zoomKeeping(view: GuideView, here: LatLon, turn: LatLon, anchorX: Float, screen: Size, density: Float): Double {
+    if (screen.width <= 0 || screen.height <= 0) return view.zoom
+    val side = 36f * density
+    // Below the banner of the instruction and its lanes
+    val top = 200f * density
+    var zoom = view.zoom
+    while (zoom > view.zoom - 2.0) {
+        val at = Camera(here, zoom, view.bearing, view.anchorY, anchorX).toScreen(turn, screen, density)
+        val seen = if (view.tilt > 0) Lens(view.tilt, screen, view.anchorY, anchorX).project(at) else at
+        if (seen.x >= side && seen.x <= screen.width - side && seen.y >= top && seen.y <= screen.height) break
+        zoom -= 0.1
+    }
+    return zoom
 }
 
 /** The direction of the route from [from] to [to] metres along it: a chord, steadier than one short segment. */

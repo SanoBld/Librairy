@@ -160,9 +160,14 @@ private const val ONE_BY_ONE = 70
 /** How far buildings stand, as the depth of the lens (1 at the pivot): never closer than this. */
 private const val LEAST_REACH = 1.08f
 private const val MOST_REACH = 2.6f
-/** A building seen through stays so this long after it stopped hiding the way, not to blink. */
+
 private const val GLASS_HOLD = 900L
-private const val GLASS_STEPS = 3
+/** Buildings per square kilometre round the camera: above, a big town, laid flat; below the second, stood up again. */
+private const val DENSE_TOWN = 800f
+private const val OPEN_COUNTRY = 600f
+private const val DENSITY_RADIUS = 260.0
+/** How long buildings take to rise or to lie down. */
+private const val RISE_MILLIS = 900f
 /** A little taller than life, so that the volumes read from a car. */
 private const val BUILDING_RISE = 1.35f
 
@@ -215,11 +220,13 @@ class MapRenderer(
         hidden: Set<MapFilter> = emptySet(),
         /** Buildings with real walls on a leaned map; left flat to spare the battery. */
         solid: Boolean = true,
+        /** Stood up in the open, laid flat in a big town where they would be too much. */
+        adaptive: Boolean = false,
     ) {
         drawRect(colors.land)
         val built = buildings && MapFilter.Buildings !in hidden
         val alerts = MapFilter.Alerts !in hidden
-        val standing = built && raised && solid && lens != null && camera.zoom >= 15.0 && colors.mode != MapMode.Satellite
+        val able = solid && lens != null && camera.zoom >= 15.0 && colors.mode != MapMode.Satellite
         val area = lens?.area ?: Rect(0f, 0f, size.width, size.height)
         // Gliding with the position, the arrow sits still; anywhere else it stays on its place on the ground
         val me = overlay.me?.let { at ->
@@ -234,9 +241,16 @@ class MapRenderer(
             }
         }
         val drawn = visibleCells(camera, lens).map { id -> id to source(tiles, id) }
+        val held = drawn.mapNotNull { it.second }.distinctBy { it.first }
+        if (!adaptive) dense = false
+        else if (camera.zoom >= 14.0) density(camera, held)?.let { dense = it > if (dense) OPEN_COUNTRY else DENSE_TOWN }
+        rising = false
+        val moving = rise(able && built && raised && !dense)
+        val standing = able && stature > 0f
+        if (moving && able) rising = true
         leaned {
             if (colors.mode == MapMode.Satellite && pictures != null) satellite(camera, pictures, lens)
-            ground(camera, drawn, colors, built, raised && !standing)
+            ground(camera, drawn, colors, built, raised && !standing && !dense)
             if (flow != null && alerts) satellite(camera, flow, lens)
         }
         fun ways() = leaned {
@@ -245,9 +259,13 @@ class MapRenderer(
             routes(camera, overlay, colors, me)
             turnArrow(camera, overlay.turn)
         }
-        // The route lies on the ground and the buildings stand on it: those that would hide it are seen through
+        // The route lies on the ground and the buildings stand on it
         ways()
-        if (standing && lens != null) solids(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, inSight(camera, lens, area, overlay, me))
+        if (standing && lens != null) {
+            solids(camera, lens, area, held, colors)
+            // Never lost behind a house: the way shows faintly through whatever stands on it
+            leaned { seeThrough(camera, overlay, colors, stature) }
+        }
         fun seen(p: LatLon): Offset {
             val flat = camera.toScreen(p, size, density)
             return lens?.project(flat) ?: flat
@@ -288,28 +306,21 @@ class MapRenderer(
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
-    /** What must stay visible through the buildings: the way ahead, where one is, the other cars, the end. */
-    private fun DrawScope.inSight(camera: Camera, lens: Lens, area: Rect, overlay: Overlay, me: LatLon?): Clear {
-        val clear = Clear(28f * density)
-        fun seen(p: LatLon): Offset? = camera.toScreen(p, size, density).let { if (area.inflate(64f).contains(it)) lens.project(it) else null }
+    /** The route ahead, drawn once more over the buildings, light enough for them to stay buildings. */
+    private fun DrawScope.seeThrough(camera: Camera, overlay: Overlay, c: MapColors, strength: Float) {
         val route = overlay.routes.getOrNull(overlay.chosen).orEmpty()
-        var last: Offset? = null
-        var walked = 0f
-        for (i in overlay.passed.coerceAtLeast(0) until route.size) {
-            val at = seen(route[i])
-            val from = last
-            if (at != null && from != null) {
-                clear.line(from, at)
-                walked += (at - from).getDistance()
-                // Farther than the screen is high, nothing of the route is in view any more
-                if (walked > size.height * 2.5f) break
-            }
+        val from = overlay.passed.coerceIn(0, maxOf(0, route.size - 1))
+        if (route.size - from < 2) return
+        val ahead = Path()
+        var last = Offset.Zero
+        for (i in from..route.lastIndex) {
+            val at = camera.toScreen(route[i], size, density)
+            if (i == from) ahead.moveTo(at.x, at.y)
+            else if ((at - last).getDistanceSquared() < 2f && i != route.lastIndex) continue
+            else ahead.lineTo(at.x, at.y)
             last = at
         }
-        me?.let { seen(it) }?.let { clear.disc(it, 64f * density) }
-        overlay.destination?.let { seen(it) }?.let { clear.disc(it, 40f * density) }
-        for (car in overlay.cars) seen(car.point)?.let { clear.disc(it, 40f * density) }
-        return clear
+        drawPath(ahead, c.route.copy(alpha = 0.38f * strength), style = stroke(7f * density))
     }
 
     /** A bubble naming a road, held above the place and apart from it: nothing points into the junction. */
@@ -330,42 +341,79 @@ class MapRenderer(
     /** How far buildings stand, moved little by little so that none ever pops in or out. */
     private var reach = 1.7f
 
-    /** What a building was at the last frame: how much of glass, and when it last hid the way. */
-    private class Glass(var amount: Float, var hid: Long, var seen: Long)
+    /** Set when the buildings around are too many to stand: with "auto", they lie flat then. */
+    var dense = false
+        private set
 
-    private val glass = HashMap<Block, Glass>()
+    /** How much the buildings stand, from 0 (flat) to 1: it moves there, never jumps. */
+    private var stature = -1f
+    private var staturedAt = 0L
+
+    /** Buildings per square kilometre round the middle of the map, counted on the ground, not on the screen. */
+    private fun density(camera: Camera, held: List<Pair<TileId, TileData>>): Float? {
+        val at = camera.center
+        val x = (at.lon + 180) / 360
+        val y = (1 - kotlin.math.asinh(kotlin.math.tan(at.lat * kotlin.math.PI / 180)) / kotlin.math.PI) / 2
+        val metres = 40_075_016.0 * kotlin.math.cos(at.lat * kotlin.math.PI / 180)
+        var found = 0
+        var known = false
+        for ((id, tile) in held) {
+            if (id.z < 14) continue
+            val n = (1 shl id.z).toDouble()
+            val cx = ((x * n - id.x) * EXTENT).toFloat()
+            val cy = ((y * n - id.y) * EXTENT).toFloat()
+            val radius = (DENSITY_RADIUS / metres * n * EXTENT).toFloat()
+            if (cx >= 0 && cx < EXTENT && cy >= 0 && cy < EXTENT) known = true
+            for (b in tile.blocks) {
+                val dx = b.ring[0] - cx
+                val dy = b.ring[1] - cy
+                if (dx * dx + dy * dy < radius * radius) found++
+            }
+        }
+        if (!known) return null
+        return (found / (kotlin.math.PI * DENSITY_RADIUS * DENSITY_RADIUS / 1e6)).toFloat()
+    }
+
+    /** Moves the stature towards where it should be; true while it is on its way. */
+    private fun rise(stand: Boolean): Boolean {
+        val now = started.elapsedNow().inWholeMilliseconds
+        val wanted = if (stand) 1f else 0f
+        // A first picture shows things as they are
+        if (stature < 0) stature = wanted
+        val step = (now - staturedAt).coerceIn(0L, 100L) / RISE_MILLIS
+        staturedAt = now
+        stature = if (wanted > stature) minOf(wanted, stature + step) else maxOf(wanted, stature - step)
+        return stature != wanted
+    }
 
     private class Solid(val block: Block, val ring: FloatArray, val height: Float, val y: Float)
 
-    /** The walls, lit by where they face, and the roofs of the buildings of one degree of glass. */
+    /** The walls, lit by where they face, and the roofs of some buildings. */
     private class Faces {
         val walls = arrayOf(Path(), Path(), Path())
         val roof = Path()
-        var used = false
         fun rewind() {
             for (w in walls) w.rewind()
             roof.rewind()
-            used = false
         }
     }
 
-    private val faces = Array(GLASS_STEPS + 1) { Faces() }
+    private val faces = Faces()
     private var base = FloatArray(64)
     private var top = FloatArray(64)
 
     /**
      * Buildings in three dimensions: each wall that faces the eye, then the roof, seen through the same lens as
      * the ground. The farthest first. Nothing about them jumps from one frame to the next: far ones sink into
-     * the ground, a wall keeps its shade whichever way the map turns, and those in the way fade into glass.
+     * the ground and a wall keeps its shade whichever way the map turns.
      */
-    private fun DrawScope.solids(camera: Camera, lens: Lens, area: Rect, held: List<Pair<TileId, TileData>>, c: MapColors, clear: Clear) {
+    private fun DrawScope.solids(camera: Camera, lens: Lens, area: Rect, held: List<Pair<TileId, TileData>>, c: MapColors) {
         val world = camera.worldSize(density)
         val perMetre = (world / (40_075_016.0 * kotlin.math.cos(camera.center.lat * kotlin.math.PI / 180))).toFloat()
         // They rise as one comes closer rather than popping up
-        val grown = ((camera.zoom - 15.0) / 0.6).coerceIn(0.0, 1.0).toFloat()
+        val grown = ((camera.zoom - 15.0) / 0.6).coerceIn(0.0, 1.0).toFloat() * (stature * stature * (3 - 2 * stature))
         val began = TimeSource.Monotonic.markNow()
         val found = ArrayList<Solid>()
-        rising = false
         if (arrivals.size > 60) arrivals.keys.retainAll(held.mapTo(HashSet()) { it.first })
         val eye = lens.eye
         for ((id, tile) in held) {
@@ -421,19 +469,13 @@ class MapRenderer(
         val line = stroke(1f * density)
 
         fun paint() {
-            for (level in 0..GLASS_STEPS) {
-                val f = faces[level]
-                if (!f.used) continue
-                val t = level / GLASS_STEPS.toFloat()
-                for (i in 0..2) drawPath(f.walls[i], shades[i].copy(alpha = 1f - 0.68f * t), style = Fill)
-                drawPath(f.roof, roof.copy(alpha = 1f - 0.8f * t), style = Fill)
-                drawPath(f.roof, edge.copy(alpha = 1f - 0.2f * t), style = line)
-                f.rewind()
-            }
+            for (i in 0..2) drawPath(faces.walls[i], shades[i], style = Fill)
+            drawPath(faces.roof, roof, style = Fill)
+            drawPath(faces.roof, edge, style = line)
+            faces.rewind()
         }
-        for (f in faces) f.rewind()
+        faces.rewind()
 
-        val now = started.elapsedNow().inWholeMilliseconds
         for ((index, solid) in seen.withIndex()) {
             val r = solid.ring
             val points = r.size / 2
@@ -459,21 +501,9 @@ class MapRenderer(
             }
             if (right < 0 || left > size.width || down < 0 || up > size.height) continue
 
-            // So close that it fills a good part of the screen (the camera would be inside it), or over the way
-            val hides = (lens.depth(solid.y) < 0.82f && down - up > size.height * 0.16f) || clear.meets(left, up, right, down)
-            val state = glass.getOrPut(solid.block) { Glass(if (hides) 1f else 0f, if (hides) now else -GLASS_HOLD, now) }
-            if (hides) state.hid = now
-            val wanted = if (now - state.hid < GLASS_HOLD) 1f else 0f
-            val step = (now - state.seen).coerceIn(0L, 100L) / 250f
-            state.amount = if (wanted > state.amount) minOf(wanted, state.amount + step) else maxOf(wanted, state.amount - step)
-            state.seen = now
-            if (state.amount != wanted || (wanted == 1f && !hides)) rising = true
-            val level = (state.amount * GLASS_STEPS + 0.5f).toInt()
-
             val own = solid.block.ring
             val way = solid.block.way
-            val look = faces[level]
-            look.used = true
+            val look = faces
             for (i in 0 until points - 1) {
                 val nx = (r[i * 2 + 3] - r[i * 2 + 1]) * way
                 val ny = -(r[i * 2 + 2] - r[i * 2]) * way
@@ -495,7 +525,6 @@ class MapRenderer(
             if (left2 < ONE_BY_ONE || left2 % 8 == 0) paint()
         }
         paint()
-        if (glass.size > 3 * MOST_SOLIDS) glass.values.removeAll { now - it.seen > 2_000 }
         // As far as this phone draws without falling behind, little by little
         val took = began.elapsedNow().inWholeMicroseconds
         if (took > 9_000 || found.size > MOST_SOLIDS) reach = maxOf(LEAST_REACH, reach - 0.015f)

@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.data.Step
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.sanobld.suite.maps.data.habitFor
@@ -642,8 +643,9 @@ class Navigator(
         if (text.isEmpty() || !settings.get(MapsPrefs.voice)) return
         val language = LocaleManager.code.value
         val chosen = Voices.ready(settings.get(MapsPrefs.voiceModel), language)
-        if (chosen == null) speaker?.speak(text, language)
-        else Voices.packs?.speak(chosen, spokenNumbers(text, language), language, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(text, language) }
+        val said = spokenText(text, language)
+        if (chosen == null) speaker?.speak(said, language)
+        else Voices.packs?.speak(chosen, spokenNumbers(said, language), language, if (settings.get(MapsPrefs.softVoice)) 0.45f else 1f) { speaker?.speak(said, language) }
     }
 
     private var guided: TimeSource.Monotonic.ValueTimeMark? = null
@@ -662,7 +664,7 @@ class Navigator(
         speaker?.soft(settings.get(MapsPrefs.softVoice))
         speaker?.chime()
         scope.launch {
-            delay(600)
+            delay(350)
             // A turn being said is not cut: the alert waits for its end
             guided?.let { delay((3_500 - it.elapsedNow().inWholeMilliseconds).coerceAtLeast(0)) }
             say(text)
@@ -732,12 +734,32 @@ class Navigator(
         if (told.add("zone-${(zone.from / 100).toInt()}")) alert(tx("maps_danger_zone"))
     }
 
+    private var prepared = ""
+
+    private fun prepare(text: String) {
+        val language = LocaleManager.code.value
+        val chosen = Voices.ready(settings.get(MapsPrefs.voiceModel), language) ?: return
+        val said = spokenNumbers(spokenText(text, language), language)
+        if (said == prepared) return
+        prepared = said
+        Voices.packs?.prepare(chosen, said, language)
+    }
+
     /** Each instruction is said far ahead, then close, then on the spot; faster means earlier. */
     private fun announce(t: Trip.Driving, p: Progress, speed: Double) {
         val step = p.next ?: return
         val now = if (t.travel == Travel.Car) maxOf(40.0, speed * 4) else 15.0
         val near = if (t.travel == Travel.Car) maxOf(200.0, speed * 15) else 60.0
         val far = if (t.travel == Travel.Car) maxOf(800.0, speed * 40) else 0.0
+        // The natural voice takes a moment to make a sentence: the next one is made before it is needed
+        if (settings.get(MapsPrefs.voice) && !settings.get(MapsPrefs.alertsOnly)) {
+            val coming = when {
+                p.toNext > far && far > 0 -> far
+                p.toNext > near -> near
+                else -> null
+            }
+            if (coming == null || p.toNext - coming < coming * 0.5) prepare(sentence(step, coming, lane = coming == near))
+        }
         val stage = when {
             p.toNext <= now -> 0
             p.toNext <= near -> 1
@@ -748,7 +770,17 @@ class Navigator(
         if (!told.add(key)) return
         // Having said the closer one, the farther ones are pointless
         for (s in stage..2) told.add("${step.at}-$s")
-        guide(spokenInstruction(step, if (stage == 0) null else p.toNext, settings.get(MapsPrefs.units)))
+        // Told at the very distance that was prepared, when it is that close to it
+        val at = if (stage == 1) near else far
+        val told = if (p.toNext > at * 0.85 && p.toNext <= at) at else p.toNext
+        guide(sentence(step, if (stage == 0) null else told, lane = stage == 1))
+    }
+
+    /** The instruction, and on the way to it the side of the road to be on. */
+    private fun sentence(step: Step, metres: Double?, lane: Boolean): String {
+        val said = spokenInstruction(step, metres, settings.get(MapsPrefs.units))
+        val side = step.side.takeIf { lane } ?: return said
+        return "${said.trimEnd('.', '。')}. ${tx("maps_lane_$side")}"
     }
 
     private fun reroute(t: Trip.Driving, fix: Fix) {

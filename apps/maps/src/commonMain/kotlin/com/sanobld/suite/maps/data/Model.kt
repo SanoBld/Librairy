@@ -42,7 +42,42 @@ data class Step(
     val exit: Int = 0,
     /** Point of the route where a roundabout is left, -1 when not told. */
     val until: Int = -1,
-)
+    /** The lanes before the turn, from the left; empty when not told. */
+    val lanes: List<Lane> = emptyList(),
+    /** Number of the motorway exit, as on the signs. */
+    val exitNumber: String = "",
+    /** Where the signs say it leads. */
+    val toward: String = "",
+) {
+    /** The side of the road to be on for the turn: "left", "right", "middle", or null when any will do. */
+    val side: String?
+        get() {
+            val good = lanes.indices.filter { lanes[it].active != 0 }
+            if (good.isEmpty() || good.size == lanes.size) return null
+            return when {
+                good.first() == 0 && good.last() < lanes.lastIndex -> "left"
+                good.last() == lanes.lastIndex && good.first() > 0 -> "right"
+                good.first() > 0 && good.last() < lanes.lastIndex -> "middle"
+                else -> null
+            }
+        }
+}
+
+/** One lane: the ways it goes and, among them, the one to take (Valhalla's bits, 0 when not this lane). */
+data class Lane(val directions: Int, val active: Int = 0)
+
+/** The arrow of a lane: the way to take, or straight on if the lane also goes straight. */
+fun laneArrow(bits: Int): Turn = when {
+    bits and 2 != 0 -> Turn.Straight
+    bits and 64 != 0 -> Turn.Right
+    bits and 8 != 0 -> Turn.Left
+    bits and (32 or 1024) != 0 -> Turn.SlightRight
+    bits and (16 or 512) != 0 -> Turn.SlightLeft
+    bits and 128 != 0 -> Turn.SharpRight
+    bits and 4 != 0 -> Turn.SharpLeft
+    bits and 256 != 0 -> Turn.UturnLeft
+    else -> Turn.Straight
+}
 
 /** Speed limit from the point [from] to the point [to] of the route, km/h. */
 data class SpeedSpan(val from: Int, val to: Int, val kmh: Int)

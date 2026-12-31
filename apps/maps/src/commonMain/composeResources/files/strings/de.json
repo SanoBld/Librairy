@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "{k} nach etwa {d}",
   "tx_maps_stops_none": "Hier nichts gefunden",
   "tx_maps_test_drive": "Testfahrt",
-  "tx_maps_simulation": "Simulation"
+  "tx_maps_simulation": "Simulation",
+  "tx_maps_buildings_auto": "Automatisch (flach in Großstädten)",
+  "tx_maps_exit_number": "Ausfahrt {n}",
+  "tx_maps_lane_right": "Bleiben Sie rechts",
+  "tx_maps_lane_left": "Bleiben Sie links",
+  "tx_maps_lane_middle": "Bleiben Sie auf der mittleren Spur"
  }
 }

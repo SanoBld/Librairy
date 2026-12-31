@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "{k} بعد {d} تقريبًا",
   "tx_maps_stops_none": "لم يُعثر على شيء هنا",
   "tx_maps_test_drive": "تجربة",
-  "tx_maps_simulation": "محاكاة"
+  "tx_maps_simulation": "محاكاة",
+  "tx_maps_buildings_auto": "تلقائي (مسطحة في المدن الكبيرة)",
+  "tx_maps_exit_number": "المخرج {n}",
+  "tx_maps_lane_right": "ابق في المسار الأيمن",
+  "tx_maps_lane_left": "ابق في المسار الأيسر",
+  "tx_maps_lane_middle": "ابق في المسار الأوسط"
  }
 }

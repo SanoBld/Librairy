@@ -569,6 +569,7 @@ fun valhallaRequest(r: RouteRequest): String = buildJsonObject {
     }
     put("language", valhallaLanguage(r.language))
     put("units", "kilometers")
+    if (r.travel == Travel.Car) put("turn_lanes", true)
     if (r.points.size == 2 && r.through.isEmpty()) put("alternates", 2)
 }.toString()
 
@@ -592,6 +593,9 @@ private fun valhallaTurn(type: Int) = when (type) {
     28, 29 -> Turn.Ferry
     else -> Turn.Straight
 }
+
+private fun signTexts(maneuver: kotlinx.serialization.json.JsonElement?, key: String): List<String> =
+    maneuver.path("sign", key).asArray().orEmpty().map { it["text"].text() }.filter { it.isNotEmpty() }.distinct()
 
 fun parseValhalla(json: String): List<Route> {
     val root = parseJson(json)
@@ -623,6 +627,9 @@ fun parseValhalla(json: String): List<Route> {
                     base + m["begin_shape_index"].int(),
                     m["verbal_pre_transition_instruction"].text().ifEmpty { m["instruction"].text() },
                     m["roundabout_exit_count"].int(),
+                    lanes = m["lanes"].asArray().orEmpty().map { Lane(it["directions"].int(), it["active"].int()) },
+                    exitNumber = signTexts(m, "exit_number_elements").firstOrNull().orEmpty(),
+                    toward = signTexts(m, "exit_toward_elements").take(2).joinToString(", "),
                 )
             }
         }

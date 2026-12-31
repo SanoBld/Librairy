@@ -389,6 +389,11 @@
   "tx_maps_stops_at": "{k} примерно через {d}",
   "tx_maps_stops_none": "Здесь ничего не найдено",
   "tx_maps_test_drive": "Пробный",
-  "tx_maps_simulation": "Симуляция"
+  "tx_maps_simulation": "Симуляция",
+  "tx_maps_buildings_auto": "Авто (плоские в больших городах)",
+  "tx_maps_exit_number": "Съезд {n}",
+  "tx_maps_lane_right": "Держитесь правой полосы",
+  "tx_maps_lane_left": "Держитесь левой полосы",
+  "tx_maps_lane_middle": "Держитесь средней полосы"
  }
 }

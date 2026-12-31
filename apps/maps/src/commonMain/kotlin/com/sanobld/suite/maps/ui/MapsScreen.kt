@@ -103,6 +103,7 @@ import com.sanobld.suite.maps.map.MapLook
 import com.sanobld.suite.maps.map.bearingAfter
 import com.sanobld.suite.maps.map.OVERHEAD_TILT
 import com.sanobld.suite.maps.map.guideView
+import com.sanobld.suite.maps.map.zoomKeeping
 import com.sanobld.suite.maps.map.roadBearing
 import com.sanobld.suite.maps.map.notable
 import kotlin.time.Instant
@@ -469,9 +470,13 @@ fun MapsScreen() {
             val to = guideView(
                 view, cameraStyle == "smart", driving.travel != Travel.Car, fix?.speed ?: 0.0, p.toNext, p.next?.turn, incoming,
                 p.next?.takeIf { it.at < route.points.lastIndex }?.let { bearingAfter(route, it) },
+                dense = map.dense,
             )
             map.tilt = to.tilt
-            map.follow(Camera(p.on, to.zoom, to.bearing, to.anchorY, to.anchorX + beside()), seconds, density)
+            // Near a turn its junction stays on screen, however close the camera would like to be
+            val junction = p.next?.takeIf { view != "north" && notable(it.turn) && p.toNext < 350 }?.let { route.points[it.at.coerceIn(0, route.points.lastIndex)] }
+            val zoom = junction?.let { zoomKeeping(to, p.on, it, to.anchorX + beside(), map.size, density) } ?: to.zoom
+            map.follow(Camera(p.on, zoom, to.bearing, to.anchorY, to.anchorX + beside()), seconds, density)
         } else {
             val at = fix?.point ?: return@LaunchedEffect
             val course = fix?.heading
@@ -589,7 +594,7 @@ fun MapsScreen() {
     val small by Maps.small.collectAsState()
     if (small && driving != null) {
         Box(Modifier.fillMaxSize()) {
-            MapView(map, navigator.tiles, colors, overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false, raised = style == "3d", hidden = hidden, calm = saver,
+            MapView(map, navigator.tiles, colors, overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false, raised = style == "3d" || style == "auto", adaptive = style == "auto", hidden = hidden, calm = saver,
                 speed = fix?.speed ?: 0.0, guided = driving.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done })
             SmallBanner(driving, units, Modifier.align(Alignment.TopCenter))
         }
@@ -609,7 +614,8 @@ fun MapsScreen() {
             modifier = Modifier.fillMaxSize(),
             pictures = navigator.pictures,
             flow = navigator.flow.takeIf { trafficLayer && trafficKey.isNotEmpty() },
-            raised = style == "3d",
+            raised = style == "3d" || style == "auto",
+            adaptive = style == "auto",
             hidden = hidden,
             calm = saver && driving != null,
             marks = marks && driving == null,
@@ -641,8 +647,7 @@ fun MapsScreen() {
             Column(Modifier.padding(top = 8.dp)) {
                 FasterCard(driving, navigator::takeFaster, navigator::refuseFaster)
                 if (panel == Panel.Driving) {
-                    DangerSign(driving, units)
-                    EventSign(driving, units)
+                    RoadAlerts(driving, units)
                     // Under what the road says, which pushes it down when something comes
                     val music by settings.collectAsState(MapsPrefs.music)
                     if (music && canControlMusic()) MusicPill()

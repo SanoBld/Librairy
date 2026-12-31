@@ -365,6 +365,32 @@ class LogicTest {
         assertEquals(300, com.sanobld.suite.maps.data.power(found.first()))
     }
 
+    /** What is written for the eye is said in words. */
+    @Test
+    fun ranksAreSaidInWords() {
+        fun fr(text: String) = com.sanobld.suite.maps.nav.spokenText(text, "fr")
+        assertEquals("Prenez la deuxième sortie", fr("Prenez la 2e sortie"))
+        assertEquals("la première à droite, puis la troisième", fr("la 1re à droite, puis la 3ème"))
+        assertEquals("Rue Saint-Jean, Avenue Foch", fr("Rue St-Jean, Av. Foch"))
+        assertEquals("Dans 200 mètres", fr("Dans 200 mètres"))
+        assertEquals("Take the second exit", com.sanobld.suite.maps.nav.spokenText("Take the 2nd exit", "en"))
+        assertEquals("la segunda salida", com.sanobld.suite.maps.nav.spokenText("la 2.ª salida", "es"))
+    }
+
+    /** A motorway exit: its number, where it leads, and the side to be on. */
+    @Test
+    fun exitsAndLanes() {
+        val step = com.sanobld.suite.maps.data.parseValhalla(
+            """{"trip":{"summary":{"length":1,"time":60},"legs":[{"shape":"_izlhA~rlgdF_{geC~ywl@","maneuvers":[{"type":20,"instruction":"Prenez la sortie 6","begin_shape_index":1,
+            "lanes":[{"directions":2},{"directions":2},{"directions":34,"active":32}],
+            "sign":{"exit_number_elements":[{"text":"6"}],"exit_toward_elements":[{"text":"Roissy"},{"text":"Goussainville"},{"text":"Autre"}]}}]}]}}""",
+        ).first().steps.first()
+        assertEquals("6", step.exitNumber)
+        assertEquals("Roissy, Goussainville", step.toward)
+        assertEquals("right", step.side)
+        assertEquals(com.sanobld.suite.maps.data.Turn.SlightRight, com.sanobld.suite.maps.data.laneArrow(step.lanes.last().active))
+    }
+
     @Test
     fun offlineAreas() {
         val area = com.sanobld.suite.maps.data.OfflineArea("Lyon | centre", 45.73, 4.80, 45.79, 4.88, 1234, 1_000_000)
