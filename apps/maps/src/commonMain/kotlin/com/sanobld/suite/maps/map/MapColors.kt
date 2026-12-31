@@ -35,6 +35,11 @@ data class MapColors(
     val travel: Travel? = null,
     /** The colour of the phone, that warms the marks. */
     val accent: Color = route,
+    /** The chip that names the road to take, in the tones of the phone. */
+    val chip: Color = route,
+    val onChip: Color = Color.White,
+    val chipMark: Color = route,
+    val onChipMark: Color = Color.White,
 ) {
     /** What is written over the colour of the route. */
     val onRoute: Color get() = if (route.red * 0.3f + route.green * 0.6f + route.blue * 0.1f > 0.62f) Color(0xFF10131C) else Color.White
@@ -130,21 +135,22 @@ fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standa
         buildingWall = lerp(plain.buildingWall, scheme.primaryContainer, if (dark) 0.06f else 0.4f).let { if (dark) it else lerp(it, tone, 0.08f) },
         casing = plain.casing.warm(if (dark) 0.04f else 0.08f),
     )
+    val toned = base.copy(chip = scheme.primaryContainer, onChip = scheme.onPrimaryContainer, chipMark = scheme.primary, onChipMark = scheme.onPrimary)
     return when (mode) {
-        MapMode.Standard -> base
+        MapMode.Standard -> toned
         // The roads are glass over the pictures, and the names are white with a dark edge
-        MapMode.Satellite -> base.copy(
+        MapMode.Satellite -> toned.copy(
             road = Color(0x59FFFFFF), secondary = Color(0x66FFFFFF), primary = Color(0x99FFE28A), motorway = Color(0xB3FFB84D),
             path = Color(0x80FFFFFF), rail = Color(0x66FFFFFF), boundary = Color(0xB3FFFFFF),
             text = Color.White, minorText = Color(0xFFE6E6E6), waterText = Color(0xFFCDE9FF), halo = Color(0xCC000000),
         )
         // Public transport stands out, the rest steps back
-        MapMode.Transit -> base.copy(
-            primary = base.road, motorway = lerp(base.road, base.motorway, 0.35f), primaryCasing = base.casing,
-            motorwayCasing = base.casing, rail = if (dark) Color(0xFFB9BDCB) else Color(0xFF5E6278), subway = Color(0xFFA23FC0),
+        MapMode.Transit -> toned.copy(
+            primary = toned.road, motorway = lerp(toned.road, toned.motorway, 0.35f), primaryCasing = toned.casing,
+            motorwayCasing = toned.casing, rail = if (dark) Color(0xFFB9BDCB) else Color(0xFF5E6278), subway = Color(0xFFA23FC0),
         )
-        MapMode.Bike -> base.copy(
-            primary = lerp(base.road, base.primary, 0.4f), motorway = lerp(base.road, base.motorway, 0.4f),
+        MapMode.Bike -> toned.copy(
+            primary = lerp(toned.road, toned.primary, 0.4f), motorway = lerp(toned.road, toned.motorway, 0.4f),
             cycleway = if (dark) Color(0xFF4FD173) else Color(0xFF0F9D45),
         )
     }

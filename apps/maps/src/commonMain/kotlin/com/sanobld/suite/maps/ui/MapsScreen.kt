@@ -578,6 +578,7 @@ fun MapsScreen() {
             d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
         turnName = driving?.progress?.next?.takeIf { notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
+        turnPicture = driving?.let { d -> d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 600 }?.picture(d.route) },
         turnRoad = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let { step ->
             // Points of the road taken, past the junction and before the next one, the best first
             val from = d.route.along[(if (step.until >= 0) step.until else step.at).coerceIn(0, d.route.points.lastIndex)]

@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material3.MaterialTheme
 import com.sanobld.suite.maps.map.MapFilter
 import com.sanobld.suite.maps.data.Route
 import com.sanobld.suite.maps.map.Sample
@@ -260,6 +261,7 @@ fun MapView(
     val worker = remember { Dispatchers.Default.limitedParallelism(1) }
     val scope = rememberCoroutineScope()
     val renderer = remember(measurer) { MapRenderer(measurer, scope, worker) }
+    renderer.signStyle = MaterialTheme.typography.titleSmall
     // The position is carried forward at each frame between two fixes, and the map with it while it follows
     val motion = remember { Motion() }
     var me by remember { mutableStateOf(overlay.me) }

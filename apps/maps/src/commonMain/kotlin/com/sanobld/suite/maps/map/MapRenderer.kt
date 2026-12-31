@@ -1,5 +1,8 @@
 package com.sanobld.suite.maps.map
 
+import androidx.compose.ui.graphics.vector.toPath
+import androidx.compose.ui.graphics.vector.VectorPath
+import androidx.compose.ui.graphics.vector.VectorGroup
 import com.sanobld.suite.maps.data.Travel
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.ui.graphics.PathOperation
@@ -119,6 +122,8 @@ data class Overlay(
     val turn: List<LatLon> = emptyList(),
     /** The road the next turn leads to and where, written in a bubble. */
     val turnName: String = "",
+    /** The arrow of that turn, shown beside the name. */
+    val turnPicture: ImageVector? = null,
     /** Points of the road the turn leads to, the best to name first. */
     val turnRoad: List<LatLon> = emptyList(),
     /** What of the screen is under the panels, in pixels: nothing is written there. */
@@ -150,7 +155,7 @@ data class PersonPin(
 )
 
 /** The wavy circle of Material You, of radius 1. */
-internal val cookiePath = Path().apply {
+internal val cookiePath by lazy { Path().apply {
     for (i in 0..72) {
         val a = i * kotlin.math.PI / 36
         val r = 1.04 + 0.07 * kotlin.math.cos(9 * a)
@@ -159,7 +164,7 @@ internal val cookiePath = Path().apply {
         if (i == 0) moveTo(x, y) else lineTo(x, y)
     }
     close()
-}
+} }
 
 /** The most squares drawn at once; the stores of tiles hold more. */
 /** The colour of a zone de danger, on the map and in its banner. */
@@ -340,9 +345,11 @@ class MapRenderer(
      * never over the way, the position or a panel; when there is no such room, nothing is written.
      */
     private fun DrawScope.signpost(overlay: Overlay, c: MapColors, camera: Camera, lens: Lens?, area: Rect, seen: (LatLon) -> Offset, here: Offset?) {
-        val written = tag(overlay.turnName.let { if (it.length > 26) it.take(25) + "…" else it }, c.onRoute)
-        val w = written.size.width + 22f * density
-        val h = written.size.height + 14f * density
+        val written = sign(overlay.turnName.let { if (it.length > 26) it.take(25) + "…" else it }, c.onChip)
+        // A chip of Material You: the arrow of the turn in its round, then the name
+        val lead = if (overlay.turnPicture == null) 14f * density else 42f * density
+        val w = lead + written.size.width + 16f * density
+        val h = maxOf(40f * density, written.size.height + 16f * density)
         val room = Rect(overlay.clearStart + 6f * density, overlay.clearTop, size.width - overlay.clearEnd, size.height - overlay.clearBottom)
         // The way ahead as it shows on the screen
         val route = overlay.routes.getOrNull(overlay.chosen).orEmpty()
@@ -357,7 +364,7 @@ class MapRenderer(
             val wide = board.inflate(margin)
             return (1 until way.size).none { crosses(way[it - 1], way[it], wide) }
         }
-        val tail = 14f * density
+        val tail = 18f * density
         for (place in overlay.turnRoad) {
             val tip = seen(place)
             if (!room.contains(tip)) continue
@@ -367,37 +374,55 @@ class MapRenderer(
                     val centre = Offset(tip.x + dx * (w / 2 + tail * reach), tip.y + dy * (h / 2 + tail * reach))
                     val board = Rect(centre.x - w / 2, centre.y - h / 2, centre.x + w / 2, centre.y + h / 2)
                     if (!free(board)) continue
-                    board(board, tip, c)
-                    drawText(written, topLeft = Offset(board.left + 11f * density, board.top + 7f * density))
+                    chip(board, tip, c, overlay.turnPicture)
+                    drawText(written, topLeft = Offset(board.left + lead, board.center.y - written.size.height / 2f))
                     return
                 }
             }
         }
     }
 
-    /** The board and its point, drawn as one shape. */
-    private fun DrawScope.board(board: Rect, tip: Offset, c: MapColors) {
-        val round = 9f * density
-        val shape = Path().apply { addRoundRect(RoundRect(board, CornerRadius(round))) }
-        // The foot of the point, on the side of the board that faces the road
-        val foot = Offset(tip.x.coerceIn(board.left + round * 1.6f, board.right - round * 1.6f), tip.y.coerceIn(board.top + 1f, board.bottom - 1f))
-        val towards = tip - foot
-        val length = towards.getDistance()
-        if (length > 1f) {
-            val side = Offset(-towards.y, towards.x) / length * (8f * density)
-            val point = Path().apply {
-                moveTo(foot.x + side.x, foot.y + side.y)
-                lineTo(tip.x, tip.y)
-                lineTo(foot.x - side.x, foot.y - side.y)
-                close()
-            }
-            shape.op(shape, point, PathOperation.Union)
+    /** The chip, raised like a card, held to its road by a short stem and a dot. */
+    private fun DrawScope.chip(board: Rect, tip: Offset, c: MapColors, picture: ImageVector?) {
+        val round = board.height / 2
+        // The stem leaves from the side of the chip that faces the road
+        val foot = Offset(tip.x.coerceIn(board.left + round, board.right - round), tip.y.coerceIn(board.top + 2f, board.bottom - 2f))
+        drawLine(Color.White, foot, tip, 7f * density, StrokeCap.Round)
+        drawLine(c.chipMark, foot, tip, 3.5f * density, StrokeCap.Round)
+        // A soft shadow, in a few faint layers
+        for (i in 1..4) {
+            val spread = i * density
+            drawRoundRect(
+                Color(0x0E000000), Offset(board.left - spread, board.top - spread + 2.5f * density),
+                Size(board.width + spread * 2, board.height + spread * 2), CornerRadius(round + spread),
+            )
         }
-        translate(0f, 2.5f * density) { drawPath(shape, Color(0x38000000)) }
-        drawPath(shape, c.route)
-        drawPath(shape, Color.White, style = Stroke(2f * density, join = StrokeJoin.Round))
-        drawCircle(Color.White, 4f * density, tip)
-        drawCircle(c.route, 2.2f * density, tip)
+        drawRoundRect(c.chip, board.topLeft, board.size, CornerRadius(round))
+        if (picture != null) {
+            val r = board.height / 2 - 5f * density
+            val middle = Offset(board.left + 5f * density + r, board.center.y)
+            drawCircle(c.chipMark, r, middle)
+            val scale = r * 1.5f / 24f
+            withTransform({
+                translate(middle.x - 12f * scale, middle.y - 12f * scale)
+                scale(scale, scale, Offset.Zero)
+            }) { picture(picture.root, c.onChipMark) }
+        }
+        drawCircle(Color(0x33000000), 8f * density, tip + Offset(0f, 1.5f * density))
+        drawCircle(Color.White, 7.5f * density, tip)
+        drawCircle(c.chipMark, 4.5f * density, tip)
+    }
+
+    /** An arrow of the guidance, whose lines are strokes and whose head is filled. */
+    private fun DrawScope.picture(group: VectorGroup, color: Color) {
+        for (node in group) when (node) {
+            is VectorGroup -> picture(node, color)
+            is VectorPath -> {
+                val path = node.pathData.toPath()
+                if (node.fill != null) drawPath(path, color, alpha = node.fillAlpha)
+                if (node.stroke != null) drawPath(path, color, node.strokeAlpha, Stroke(node.strokeLineWidth, cap = node.strokeLineCap, join = node.strokeLineJoin))
+            }
+        }
     }
 
     private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
@@ -1065,6 +1090,12 @@ class MapRenderer(
     /** Those standing on one another are told as one, with how many more: "Léa +2". */
     /** The names under people and cars, measured once rather than at each frame. */
     private val tags = HashMap<Pair<String, Color>, TextLayoutResult>()
+
+    /** How the chip of the next road is written: the type of the theme. */
+    var signStyle: TextStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+
+    private fun sign(text: String, color: Color): TextLayoutResult =
+        measurer.measure(text, signStyle.copy(color = color), maxLines = 1)
 
     private fun tag(text: String, color: Color): TextLayoutResult {
         if (tags.size > 60) tags.clear()
