@@ -119,7 +119,7 @@ jobs:
       - name: Prepare files and notes
         run: |
           mkdir -p flat-assets
-          find release-assets -type f -not -path '*/screenshots/*' -not -path '*/android-launch/*' -exec cp {} flat-assets/ \;
+          find release-assets -type f -not -path '*/screenshots/*' -not -path '*/*-launch/*' -not -path '*/*-launch-*/*' -exec cp {} flat-assets/ \;
           ls -la flat-assets
           NOTES=$(python3 tools/release.py notes "$TAG")
           {
