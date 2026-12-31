@@ -7,7 +7,17 @@
   2. To publish it, replace that heading:
          ## v1.2.0           every app
          ## Clock v1.2.1     the clock alone: only the clock offers an update
-         ## Map v1.3.1
+         ## v1.3.0-beta      pre-release
+     Several apps alone: one section each.
+  3. Push (or merge) this file to main: the release starts by itself.
+
+  Nothing is published while the top heading is not a version. The text of a section becomes the notes of its
+  version (GitHub, the apps, the site). See docs/publier.md.
+
+  Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
+-->
+
+## Map v1.3.1
 
 ### Improvements
 - **Map:** the map follows the way you travel: no footpaths at the wheel, cycle lanes on a bicycle, clear paths on foot
@@ -20,16 +30,6 @@
 - **Map:** the road name points at the road to take, never covers your way and no longer jumps about
 - **Map:** convoy: leaving really leaves, and cars find each other again after a lost connection
 - **Map:** walking routes no longer zigzag along every kerb
-
-## v1.3.0-beta      pre-release
-     Several apps alone: one section each.
-  3. Push (or merge) this file to main: the release starts by itself.
-
-  Nothing is published while the top heading is not a version. The text of a section becomes the notes of its
-  version (GitHub, the apps, the site). See docs/publier.md.
-
-  Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
--->
 
 ## v1.3.0
 
