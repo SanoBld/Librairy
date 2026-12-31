@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "news_1798723099",
+      "type": "update",
+      "title": "Librairy v1.3.0",
+      "body": "### Improvements\n- **Map:** a softer route colour in the light theme\n\n### Fixes\n- **All apps:** what is new in a version keeps its formatting: highlight, underline, tables, lists and links"
+    },
+    {
       "id": "news_1798699833",
       "type": "update",
       "title": "Weather v1.1.1",
