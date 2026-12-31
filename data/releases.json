@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T18:00:46Z",
+  "updated": "2026-12-31T23:12:54Z",
   "stars": 0,
   "releases": [
     {
@@ -37,7 +37,7 @@
         {
           "name": "Calculatrice-iphone.ipa",
           "size": 22017157,
-          "download_count": 2,
+          "download_count": 3,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Calculatrice-iphone.ipa"
         },
         {
@@ -163,7 +163,7 @@
         {
           "name": "Dictaphone-iphone.ipa",
           "size": 21761529,
-          "download_count": 2,
+          "download_count": 3,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Dictaphone-iphone.ipa"
         },
         {
@@ -289,7 +289,7 @@
         {
           "name": "Fichiers-iphone.ipa",
           "size": 22994682,
-          "download_count": 2,
+          "download_count": 3,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Fichiers-iphone.ipa"
         },
         {
@@ -415,7 +415,7 @@
         {
           "name": "Horloge-iphone.ipa",
           "size": 22655478,
-          "download_count": 2,
+          "download_count": 3,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Horloge-iphone.ipa"
         },
         {
@@ -541,7 +541,7 @@
         {
           "name": "Librairy-iphone.ipa",
           "size": 21653381,
-          "download_count": 2,
+          "download_count": 3,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Librairy-iphone.ipa"
         },
         {
@@ -667,7 +667,7 @@
         {
           "name": "Map-iphone.ipa",
           "size": 23139554,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Map-iphone.ipa"
         },
         {
@@ -793,7 +793,7 @@
         {
           "name": "Meteo-iphone.ipa",
           "size": 23709526,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Meteo-iphone.ipa"
         },
         {
@@ -1041,127 +1041,127 @@
         {
           "name": "Map-android-arm64.apk",
           "size": 37163655,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-android-arm64.apk"
         },
         {
           "name": "Map-android-armv7.apk",
           "size": 28923019,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-android-armv7.apk"
         },
         {
           "name": "Map-android-x86_64.apk",
           "size": 40919027,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-android-x86_64.apk"
         },
         {
           "name": "Map-android.apk",
           "size": 118744019,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-android.apk"
         },
         {
           "name": "Map-iphone.ipa",
           "size": 23149076,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-iphone.ipa"
         },
         {
           "name": "Map-linux-arm64.AppImage",
           "size": 124348936,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux-arm64.AppImage"
         },
         {
           "name": "Map-linux-arm64.deb",
           "size": 112127162,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux-arm64.deb"
         },
         {
           "name": "Map-linux-arm64.rpm",
           "size": 129561948,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux-arm64.rpm"
         },
         {
           "name": "Map-linux-arm64.zip",
           "size": 129873585,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux-arm64.zip"
         },
         {
           "name": "Map-linux.AppImage",
           "size": 125196792,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux.AppImage"
         },
         {
           "name": "Map-linux.deb",
           "size": 112652482,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux.deb"
         },
         {
           "name": "Map-linux.rpm",
           "size": 112728975,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux.rpm"
         },
         {
           "name": "Map-linux.zip",
           "size": 130610330,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-linux.zip"
         },
         {
           "name": "Map-macos-arm64.dmg",
           "size": 129385075,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-macos-arm64.dmg"
         },
         {
           "name": "Map-macos-arm64.zip",
           "size": 123388179,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-macos-arm64.zip"
         },
         {
           "name": "Map-macos-x64.dmg",
           "size": 131419260,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-macos-x64.dmg"
         },
         {
           "name": "Map-macos-x64.zip",
           "size": 125000145,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-macos-x64.zip"
         },
         {
           "name": "Map-Setup-arm64.exe",
           "size": 105586149,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-Setup-arm64.exe"
         },
         {
           "name": "Map-Setup.exe",
           "size": 107413328,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-Setup.exe"
         },
         {
           "name": "Map-windows-arm64.zip",
           "size": 124343167,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-windows-arm64.zip"
         },
         {
           "name": "Map-windows.zip",
           "size": 127136833,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-windows.zip"
         }
       ]
@@ -1177,55 +1177,55 @@
         {
           "name": "Map-android-arm64.apk",
           "size": 37163411,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-android-arm64.apk"
         },
         {
           "name": "Map-android-armv7.apk",
           "size": 28922775,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-android-armv7.apk"
         },
         {
           "name": "Map-android-x86_64.apk",
           "size": 40918783,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-android-x86_64.apk"
         },
         {
           "name": "Map-android.apk",
           "size": 118743775,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-android.apk"
         },
         {
           "name": "Map-iphone.ipa",
           "size": 23135591,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-iphone.ipa"
         },
         {
           "name": "Map-linux-arm64.AppImage",
           "size": 124344840,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-linux-arm64.AppImage"
         },
         {
           "name": "Map-linux-arm64.deb",
           "size": 112149320,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-linux-arm64.deb"
         },
         {
           "name": "Map-linux-arm64.rpm",
           "size": 129553968,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-linux-arm64.rpm"
         },
         {
           "name": "Map-linux-arm64.zip",
           "size": 129867204,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-linux-arm64.zip"
         },
         {
@@ -1279,13 +1279,13 @@
         {
           "name": "Map-Setup-arm64.exe",
           "size": 105584969,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-Setup-arm64.exe"
         },
         {
           "name": "Map-Setup.exe",
           "size": 107411021,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.1/Map-Setup.exe"
         },
         {
