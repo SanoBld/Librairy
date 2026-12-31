@@ -17,6 +17,11 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Map v1.2.1
+
+### Improvements
+- **Map:** a softer route colour in the light theme
+
 ## Weather v1.1.1
 
 ### Fixes

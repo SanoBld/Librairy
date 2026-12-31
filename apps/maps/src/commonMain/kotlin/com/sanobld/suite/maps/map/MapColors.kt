@@ -46,12 +46,12 @@ fun lineColor(key: String, dark: Boolean, scheme: ColorScheme): Color = when (ke
     "purple" -> if (dark) Color(0xFFB69DF8) else Color(0xFF7B52D9)
     "pink" -> if (dark) Color(0xFFFF82B2) else Color(0xFFD6336C)
     "orange" -> if (dark) Color(0xFFFFA354) else Color(0xFFE8650A)
-    // A greyed or pale accent would look dull on a light map: same hue, clear and full
-    else -> if (dark) scheme.primary else vivid(scheme.primary)
+    // Dark keeps the pale accent; on a light map the same hue, soft: deep enough to be followed, never flashy
+    else -> if (dark) scheme.primary else soft(scheme.primary)
 }
 
-/** [color] with its hue kept, at least this saturated and at a lightness that stands out on a pale ground. */
-fun vivid(color: Color, saturation: Float = 0.82f, lightness: Float = 0.5f): Color {
+/** [color] with its hue, moderately saturated and a little light: the calm cousin of the line of the dark map. */
+fun soft(color: Color, lightness: Float = 0.56f): Color {
     val high = maxOf(color.red, color.green, color.blue)
     val low = minOf(color.red, color.green, color.blue)
     val spread = high - low
@@ -62,8 +62,8 @@ fun vivid(color: Color, saturation: Float = 0.82f, lightness: Float = 0.5f): Col
         color.green -> (color.blue - color.red) / spread + 2f
         else -> (color.red - color.green) / spread + 4f
     }
-    val now = spread / (1f - kotlin.math.abs(high + low - 1f)).coerceAtLeast(0.001f)
-    return Color.hsl(hue.mod(360f), maxOf(now, saturation).coerceAtMost(1f), lightness)
+    val saturation = spread / (1f - kotlin.math.abs(high + low - 1f)).coerceAtLeast(0.001f)
+    return Color.hsl(hue.mod(360f), saturation.coerceIn(0.56f, 0.62f), lightness)
 }
 
 fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standard, look: MapLook = MapLook()): MapColors {
@@ -80,7 +80,7 @@ fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standa
         path = Color(0xFFC3B9AA), cycleway = Color(0xFF5DAF6B), rail = Color(0xFFB4B2BA), subway = Color(0xFFC08AD0),
         ferry = Color(0xFF6FA8D6), boundary = Color(0xFFA89BB8),
         text = Color(0xFF34343C), minorText = Color(0xFF77767E), waterText = Color(0xFF2A6C9C), halo = Color(0xF5FFFFFF),
-        route = route, routeCasing = lerp(route, Color.Black, 0.28f), routeOther = Color(0xFFAFB6C6),
+        route = route, routeCasing = lerp(route, Color.Black, 0.22f), routeOther = Color(0xFFAFB6C6),
         me = me, marker = Color(0xFFE8453C), onMarker = Color.White,
     ) else MapColors(
         true, mode,

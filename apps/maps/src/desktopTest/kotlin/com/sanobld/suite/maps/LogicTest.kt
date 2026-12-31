@@ -391,13 +391,13 @@ class LogicTest {
         assertEquals(com.sanobld.suite.maps.data.Turn.SlightRight, com.sanobld.suite.maps.data.laneArrow(step.lanes.last().active))
     }
 
-    /** A greyed accent is made clear, its hue kept; a grey one is left alone. */
+    /** A strong accent is softened on the light map, its hue kept; a grey one is left alone. */
     @Test
-    fun routeColourStaysTheirs() {
-        val slate = com.sanobld.suite.maps.map.vivid(androidx.compose.ui.graphics.Color(0xFF475AA0))
-        assertTrue(slate.blue > 0.85f && slate.red < 0.2f)
+    fun routeColourStaysSoft() {
+        val soft = com.sanobld.suite.maps.map.soft(androidx.compose.ui.graphics.Color(0xFF0040FF))
+        assertTrue(soft.blue > soft.red && soft.red > 0.25f && soft.blue < 0.86f)
         val grey = androidx.compose.ui.graphics.Color(0xFF777777)
-        assertEquals(grey, com.sanobld.suite.maps.map.vivid(grey))
+        assertEquals(grey, com.sanobld.suite.maps.map.soft(grey))
     }
 
     @Test
