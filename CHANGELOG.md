@@ -17,10 +17,13 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
-## Map v1.2.1
+## v1.3.0
 
 ### Improvements
 - **Map:** a softer route colour in the light theme
+
+### Fixes
+- **All apps:** what is new in a version keeps its formatting: highlight, underline, tables, lists and links
 
 ## Weather v1.1.1
 
