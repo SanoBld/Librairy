@@ -168,6 +168,12 @@ jobs:
             git push origin main
           fi
 
+      # A run started by the step below does not wake deploy-site.yml by itself: start it here.
+      - name: Rebuild the site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-site.yml --ref main
+
       # One run publishes one version: start the next one when the changelog announces more.
       - name: Publish the next version of the changelog
         if: needs.resolve.outputs.chain == 'true'
