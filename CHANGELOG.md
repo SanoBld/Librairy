@@ -17,7 +17,18 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
-## Next version
+## Weather v1.1.1
+
+### Fixes
+- Weather: with no town yet, the search field is ready to type as soon as the Places page opens.
+
+## Librairy v1.1.1
+
+### Fixes
+- **Librairy on Windows:** installers in .msi form now open
+- **Librairy:** when GitHub asks to wait, apps are no longer shown as having no file
+
+## Map v1.2.0
 
 ### Highlights
 - **Map:** 3D buildings in open areas, a flat map in dense town centres, the name of the next road on a signpost pointing the way
@@ -38,9 +49,6 @@
 ### Fixes
 - **Map:** 3D buildings no longer flicker, and cost less to draw
 - **Map:** a very imprecise position no longer moves the guidance
-- Weather: with no town yet, the search field is ready to type as soon as the Places page opens.
-- **Librairy on Windows:** installers in .msi form now open
-- **Librairy:** when GitHub asks to wait, apps are no longer shown as having no file
 
 ## v1.1.0
 
