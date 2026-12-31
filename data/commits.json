@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-31T10:40:51Z",
+  "updated": "2026-12-31T11:28:05Z",
   "commits": [
+    {
+      "sha": "c0f90f41c77400f115494712b2e2fc67c0e3b4d7",
+      "message": "Show the formatting of release notes in every app (#37)\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+      "date": "2026-12-31T11:27:49Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c0f90f41c77400f115494712b2e2fc67c0e3b4d7",
+      "tags": []
+    },
     {
       "sha": "98ee0032184d410b9a47ba16e21b9ff84a8ad740",
       "message": "Merge pull request #35 from SanoBld/claude/project-thread-s0w8c4\n\nReconstruire le site après chaque publication",

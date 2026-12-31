@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T10:40:49Z",
+  "updated": "2026-12-31T11:28:04Z",
   "stars": 0,
   "releases": [
     {
@@ -149,7 +149,7 @@
         {
           "name": "Map-android-arm64.apk",
           "size": 37146163,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.2.0/Map-android-arm64.apk"
         },
         {
