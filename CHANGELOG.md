@@ -17,7 +17,7 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
-## Next version
+## Map v1.3.2
 
 ### Improvements
 - **Map:** the zoom changes smoothly and stays close all the way round a roundabout
