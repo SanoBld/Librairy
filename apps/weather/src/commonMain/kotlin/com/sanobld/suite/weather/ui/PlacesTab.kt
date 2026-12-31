@@ -34,6 +34,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sanobld.suite.core.AppVisibility
@@ -110,6 +112,9 @@ fun PlacesTab() {
         }
     }
     val active = LocalPageActive.current
+    // With no town yet there is one thing to do here, so the search field is ready to type
+    val search = remember { FocusRequester() }
+    LaunchedEffect(active) { if (active && places.isEmpty()) search.requestFocus() }
     LaunchedEffect(places, active) {
         for (p in places) repo.loadSaved(p.id)
         if (active) {
@@ -129,7 +134,7 @@ fun PlacesTab() {
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 760.dp).fillMaxSize()) {
-                key(field) { M3SearchField(tx("weather_search"), { query = it }, initial = query) }
+                key(field) { M3SearchField(tx("weather_search"), { query = it }, Modifier.focusRequester(search), initial = query) }
                 val end = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + LocalBottomBarSpace.current)
                 when (val f = found) {
                     null -> LazyColumn(Modifier.fillMaxSize(), contentPadding = end, verticalArrangement = Arrangement.spacedBy(if (nothing) 2.dp else 10.dp)) {
