@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "Seta",
   "tx_maps_puck_car": "Carro",
   "tx_maps_puck_dot": "Ponto",
+  "tx_maps_sign": "No balão da rua",
+  "tx_maps_sign_none": "Nada",
+  "tx_maps_sign_distance": "Distância",
+  "tx_maps_sign_arrow": "Seta",
   "tx_maps_cruise": "Seguir quando em movimento",
   "tx_maps_contacts": "Contatos no mapa",
   "tx_maps_contacts_s": "Os endereços são enviados à busca para localizá-los",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "Siga pela faixa da direita",
   "tx_maps_lane_left": "Siga pela faixa da esquerda",
   "tx_maps_lane_middle": "Siga pela faixa do meio"
- },
-  "tx_maps_sign": "No balão da rua",
-  "tx_maps_sign_none": "Nada",
-  "tx_maps_sign_distance": "Distância",
-  "tx_maps_sign_arrow": "Seta"
+ }
 }

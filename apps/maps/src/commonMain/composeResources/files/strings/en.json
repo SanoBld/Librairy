@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "Arrow",
   "tx_maps_puck_car": "Car",
   "tx_maps_puck_dot": "Dot",
+  "tx_maps_sign": "On the road bubble",
+  "tx_maps_sign_none": "Nothing",
+  "tx_maps_sign_distance": "Distance",
+  "tx_maps_sign_arrow": "Arrow",
   "tx_maps_cruise": "Follow me when moving",
   "tx_maps_contacts": "Contacts on the map",
   "tx_maps_contacts_s": "Their addresses are sent to the search service to place them",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "Stay in the right lane",
   "tx_maps_lane_left": "Stay in the left lane",
   "tx_maps_lane_middle": "Stay in the middle lane"
- },
-  "tx_maps_sign": "On the road bubble",
-  "tx_maps_sign_none": "Nothing",
-  "tx_maps_sign_distance": "Distance",
-  "tx_maps_sign_arrow": "Arrow"
+ }
 }

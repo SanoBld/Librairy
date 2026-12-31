@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "Pfeil",
   "tx_maps_puck_car": "Auto",
   "tx_maps_puck_dot": "Punkt",
+  "tx_maps_sign": "In der Straßenblase",
+  "tx_maps_sign_none": "Nichts",
+  "tx_maps_sign_distance": "Entfernung",
+  "tx_maps_sign_arrow": "Pfeil",
   "tx_maps_cruise": "Beim Fahren mitführen",
   "tx_maps_contacts": "Kontakte auf der Karte",
   "tx_maps_contacts_s": "Ihre Adressen gehen an den Suchdienst, um sie zu verorten",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "Bleiben Sie rechts",
   "tx_maps_lane_left": "Bleiben Sie links",
   "tx_maps_lane_middle": "Bleiben Sie auf der mittleren Spur"
- },
-  "tx_maps_sign": "In der Straßenblase",
-  "tx_maps_sign_none": "Nichts",
-  "tx_maps_sign_distance": "Entfernung",
-  "tx_maps_sign_arrow": "Pfeil"
+ }
 }

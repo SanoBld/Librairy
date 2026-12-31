@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "Freccia",
   "tx_maps_puck_car": "Auto",
   "tx_maps_puck_dot": "Punto",
+  "tx_maps_sign": "Sul fumetto della via",
+  "tx_maps_sign_none": "Niente",
+  "tx_maps_sign_distance": "Distanza",
+  "tx_maps_sign_arrow": "Freccia",
   "tx_maps_cruise": "Seguimi in movimento",
   "tx_maps_contacts": "Contatti sulla mappa",
   "tx_maps_contacts_s": "I loro indirizzi vanno al servizio di ricerca per posizionarli",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "Resti nella corsia di destra",
   "tx_maps_lane_left": "Resti nella corsia di sinistra",
   "tx_maps_lane_middle": "Resti nella corsia centrale"
- },
-  "tx_maps_sign": "Sul fumetto della via",
-  "tx_maps_sign_none": "Niente",
-  "tx_maps_sign_distance": "Distanza",
-  "tx_maps_sign_arrow": "Freccia"
+ }
 }

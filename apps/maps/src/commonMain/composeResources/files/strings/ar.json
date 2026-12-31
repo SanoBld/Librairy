@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "سهم",
   "tx_maps_puck_car": "سيارة",
   "tx_maps_puck_dot": "نقطة",
+  "tx_maps_sign": "على فقاعة الشارع",
+  "tx_maps_sign_none": "لا شيء",
+  "tx_maps_sign_distance": "المسافة",
+  "tx_maps_sign_arrow": "سهم",
   "tx_maps_cruise": "تتبّعني أثناء الحركة",
   "tx_maps_contacts": "جهات الاتصال على الخريطة",
   "tx_maps_contacts_s": "تُرسل عناوينهم إلى خدمة البحث لتحديد مواقعها",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "ابق في المسار الأيمن",
   "tx_maps_lane_left": "ابق في المسار الأيسر",
   "tx_maps_lane_middle": "ابق في المسار الأوسط"
- },
-  "tx_maps_sign": "على فقاعة الشارع",
-  "tx_maps_sign_none": "لا شيء",
-  "tx_maps_sign_distance": "المسافة",
-  "tx_maps_sign_arrow": "سهم"
+ }
 }

@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "箭头",
   "tx_maps_puck_car": "汽车",
   "tx_maps_puck_dot": "圆点",
+  "tx_maps_sign": "道路气泡上显示",
+  "tx_maps_sign_none": "无",
+  "tx_maps_sign_distance": "距离",
+  "tx_maps_sign_arrow": "箭头",
   "tx_maps_cruise": "移动时跟随",
   "tx_maps_contacts": "在地图上显示联系人",
   "tx_maps_contacts_s": "地址会发送给搜索服务以定位",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "请靠右侧车道行驶",
   "tx_maps_lane_left": "请靠左侧车道行驶",
   "tx_maps_lane_middle": "请沿中间车道行驶"
- },
-  "tx_maps_sign": "道路气泡上显示",
-  "tx_maps_sign_none": "无",
-  "tx_maps_sign_distance": "距离",
-  "tx_maps_sign_arrow": "箭头"
+ }
 }

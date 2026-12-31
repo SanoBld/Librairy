@@ -321,6 +321,10 @@
   "tx_maps_puck_chevron": "Стрелка",
   "tx_maps_puck_car": "Машина",
   "tx_maps_puck_dot": "Точка",
+  "tx_maps_sign": "В метке улицы",
+  "tx_maps_sign_none": "Ничего",
+  "tx_maps_sign_distance": "Расстояние",
+  "tx_maps_sign_arrow": "Стрелка",
   "tx_maps_cruise": "Следовать при движении",
   "tx_maps_contacts": "Контакты на карте",
   "tx_maps_contacts_s": "Адреса отправляются в поиск, чтобы отметить их",
@@ -395,9 +399,5 @@
   "tx_maps_lane_right": "Держитесь правой полосы",
   "tx_maps_lane_left": "Держитесь левой полосы",
   "tx_maps_lane_middle": "Держитесь средней полосы"
- },
-  "tx_maps_sign": "В метке улицы",
-  "tx_maps_sign_none": "Ничего",
-  "tx_maps_sign_distance": "Расстояние",
-  "tx_maps_sign_arrow": "Стрелка"
+ }
 }
