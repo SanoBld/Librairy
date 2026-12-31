@@ -231,7 +231,7 @@ fun LookPage(nav: NavController) {
             row { Switch(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted) }
             row {
                 val value by settings.collectAsState(MapsPrefs.signExtra)
-                SettingChoiceRow(Icons.Rounded.Signpost, tx("maps_sign"), listOf("none", "distance", "arrow").map { ChoiceOption(it, tx("maps_sign_$it")) }, value, { settings.put(MapsPrefs.signExtra, it) })
+                SettingChoiceRow(Icons.Rounded.Signpost, tx("maps_sign"), listOf("off", "none", "distance", "arrow").map { ChoiceOption(it, tx("maps_sign_$it")) }, value, { settings.put(MapsPrefs.signExtra, it) })
             }
             row {
                 val value by settings.collectAsState(MapsPrefs.puck)

@@ -59,7 +59,7 @@ private fun Sky.icon() = when (this) {
 @Composable
 internal fun WeatherChip(weather: Weather, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Surface(modifier, shape = RoundedCornerShape(18.dp), color = scheme.surfaceContainerHigh, shadowElevation = 4.dp) {
+    Surface(modifier, shape = RoundedCornerShape(18.dp), color = scheme.surfaceContainerHigh) {
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

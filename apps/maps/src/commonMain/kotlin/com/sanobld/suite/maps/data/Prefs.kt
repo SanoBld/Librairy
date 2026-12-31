@@ -43,7 +43,7 @@ object MapsPrefs {
     /** A quieter voice and sound. */
     val softVoice = BoolPref("maps_voice_soft", false)
     /** The shape of the position: arrow | chevron | dot | car */
-    /** What goes before the road name on the chip of the next turn: none | distance | arrow */
+    /** The chip of the next road: off | none (the name alone) | distance | arrow */
     val signExtra = StringPref("maps_sign_extra", "none")
     val puck = StringPref("maps_puck", "arrow")
     /** Buttons for the music of the phone while guiding. */

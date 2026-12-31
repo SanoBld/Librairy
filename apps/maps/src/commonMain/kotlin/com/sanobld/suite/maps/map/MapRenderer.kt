@@ -219,7 +219,7 @@ class MapRenderer(
         private set
 
     /** Names are still appearing: draw another frame. */
-    val fading get() = names.fading || rising || peopleFade.fading || parkedFade.fading || carsFade.fading || glide.moving || foundFade.fading || stopsFade.fading || eventsFade.fading
+    val fading get() = names.fading || rising || posting || peopleFade.fading || parkedFade.fading || carsFade.fading || glide.moving || foundFade.fading || stopsFade.fading || eventsFade.fading
 
     /** The place marked under the finger, if there is one. */
     fun spotAt(at: Offset): SpotHit? = hits.lastOrNull { it.first.contains(at) }?.second
@@ -321,7 +321,7 @@ class MapRenderer(
         overlay.labels.forEachIndexed { i, (p, text) -> show(p) { label(it, text, i == overlay.chosen, colors) } }
         val events = if (alerts) overlay.events.mapIndexed { i, p -> p to overlay.eventKinds.getOrNull(i) } else emptyList()
         for ((e, a) in eventsFade.frame(events)) show(e.first) { at -> faded(a, at, 60f * density) { event(at, e.second) } }
-        if (overlay.turnName.isNotEmpty() && overlay.turnRoad.isNotEmpty()) signpost(overlay, colors, camera, lens, area, ::seen, here = me?.let(::seen))
+        signpost(overlay, colors, camera, lens, area, ::seen, here = me?.let(::seen))
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
@@ -346,71 +346,119 @@ class MapRenderer(
      * The name of the road to take, on a board whose point touches that very road. The board stands beside it,
      * never over the way, the position or a panel; when there is no such room, nothing is written.
      */
+    /** Where the chip of the next road stands and what it says, kept from one frame to the next. */
+    private class Sign(val key: Any, val place: LatLon, val dx: Float, val dy: Float, val reach: Float) {
+        var name = ""
+        var far = ""
+        var picture: ImageVector? = null
+        val born = TimeSource.Monotonic.markNow()
+        var cramped: TimeSource.Monotonic.ValueTimeMark? = null
+        var gone: TimeSource.Monotonic.ValueTimeMark? = null
+    }
+
+    private var post: Sign? = null
+
+    /** The chip is coming, going or about to move: draw again. */
+    private var posting = false
+
     private fun DrawScope.signpost(overlay: Overlay, c: MapColors, camera: Camera, lens: Lens?, area: Rect, seen: (LatLon) -> Offset, here: Offset?) {
-        val written = sign(overlay.turnName.let { if (it.length > 26) it.take(25) + "…" else it }, c.onChip)
-        // A chip of Material You: the name, and before it the arrow or the distance when chosen
-        val far = overlay.turnDistance.takeIf { it.isNotEmpty() && overlay.turnPicture == null }?.let { sign(it, c.onChipMark) }
-        val lead = when {
-            overlay.turnPicture != null -> 42f * density
-            far != null -> far.size.width + 29f * density
-            else -> 16f * density
+        posting = false
+        val wanted = overlay.turnName.isNotEmpty() && overlay.turnRoad.isNotEmpty()
+        val key: Any? = if (wanted) overlay.turnName to overlay.turnRoad.first() else null
+        post?.let { kept ->
+            if (kept.key != key && kept.gone == null) kept.gone = TimeSource.Monotonic.markNow()
+            if (kept.gone?.let { it.elapsedNow().inWholeMilliseconds >= SIGN_FADE } == true) post = null
         }
-        val w = lead + written.size.width + 16f * density
-        val h = maxOf(40f * density, written.size.height + 16f * density)
+        if (post == null && !wanted) return
         val room = Rect(overlay.clearStart + 6f * density, overlay.clearTop, size.width - overlay.clearEnd, size.height - overlay.clearBottom)
         // The way ahead as it shows on the screen
         val route = overlay.routes.getOrNull(overlay.chosen).orEmpty()
-        val way = (overlay.passed.coerceAtLeast(0) until route.size).mapNotNull { i ->
-            val flat = camera.toScreen(route[i], size, density)
-            if (lens == null || area.inflate(64f).contains(flat)) lens?.project(flat) ?: flat else null
+        val way by lazy {
+            (overlay.passed.coerceAtLeast(0) until route.size).mapNotNull { i ->
+                val flat = camera.toScreen(route[i], size, density)
+                if (lens == null || area.inflate(64f).contains(flat)) lens?.project(flat) ?: flat else null
+            }
         }
-        val margin = 9f * density
-        fun free(board: Rect): Boolean {
+        val tail = 12f * density
+        fun board(sign: Sign, tip: Offset): Rect {
+            val written = sign(sign.name, c.onChip)
+            val lead = lead(sign, c)
+            val w = lead + written.size.width + 16f * density
+            val h = maxOf(40f * density, written.size.height + 16f * density)
+            val centre = Offset(tip.x + sign.dx * (w / 2 + tail * sign.reach), tip.y + sign.dy * (h / 2 + tail * sign.reach))
+            return Rect(centre.x - w / 2, centre.y - h / 2, centre.x + w / 2, centre.y + h / 2)
+        }
+        fun free(board: Rect, margin: Float): Boolean {
             if (board.left < room.left || board.top < room.top || board.right > room.right || board.bottom > room.bottom) return false
             if (here != null && board.inflate(30f * density).contains(here)) return false
             val wide = board.inflate(margin)
             return (1 until way.size).none { crosses(way[it - 1], way[it], wide) }
         }
-        val tail = 18f * density
-        for (place in overlay.turnRoad) {
-            val tip = seen(place)
-            if (!room.contains(tip)) continue
+        fun fill(sign: Sign) {
+            sign.name = overlay.turnName.let { if (it.length > 26) it.take(25) + "…" else it }
+            sign.far = overlay.turnDistance
+            sign.picture = overlay.turnPicture
+        }
+        if (post == null) {
             // Above first, then below, then the sides, then the corners further off
-            for ((dx, dy) in SIGN_PLACES) {
-                for (reach in floatArrayOf(1f, 2.2f)) {
-                    val centre = Offset(tip.x + dx * (w / 2 + tail * reach), tip.y + dy * (h / 2 + tail * reach))
-                    val board = Rect(centre.x - w / 2, centre.y - h / 2, centre.x + w / 2, centre.y + h / 2)
-                    if (!free(board)) continue
-                    chip(board, tip, c, overlay.turnPicture)
-                    if (far != null) {
-                        val inset = 5f * density
-                        val pill = Size(far.size.width + 18f * density, board.height - inset * 2)
-                        drawRoundRect(c.chipMark, Offset(board.left + inset, board.top + inset), pill, CornerRadius(pill.height / 2))
-                        drawText(far, topLeft = Offset(board.left + inset + 9f * density, board.center.y - far.size.height / 2f))
+            search@ for (place in overlay.turnRoad) {
+                if (!room.contains(seen(place))) continue
+                for ((dx, dy) in SIGN_PLACES) for (reach in floatArrayOf(1f, 2f)) {
+                    val sign = Sign(key!!, place, dx, dy, reach).also(::fill)
+                    // A new place has some air round it, so that it is not lost at the next move
+                    if (free(board(sign, seen(place)), 12f * density)) {
+                        post = sign
+                        break@search
                     }
-                    drawText(written, topLeft = Offset(board.left + lead, board.center.y - written.size.height / 2f))
-                    return
                 }
             }
         }
+        val sign = post ?: return
+        val leaving = sign.gone
+        if (leaving == null) fill(sign)
+        val tip = seen(sign.place)
+        val board = board(sign, tip)
+        if (leaving == null) {
+            // It stays where it is through a passing lack of room: only a lasting one moves it
+            if (free(board, 4f * density)) sign.cramped = null else {
+                val since = sign.cramped ?: TimeSource.Monotonic.markNow().also { sign.cramped = it }
+                if (since.elapsedNow().inWholeMilliseconds > SIGN_PATIENCE || !room.contains(tip)) sign.gone = TimeSource.Monotonic.markNow()
+                posting = true
+            }
+        }
+        val arrived = (sign.born.elapsedNow().inWholeMilliseconds / SIGN_FADE.toFloat()).coerceIn(0.05f, 1f)
+        val left = sign.gone?.let { 1f - it.elapsedNow().inWholeMilliseconds / SIGN_FADE.toFloat() } ?: 1f
+        val alpha = minOf(arrived, left).coerceIn(0f, 1f)
+        if (alpha < 1f) posting = true
+        faded(alpha, tip, board.width + 60f * density) {
+            val written = sign(sign.name, c.onChip)
+            chip(board, tip, c, sign.picture)
+            if (sign.picture == null && sign.far.isNotEmpty()) {
+                val far = sign(sign.far, c.onChipMark)
+                val inset = 5f * density
+                val pill = Size(far.size.width + 18f * density, board.height - inset * 2)
+                drawRoundRect(c.chipMark, Offset(board.left + inset, board.top + inset), pill, CornerRadius(pill.height / 2))
+                drawText(far, topLeft = Offset(board.left + inset + 9f * density, board.center.y - far.size.height / 2f))
+            }
+            drawText(written, topLeft = Offset(board.left + lead(sign, c), board.center.y - written.size.height / 2f))
+        }
     }
 
-    /** The chip, raised like a card, held to its road by a short stem and a dot. */
+    /** The room before the name: for the arrow, the distance, or a margin. */
+    private fun DrawScope.lead(sign: Sign, c: MapColors): Float = when {
+        sign.picture != null -> 42f * density
+        sign.far.isNotEmpty() -> sign(sign.far, c.onChipMark).size.width + 29f * density
+        else -> 16f * density
+    }
+
+    /** The chip, flat like the rest of Material You, held to its road by a short stem and a dot. */
     private fun DrawScope.chip(board: Rect, tip: Offset, c: MapColors, picture: ImageVector?) {
         val round = board.height / 2
         // The stem leaves from the side of the chip that faces the road
         val foot = Offset(tip.x.coerceIn(board.left + round, board.right - round), tip.y.coerceIn(board.top + 2f, board.bottom - 2f))
-        drawLine(Color.White, foot, tip, 7f * density, StrokeCap.Round)
-        drawLine(c.chipMark, foot, tip, 3.5f * density, StrokeCap.Round)
-        // A soft shadow, in a few faint layers
-        for (i in 1..4) {
-            val spread = i * density
-            drawRoundRect(
-                Color(0x0E000000), Offset(board.left - spread, board.top - spread + 2.5f * density),
-                Size(board.width + spread * 2, board.height + spread * 2), CornerRadius(round + spread),
-            )
-        }
+        drawLine(c.chipMark, foot, tip, 2.5f * density, StrokeCap.Round)
         drawRoundRect(c.chip, board.topLeft, board.size, CornerRadius(round))
+        drawRoundRect(c.chipMark, board.topLeft, board.size, CornerRadius(round), style = Stroke(1.5f * density))
         if (picture != null) {
             val r = board.height / 2 - 5f * density
             val middle = Offset(board.left + 5f * density + r, board.center.y)
@@ -421,9 +469,8 @@ class MapRenderer(
                 scale(scale, scale, Offset.Zero)
             }) { picture(picture.root, c.onChipMark) }
         }
-        drawCircle(Color(0x33000000), 8f * density, tip + Offset(0f, 1.5f * density))
-        drawCircle(Color.White, 7.5f * density, tip)
-        drawCircle(c.chipMark, 4.5f * density, tip)
+        drawCircle(Color.White, 6.5f * density, tip)
+        drawCircle(c.chipMark, 4f * density, tip)
     }
 
     /** An arrow of the guidance, whose lines are strokes and whose head is filled. */
@@ -1072,19 +1119,17 @@ class MapRenderer(
         if (length < 1f) return
         val u = way / length
         val side = Offset(-u.y, u.x)
+        // Narrower than the route all along, so that it reads as a mark on it and hides nothing
         val head = Path().apply {
-            val base = tip - u * (5f * density)
-            moveTo(tip.x + u.x * 9f * density, tip.y + u.y * 9f * density)
-            lineTo(base.x + side.x * 10f * density, base.y + side.y * 10f * density)
-            lineTo(base.x - side.x * 10f * density, base.y - side.y * 10f * density)
+            val base = tip - u * (7f * density)
+            moveTo(tip.x + u.x * 2f * density, tip.y + u.y * 2f * density)
+            lineTo(base.x + side.x * 6f * density, base.y + side.y * 6f * density)
+            lineTo(base.x - side.x * 6f * density, base.y - side.y * 6f * density)
             close()
         }
-        val edge = Color(0x59000000)
-        drawPath(line, edge, style = stroke(11f * density))
-        drawPath(head, edge, style = stroke(5f * density))
-        drawPath(line, Color.White, style = stroke(7f * density))
+        drawPath(line, Color.White, style = stroke(3.5f * density))
         drawPath(head, Color.White)
-        drawPath(head, Color.White, style = stroke(2f * density))
+        drawPath(head, Color.White, style = stroke(1.5f * density))
     }
 
     /** A time on a route: filled for the one chosen. */
@@ -1093,7 +1138,6 @@ class MapRenderer(
         val pad = Offset(9f * density, 5f * density)
         val box = Size(written.size.width + pad.x * 2, written.size.height + pad.y * 2)
         val corner = at - Offset(box.width / 2, box.height + 6f * density)
-        drawRoundRect(Color(0x33000000), corner + Offset(0f, 1.5f * density), box, CornerRadius(12f * density))
         drawRoundRect(if (chosen) c.route else Color.White, corner, box, CornerRadius(12f * density))
         drawText(written, topLeft = corner + pad)
     }
@@ -1156,7 +1200,6 @@ class MapRenderer(
             val at = lens?.project(flat) ?: flat
             val r = (if (quiet) 8f else 13f) * density
             faded(alpha, at, 220f * density) {
-                cookie(at + Offset(0f, density), r + 2f * density, Color(0x33000000))
                 cookie(at, r + 2f * density, Color.White)
                 cookie(at, r, first.color ?: if (first.kind == PinKind.Contact) c.marker else c.route)
                 val sign = first.icon ?: when (first.kind) {
@@ -1250,12 +1293,10 @@ class MapRenderer(
     private fun DrawScope.stopPin(at: Offset, kind: String, c: MapColors) {
         val half = 14f * density
         val middle = Offset(at.x, at.y - half - 9f * density)
-        drawOval(Color(0x40000000), Offset(at.x - 6f * density, at.y - 2.5f * density), Size(12f * density, 5f * density))
         drawLine(c.stop, middle, Offset(at.x, at.y - 1.5f * density), 4f * density, StrokeCap.Round)
         fun square(extra: Float, color: Color, down: Float = 0f) = drawRoundRect(
             color, Offset(middle.x - half - extra, middle.y - half - extra + down), Size((half + extra) * 2, (half + extra) * 2), CornerRadius((half + extra) * 0.64f),
         )
-        square(2f * density, Color(0x33000000), 1.5f * density)
         square(2f * density, Color.White)
         square(0f, c.stop)
         val glyph = stopGlyphs.getOrPut(kind) { (PlaceKind.entries.firstOrNull { it.key == kind }?.icon() ?: Icons.Rounded.Flag).outline() }
@@ -1269,9 +1310,7 @@ class MapRenderer(
     private fun DrawScope.pin(at: Offset, c: MapColors) {
         val r = 15f * density
         val head = Offset(at.x, at.y - 1.9f * r)
-        drawOval(Color(0x40000000), Offset(at.x - r * 0.45f, at.y - r * 0.16f), Size(r * 0.9f, r * 0.32f))
         drawLine(c.marker, head, Offset(at.x, at.y - 2f * density), 4f * density, StrokeCap.Round)
-        cookie(head + Offset(0f, density), r + 2.5f * density, Color(0x33000000))
         cookie(head, r + 2f * density, c.onMarker)
         cookie(head, r, c.marker)
         drawCircle(c.onMarker, r * 0.36f, head)
@@ -1302,12 +1341,6 @@ class MapRenderer(
         fun shade(color: Color, by: Float) = androidx.compose.ui.graphics.lerp(color, Color.Black, by)
         val edge = Color(0xFFC3C9DA)
 
-        fun shadow(radius: Float) {
-            val centre = at + Offset(0f, thick + 3f * density)
-            scale(1f, squash, centre) {
-                drawCircle(Brush.radialGradient(0.55f to Color(0x55101830), 1f to Color(0x00101830), center = centre, radius = radius * 1.45f), radius * 1.45f, centre)
-            }
-        }
         /** The wavy shape of Material You (or a plain disc), lit from the top, on its own thickness. */
         fun token(radius: Float, top: Color, bottom: Color, side: Color, depth: Float, wavy: Boolean) {
             fun DrawScope.shape(dy: Float, brush: Brush) {
@@ -1362,11 +1395,9 @@ class MapRenderer(
 
         if (arrow && puck != "dot") {
             if (puck == "chevron") {
-                shadow(22f * density)
                 pointer(23f * density, light(tint, 0.18f), tint, shade(tint, 0.3f), thick, Color.White, 5f * density)
             } else {
                 // The classic one: the white wavy token, its coloured heart and the arrow
-                shadow(25f * density)
                 token(25f * density, Color.White, Color(0xFFEDF0F7), edge, thick, wavy = true)
                 token(20f * density, light(tint, 0.3f), tint, shade(tint, 0.25f), 1.5f * density, wavy = true)
                 pointer(11.5f * density, onTint, androidx.compose.ui.graphics.lerp(onTint, tint, 0.16f), shade(tint, 0.3f), 2f * density, null, 2.6f * density)
@@ -1382,13 +1413,15 @@ class MapRenderer(
                     )
                 }
             }
-            shadow(13f * density)
             token(12.5f * density, Color.White, Color(0xFFEDF0F7), edge, thick * 0.7f, wavy = true)
             token(8.5f * density, light(tint, 0.35f), tint, shade(tint, 0.25f), density, wavy = true)
         }
     }
 }
 
+/** How long the chip takes to come or go, and how long it bears a lack of room, in milliseconds. */
+private const val SIGN_FADE = 250L
+private const val SIGN_PATIENCE = 1200L
 private val SIGN_PLACES = listOf(0f to -1f, -1f to -0.6f, 1f to -0.6f, -1f to 0f, 1f to 0f, 0f to 1f, -1f to 1f, 1f to 1f)
 
 /** Whether the stretch from [a] to [b] goes through [box]. */

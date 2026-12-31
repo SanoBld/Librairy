@@ -576,9 +576,9 @@ fun MapsScreen() {
         turn = driving?.let { d ->
             val at = d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 400 }?.at ?: return@let null
             val along = d.route.along
-            d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
+            d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 18, along[at.coerceIn(0, along.lastIndex)] + 22))
         }.orEmpty(),
-        turnName = driving?.progress?.next?.takeIf { notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
+        turnName = driving?.progress?.next?.takeIf { signExtra != "off" && notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
         turnPicture = driving?.takeIf { signExtra == "arrow" }?.let { d -> d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 600 }?.picture(d.route) },
         turnDistance = driving?.takeIf { signExtra == "distance" && it.progress.toNext < 600 }?.let { distanceText(it.progress.toNext, units) }.orEmpty(),
         turnRoad = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let { step ->
