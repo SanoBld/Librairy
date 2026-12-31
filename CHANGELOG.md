@@ -21,6 +21,7 @@
 
 ### Fixes
 - **Librairy on Windows:** installers in .msi form now open
+- **Librairy:** when GitHub asks to wait, apps are no longer shown as having no file
 
 ## v1.1.0
 
