@@ -42,6 +42,8 @@ object MapsPrefs {
     val bumps = BoolPref("maps_bumps", true)
     /** A quieter voice and sound. */
     val softVoice = BoolPref("maps_voice_soft", false)
+    /** Only what is needed to find the way, as Waze does when asked. */
+    val briefVoice = BoolPref("maps_voice_brief", false)
     /** The shape of the position: arrow | chevron | dot | car */
     /** The chip of the next road: off | none (the name alone) | distance | arrow */
     val signExtra = StringPref("maps_sign_extra", "none")

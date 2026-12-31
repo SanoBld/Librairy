@@ -144,10 +144,14 @@ fun roundabout(degrees: Double): ImageVector {
     return roundabouts.getOrPut(exit) {
         val cx = 12f
         val cy = 12f
-        val r = 5.6f
+        val r = 4.9f
         fun at(a: Double, radius: Float) = (cx + radius * sin(a * kotlin.math.PI / 180).toFloat()) to (cy - radius * cos(a * kotlin.math.PI / 180).toFloat())
         // From the bottom of the ring, anticlockwise, to the exit; a U-turn goes nearly all the way round
-        val end = if (exit >= 150) -150 else exit
+        val end = if (exit >= 150 || exit <= -135) -135 else exit
+        // The corners of the picture leave more room than its sides: the road out is longer there, so that
+        // the head stands clear of the ring whichever way it points
+        val rad = end * kotlin.math.PI / 180
+        val reach = (12f / maxOf(kotlin.math.abs(sin(rad)), kotlin.math.abs(cos(rad))).toFloat()).coerceAtMost(13.8f)
         arrow("roundabout$exit") {
             line(0.35f, width = 2.6f) {
                 from(at(0.0, r).first, at(0.0, r).second)
@@ -161,10 +165,11 @@ fun roundabout(degrees: Double): ImageVector {
                     a = maxOf(a - 15, end)
                     at(a.toDouble(), r).let { to(it.first, it.second) }
                 }
-                at(end.toDouble(), r + 1f).let { to(it.first, it.second) }
+                // A piece of the road out, so that the head stands clear of the ring
+                at(end.toDouble(), reach - 3.8f).let { to(it.first, it.second) }
             }
-            val tip = at(end.toDouble(), 11.8f)
-            head(tip.first, tip.second, end.toFloat(), length = 5.2f)
+            val tip = at(end.toDouble(), reach)
+            head(tip.first, tip.second, end.toFloat(), length = 4.2f)
         }
     }
 }
@@ -185,7 +190,7 @@ internal fun TurnPicture(step: Step, route: Route, size: Dp, modifier: Modifier 
         Icon(step.picture(route), null, Modifier.size(size))
         if (step.turn == Turn.Roundabout && step.exit > 0) {
             // Sized with the picture and not with the fonts of the phone: it has to stay inside the ring
-            val text = with(LocalDensity.current) { (size * if (step.exit > 9) 0.23f else 0.28f).toSp() }
+            val text = with(LocalDensity.current) { (size * if (step.exit > 9) 0.2f else 0.25f).toSp() }
             Text(
                 "${step.exit}",
                 style = TextStyle(fontSize = text, lineHeight = text, fontWeight = FontWeight.ExtraBold, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)),

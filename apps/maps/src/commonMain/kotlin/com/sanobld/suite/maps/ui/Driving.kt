@@ -234,15 +234,15 @@ internal fun SmallBanner(trip: Trip.Driving, units: String, modifier: Modifier =
     }
 }
 
-/** Comes in from the side and leaves the same way, keeping what it showed while it goes. */
+/** Fades in where it goes and fades out, keeping what it showed while it goes: nothing springs up. */
 @Composable
 private fun <T : Any> Passing(value: T?, content: @Composable (T) -> Unit) {
     var last by remember { mutableStateOf(value) }
     if (value != null) last = value
     AnimatedVisibility(
         value != null,
-        enter = slideInHorizontally(spring(dampingRatio = 0.6f, stiffness = 400f)) { -it } + fadeIn() + scaleIn(initialScale = 0.8f) + expandVertically(),
-        exit = slideOutHorizontally(tween(220)) { -it } + fadeOut() + shrinkVertically(),
+        enter = fadeIn(tween(450, delayMillis = 100)) + expandVertically(tween(350)),
+        exit = fadeOut(tween(300)) + shrinkVertically(tween(350, delayMillis = 100)),
     ) { last?.let { content(it) } }
 }
 
@@ -307,11 +307,12 @@ internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
     val scheme = MaterialTheme.colorScheme
     val color by animateColorAsState(if (over) scheme.errorContainer else scheme.surfaceContainerHigh, tween(300))
     val ink by animateColorAsState(if (over) scheme.onErrorContainer else scheme.onSurface, tween(300))
-    // A new limit pops in; going over it makes its sign beat three times
+    // A new limit fades in; going over it makes its sign beat three times
     val beat = remember { Animatable(1f) }
+    val seen = remember { Animatable(1f) }
     LaunchedEffect(max) {
-        beat.snapTo(0.6f)
-        beat.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 350f))
+        seen.snapTo(0f)
+        seen.animateTo(1f, tween(500))
     }
     LaunchedEffect(over) {
         if (over) repeat(3) {
@@ -326,6 +327,7 @@ internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
                 Modifier.graphicsLayer {
                     scaleX = beat.value
                     scaleY = beat.value
+                    alpha = seen.value
                 }.size(52.dp).clip(CircleShape).background(Color(0xFFD32F2F)).padding(5.dp).clip(CircleShape).background(Color.White),
                 Alignment.Center,
             ) {
@@ -624,13 +626,13 @@ internal fun MusicPill() {
             Joined(2, 3, tx("maps_music_next"), Icons.Rounded.SkipNext, { musicKey(2) }, width = 56.dp)
         }
         val playing = track
-        if (playing != null || !allowed) Surface(
+        Passing((playing?.title ?: if (allowed) null else tx("maps_music_allow"))) { title -> Surface(
             if (allowed) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().m3Clickable({ askTrackAccess() }, shape = RoundedCornerShape(16.dp)),
             shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(playing?.title ?: tx("maps_music_allow"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        }
+        } }
     }
 }

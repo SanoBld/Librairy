@@ -39,7 +39,10 @@ class NeuralVoices(private val context: Context) : VoicePacks {
     private val speaking = Executors.newSingleThreadExecutor()
     private val downloading = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    /** The latest sentence asked: one still waiting when another comes is dropped. */
     private val turn = AtomicInteger()
+    /** Moves when the voice is told to be silent, the only thing that cuts a sentence being said. */
+    private val silenced = AtomicInteger()
     private var loaded: Pair<String, OfflineTts>? = null
 
     init {
@@ -185,12 +188,12 @@ class NeuralVoices(private val context: Context) : VoicePacks {
 
     override fun speak(voice: VoiceModel, text: String, language: String, volume: Float, otherwise: () -> Unit) {
         val mine = turn.incrementAndGet()
-        quiet()
+        val allowed = silenced.get()
         speaking.execute {
             if (turn.get() != mine) return@execute
             runCatching {
                 val audio = audio(voice, text, language)
-                if (turn.get() == mine) play(audio.first, audio.second, volume, mine)
+                if (turn.get() == mine) play(audio.first, audio.second, volume, allowed)
             }.onFailure { main.post(otherwise) }
         }
     }
@@ -217,7 +220,7 @@ class NeuralVoices(private val context: Context) : VoicePacks {
         speaking.execute { runCatching { audio(voice, text, language) } }
     }
 
-    private fun play(samples: FloatArray, rate: Int, volume: Float, mine: Int) {
+    private fun play(samples: FloatArray, rate: Int, volume: Float, allowed: Int) {
         if (samples.isEmpty()) return
         val audio = context.getSystemService(AudioManager::class.java)
         val attributes = AudioAttributes.Builder()
@@ -225,7 +228,10 @@ class NeuralVoices(private val context: Context) : VoicePacks {
         // Music is lowered while the sentence is said
         val focus = if (Build.VERSION.SDK_INT >= 26) AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build() else null
         if (Build.VERSION.SDK_INT >= 26) audio.requestAudioFocus(focus!!)
-        val pcm = ShortArray(samples.size) { (samples[it].coerceIn(-1f, 1f) * 32767).toInt().toShort() }
+        // A little silence around the words: the speakers of a car or a headset wake up late and close early
+        val before = rate / 8
+        val pcm = ShortArray(before + samples.size + rate / 4)
+        for (i in samples.indices) pcm[before + i] = (samples[i].coerceIn(-1f, 1f) * 32767).toInt().toShort()
         val out = AudioTrack(
             attributes,
             AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
@@ -236,11 +242,12 @@ class NeuralVoices(private val context: Context) : VoicePacks {
             out.setVolume(volume)
             track = out
             out.play()
-            val millis = pcm.size * 1000L / rate
+            // Until the last sample is out, not for the length of the sentence: the output starts late
+            val most = pcm.size * 1000L / rate + 2_000
             var waited = 0L
-            while (waited < millis && turn.get() == mine) {
-                Thread.sleep(50)
-                waited += 50
+            while (out.playbackHeadPosition < pcm.size && waited < most && silenced.get() == allowed) {
+                Thread.sleep(40)
+                waited += 40
             }
         } finally {
             track = null
@@ -264,6 +271,7 @@ class NeuralVoices(private val context: Context) : VoicePacks {
 
     override fun stop() {
         turn.incrementAndGet()
+        silenced.incrementAndGet()
         quiet()
     }
 }

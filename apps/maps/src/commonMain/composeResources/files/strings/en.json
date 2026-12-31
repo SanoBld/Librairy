@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "Exit {n}",
   "tx_maps_lane_right": "Stay in the right lane",
   "tx_maps_lane_left": "Stay in the left lane",
-  "tx_maps_lane_middle": "Stay in the middle lane"
+  "tx_maps_lane_middle": "Stay in the middle lane",
+  "tx_maps_say_exit": "Exit {n}",
+  "tx_maps_voice_brief": "Less talkative voice"
  }
 }

@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "Съезд {n}",
   "tx_maps_lane_right": "Держитесь правой полосы",
   "tx_maps_lane_left": "Держитесь левой полосы",
-  "tx_maps_lane_middle": "Держитесь средней полосы"
+  "tx_maps_lane_middle": "Держитесь средней полосы",
+  "tx_maps_say_exit": "Съезд {n}",
+  "tx_maps_voice_brief": "Меньше голосовых подсказок"
  }
 }

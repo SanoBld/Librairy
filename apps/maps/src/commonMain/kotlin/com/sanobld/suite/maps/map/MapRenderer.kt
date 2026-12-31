@@ -540,7 +540,7 @@ class MapRenderer(
         return stature != wanted
     }
 
-    private class Solid(val block: Block, val ring: FloatArray, val height: Float, val y: Float)
+    private class Solid(val block: Block, val ring: FloatArray, val height: Float, val y: Float, val strength: Float)
 
     /** The walls, lit by where they face, and the roofs of some buildings. */
     private class Faces {
@@ -606,7 +606,9 @@ class MapRenderer(
                     flat[i + 1] = origin.y + ex.y * r[i] + ey.y * r[i + 1]
                     sum += flat[i + 1]
                 }
-                found += Solid(b, flat, b.height * BUILDING_RISE * perMetre * grown * standing * sized * arrival, sum / (r.size / 2))
+                // One comes by fading in while it rises the rest of the way: never all at once
+                val strength = grown * standing * sized * arrival
+                found += Solid(b, flat, b.height * BUILDING_RISE * perMetre * (0.5f + 0.5f * strength), sum / (r.size / 2), strength)
             }
         }
         found.sortBy { it.y }
@@ -622,10 +624,13 @@ class MapRenderer(
         val shades = arrayOf(shaded, mix(shaded, lit, 0.5f), lit)
         val line = stroke(1f * density)
 
+        // How solid what waits to be painted is, from 1 to SHADES
+        var level = SHADES
         fun paint() {
-            for (i in 0..2) drawPath(faces.walls[i], shades[i], style = Fill)
-            drawPath(faces.roof, roof, style = Fill)
-            drawPath(faces.roof, edge, style = line)
+            val a = level / SHADES.toFloat()
+            for (i in 0..2) drawPath(faces.walls[i], shades[i], a, style = Fill)
+            drawPath(faces.roof, roof, a, style = Fill)
+            drawPath(faces.roof, edge, a, style = line)
             faces.rewind()
         }
         faces.rewind()
@@ -654,6 +659,14 @@ class MapRenderer(
                 down = maxOf(down, a.y, z.y)
             }
             if (right < 0 || left > size.width || down < 0 || up > size.height) continue
+
+            // The farthest of a crowded view thin out rather than blink at the limit of the count
+            val crowded = if (found.size > MOST_SOLIDS) ((index + 1f) / (MOST_SOLIDS / 10)).coerceAtMost(1f) else 1f
+            val mine = kotlin.math.ceil(solid.strength * crowded * SHADES).toInt().coerceIn(1, SHADES)
+            if (mine != level) {
+                paint()
+                level = mine
+            }
 
             val own = solid.block.ring
             val way = solid.block.way
@@ -1425,6 +1438,8 @@ class MapRenderer(
     }
 }
 
+/** How many strengths a building goes through as it fades in. */
+private const val SHADES = 8
 /** How long the chip takes to come or go, and how long it bears a lack of room, in milliseconds. */
 private const val SIGN_FADE = 250L
 private const val SIGN_PATIENCE = 1200L

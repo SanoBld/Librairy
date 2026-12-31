@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "Salida {n}",
   "tx_maps_lane_right": "Manténgase en el carril derecho",
   "tx_maps_lane_left": "Manténgase en el carril izquierdo",
-  "tx_maps_lane_middle": "Manténgase en el carril central"
+  "tx_maps_lane_middle": "Manténgase en el carril central",
+  "tx_maps_say_exit": "Salida {n}",
+  "tx_maps_voice_brief": "Voz menos habladora"
  }
 }

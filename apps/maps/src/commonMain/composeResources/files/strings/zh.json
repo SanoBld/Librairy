@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "出口 {n}",
   "tx_maps_lane_right": "请靠右侧车道行驶",
   "tx_maps_lane_left": "请靠左侧车道行驶",
-  "tx_maps_lane_middle": "请沿中间车道行驶"
+  "tx_maps_lane_middle": "请沿中间车道行驶",
+  "tx_maps_say_exit": "{n}号出口",
+  "tx_maps_voice_brief": "精简语音播报"
  }
 }
