@@ -573,6 +573,7 @@ fun MapsScreen() {
             d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
         turnName = driving?.progress?.next?.takeIf { notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
+        turnSide = driving?.progress?.next?.let { turnSide(it, driving.route) } ?: 0,
         turnAt = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let {
             // Named a little way down the road it leads to, so that the junction itself stays clear
             val from = d.route.along[it.at.coerceIn(0, d.route.points.lastIndex)]

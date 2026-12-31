@@ -162,11 +162,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 64.dp)) {
                         // The arrow grows a little as the turn comes
                         val near by animateFloatAsState(if (p.toNext < 80) 1.15f else 1f, spring(dampingRatio = 0.45f, stiffness = 300f))
-                        Box(Modifier.graphicsLayer { scaleX = near; scaleY = near }, Alignment.Center) {
-                            Icon(shown.picture(trip.route), null, Modifier.size(52.dp))
-                            // Which exit, in the middle of the roundabout
-                            if (shown.turn == Turn.Roundabout && shown.exit > 0) Text("${shown.exit}", Modifier.padding(bottom = 2.dp), fontSize = 12.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
-                        }
+                        TurnPicture(shown, trip.route, 54.dp, Modifier.graphicsLayer { scaleX = near; scaleY = near })
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         // A sentence: how far, what to do, then where to
@@ -186,7 +182,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         AnimatedVisibility(after != null && p.toNext < 400 && shown.turn != Turn.Arrive) {
                             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(tx("maps_then"), style = MaterialTheme.typography.labelMedium)
-                                if (after != null) Icon(after.picture(trip.route), null, Modifier.padding(start = 6.dp).size(22.dp))
+                                if (after != null) TurnPicture(after, trip.route, 28.dp, Modifier.padding(start = 6.dp))
                             }
                         }
                     }
@@ -232,7 +228,7 @@ internal fun SmallBanner(trip: Trip.Driving, units: String, modifier: Modifier =
     val step = trip.progress.next ?: return
     Surface(modifier.padding(6.dp).fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(step.picture(trip.route), null, Modifier.size(30.dp))
+            TurnPicture(step, trip.route, 34.dp)
             Text(distanceText(trip.progress.toNext, units), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
@@ -496,7 +492,7 @@ internal fun DrivingContent(trip: Trip.Driving, units: String, settings: Setting
         Heading(tx("maps_next_turns"))
         Group {
             for (step in steps.take(12)) Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(step.picture(trip.route), null, Modifier.size(28.dp))
+                TurnPicture(step, trip.route, 32.dp)
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(step.text, style = MaterialTheme.typography.bodyMedium)
                     Text(distanceText(trip.route.along[step.at] - done, units), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

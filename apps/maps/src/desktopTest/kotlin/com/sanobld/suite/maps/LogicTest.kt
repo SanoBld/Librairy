@@ -391,6 +391,15 @@ class LogicTest {
         assertEquals(com.sanobld.suite.maps.data.Turn.SlightRight, com.sanobld.suite.maps.data.laneArrow(step.lanes.last().active))
     }
 
+    /** A greyed accent is made clear, its hue kept; a grey one is left alone. */
+    @Test
+    fun routeColourStaysTheirs() {
+        val slate = com.sanobld.suite.maps.map.vivid(androidx.compose.ui.graphics.Color(0xFF475AA0))
+        assertTrue(slate.blue > 0.85f && slate.red < 0.2f)
+        val grey = androidx.compose.ui.graphics.Color(0xFF777777)
+        assertEquals(grey, com.sanobld.suite.maps.map.vivid(grey))
+    }
+
     @Test
     fun offlineAreas() {
         val area = com.sanobld.suite.maps.data.OfflineArea("Lyon | centre", 45.73, 4.80, 45.79, 4.88, 1234, 1_000_000)

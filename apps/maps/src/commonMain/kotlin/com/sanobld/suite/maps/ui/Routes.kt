@@ -278,7 +278,7 @@ private fun Steps(route: Route, units: String) {
         route.steps.forEachIndexed { i, step ->
             val metres = route.along[route.steps.getOrNull(i + 1)?.at ?: route.points.lastIndex] - route.along[step.at]
             Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(step.picture(route), null, Modifier.size(28.dp))
+                TurnPicture(step, route, 32.dp)
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(step.text, style = MaterialTheme.typography.bodyMedium)
                     if (metres > 0) Text(distanceText(metres, units), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

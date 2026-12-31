@@ -20,13 +20,14 @@
 ## Next version
 
 ### Highlights
-- **Map:** 3D buildings in open areas, a flat map in dense town centres, a glowing route and the name of the next road on the map
+- **Map:** 3D buildings in open areas, a flat map in dense town centres, the name of the next road on a signpost pointing the way
 - **Map:** save a trip for a chosen day, with a reminder on Android (to turn on in the settings)
 - **Map:** on long trips, suggested stops to refuel, charge or rest (to turn on in the settings)
 
 ### Improvements
 - **Map:** motorway exits with their number, direction and the lanes to take
 - **Map:** danger zones and road events on one short line
+- **Map:** a clean flat route line and clearer colours in the light theme
 - **Map:** new direction arrows that show the way not to take, and roundabouts with their real exit
 - **Map:** the voice says "second exit" in full and starts sooner
 - **Map:** closer view at junctions in town, road name kept off the junction, softer danger zones

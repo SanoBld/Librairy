@@ -1,5 +1,17 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -26,11 +38,11 @@ private class Arrow(name: String, private val mirror: Boolean = false) {
 
     private fun x(x: Float) = if (mirror) 24f - x else x
 
-    fun line(alpha: Float = 1f, draw: Pen.() -> Unit) {
+    fun line(alpha: Float = 1f, width: Float = 3.2f, draw: Pen.() -> Unit) {
         builder.addPath(
             pathData = PathBuilder().also { Pen(it).draw() }.nodes,
             stroke = SolidColor(Color.Black), strokeAlpha = alpha,
-            strokeLineWidth = 3.2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+            strokeLineWidth = width, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
         )
     }
 
@@ -132,24 +144,24 @@ fun roundabout(degrees: Double): ImageVector {
     return roundabouts.getOrPut(exit) {
         val cx = 12f
         val cy = 12f
-        val r = 4.6f
+        val r = 5.6f
         fun at(a: Double, radius: Float) = (cx + radius * sin(a * kotlin.math.PI / 180).toFloat()) to (cy - radius * cos(a * kotlin.math.PI / 180).toFloat())
         // From the bottom of the ring, anticlockwise, to the exit; a U-turn goes nearly all the way round
         val end = if (exit >= 150) -150 else exit
         arrow("roundabout$exit") {
-            line(0.35f) {
+            line(0.35f, width = 2.6f) {
                 from(at(0.0, r).first, at(0.0, r).second)
                 for (a in 15..360 step 15) at(a.toDouble(), r).let { to(it.first, it.second) }
             }
-            line {
-                from(cx, 22f)
+            line(width = 2.8f) {
+                from(cx, 22.5f)
                 to(cx, cy + r)
                 var a = 180
                 while (a > end) {
                     a = maxOf(a - 15, end)
                     at(a.toDouble(), r).let { to(it.first, it.second) }
                 }
-                at(end.toDouble(), r + 2f).let { to(it.first, it.second) }
+                at(end.toDouble(), r + 1f).let { to(it.first, it.second) }
             }
             val tip = at(end.toDouble(), 11.8f)
             head(tip.first, tip.second, end.toFloat(), length = 5.2f)
@@ -164,6 +176,30 @@ fun roundaboutAngle(step: Step, route: Route): Double {
     val before = bearing(points[step.at - 1], points[step.at])
     val after = bearing(points[step.until], points[step.until + 1])
     return (after - before + 540) % 360 - 180
+}
+
+/** The side a step goes to: 1 to the right, -1 to the left, 0 straight on. */
+fun turnSide(step: Step, route: Route): Int = when (step.turn) {
+    Turn.Right, Turn.SlightRight, Turn.SharpRight, Turn.UturnRight, Turn.KeepRight, Turn.ExitRight -> 1
+    Turn.Left, Turn.SlightLeft, Turn.SharpLeft, Turn.UturnLeft, Turn.KeepLeft, Turn.ExitLeft -> -1
+    Turn.Roundabout -> roundaboutAngle(step, route).let { if (it > 30) 1 else if (it < -30) -1 else 0 }
+    else -> 0
+}
+
+/** The picture of a step with, on a roundabout, the number of the exit in its ring. */
+@Composable
+internal fun TurnPicture(step: Step, route: Route, size: Dp, modifier: Modifier = Modifier) {
+    Box(modifier.size(size), Alignment.Center) {
+        Icon(step.picture(route), null, Modifier.size(size))
+        if (step.turn == Turn.Roundabout && step.exit > 0) {
+            // Sized with the picture and not with the fonts of the phone: it has to stay inside the ring
+            val text = with(LocalDensity.current) { (size * if (step.exit > 9) 0.23f else 0.28f).toSp() }
+            Text(
+                "${step.exit}",
+                style = TextStyle(fontSize = text, lineHeight = text, fontWeight = FontWeight.ExtraBold, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)),
+            )
+        }
+    }
 }
 
 /** The picture of a step on its route: a roundabout shows its real exit. */

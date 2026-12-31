@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.map
 
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.geometry.RoundRect
 import kotlin.time.TimeSource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.translate
@@ -114,6 +116,8 @@ data class Overlay(
     /** The road the next turn leads to and where, written in a bubble. */
     val turnName: String = "",
     val turnAt: LatLon? = null,
+    /** Where the turn goes: 1 to the right, -1 to the left, 0 straight on. */
+    val turnSide: Int = 0,
     /** The destination dropping into place: its size, and the ring it sends out, from 0 to 1. */
     val drop: Float = 1f,
     val ring: Float = 1f,
@@ -302,7 +306,7 @@ class MapRenderer(
         overlay.labels.forEachIndexed { i, (p, text) -> show(p) { label(it, text, i == overlay.chosen, colors) } }
         val events = if (alerts) overlay.events.mapIndexed { i, p -> p to overlay.eventKinds.getOrNull(i) } else emptyList()
         for ((e, a) in eventsFade.frame(events)) show(e.first) { at -> faded(a, at, 60f * density) { event(at, e.second) } }
-        overlay.turnAt?.takeIf { overlay.turnName.isNotEmpty() }?.let { p -> show(p) { road(it, overlay.turnName, colors) } }
+        overlay.turnAt?.takeIf { overlay.turnName.isNotEmpty() }?.let { p -> show(p) { road(it, overlay.turnName, overlay.turnSide, colors) } }
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
@@ -323,16 +327,47 @@ class MapRenderer(
         drawPath(ahead, c.route.copy(alpha = 0.38f * strength), style = stroke(7f * density))
     }
 
-    /** A bubble naming a road, held above the place and apart from it: nothing points into the junction. */
-    private fun DrawScope.road(at: Offset, name: String, c: MapColors) {
-        val written = tag(if (name.length > 28) name.take(27) + "…" else name, c.onRoute)
-        val w = written.size.width + 20f * density
-        val h = written.size.height + 10f * density
-        val corner = Offset((at.x - w * 0.3f).coerceIn(4f, maxOf(4f, size.width - w - 68f * density)), at.y - h - 26f * density)
-        drawRoundRect(Color(0x40000000), corner + Offset(0f, 2f * density), Size(w, h), CornerRadius(10f * density))
-        drawRoundRect(c.route, corner, Size(w, h), CornerRadius(10f * density))
-        drawRoundRect(c.onRoute.copy(alpha = 0.6f), corner, Size(w, h), CornerRadius(10f * density), style = Stroke(1.5f * density))
-        drawText(written, topLeft = corner + Offset(10f * density, 5f * density))
+    /**
+     * The road to take, on a signpost beside the way: its point is on the side the way turns, and it stands
+     * apart from the junction and from the line.
+     */
+    private fun DrawScope.road(at: Offset, name: String, side: Int, c: MapColors) {
+        val written = tag(if (name.length > 26) name.take(25) + "…" else name, c.onRoute)
+        val h = written.size.height + 14f * density
+        val tip = if (side == 0) 0f else h * 0.5f
+        val pad = 11f * density
+        val w = written.size.width + pad * 2 + tip
+        val gap = 20f * density
+        val left = when {
+            side > 0 -> at.x + gap
+            side < 0 -> at.x - gap - w
+            else -> at.x + gap
+        }.coerceIn(6f * density, maxOf(6f * density, size.width - w - 68f * density))
+        val top = at.y - h - 12f * density
+        val round = 9f * density
+        val body = if (side < 0) left + tip else left
+        val shape = Path().apply {
+            addRoundRect(RoundRect(body, top, body + w - tip, top + h, CornerRadius(round)))
+        }
+        if (side != 0) {
+            // The point of the arrow, joined to the board without a seam
+            val base = if (side > 0) body + w - tip - round else body + round
+            val end = if (side > 0) left + w else left
+            val shoulder = if (side > 0) body + w - tip else body
+            val point = Path().apply {
+                moveTo(base, top)
+                lineTo(shoulder, top)
+                lineTo(end, top + h / 2)
+                lineTo(shoulder, top + h)
+                lineTo(base, top + h)
+                close()
+            }
+            shape.op(shape, point, PathOperation.Union)
+        }
+        translate(0f, 2.5f * density) { drawPath(shape, Color(0x38000000)) }
+        drawPath(shape, c.route)
+        drawPath(shape, Color.White, style = Stroke(2f * density, join = StrokeJoin.Round))
+        drawText(written, topLeft = Offset(body + pad, top + 7f * density))
     }
 
     private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
@@ -900,11 +935,8 @@ class MapRenderer(
         }
         val points = overlay.routes.getOrNull(overlay.chosen)?.takeIf { it.size > 1 } ?: return
         for (zone in overlay.zones) if (zone.size > 1) {
-            // A soft coral halo round the way, bright enough to be seen and quiet enough to read through
-            val stretch = path(zone, 0, zone.lastIndex)
-            drawPath(stretch, DangerTint.copy(alpha = 0.16f), style = stroke(38f * density))
-            drawPath(stretch, DangerTint.copy(alpha = 0.32f), style = stroke(27f * density))
-            drawPath(stretch, DangerTint.copy(alpha = 0.9f), style = stroke(18f * density))
+            // One flat band that shows on both sides of the way
+            drawPath(path(zone, 0, zone.lastIndex), DangerTint, style = stroke((if (overlay.quiet) 20f else 17f) * density))
         }
         var from = overlay.passed.coerceIn(0, points.lastIndex)
         // Where the arrow is now, between two points of the route
@@ -937,15 +969,10 @@ class MapRenderer(
         if (from > 0 || cut != null) drawPath(joined(0, from), c.routeOther, style = stroke(6f * density))
         if (from < points.lastIndex) {
             val ahead = after(from, points.lastIndex)
-            // While guiding the way glows, to be found at a glance
-            val glow = overlay.quiet
-            if (glow) {
-                drawPath(ahead, c.route.copy(alpha = 0.14f), style = stroke(30f * density))
-                drawPath(ahead, c.route.copy(alpha = 0.3f), style = stroke(19f * density))
-            }
-            drawPath(ahead, c.routeCasing, style = stroke((if (glow) 13f else 11f) * density))
-            drawPath(ahead, c.route, style = stroke((if (glow) 10f else 7f) * density))
-            if (glow) drawPath(ahead, androidx.compose.ui.graphics.lerp(c.route, Color.White, 0.55f), style = stroke(3f * density))
+            // While guiding the way is wider, to be found at a glance: a flat line with a clean edge, no light round it
+            val wide = overlay.quiet
+            drawPath(ahead, c.routeCasing, style = stroke((if (wide) 14f else 11f) * density))
+            drawPath(ahead, c.route, style = stroke((if (wide) 10f else 7f) * density))
         }
         // Each stretch between two stops in its shade
         var start = 0
