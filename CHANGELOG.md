@@ -27,6 +27,7 @@
 ### Improvements
 - **Map:** motorway exits with their number, direction and the lanes to take
 - **Map:** danger zones and road events on one short line
+- **Map:** new direction arrows that show the way not to take, and roundabouts with their real exit
 - **Map:** the voice says "second exit" in full and starts sooner
 - **Map:** closer view at junctions in town, road name kept off the junction, softer danger zones
 - **Map:** the view from above is now slightly tilted and calm
