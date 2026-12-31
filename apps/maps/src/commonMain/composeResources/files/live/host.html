@@ -3,7 +3,7 @@
 <script>/*PEERJS*/</script>
 <script>
 // The phone's side: it keeps the last state and hands it to whoever opens the link. Nothing is stored anywhere.
-var peer = null, viewers = [], route = null, last = null, ID = null, closed = false;
+var peer = null, viewers = [], route = null, last = null, ID = null, over = false;
 function tell(name, value) { if (window.host && window.host[name]) window.host[name](value); }
 function count() { tell('viewers', viewers.filter(function (c) { return c.open; }).length); }
 function open(id) {
@@ -17,13 +17,21 @@ function open(id) {
     c.on('open', function () { if (route) c.send(route); if (last) c.send(last); count(); });
     c.on('close', function () { viewers = viewers.filter(function (v) { return v !== c; }); count(); });
   });
-  peer.on('disconnected', function () { if (!closed) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
-  peer.on('error', function (e) { tell('problem', String(e.type)); if (!closed && peer.destroyed) setTimeout(function () { open(ID); }, 5000); });
+  peer.on('disconnected', function () { if (!over) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
+  peer.on('error', function (e) { tell('problem', String(e.type)); if (!over && peer.destroyed) setTimeout(function () { open(ID); }, 5000); });
 }
 // ── Convoy: a few cars that see one another. The one who opened it passes the words of each to the others. ──
-var lead = false, up = null, mine = {}, others = {};
+var lead = false, up = null, mine = {}, others = {}, heardAt = 0, watch = null;
+// A phone that dies says no goodbye: the one leading beats every 5 s, and silence means knocking again
+var BEAT = '{"t":"beat"}';
+function beat() {
+  if (over) return;
+  if (lead) send(BEAT);
+  else if (up && up.open && Date.now() - heardAt > 20000) { var dead = up; up = null; try { dead.close(); } catch (e) {} reach(); }
+}
 function convoy(id, leading) {
   ID = id; lead = leading;
+  if (!watch) watch = setInterval(beat, 5000);
   peer = leading ? new Peer(id) : new Peer();
   peer.on('open', function () { if (!leading) reach(); });
   if (leading) peer.on('connection', function (c) {
@@ -44,21 +52,21 @@ function convoy(id, leading) {
       if (gone) { var bye = JSON.stringify({ t: 'gone', id: gone }); send(bye); tell('car', bye); }
     });
   });
-  peer.on('disconnected', function () { if (!closed) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
+  peer.on('disconnected', function () { if (!over) setTimeout(function () { if (!peer.destroyed) peer.reconnect(); }, 3000); });
   peer.on('error', function (e) {
     tell('problem', String(e.type));
-    if (closed) return;
+    if (over) return;
     if (peer.destroyed) setTimeout(function () { convoy(ID, lead); }, 5000);
     else if (!lead && e.type === 'peer-unavailable') setTimeout(reach, 5000);
   });
 }
 function reach() {
-  if (closed || lead || (up && up.open)) return;
+  if (over || lead || (up && up.open)) return;
   var c = peer.connect(ID, { reliable: true });
   up = c;
-  c.on('open', function () { for (var t in mine) c.send(mine[t]); });
-  c.on('data', function (d) { tell('car', String(d)); });
-  c.on('close', function () { if (up === c) up = null; if (!closed) setTimeout(reach, 5000); });
+  c.on('open', function () { heardAt = Date.now(); for (var t in mine) c.send(mine[t]); });
+  c.on('data', function (d) { heardAt = Date.now(); if (d !== BEAT) tell('car', String(d)); });
+  c.on('close', function () { if (up === c) up = null; if (!over) setTimeout(reach, 5000); });
 }
 // The last words of each car, for one who joins later
 function keep(from, d) {
@@ -83,7 +91,8 @@ function send(json) { viewers.forEach(function (c) { if (c.open) c.send(json); }
 function setRoute(json) { route = json; send(json); }
 function position(json) { last = json; send(json); }
 function end() {
-  closed = true;
+  over = true;
+  clearInterval(watch);
   if (mine.car) {
     var bye = JSON.stringify({ t: 'gone', id: JSON.parse(mine.car).id });
     if (lead) send(bye); else if (up && up.open) up.send(bye);

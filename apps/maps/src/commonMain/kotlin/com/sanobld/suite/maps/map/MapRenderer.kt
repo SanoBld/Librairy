@@ -1,5 +1,7 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.Travel
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.geometry.RoundRect
 import kotlin.time.TimeSource
@@ -77,6 +79,8 @@ data class Overlay(
     val passed: Int = 0,
     val destination: LatLon? = null,
     val stops: List<LatLon> = emptyList(),
+    /** What each stop is (the key of its PlaceKind, empty when unknown), for the sign drawn on it. */
+    val stopKinds: List<String> = emptyList(),
     /** Home, work, favourites and contacts, each with its own sign. */
     val people: List<PersonPin> = emptyList(),
     val me: LatLon? = null,
@@ -115,9 +119,13 @@ data class Overlay(
     val turn: List<LatLon> = emptyList(),
     /** The road the next turn leads to and where, written in a bubble. */
     val turnName: String = "",
-    val turnAt: LatLon? = null,
-    /** Where the turn goes: 1 to the right, -1 to the left, 0 straight on. */
-    val turnSide: Int = 0,
+    /** Points of the road the turn leads to, the best to name first. */
+    val turnRoad: List<LatLon> = emptyList(),
+    /** What of the screen is under the panels, in pixels: nothing is written there. */
+    val clearTop: Float = 0f,
+    val clearBottom: Float = 0f,
+    val clearEnd: Float = 0f,
+    val clearStart: Float = 0f,
     /** The destination dropping into place: its size, and the ring it sends out, from 0 to 1. */
     val drop: Float = 1f,
     val ring: Float = 1f,
@@ -296,7 +304,7 @@ class MapRenderer(
             show(car.point) { at -> faded(a, at, 120f * density) { car(at, camera.toScreen(car.point, size, density), car, camera.bearing, colors, lens, overlay.puck, ::leaned) } }
         }
         for ((p, a) in foundFade.frame(overlay.found)) show(p) { at -> faded(a, at, 30f * density) { dot(at, 7f * density, colors.route, Color.White) } }
-        for ((stop, a) in stopsFade.frame(overlay.stops.mapIndexed { i, p -> i to p })) show(stop.second) { at -> faded(a, at, 30f * density) { dot(at, 9f * density, legShade(colors.route, stop.first), Color.White) } }
+        for ((stop, a) in stopsFade.frame(overlay.stops.mapIndexed { i, p -> i to p })) show(stop.second) { at -> faded(a, at, 60f * density) { stopPin(at, overlay.stopKinds.getOrNull(stop.first).orEmpty(), colors) } }
         overlay.destination?.let { p ->
             show(p) { at ->
                 if (overlay.ring < 1f) drawCircle(colors.marker.copy(alpha = 0.45f * (1f - overlay.ring)), (8f + 46f * overlay.ring) * density, at)
@@ -306,7 +314,7 @@ class MapRenderer(
         overlay.labels.forEachIndexed { i, (p, text) -> show(p) { label(it, text, i == overlay.chosen, colors) } }
         val events = if (alerts) overlay.events.mapIndexed { i, p -> p to overlay.eventKinds.getOrNull(i) } else emptyList()
         for ((e, a) in eventsFade.frame(events)) show(e.first) { at -> faded(a, at, 60f * density) { event(at, e.second) } }
-        overlay.turnAt?.takeIf { overlay.turnName.isNotEmpty() }?.let { p -> show(p) { road(it, overlay.turnName, overlay.turnSide, colors) } }
+        if (overlay.turnName.isNotEmpty() && overlay.turnRoad.isNotEmpty()) signpost(overlay, colors, camera, lens, area, ::seen, here = me?.let(::seen))
         me?.let { me(camera, it, overlay, colors, lens, ::leaned) }
     }
 
@@ -328,38 +336,59 @@ class MapRenderer(
     }
 
     /**
-     * The road to take, on a signpost beside the way: its point is on the side the way turns, and it stands
-     * apart from the junction and from the line.
+     * The name of the road to take, on a board whose point touches that very road. The board stands beside it,
+     * never over the way, the position or a panel; when there is no such room, nothing is written.
      */
-    private fun DrawScope.road(at: Offset, name: String, side: Int, c: MapColors) {
-        val written = tag(if (name.length > 26) name.take(25) + "…" else name, c.onRoute)
+    private fun DrawScope.signpost(overlay: Overlay, c: MapColors, camera: Camera, lens: Lens?, area: Rect, seen: (LatLon) -> Offset, here: Offset?) {
+        val written = tag(overlay.turnName.let { if (it.length > 26) it.take(25) + "…" else it }, c.onRoute)
+        val w = written.size.width + 22f * density
         val h = written.size.height + 14f * density
-        val tip = if (side == 0) 0f else h * 0.5f
-        val pad = 11f * density
-        val w = written.size.width + pad * 2 + tip
-        val gap = 20f * density
-        val left = when {
-            side > 0 -> at.x + gap
-            side < 0 -> at.x - gap - w
-            else -> at.x + gap
-        }.coerceIn(6f * density, maxOf(6f * density, size.width - w - 68f * density))
-        val top = at.y - h - 12f * density
-        val round = 9f * density
-        val body = if (side < 0) left + tip else left
-        val shape = Path().apply {
-            addRoundRect(RoundRect(body, top, body + w - tip, top + h, CornerRadius(round)))
+        val room = Rect(overlay.clearStart + 6f * density, overlay.clearTop, size.width - overlay.clearEnd, size.height - overlay.clearBottom)
+        // The way ahead as it shows on the screen
+        val route = overlay.routes.getOrNull(overlay.chosen).orEmpty()
+        val way = (overlay.passed.coerceAtLeast(0) until route.size).mapNotNull { i ->
+            val flat = camera.toScreen(route[i], size, density)
+            if (lens == null || area.inflate(64f).contains(flat)) lens?.project(flat) ?: flat else null
         }
-        if (side != 0) {
-            // The point of the arrow, joined to the board without a seam
-            val base = if (side > 0) body + w - tip - round else body + round
-            val end = if (side > 0) left + w else left
-            val shoulder = if (side > 0) body + w - tip else body
+        val margin = 9f * density
+        fun free(board: Rect): Boolean {
+            if (board.left < room.left || board.top < room.top || board.right > room.right || board.bottom > room.bottom) return false
+            if (here != null && board.inflate(30f * density).contains(here)) return false
+            val wide = board.inflate(margin)
+            return (1 until way.size).none { crosses(way[it - 1], way[it], wide) }
+        }
+        val tail = 14f * density
+        for (place in overlay.turnRoad) {
+            val tip = seen(place)
+            if (!room.contains(tip)) continue
+            // Above first, then below, then the sides, then the corners further off
+            for ((dx, dy) in SIGN_PLACES) {
+                for (reach in floatArrayOf(1f, 2.2f)) {
+                    val centre = Offset(tip.x + dx * (w / 2 + tail * reach), tip.y + dy * (h / 2 + tail * reach))
+                    val board = Rect(centre.x - w / 2, centre.y - h / 2, centre.x + w / 2, centre.y + h / 2)
+                    if (!free(board)) continue
+                    board(board, tip, c)
+                    drawText(written, topLeft = Offset(board.left + 11f * density, board.top + 7f * density))
+                    return
+                }
+            }
+        }
+    }
+
+    /** The board and its point, drawn as one shape. */
+    private fun DrawScope.board(board: Rect, tip: Offset, c: MapColors) {
+        val round = 9f * density
+        val shape = Path().apply { addRoundRect(RoundRect(board, CornerRadius(round))) }
+        // The foot of the point, on the side of the board that faces the road
+        val foot = Offset(tip.x.coerceIn(board.left + round * 1.6f, board.right - round * 1.6f), tip.y.coerceIn(board.top + 1f, board.bottom - 1f))
+        val towards = tip - foot
+        val length = towards.getDistance()
+        if (length > 1f) {
+            val side = Offset(-towards.y, towards.x) / length * (8f * density)
             val point = Path().apply {
-                moveTo(base, top)
-                lineTo(shoulder, top)
-                lineTo(end, top + h / 2)
-                lineTo(shoulder, top + h)
-                lineTo(base, top + h)
+                moveTo(foot.x + side.x, foot.y + side.y)
+                lineTo(tip.x, tip.y)
+                lineTo(foot.x - side.x, foot.y - side.y)
                 close()
             }
             shape.op(shape, point, PathOperation.Union)
@@ -367,7 +396,8 @@ class MapRenderer(
         translate(0f, 2.5f * density) { drawPath(shape, Color(0x38000000)) }
         drawPath(shape, c.route)
         drawPath(shape, Color.White, style = Stroke(2f * density, join = StrokeJoin.Round))
-        drawText(written, topLeft = Offset(body + pad, top + 7f * density))
+        drawCircle(Color.White, 4f * density, tip)
+        drawCircle(c.route, 2.2f * density, tip)
     }
 
     private val arrivals = HashMap<TileId, TimeSource.Monotonic.ValueTimeMark>()
@@ -880,11 +910,15 @@ class MapRenderer(
             }
             Paint.Subway -> if (c.mode == MapMode.Transit && zoom >= 10) drawPath(path, c.subway, style = stroke(3f * density / scale))
             Paint.Boundary -> drawPath(path, c.boundary, style = stroke(1.2f * density / scale, dashed(8f * density, 6f * density)))
-            Paint.Path -> roadWidth(paint, zoom).let { w ->
-                if (w > 0) drawPath(path, c.path, style = stroke(w / scale, dashed(1.5f * w, 2.5f * w)))
+            // What can be walked: left out at the wheel, faint on a bicycle, made plain on foot
+            Paint.Path -> if (c.travel != Travel.Car) {
+                val walking = c.travel == Travel.Walk
+                // Plain to follow, without covering the streets
+                val w = if (walking) max(roadWidth(paint, zoom), if (zoom >= 14) density else 0f) else roadWidth(paint, zoom)
+                if (w > 0) drawPath(path, if (walking) lerp(c.path, c.text, 0.15f) else c.path, style = stroke(w / scale, dashed((if (walking) 2.5f else 1.5f) * w / scale, 2.5f * w / scale)))
             }
-            Paint.Cycleway -> {
-                val strong = c.mode == MapMode.Bike
+            Paint.Cycleway -> if (c.travel != Travel.Car) {
+                val strong = c.travel == Travel.Bike || c.mode == MapMode.Bike
                 val w = if (strong) max(roadWidth(paint, zoom), if (zoom >= 11) 2.2f * density else 0f) * 1.3f else roadWidth(paint, zoom)
                 if (w > 0) drawPath(path, c.cycleway.copy(alpha = if (strong) 1f else 0.55f), style = stroke(w / scale))
             }
@@ -1163,6 +1197,31 @@ class MapRenderer(
     }) { drawPath(cookiePath, color) }
 
     /** The destination: a wavy head on a short stem. */
+    private val stopGlyphs = HashMap<String, Path>()
+
+    /**
+     * A stop on the way: a soft square on a short stem, with the sign of what is there. Its colour is the third one
+     * of the theme, so that it is mistaken neither for the line nor for the arrival.
+     */
+    private fun DrawScope.stopPin(at: Offset, kind: String, c: MapColors) {
+        val half = 14f * density
+        val middle = Offset(at.x, at.y - half - 9f * density)
+        drawOval(Color(0x40000000), Offset(at.x - 6f * density, at.y - 2.5f * density), Size(12f * density, 5f * density))
+        drawLine(c.stop, middle, Offset(at.x, at.y - 1.5f * density), 4f * density, StrokeCap.Round)
+        fun square(extra: Float, color: Color, down: Float = 0f) = drawRoundRect(
+            color, Offset(middle.x - half - extra, middle.y - half - extra + down), Size((half + extra) * 2, (half + extra) * 2), CornerRadius((half + extra) * 0.64f),
+        )
+        square(2f * density, Color(0x33000000), 1.5f * density)
+        square(2f * density, Color.White)
+        square(0f, c.stop)
+        val glyph = stopGlyphs.getOrPut(kind) { (PlaceKind.entries.firstOrNull { it.key == kind }?.icon() ?: Icons.Rounded.Flag).outline() }
+        val g = 9.5f * density
+        withTransform({
+            translate(middle.x - g, middle.y - g)
+            scale(g / 12f, g / 12f, Offset.Zero)
+        }) { drawPath(glyph, c.onStop) }
+    }
+
     private fun DrawScope.pin(at: Offset, c: MapColors) {
         val r = 15f * density
         val head = Offset(at.x, at.y - 1.9f * r)
@@ -1284,4 +1343,23 @@ class MapRenderer(
             token(8.5f * density, light(tint, 0.35f), tint, shade(tint, 0.25f), density, wavy = true)
         }
     }
+}
+
+private val SIGN_PLACES = listOf(0f to -1f, -1f to -0.6f, 1f to -0.6f, -1f to 0f, 1f to 0f, 0f to 1f, -1f to 1f, 1f to 1f)
+
+/** Whether the stretch from [a] to [b] goes through [box]. */
+internal fun crosses(a: Offset, b: Offset, box: Rect): Boolean {
+    var t0 = 0f
+    var t1 = 1f
+    val d = b - a
+    for ((p, q) in listOf(-d.x to a.x - box.left, d.x to box.right - a.x, -d.y to a.y - box.top, d.y to box.bottom - a.y)) {
+        if (p == 0f) {
+            if (q < 0f) return false
+        } else {
+            val t = q / p
+            if (p < 0f) t0 = maxOf(t0, t) else t1 = minOf(t1, t)
+            if (t0 > t1) return false
+        }
+    }
+    return true
 }

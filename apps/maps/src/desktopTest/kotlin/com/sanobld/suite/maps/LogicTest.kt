@@ -400,6 +400,17 @@ class LogicTest {
         assertEquals(grey, com.sanobld.suite.maps.map.soft(grey))
     }
 
+    /** A board is kept off the way: what crosses it is seen, what passes beside is not. */
+    @Test
+    fun signBoardsStayOffTheWay() {
+        val board = androidx.compose.ui.geometry.Rect(10f, 10f, 50f, 30f)
+        fun at(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x, y)
+        assertTrue(com.sanobld.suite.maps.map.crosses(at(0f, 20f), at(100f, 20f), board))
+        assertTrue(com.sanobld.suite.maps.map.crosses(at(20f, 15f), at(25f, 18f), board))
+        assertTrue(!com.sanobld.suite.maps.map.crosses(at(0f, 40f), at(100f, 40f), board))
+        assertTrue(!com.sanobld.suite.maps.map.crosses(at(60f, 0f), at(60f, 100f), board))
+    }
+
     @Test
     fun offlineAreas() {
         val area = com.sanobld.suite.maps.data.OfflineArea("Lyon | centre", 45.73, 4.80, 45.79, 4.88, 1234, 1_000_000)

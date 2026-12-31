@@ -187,7 +187,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         }
                     }
                 }
-                if (!rerouting && shown.lanes.size > 1 && p.toNext < 800) Lanes(shown.lanes)
+                if (!rerouting && shown.side != null && p.toNext < 800) Lanes(shown.lanes)
             }
         }
     }

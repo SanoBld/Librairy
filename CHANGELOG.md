@@ -7,7 +7,17 @@
   2. To publish it, replace that heading:
          ## v1.2.0           every app
          ## Clock v1.2.1     the clock alone: only the clock offers an update
-         ## v1.3.0-beta      pre-release
+         ## Next version
+
+### Improvements
+- **Map:** the map follows the way you travel: no footpaths at the wheel, cycle lanes on a bicycle, clear paths on foot
+- **Map:** stops have their own sign and colour, with the icon of the place
+
+### Fixes
+- **Map:** the road name sign now points at the road to take and never covers your way
+- **Map:** convoy: leaving really leaves, and cars find each other again after a lost connection
+
+## v1.3.0-beta      pre-release
      Several apps alone: one section each.
   3. Push (or merge) this file to main: the release starts by itself.
 

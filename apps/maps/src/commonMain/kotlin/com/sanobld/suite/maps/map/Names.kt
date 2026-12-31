@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.Travel
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -275,6 +276,8 @@ internal class Names(private val measurer: TextMeasurer) {
         }
 
         fun name(name: Name, id: TileId) {
+            // At the wheel, footpaths and door numbers are only noise
+            if (c.travel == Travel.Car && (name.foot || name.kind == NameKind.Number)) return
             val p = world(id, name.x, name.y)
             val at = seen(p) ?: return
             if (name.kind != NameKind.Number && name.text in written) return
