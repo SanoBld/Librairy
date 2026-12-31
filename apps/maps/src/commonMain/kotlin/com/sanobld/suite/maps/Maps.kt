@@ -13,6 +13,9 @@ object Maps {
     /** The app is shown in a small window over another: only the map and the next turn fit. */
     val small = MutableStateFlow(false)
 
+    /** Only in a trial build: a trip can be driven on screen without moving, to try the guidance. */
+    var testDrive = false
+
     private var made: Navigator? = null
 
     /** Made at the first use, after SuiteBootstrap. Shared by the screens, the service and the car. */

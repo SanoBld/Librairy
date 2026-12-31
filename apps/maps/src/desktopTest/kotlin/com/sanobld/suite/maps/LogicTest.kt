@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps
 
+import com.sanobld.suite.maps.data.Poi
 import kotlin.coroutines.EmptyCoroutineContext
 import com.sanobld.suite.maps.data.EventKind
 import com.sanobld.suite.maps.data.RoadEvent
@@ -334,6 +335,69 @@ class LogicTest {
         val route = com.sanobld.suite.maps.data.Route(points, listOf(step), 0.0, 0.0)
         fun looks(metres: Double) = com.sanobld.suite.maps.map.roadBearing(route, metres).let { if (it > 180) it - 360 else it }
         for (metres in 60..160 step 5) assertTrue(kotlin.math.abs(looks(metres.toDouble())) < 8, "$metres: ${looks(metres.toDouble())}")
+    }
+
+    /** A long road has its fills before the tank is low, and a break every two hours that does not double them. */
+    @Test
+    fun longTripStops() {
+        fun at(km: Int) = LatLon(45.0 + km / 111.32, 4.0)
+        val road = com.sanobld.suite.maps.data.Route((0..900).map(::at), emptyList(), 900_000.0, 9 * 3600.0)
+        val stops = com.sanobld.suite.maps.data.stopPoints(road, 600, electric = false)
+        assertEquals(1, stops.count { it.kind == PlaceKind.Fuel })
+        assertTrue(kotlin.math.abs(stops.first { it.kind == PlaceKind.Fuel }.metres - 450_000) < 1)
+        assertEquals(3, stops.count { it.kind == PlaceKind.Rest })
+        assertEquals(stops.sortedBy { it.metres }, stops)
+        val electric = com.sanobld.suite.maps.data.stopPoints(road, 300, electric = true)
+        assertTrue(electric.count { it.kind == PlaceKind.Charging } >= 3)
+        val short = com.sanobld.suite.maps.data.Route((0..40).map(::at), emptyList(), 40_000.0, 1500.0)
+        assertTrue(com.sanobld.suite.maps.data.stopPoints(short, 600, electric = false).isEmpty())
+        val far = Poi("far", "", at(700), "fuel")
+        val soon = Poi("soon", "", at(100), "fuel")
+        assertEquals(listOf(soon, far), com.sanobld.suite.maps.data.orderedAlong(road, listOf(far), soon))
+    }
+
+    @Test
+    fun chargersAreGatheredByStation() {
+        fun plug(kw: Int) = """{"nom_station":"Gare","nom_enseigne":"Electra","puissance_nominale":$kw,"nbre_pdc":8,"consolidated_latitude":45.76,"consolidated_longitude":4.83}"""
+        val found = com.sanobld.suite.maps.data.parseChargers("""{"data":[${plug(22)},${plug(300)}]}""")
+        assertEquals(1, found.size)
+        assertEquals("300 kW ×8", found.first().note)
+        assertEquals(300, com.sanobld.suite.maps.data.power(found.first()))
+    }
+
+    /** What is written for the eye is said in words. */
+    @Test
+    fun ranksAreSaidInWords() {
+        fun fr(text: String) = com.sanobld.suite.maps.nav.spokenText(text, "fr")
+        assertEquals("Prenez la deuxième sortie", fr("Prenez la 2e sortie"))
+        assertEquals("la première à droite, puis la troisième", fr("la 1re à droite, puis la 3ème"))
+        assertEquals("Rue Saint-Jean, Avenue Foch", fr("Rue St-Jean, Av. Foch"))
+        assertEquals("Dans 200 mètres", fr("Dans 200 mètres"))
+        assertEquals("Take the second exit", com.sanobld.suite.maps.nav.spokenText("Take the 2nd exit", "en"))
+        assertEquals("la segunda salida", com.sanobld.suite.maps.nav.spokenText("la 2.ª salida", "es"))
+    }
+
+    /** A motorway exit: its number, where it leads, and the side to be on. */
+    @Test
+    fun exitsAndLanes() {
+        val step = com.sanobld.suite.maps.data.parseValhalla(
+            """{"trip":{"summary":{"length":1,"time":60},"legs":[{"shape":"_izlhA~rlgdF_{geC~ywl@","maneuvers":[{"type":20,"instruction":"Prenez la sortie 6","begin_shape_index":1,
+            "lanes":[{"directions":2},{"directions":2},{"directions":34,"active":32}],
+            "sign":{"exit_number_elements":[{"text":"6"}],"exit_toward_elements":[{"text":"Roissy"},{"text":"Goussainville"},{"text":"Autre"}]}}]}]}}""",
+        ).first().steps.first()
+        assertEquals("6", step.exitNumber)
+        assertEquals("Roissy, Goussainville", step.toward)
+        assertEquals("right", step.side)
+        assertEquals(com.sanobld.suite.maps.data.Turn.SlightRight, com.sanobld.suite.maps.data.laneArrow(step.lanes.last().active))
+    }
+
+    /** A greyed accent is made clear, its hue kept; a grey one is left alone. */
+    @Test
+    fun routeColourStaysTheirs() {
+        val slate = com.sanobld.suite.maps.map.vivid(androidx.compose.ui.graphics.Color(0xFF475AA0))
+        assertTrue(slate.blue > 0.85f && slate.red < 0.2f)
+        val grey = androidx.compose.ui.graphics.Color(0xFF777777)
+        assertEquals(grey, com.sanobld.suite.maps.map.vivid(grey))
     }
 
     @Test

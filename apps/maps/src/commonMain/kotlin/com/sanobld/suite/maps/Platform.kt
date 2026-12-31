@@ -86,3 +86,16 @@ expect fun rememberLocationAsk(onResult: (Boolean) -> Unit): () -> Unit
 
 /** Gives [text] to another app (share sheet), or copies it where there is none. */
 expect fun shareText(text: String)
+
+/** Whether a reminder can be shown on a chosen day here. */
+expect fun canRemind(): Boolean
+
+/** A notification to show at [at], in milliseconds since 1970. */
+data class Reminder(val id: Long, val at: Long, val title: String, val text: String)
+
+/** Replaces all the reminders asked before. */
+expect fun setReminders(reminders: List<Reminder>)
+
+/** Asks to show notifications; the answer comes in [onResult]. */
+@Composable
+expect fun rememberNotifyAsk(onResult: (Boolean) -> Unit): () -> Unit

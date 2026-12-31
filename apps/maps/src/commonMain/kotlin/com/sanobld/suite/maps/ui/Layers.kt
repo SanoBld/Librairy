@@ -101,7 +101,7 @@ internal fun LayersContent(settings: SettingsStore, onDownload: () -> Unit) {
 internal fun BuildingsRow(settings: SettingsStore) {
     val style by settings.collectAsState(MapsPrefs.buildings)
     Group {
-        SettingChoiceRow(Icons.Rounded.Apartment, tx("maps_buildings"), listOf("3d", "flat", "off").map { ChoiceOption(it, tx("maps_buildings_$it")) }, style, { settings.put(MapsPrefs.buildings, it) })
+        SettingChoiceRow(Icons.Rounded.Apartment, tx("maps_buildings"), listOf("auto", "3d", "flat", "off").map { ChoiceOption(it, tx("maps_buildings_$it")) }, style, { settings.put(MapsPrefs.buildings, it) })
     }
 }
 

@@ -16,7 +16,7 @@ object MapsPrefs {
     val mapTheme = StringPref("maps_map_theme", "auto") // auto | light | dark
     val keepScreen = BoolPref("maps_keep_screen", true)
     /** 3d | flat | off */
-    val buildings = StringPref("maps_buildings_style", "3d")
+    val buildings = StringPref("maps_buildings_style", "auto")   // auto | 3d | flat | off
     /** Kinds of things left off the map, keys of MapFilter. */
     val hidden = ListPref("maps_hidden")
     /** Half the frames while guiding, to spare the battery. */
@@ -95,4 +95,13 @@ object MapsPrefs {
     val reminded = BoolPref("maps_reminded", false)
     /** "lat,lon" of the last position, so that the map opens where the person was. */
     val lastPosition = StringPref("maps_last_position")
+
+    /** Trips saved for later, with their day; off until asked for. */
+    val trips = BoolPref("maps_trips", false)
+    val plans = ListPref("maps_plans")
+    /** Stations, chargers and breaks offered on a long trip; off until asked for. */
+    val longStops = BoolPref("maps_long_stops", false)
+    val energy = StringPref("maps_energy", "fuel")      // fuel | electric
+    /** How far the car goes on a full tank or a full charge, in km; empty for the usual. */
+    val range = StringPref("maps_range")
 }
