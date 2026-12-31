@@ -48,7 +48,9 @@ HUB = {
                 "The data of the whole suite in one file, on Android and computers.",
             ),
         ),
-    ],
+            (('Découvrir', 'Discover'), ("Chercher sur GitHub, GitLab, Codeberg et F-Droid, ou coller une adresse, pour ajouter d'autres applis.", 'Search GitHub, GitLab, Codeberg and F-Droid, or paste an address, to add other apps.')),
+            (('Gérer la place', 'Manage storage'), ('Voir la taille des applis, vider les installateurs gardés et désinstaller.', 'See how much room the apps take, clear kept installers and uninstall.')),
+            (('LastStats', 'LastStats'), ('Mon autre appli est dans la liste, mise à jour depuis ses propres versions.', 'My other app is in the list, updated from its own releases.')),],
 }
 
 # order of the cards on the home page
@@ -331,7 +333,8 @@ APPS = [
                     "A real car only shows it when the app is installed from Google Play.",
                 ),
             ),
-        ],
+            (('Trajets et pauses', 'Trips and breaks'), ('Au choix : un trajet prévu avec rappel sur Android, et des arrêts proposés sur les longs trajets.', 'If you want: a trip saved for a day with a reminder on Android, and stops suggested on long trips.')),
+            (('Carrefours lisibles', 'Clear junctions'), ('Nom de la prochaine rue sur la carte, numéro de sortie, voies à prendre et vraies sorties des ronds-points.', 'The next road name on the map, exit numbers, the lanes to take and the real exits of roundabouts.')),],
     },
 ]
 
@@ -427,6 +430,10 @@ HELP = [
                     "From Librairy, or from the “Update” page of each app. Your settings are kept.",
                 ),
             ),
+            (
+                ("Puis-je ajouter une appli d'ailleurs ?", 'Can I add an app from elsewhere?'),
+                ("Oui, dans l'onglet Découvrir de Librairy. Vérifiez qui publie le projet avant de l'installer.", 'Yes, in the Discover tab of Librairy. Check who publishes the project before you install it.'),
+            ),
         ],
     ),
     (
@@ -488,6 +495,7 @@ LEGAL = [
                 "loads the map from unpkg and OpenFreeMap, and uses the public PeerJS server to link the two "
                 "devices directly.",
             ),
+            ("Dans Librairy, l'onglet Découvrir envoie votre recherche à GitHub, GitLab, Codeberg ou F-Droid.", 'In Librairy, the Discover tab sends your search to GitHub, GitLab, Codeberg or F-Droid.'),
         ],
     ),
     (
@@ -502,7 +510,8 @@ LEGAL = [
                 "The apps have no ads and no analytics. Weather and Map send your position or the place you "
                 "search to the services that answer (for example Open-Meteo, IGN or FOSSGIS), the calculator "
                 "asks Frankfurter for exchange rates, and the recorder downloads its transcription models.",
-            )
+            ),
+            ('Pour les bornes de recharge, Map interroge la liste nationale sur data.gouv.fr.', 'For electric chargers, Map queries the national list on data.gouv.fr.'),
         ],
     ),
     (

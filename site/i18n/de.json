@@ -283,5 +283,19 @@
  "vr.pre": "Beta",
  "vr.setup": "Installationsprogramm",
  "vr.zip": "portabel",
- "vr.version": "Version"
+ "vr.version": "Version",
+ "library.f5.title": "Entdecken",
+ "library.f5.text": "Auf GitHub, GitLab, Codeberg und F-Droid suchen oder eine Adresse einfügen, um weitere Apps hinzuzufügen.",
+ "library.f6.title": "Speicher verwalten",
+ "library.f6.text": "Größe der Apps sehen, gespeicherte Installationsdateien löschen und deinstallieren.",
+ "library.f7.title": "LastStats",
+ "library.f7.text": "Meine andere App steht in der Liste und wird aus ihren eigenen Versionen aktualisiert.",
+ "maps.f4.title": "Fahrten und Pausen",
+ "maps.f4.text": "Auf Wunsch: eine geplante Fahrt mit Erinnerung auf Android und Haltevorschläge auf langen Strecken.",
+ "maps.f5.title": "Klare Kreuzungen",
+ "maps.f5.text": "Name der nächsten Straße auf der Karte, Ausfahrtnummern, richtige Spuren und echte Kreisverkehrsausfahrten.",
+ "legal.data.3": "In Librairy sendet der Tab „Entdecken“ deine Suche an GitHub, GitLab, Codeberg oder F-Droid.",
+ "legal.apps.1": "Für Ladesäulen fragt Map die nationale Liste auf data.gouv.fr ab.",
+ "help.use.5.q": "Kann ich Apps von anderswo hinzufügen?",
+ "help.use.5.a": "Ja, im Tab „Entdecken“ von Librairy. Prüfe vor der Installation, wer das Projekt veröffentlicht."
 }

@@ -283,5 +283,19 @@
  "vr.pre": "Beta",
  "vr.setup": "instalador",
  "vr.zip": "portátil",
- "vr.version": "Versão"
+ "vr.version": "Versão",
+ "library.f5.title": "Descobrir",
+ "library.f5.text": "Pesquise no GitHub, GitLab, Codeberg e F-Droid, ou cole um endereço, para adicionar outras apps.",
+ "library.f6.title": "Gerir o espaço",
+ "library.f6.text": "Ver o tamanho das apps, apagar instaladores guardados e desinstalar.",
+ "library.f7.title": "LastStats",
+ "library.f7.text": "A minha outra app está na lista e atualiza-se a partir das suas próprias versões.",
+ "maps.f4.title": "Viagens e paragens",
+ "maps.f4.text": "Se quiser: uma viagem marcada com lembrete no Android e paragens sugeridas em viagens longas.",
+ "maps.f5.title": "Cruzamentos claros",
+ "maps.f5.text": "Nome da próxima rua no mapa, número da saída, faixas a tomar e saídas reais das rotundas.",
+ "legal.data.3": "No Librairy, o separador Descobrir envia a sua pesquisa ao GitHub, GitLab, Codeberg ou F-Droid.",
+ "legal.apps.1": "Para os carregadores, o Map consulta a lista nacional em data.gouv.fr.",
+ "help.use.5.q": "Posso adicionar uma app de outro lado?",
+ "help.use.5.a": "Sim, no separador Descobrir do Librairy. Verifique quem publica o projeto antes de o instalar."
 }
