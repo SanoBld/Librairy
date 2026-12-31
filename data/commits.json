@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-31T05:42:53Z",
+  "updated": "2026-12-31T06:06:56Z",
   "commits": [
+    {
+      "sha": "25cc3da2f78e7ae64d0827fe79d6982084da1dfa",
+      "message": "chore: bump version to 1.2.0 [skip ci]",
+      "date": "2026-12-31T06:06:17Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/25cc3da2f78e7ae64d0827fe79d6982084da1dfa",
+      "tags": []
+    },
     {
       "sha": "ea27d901a90b88ce319d81e574b62bb22baca349",
       "message": "Merge pull request #33 from SanoBld/claude/project-thread-s0w8c4\n\nPublier Map 1.2.0, Librairy 1.1.1 et Weather 1.1.1 (PR 30, 31, 33, 34)",
@@ -8,7 +17,9 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/ea27d901a90b88ce319d81e574b62bb22baca349",
-      "tags": []
+      "tags": [
+        "maps-v1.2.0"
+      ]
     },
     {
       "sha": "6c743a6c0178e889539bc8bd3aa4ea0d31d287da",
