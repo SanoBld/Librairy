@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "news_1798739774",
+      "type": "update",
+      "title": "Maps v1.3.2",
+      "body": "### Improvements\n- **Map:** the zoom changes smoothly and stays close all the way round a roundabout\n- **Map:** the voice finishes its sentences and says less; a \"Less talkative voice\" setting keeps it to the essentials\n- **Map:** buildings, alerts and buttons fade in instead of popping up\n- **Map:** spares the battery: the map is drawn at most 60 times a second, and the position, compass and music rest when the app is left outside a trip\n\n### Fixes\n- **Map:** the arrow of the roundabout sign stands clear of the ring\n- **Map:** the name of the road is no longer cut short when parking is offered"
+    },
+    {
       "id": "news_1798734234",
       "type": "update",
       "title": "Maps v1.3.1",

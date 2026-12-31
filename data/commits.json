@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-31T17:37:11Z",
+  "updated": "2026-12-31T18:00:31Z",
   "commits": [
+    {
+      "sha": "70179bd01491a2199779c7ef2146a0303bcda318",
+      "message": "chore: bump version to 1.3.2 [skip ci]",
+      "date": "2026-12-31T18:00:16Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/70179bd01491a2199779c7ef2146a0303bcda318",
+      "tags": []
+    },
     {
       "sha": "21b9e29daefa7ece38dfd8f35d04d4a419867d07",
       "message": "Merge pull request #41 from SanoBld/claude/project-thread-njgtsk\n\nMap: smooth zoom, fades, calmer voice, spared battery",
@@ -8,7 +17,9 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/21b9e29daefa7ece38dfd8f35d04d4a419867d07",
-      "tags": []
+      "tags": [
+        "maps-v1.3.2"
+      ]
     },
     {
       "sha": "23ed92d67ae0f6dabe2c181b8953efdc73ba02b6",
