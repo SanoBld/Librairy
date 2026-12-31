@@ -576,7 +576,7 @@ fun MapsScreen() {
         turn = driving?.let { d ->
             val at = d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 400 }?.at ?: return@let null
             val along = d.route.along
-            d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 18, along[at.coerceIn(0, along.lastIndex)] + 22))
+            d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
         turnName = driving?.progress?.next?.takeIf { signExtra != "off" && notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
         turnPicture = driving?.takeIf { signExtra == "arrow" }?.let { d -> d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 600 }?.picture(d.route) },
@@ -585,7 +585,7 @@ fun MapsScreen() {
             // Points of the road taken, past the junction and before the next one, the best first
             val from = d.route.along[(if (step.until >= 0) step.until else step.at).coerceIn(0, d.route.points.lastIndex)]
             val next = d.route.steps.firstOrNull { it.at > maxOf(step.at, step.until) }?.let { d.route.along[it.at] } ?: d.route.length
-            listOf(38.0, 22.0, 60.0, 12.0, 90.0).filter { from + it <= next }.ifEmpty { listOf((next - from) / 2) }
+            listOf(48.0, 62.0, 40.0, 90.0, 20.0).filter { from + it <= next }.ifEmpty { listOf((next - from) / 2) }
                 .map { metres -> d.route.slice(Zone(from, (from + metres).coerceAtMost(d.route.length).coerceAtLeast(from + 1))).last() }
         } }.orEmpty(),
     )

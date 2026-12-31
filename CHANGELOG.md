@@ -7,14 +7,17 @@
   2. To publish it, replace that heading:
          ## v1.2.0           every app
          ## Clock v1.2.1     the clock alone: only the clock offers an update
-         ## Next version
+         ## Map v1.3.1
 
 ### Improvements
 - **Map:** the map follows the way you travel: no footpaths at the wheel, cycle lanes on a bicycle, clear paths on foot
 - **Map:** stops have their own sign and colour, with the icon of the place
+- **Map:** the next road is named in a Material You chip; it can be hidden, or show the distance or an arrow
+- **Map:** the turn arrow is white, fills the route and always stays on top
+- **Map:** a new search bar with a single cross, themed buttons and no more shadows
 
 ### Fixes
-- **Map:** the road name sign now points at the road to take and never covers your way
+- **Map:** the road name points at the road to take, never covers your way and no longer jumps about
 - **Map:** convoy: leaving really leaves, and cars find each other again after a lost connection
 - **Map:** walking routes no longer zigzag along every kerb
 

@@ -2,6 +2,14 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.background
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.material.icons.rounded.Person
@@ -32,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -158,36 +165,31 @@ private sealed interface Found {
 @Composable
 internal fun SearchField(query: String, onQuery: (String) -> Unit, picking: Picking, focus: FocusRequester, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextField(
-            query, onQuery,
-            Modifier.weight(1f).focusRequester(focus),
-            leadingIcon = { Icon(Icons.Rounded.Search, null) },
-            trailingIcon = if (query.isEmpty()) null else {
-                { RoundButton(Icons.Rounded.Close, tx("maps_clear")) { onQuery("") } }
-            },
-            placeholder = {
-                Text(
-                    tx(when (picking) {
-                        Picking.Home -> "maps_search_home"
-                        Picking.Work -> "maps_search_work"
-                        Picking.Start -> "maps_search_start"
-                        Picking.Stop -> "maps_add_stop"
-                        Picking.Favorite -> "maps_add_favorite"
-                        Picking.Destination -> "maps_search"
-                    }),
-                    maxLines = 1,
-                )
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = scheme.surfaceContainerHighest, unfocusedContainerColor = scheme.surfaceContainerHighest,
-                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-            ),
-        )
-        Spacer(Modifier.width(8.dp))
-        RoundButton(Icons.Rounded.Close, tx("maps_back"), onClick = onClose)
+    val hint = tx(when (picking) {
+        Picking.Home -> "maps_search_home"
+        Picking.Work -> "maps_search_work"
+        Picking.Start -> "maps_search_start"
+        Picking.Stop -> "maps_add_stop"
+        Picking.Favorite -> "maps_add_favorite"
+        Picking.Destination -> "maps_search"
+    })
+    // The bar of LastStats: one pill, the way back at its head, and a single cross that empties what was typed
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp))
+            .background(lerp(scheme.surfaceContainerHigh, scheme.primaryContainer, 0.5f)).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tx("maps_back"), tint = scheme.primary, color = Color.Transparent, onClick = onClose)
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            if (query.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicTextField(
+                query, onQuery, Modifier.fillMaxWidth().focusRequester(focus),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface, fontWeight = FontWeight.SemiBold),
+                cursorBrush = SolidColor(scheme.primary),
+            )
+        }
+        if (query.isNotEmpty()) RoundButton(Icons.Rounded.Close, tx("maps_clear"), tint = scheme.primary, color = Color.Transparent) { onQuery("") }
     }
 }
 

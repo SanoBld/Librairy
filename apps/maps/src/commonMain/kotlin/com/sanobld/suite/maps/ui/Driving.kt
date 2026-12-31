@@ -357,7 +357,7 @@ private fun Rolling(value: Int, content: @Composable (Int) -> Unit) {
 internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Rounded.Close, tx("maps_stop"), onClick = onStop)
+        RoundButton(Icons.Rounded.Close, tx("maps_stop"), tint = scheme.onPrimary, color = scheme.primary, onClick = onStop)
         Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(durationText(trip.progress.secondsLeft), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary, maxLines = 1)
             Text(

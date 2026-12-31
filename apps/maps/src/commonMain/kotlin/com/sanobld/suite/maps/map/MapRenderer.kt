@@ -276,14 +276,18 @@ class MapRenderer(
             // Under one's own route: where the ways are the same, only ours is seen
             for (car in overlay.cars) if (car.way.size > 1) carWay(camera, car)
             routes(camera, overlay, colors, me)
-            turnArrow(camera, overlay.turn)
+            turnArrow(camera, overlay.turn, colors)
         }
         // The route lies on the ground and the buildings stand on it
         ways()
         if (standing && lens != null) {
             solids(camera, lens, area, held, colors)
             // Never lost behind a house: the way shows faintly through whatever stands on it
-            leaned { seeThrough(camera, overlay, colors, stature) }
+            leaned {
+                seeThrough(camera, overlay, colors, stature)
+                // Drawn again on top: nothing of the way may cover the manoeuvre
+                turnArrow(camera, overlay.turn, colors)
+            }
         }
         fun seen(p: LatLon): Offset {
             val flat = camera.toScreen(p, size, density)
@@ -295,7 +299,7 @@ class MapRenderer(
             if (lens == null || area.inflate(64f).contains(flat)) block(lens?.project(flat) ?: flat)
         }
         hits.clear()
-        with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, listOfNotNull(me, overlay.destination).map(::seen), hits, hidden) }
+        with(names) { draw(camera, lens, area, drawn.mapNotNull { it.second }.distinctBy { it.first }, colors, marks, (listOfNotNull(me, overlay.destination) + overlay.turn).map(::seen), hits, hidden) }
         // A place one is standing at would show through the position: left out while there
         val here = me?.let { camera.toScreen(it, size, density) }
         val own = if (MapFilter.Mine in hidden || camera.zoom < 12.5) emptyList() else overlay.people.filter { here == null || (camera.toScreen(it.point, size, density) - here).getDistance() > 30f * density }
@@ -1104,7 +1108,7 @@ class MapRenderer(
     }
 
     /** Where the next turn goes: a white arrow laid on the route. */
-    private fun DrawScope.turnArrow(camera: Camera, points: List<LatLon>) {
+    private fun DrawScope.turnArrow(camera: Camera, points: List<LatLon>, c: MapColors) {
         if (points.size < 2) return
         val on = points.map { camera.toScreen(it, size, density) }
         val line = Path().apply {
@@ -1119,17 +1123,19 @@ class MapRenderer(
         if (length < 1f) return
         val u = way / length
         val side = Offset(-u.y, u.x)
-        // Narrower than the route all along, so that it reads as a mark on it and hides nothing
+        // White, and as wide as the colour of the way, edge to edge
+        val ink = Color.White
         val head = Path().apply {
-            val base = tip - u * (7f * density)
-            moveTo(tip.x + u.x * 2f * density, tip.y + u.y * 2f * density)
-            lineTo(base.x + side.x * 6f * density, base.y + side.y * 6f * density)
-            lineTo(base.x - side.x * 6f * density, base.y - side.y * 6f * density)
+            val base = tip - u * (6f * density)
+            moveTo(tip.x + u.x * 9f * density, tip.y + u.y * 9f * density)
+            lineTo(base.x + side.x * 11f * density, base.y + side.y * 11f * density)
+            lineTo(base.x - side.x * 11f * density, base.y - side.y * 11f * density)
             close()
         }
-        drawPath(line, Color.White, style = stroke(3.5f * density))
-        drawPath(head, Color.White)
-        drawPath(head, Color.White, style = stroke(1.5f * density))
+        drawPath(head, c.routeCasing, style = stroke(5f * density))
+        drawPath(line, ink, style = stroke(10f * density))
+        drawPath(head, ink)
+        drawPath(head, ink, style = stroke(1.5f * density))
     }
 
     /** A time on a route: filled for the one chosen. */
