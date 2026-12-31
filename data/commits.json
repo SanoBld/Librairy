@@ -1,6 +1,33 @@
 {
-  "updated": "2026-12-31T11:28:20Z",
+  "updated": "2026-12-31T11:36:13Z",
   "commits": [
+    {
+      "sha": "cc2b379c689f671bb559fdc4026ea6af53285fec",
+      "message": "chore: sync app version with changelog [skip ci]",
+      "date": "2026-12-31T11:36:08Z",
+      "author": "github-actions[bot]",
+      "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/cc2b379c689f671bb559fdc4026ea6af53285fec",
+      "tags": []
+    },
+    {
+      "sha": "36c48a408f4b4438ad9442df10617fdfc15e45ac",
+      "message": "Merge pull request #38 from SanoBld/claude/project-thread-s0w8c4\n\nPublier la 1.3.0 (PR 36 et 37)",
+      "date": "2026-12-31T11:35:55Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/36c48a408f4b4438ad9442df10617fdfc15e45ac",
+      "tags": []
+    },
+    {
+      "sha": "176664ee5c2606d4b564ff254f8b8f3ba7219914",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-s0w8c4\n\n# Conflicts:\n#\tCHANGELOG.md",
+      "date": "2026-12-31T11:28:03Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/176664ee5c2606d4b564ff254f8b8f3ba7219914",
+      "tags": []
+    },
     {
       "sha": "c0f90f41c77400f115494712b2e2fc67c0e3b4d7",
       "message": "Show the formatting of release notes in every app (#37)\n\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv\n\nCo-authored-by: Claude <noreply@anthropic.com>",
@@ -8,6 +35,33 @@
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/c0f90f41c77400f115494712b2e2fc67c0e3b4d7",
+      "tags": []
+    },
+    {
+      "sha": "4b5d27bb10f3d44abdf663e2e3e7c2534129945b",
+      "message": "Release 1.3.0\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-31T11:25:40Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/4b5d27bb10f3d44abdf663e2e3e7c2534129945b",
+      "tags": []
+    },
+    {
+      "sha": "98067c683b88e7465b1380d9f2ae024de0f84987",
+      "message": "Show the formatting of release notes in every app\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpR5QHFS7XGrkKq9nsv",
+      "date": "2026-12-31T11:10:59Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/98067c683b88e7465b1380d9f2ae024de0f84987",
+      "tags": []
+    },
+    {
+      "sha": "48ff7bb651922344271821a1bc79915822282c00",
+      "message": "Map 1.2.1: softer route colour on the light map\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T11:05:56Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/48ff7bb651922344271821a1bc79915822282c00",
       "tags": []
     },
     {
