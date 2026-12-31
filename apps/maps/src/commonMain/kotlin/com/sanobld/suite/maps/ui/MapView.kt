@@ -105,7 +105,7 @@ class MapState(start: Camera) {
         // A glide is under way: the next position will take over where it lands
         if (flight != null) return
         if (!chasing && (away > size.minDimension * 0.3f || abs(to.zoom - camera.zoom) > 0.8)) return fly(to, 800, density = density)
-        chase = (chase?.takeIf { chasing } ?: Chase()).also { it.aim(camera.center, to, seconds) }
+        chase = (chase?.takeIf { chasing } ?: Chase()).also { it.aim(camera.center, to, seconds, camera.zoom) }
         chasing = true
     }
 
@@ -155,16 +155,21 @@ internal class Chase {
     private var elapsed = 0f
     private var span = 1f
     private var zoom = 0.0
+    private var zoomFrom = Double.NaN
     private var turn = 0.0
     private var x = 0.0
     private var y = 0.0
 
-    fun aim(start: LatLon, target: Camera, seconds: Float) {
+    fun aim(start: LatLon, target: Camera, seconds: Float, startZoom: Double) {
+        // Where the ramp of the zoom stands, so that a new position carries it on without a halt
+        zoomFrom = if (zoomFrom.isNaN()) startZoom else ramp(elapsed / span)
         from = start
         to = target
         elapsed = 0f
         span = seconds.coerceIn(0.3f, 2f)
     }
+
+    private fun ramp(t: Float) = zoomFrom + (to.zoom - zoomFrom) * t.coerceIn(0f, 1f)
 
     /** A spring with no bounce: the speed of [value] towards [target] after [dt]. */
     private fun spring(value: Double, target: Double, speed: Double, dt: Float, stiff: Double = 5.0) =
@@ -179,7 +184,8 @@ internal class Chase {
         while (left > 0f) {
             val h = left.coerceAtMost(1f / 60)
             left -= h
-            zoom = spring(camera.zoom, to.zoom, zoom, h, stiff = 2.6)
+            // The zoom goes at one speed from a position to the next, the spring only rounding its corners
+            zoom = spring(camera.zoom, ramp(elapsed / span), zoom, h, stiff = 6.0)
             val off = (to.bearing - camera.bearing + 540) % 360 - 180
             turn = spring(0.0, off, turn, h)
             x = spring(camera.anchorX.toDouble(), to.anchorX.toDouble(), x, h)
@@ -234,7 +240,8 @@ fun MapView(
     adaptive: Boolean = false,
     hidden: Set<MapFilter> = emptySet(),
 ) {
-    val lean by animateFloatAsState(state.tilt, spring(dampingRatio = 1f, stiffness = 200f))
+    // While following, it leans at one speed from a position to the next, like the zoom
+    val lean by animateFloatAsState(state.tilt, if (state.chasing) tween(1100, easing = LinearEasing) else spring(dampingRatio = 1f, stiffness = 200f))
     val flight = state.flight
     LaunchedEffect(flight) {
         if (flight == null) return@LaunchedEffect
@@ -244,8 +251,10 @@ fun MapView(
         }
         if (state.flight === flight) state.flight = null
     }
-    // Between two drawings when sparing the battery: every other frame of a 60 Hz screen
-    val gap = if (calm) 1_000_000_000L / 30 else 0L
+    // A moving map is drawn 60 times a second at most, also on screens that could do twice that: the eye sees
+    // little more and the battery pays for each drawing. Half of it when sparing. Slightly above 60 (and 30),
+    // so that a 60 Hz screen keeps every frame it should.
+    val gap = 1_000_000_000L / if (calm) 31 else 62
     LaunchedEffect(state.chasing, gap) {
         var last = -1L
         while (state.chasing) withFrameNanos { now ->

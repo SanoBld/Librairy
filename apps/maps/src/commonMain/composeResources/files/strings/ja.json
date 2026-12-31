@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "出口 {n}",
   "tx_maps_lane_right": "右側の車線を走行してください",
   "tx_maps_lane_left": "左側の車線を走行してください",
-  "tx_maps_lane_middle": "中央の車線を走行してください"
+  "tx_maps_lane_middle": "中央の車線を走行してください",
+  "tx_maps_say_exit": "{n}番出口",
+  "tx_maps_voice_brief": "案内を少なくする"
  }
 }

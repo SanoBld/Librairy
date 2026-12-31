@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.data.Turn
 import com.sanobld.suite.maps.data.straightened
 import com.sanobld.suite.maps.data.Step
 import kotlinx.coroutines.withContext
@@ -88,6 +89,8 @@ sealed interface Trip {
 }
 
 /** Beyond this doubt, in metres, a position does not move the guidance. */
+/** Metres a second from which a turn is told from far: motorways and fast roads. */
+private const val FAST = 19.0
 const val ROUGH_FIX = 80f
 
 /**
@@ -219,7 +222,8 @@ class Navigator(
 
     fun release() {
         listening = (listening - 1).coerceAtLeast(0)
-        if (listening == 0 && _trip.value !is Trip.Driving) {
+        // A convoy goes on being told where this car is
+        if (listening == 0 && _trip.value !is Trip.Driving && convoy.state.value == null) {
             positioner?.stop()
             _position.value?.let { settings.put(MapsPrefs.lastPosition, "${it.point.lat},${it.point.lon}") }
         }
@@ -752,7 +756,11 @@ class Navigator(
         val step = p.next ?: return
         val now = if (t.travel == Travel.Car) maxOf(40.0, speed * 4) else 15.0
         val near = if (t.travel == Travel.Car) maxOf(200.0, speed * 15) else 60.0
-        val far = if (t.travel == Travel.Car) maxOf(800.0, speed * 40) else 0.0
+        // Far ahead only on fast roads, and never when the voice is to say little
+        val brief = settings.get(MapsPrefs.briefVoice)
+        val far = if (t.travel == Travel.Car && speed > FAST && !brief) maxOf(800.0, speed * 40) else 0.0
+        // Going on as before needs no words then
+        if (brief && (step.turn == Turn.Straight || step.turn == Turn.Merge)) return
         // The natural voice takes a moment to make a sentence: the next one is made before it is needed
         if (settings.get(MapsPrefs.voice) && !settings.get(MapsPrefs.alertsOnly)) {
             val coming = when {
@@ -760,7 +768,7 @@ class Navigator(
                 p.toNext > near -> near
                 else -> null
             }
-            if (coming == null || p.toNext - coming < coming * 0.5) prepare(sentence(step, coming, lane = coming == near))
+            if (coming == null || p.toNext - coming < coming * 0.5) prepare(sentence(step, coming, lane = coming == near) + if (coming == null) next(t, p) else "")
         }
         val stage = when {
             p.toNext <= now -> 0
@@ -775,13 +783,22 @@ class Navigator(
         // Told at the very distance that was prepared, when it is that close to it
         val at = if (stage == 1) near else far
         val told = if (p.toNext > at * 0.85 && p.toNext <= at) at else p.toNext
-        guide(sentence(step, if (stage == 0) null else told, lane = stage == 1))
+        guide(sentence(step, if (stage == 0) null else told, lane = stage == 1) + if (stage == 0) next(t, p) else "")
+    }
+
+    /** Said with a turn when the following one comes at once: there is no time to tell it on its own. */
+    private fun next(t: Trip.Driving, p: Progress): String {
+        val step = p.next ?: return ""
+        val after = p.after?.takeIf { it.turn != Turn.Arrive } ?: return ""
+        if (t.route.along[after.at] - t.route.along[step.at] > if (t.travel == Travel.Car) 90.0 else 30.0) return ""
+        return ". ${tx("maps_then")} ${spokenInstruction(after, null)}"
     }
 
     /** The instruction, and on the way to it the side of the road to be on. */
     private fun sentence(step: Step, metres: Double?, lane: Boolean): String {
-        val said = spokenInstruction(step, metres, settings.get(MapsPrefs.units))
-        val side = step.side.takeIf { lane } ?: return said
+        val brief = settings.get(MapsPrefs.briefVoice)
+        val said = spokenInstruction(step, metres, settings.get(MapsPrefs.units), brief)
+        val side = step.side.takeIf { lane && !brief } ?: return said
         return "${said.trimEnd('.', '。')}. ${tx("maps_lane_$side")}"
     }
 

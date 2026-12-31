@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -75,6 +76,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.material.icons.rounded.LocationSearching
 import com.sanobld.suite.ui.components.M3MorphSurface
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.height
@@ -83,9 +87,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -108,6 +110,7 @@ import com.sanobld.suite.maps.map.OVERHEAD_TILT
 import com.sanobld.suite.maps.map.guideView
 import com.sanobld.suite.maps.map.zoomKeeping
 import com.sanobld.suite.maps.map.roadBearing
+import com.sanobld.suite.maps.map.roundaboutHold
 import com.sanobld.suite.maps.map.notable
 import kotlin.time.Instant
 import com.sanobld.suite.data.collectAsState
@@ -232,12 +235,12 @@ fun MapsScreen() {
     val cameraStyle by settings.collectAsState(MapsPrefs.camera)
     val colors = remember(dark, scheme, mode, routeColor, meColor, tinted) { mapColors(dark, scheme, MapMode.of(mode), MapLook(routeColor, meColor, tinted)) }
 
-    // The position is listened to while the map is on screen
+    // The position is listened to while the map is on screen: not once the app is left, unless a trip goes on
     val active = LocalPageActive.current
     var permitted by remember { mutableStateOf(navigator.located) }
-    DisposableEffect(active, permitted) {
+    LifecycleStartEffect(active, permitted) {
         if (active) navigator.listen()
-        onDispose { if (active) navigator.release() }
+        onStopOrDispose { if (active) navigator.release() }
     }
     val ask = rememberLocationAsk { ok ->
         permitted = ok
@@ -428,14 +431,14 @@ fun MapsScreen() {
     // The phone turns the map when asked to
     val compass = navigator.compass
     var pointing by remember { mutableStateOf<Double?>(null) }
-    DisposableEffect(active, compass, driving != null) {
+    LifecycleStartEffect(active, compass, driving != null) {
         if (active && driving == null) compass?.start { h ->
             val last = pointing
             val turn = if (last == null) 360.0 else (h - last + 540) % 360 - 180
             // The sensor trembles: small moves are smoothed out
             if (kotlin.math.abs(turn) > 2) pointing = if (last == null) h else (last + turn * 0.6 + 360) % 360
         }
-        onDispose { compass?.stop() }
+        onStopOrDispose { compass?.stop() }
     }
     LaunchedEffect(map.headingUp, pointing, fix?.point) {
         if (!map.headingUp) return@LaunchedEffect
@@ -472,10 +475,11 @@ fun MapsScreen() {
                 view, cameraStyle == "smart", driving.travel != Travel.Car, fix?.speed ?: 0.0, p.toNext, p.next?.turn, incoming,
                 p.next?.takeIf { it.at < route.points.lastIndex }?.let { bearingAfter(route, it) },
                 dense = map.dense,
+                held = if (driving.travel == Travel.Car) roundaboutHold(route, p.done) else 0.0,
             )
             map.tilt = to.tilt
             // Near a turn its junction stays on screen, however close the camera would like to be
-            val junction = p.next?.takeIf { view != "north" && notable(it.turn) && p.toNext < 350 }?.let { route.points[it.at.coerceIn(0, route.points.lastIndex)] }
+            val junction = p.next?.takeIf { view != "north" && notable(it.turn) && p.toNext < 350 && roundaboutHold(route, p.done) < 0.5 }?.let { route.points[it.at.coerceIn(0, route.points.lastIndex)] }
             val zoom = junction?.let { zoomKeeping(to, p.on, it, to.anchorX + beside(), map.size, density) } ?: to.zoom
             map.follow(Camera(p.on, zoom, to.bearing, to.anchorY, to.anchorX + beside()), seconds, density)
         } else {
@@ -735,7 +739,7 @@ fun MapsScreen() {
                 ControlStack(items)
                 // Read through derivedStateOf: the screen is not composed again at each frame of a move
                 val turned by remember(map) { derivedStateOf { map.camera.bearing != 0.0 } }
-                AnimatedVisibility(driving == null && turned, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                AnimatedVisibility(driving == null && turned, enter = fadeIn(tween(300)), exit = fadeOut(tween(300))) {
                     M3MorphSurface(
                         rest = M3Corners.all(26.dp), pressed = M3Corners.all(14.dp), color = scheme.surfaceContainerHigh,
                         modifier = Modifier.size(52.dp), onClick = {
@@ -757,27 +761,31 @@ fun MapsScreen() {
 
         // The sky here, in a corner of the map
         val sky = here
-        if (sky != null && panel == Panel.Home) WeatherChip(
-            sky,
-            Modifier.align(if (wide) Alignment.BottomEnd else Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp).padding(top = if (chips) 48.dp else 0.dp),
-        )
+        var lastSky by remember { mutableStateOf(sky) }
+        if (sky != null) lastSky = sky
+        AnimatedVisibility(
+            sky != null && panel == Panel.Home, Modifier.align(if (wide) Alignment.BottomEnd else Alignment.TopStart), enter = fadeIn(tween(400)), exit = fadeOut(tween(250)),
+        ) {
+            lastSky?.let { WeatherChip(it, Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp).padding(top = if (chips) 48.dp else 0.dp)) }
+        }
 
         // What the drive says, above the panel or beside it; put away while the panel is opened wide
         val cluster: @Composable () -> Unit = {
             if (driving != null) AnimatedVisibility(wide || (detent == Detent.Low && panel == Panel.Driving), enter = fadeIn() + slideInVertically { it / 3 }, exit = fadeOut()) {
                 Column(Modifier.then(if (wide) Modifier.width(420.dp) else Modifier.fillMaxWidth()).padding(horizontal = 12.dp)) {
-                    AnimatedVisibility(!map.follow, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                    AnimatedVisibility(!map.follow, enter = fadeIn(tween(300)) + expandVertically(tween(300)), exit = fadeOut(tween(250)) + shrinkVertically(tween(300))) {
                         M3LabelButton(tx("maps_recenter"), { map.follow = true }, Modifier.padding(bottom = 8.dp), icon = Icons.Rounded.Navigation, height = 48.dp)
                     }
                     val offerParking by settings.collectAsState(MapsPrefs.parkingOffer)
-                    // One line: how fast, the road one is on, and the parking when the end is near
+                    // Near the end, the parking above the line: beside them it squeezed the name of the road to nothing
+                    Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) } }
+                    // One line: how fast and the road one is on
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         // The limit of the road is the one of cars
                         if (showSpeed && driving.travel != Travel.Walk) SpeedSign(driving.route.speedAt(driving.progress.index).takeIf { driving.travel == Travel.Car }, fix?.speed?.times(3.6), units)
                         Box(Modifier.weight(1f).padding(horizontal = 6.dp).heightIn(min = 70.dp), Alignment.Center) {
                             StreetName(driving.progress.street)
                         }
-                        ParkingOffer(driving, offerParking) { lookAround(PlaceKind.Parking) }
                     }
                 }
             }

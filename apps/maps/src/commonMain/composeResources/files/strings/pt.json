@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "Saída {n}",
   "tx_maps_lane_right": "Siga pela faixa da direita",
   "tx_maps_lane_left": "Siga pela faixa da esquerda",
-  "tx_maps_lane_middle": "Siga pela faixa do meio"
+  "tx_maps_lane_middle": "Siga pela faixa do meio",
+  "tx_maps_say_exit": "Saída {n}",
+  "tx_maps_voice_brief": "Voz menos falante"
  }
 }

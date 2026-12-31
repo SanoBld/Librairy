@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "Ausfahrt {n}",
   "tx_maps_lane_right": "Bleiben Sie rechts",
   "tx_maps_lane_left": "Bleiben Sie links",
-  "tx_maps_lane_middle": "Bleiben Sie auf der mittleren Spur"
+  "tx_maps_lane_middle": "Bleiben Sie auf der mittleren Spur",
+  "tx_maps_say_exit": "Ausfahrt {n}",
+  "tx_maps_voice_brief": "Weniger Ansagen"
  }
 }

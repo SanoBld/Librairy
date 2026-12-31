@@ -61,6 +61,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocalGasStation
 import androidx.compose.material.icons.rounded.Storefront
 import com.sanobld.suite.maps.data.Fuel
+import androidx.compose.material.icons.rounded.ShortText
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Toll
@@ -130,6 +131,7 @@ fun AlertsPage(nav: NavController) {
         SettingsSection(tx("maps_voice")) {
             row { Switch(Icons.Rounded.VolumeUp, "maps_voice", MapsPrefs.voice) }
             row { Switch(Icons.Rounded.VolumeDown, "maps_voice_soft", MapsPrefs.softVoice) }
+            row { Switch(Icons.Rounded.ShortText, "maps_voice_brief", MapsPrefs.briefVoice) }
             row { Switch(Icons.Rounded.MusicNote, "maps_chime", MapsPrefs.chime) }
             row { Switch(Icons.Rounded.Campaign, "maps_alerts_only", MapsPrefs.alertsOnly) }
         }

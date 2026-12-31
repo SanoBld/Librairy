@@ -170,10 +170,12 @@ private class AndroidSpeaker : Speaker {
         chosen?.takeIf { it.locale.language == tts.voice?.locale?.language }?.let { tts.voice = it }
         audio?.requestAudioFocus(focus)
         val how = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, if (quiet) 0.45f else 1f) }
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, how, "guidance")
+        // A sentence being said is finished: cutting it loses what it was telling
+        tts.speak(text, TextToSpeech.QUEUE_ADD, how, "guidance")
     }
 
     private fun release() {
+        if (engine?.isSpeaking == true) return
         audio?.abandonAudioFocusRequest(focus)
     }
 

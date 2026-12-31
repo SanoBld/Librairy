@@ -399,6 +399,8 @@
   "tx_maps_exit_number": "Uscita {n}",
   "tx_maps_lane_right": "Resti nella corsia di destra",
   "tx_maps_lane_left": "Resti nella corsia di sinistra",
-  "tx_maps_lane_middle": "Resti nella corsia centrale"
+  "tx_maps_lane_middle": "Resti nella corsia centrale",
+  "tx_maps_say_exit": "Uscita {n}",
+  "tx_maps_voice_brief": "Voce meno loquace"
  }
 }
