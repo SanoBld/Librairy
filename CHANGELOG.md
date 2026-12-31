@@ -38,6 +38,9 @@
 ### Fixes
 - **Map:** 3D buildings no longer flicker, and cost less to draw
 - **Map:** a very imprecise position no longer moves the guidance
+- Weather: with no town yet, the search field is ready to type as soon as the Places page opens.
+- **Librairy on Windows:** installers in .msi form now open
+- **Librairy:** when GitHub asks to wait, apps are no longer shown as having no file
 
 ## v1.1.0
 
