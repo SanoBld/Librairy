@@ -1,6 +1,42 @@
 {
-  "updated": "2026-12-31T13:57:37Z",
+  "updated": "2026-12-31T16:00:40Z",
   "commits": [
+    {
+      "sha": "d0e0c631f3063df9711af6b75a6fbe1be4ebf697",
+      "message": "Merge pull request #40 from SanoBld/claude/project-thread-s0w8c4\n\nPublier Map 1.3.1 (PR 39)",
+      "date": "2026-12-31T16:00:11Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d0e0c631f3063df9711af6b75a6fbe1be4ebf697",
+      "tags": []
+    },
+    {
+      "sha": "2fba0dc4e84cad64b3598519a36df9fe48dbd541",
+      "message": "Release Map 1.3.1: put its changelog section outside the comment\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-31T15:52:51Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/2fba0dc4e84cad64b3598519a36df9fe48dbd541",
+      "tags": []
+    },
+    {
+      "sha": "af870ebac7f63977f642f4cbfbff3c203b032b4c",
+      "message": "Map v1.3.1: full-width white turn arrow, one cross in search, themed buttons\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T15:44:40Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/af870ebac7f63977f642f4cbfbff3c203b032b4c",
+      "tags": []
+    },
+    {
+      "sha": "d5aef3341fa8f4ebc2efaa259247dde20d1f664e",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-31T15:44:35Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d5aef3341fa8f4ebc2efaa259247dde20d1f664e",
+      "tags": []
+    },
     {
       "sha": "beffa662b5f0918db0fdda89ea8769fb425c4267",
       "message": "chore: bump version to 1.3.0 [skip ci]",
@@ -8,6 +44,78 @@
       "author": "github-actions[bot]",
       "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/beffa662b5f0918db0fdda89ea8769fb425c4267",
+      "tags": []
+    },
+    {
+      "sha": "62cb9ca97e7b4b30fdab9bb4c225aba88105d773",
+      "message": "Map: arrow inside the ribbon, a steady chip that fades, and no shadows\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T13:20:59Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/62cb9ca97e7b4b30fdab9bb4c225aba88105d773",
+      "tags": []
+    },
+    {
+      "sha": "63755ab06136d8363afdf08eb3aca83f520448fb",
+      "message": "Map: put the chip setting texts with the others\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T12:57:48Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/63755ab06136d8363afdf08eb3aca83f520448fb",
+      "tags": []
+    },
+    {
+      "sha": "827d7343ced6f42772838f51701e230a88bc2259",
+      "message": "Map: the chip carries the road alone; distance or arrow on choice\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T12:42:35Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/827d7343ced6f42772838f51701e230a88bc2259",
+      "tags": []
+    },
+    {
+      "sha": "d1447a8688bd8b5f85414dec3b2302e7d99edc79",
+      "message": "Map: the next road is named by a Material You chip\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T12:36:08Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d1447a8688bd8b5f85414dec3b2302e7d99edc79",
+      "tags": []
+    },
+    {
+      "sha": "2585f6560ecf199c17e339924aaaff410b3a04d1",
+      "message": "Changelog: smoother walking routes\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T12:23:42Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/2585f6560ecf199c17e339924aaaff410b3a04d1",
+      "tags": []
+    },
+    {
+      "sha": "d54deb8f5be891b674e7ac4da156d04f35691a6a",
+      "message": "Map: flatten the kerb-side jogs of walking routes\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T12:20:20Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d54deb8f5be891b674e7ac4da156d04f35691a6a",
+      "tags": []
+    },
+    {
+      "sha": "1a484211c33a078bc359d45b41fb17ea3f0f8494",
+      "message": "Map: road sign that touches its road, map by way of travel, stop signs, convoy reconnection\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T11:48:13Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1a484211c33a078bc359d45b41fb17ea3f0f8494",
+      "tags": []
+    },
+    {
+      "sha": "910ff000b74dd979bc393301d0391bc7b10f5ff4",
+      "message": "Merge main (1.3.0)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T11:48:13Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/910ff000b74dd979bc393301d0391bc7b10f5ff4",
       "tags": []
     },
     {
@@ -29,6 +137,15 @@
       "tags": [
         "v1.3.0"
       ]
+    },
+    {
+      "sha": "466424c439cc95dad3b01a66cbb9c6241ea3272e",
+      "message": "Merge main into the Map 1.2.1 branch\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T11:34:54Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/466424c439cc95dad3b01a66cbb9c6241ea3272e",
+      "tags": []
     },
     {
       "sha": "176664ee5c2606d4b564ff254f8b8f3ba7219914",
