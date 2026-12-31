@@ -16,6 +16,7 @@
 ### Fixes
 - **Map:** the road name sign now points at the road to take and never covers your way
 - **Map:** convoy: leaving really leaves, and cars find each other again after a lost connection
+- **Map:** walking routes no longer zigzag along every kerb
 
 ## v1.3.0-beta      pre-release
      Several apps alone: one section each.
