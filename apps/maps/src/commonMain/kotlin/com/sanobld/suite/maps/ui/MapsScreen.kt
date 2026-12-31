@@ -2,6 +2,7 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -234,12 +235,12 @@ fun MapsScreen() {
     val cameraStyle by settings.collectAsState(MapsPrefs.camera)
     val colors = remember(dark, scheme, mode, routeColor, meColor, tinted) { mapColors(dark, scheme, MapMode.of(mode), MapLook(routeColor, meColor, tinted)) }
 
-    // The position is listened to while the map is on screen
+    // The position is listened to while the map is on screen: not once the app is left, unless a trip goes on
     val active = LocalPageActive.current
     var permitted by remember { mutableStateOf(navigator.located) }
-    DisposableEffect(active, permitted) {
+    LifecycleStartEffect(active, permitted) {
         if (active) navigator.listen()
-        onDispose { if (active) navigator.release() }
+        onStopOrDispose { if (active) navigator.release() }
     }
     val ask = rememberLocationAsk { ok ->
         permitted = ok
@@ -430,14 +431,14 @@ fun MapsScreen() {
     // The phone turns the map when asked to
     val compass = navigator.compass
     var pointing by remember { mutableStateOf<Double?>(null) }
-    DisposableEffect(active, compass, driving != null) {
+    LifecycleStartEffect(active, compass, driving != null) {
         if (active && driving == null) compass?.start { h ->
             val last = pointing
             val turn = if (last == null) 360.0 else (h - last + 540) % 360 - 180
             // The sensor trembles: small moves are smoothed out
             if (kotlin.math.abs(turn) > 2) pointing = if (last == null) h else (last + turn * 0.6 + 360) % 360
         }
-        onDispose { compass?.stop() }
+        onStopOrDispose { compass?.stop() }
     }
     LaunchedEffect(map.headingUp, pointing, fix?.point) {
         if (!map.headingUp) return@LaunchedEffect

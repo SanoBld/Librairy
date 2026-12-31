@@ -1,5 +1,8 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
 import com.sanobld.suite.maps.data.laneArrow
 import com.sanobld.suite.maps.data.Lane
 import com.sanobld.suite.maps.data.Zone
@@ -612,11 +615,15 @@ internal fun ParkingOffer(trip: Trip.Driving, enabled: Boolean, onSee: () -> Uni
 internal fun MusicPill() {
     var track by remember { mutableStateOf<Track?>(null) }
     var allowed by remember { mutableStateOf(canReadTracks()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            allowed = canReadTracks()
-            track = if (allowed) nowPlaying() else null
-            delay(1_500)
+    // Asked only while the app is seen
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                allowed = canReadTracks()
+                track = if (allowed) nowPlaying() else null
+                delay(1_500)
+            }
         }
     }
     Column(Modifier.padding(bottom = 8.dp).width(168.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

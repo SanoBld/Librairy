@@ -23,7 +23,7 @@
 - **Map:** the zoom changes smoothly and stays close all the way round a roundabout
 - **Map:** the voice finishes its sentences and says less; a "Less talkative voice" setting keeps it to the essentials
 - **Map:** buildings, alerts and buttons fade in instead of popping up
-- **Map:** the map is drawn at most 60 times a second, which spares the battery
+- **Map:** spares the battery: the map is drawn at most 60 times a second, and the position, compass and music rest when the app is left outside a trip
 
 ### Fixes
 - **Map:** the arrow of the roundabout sign stands clear of the ring

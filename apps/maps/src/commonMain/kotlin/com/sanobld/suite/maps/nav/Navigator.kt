@@ -222,7 +222,8 @@ class Navigator(
 
     fun release() {
         listening = (listening - 1).coerceAtLeast(0)
-        if (listening == 0 && _trip.value !is Trip.Driving) {
+        // A convoy goes on being told where this car is
+        if (listening == 0 && _trip.value !is Trip.Driving && convoy.state.value == null) {
             positioner?.stop()
             _position.value?.let { settings.put(MapsPrefs.lastPosition, "${it.point.lat},${it.point.lon}") }
         }
