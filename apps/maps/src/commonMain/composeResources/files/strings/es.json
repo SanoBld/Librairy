@@ -395,5 +395,9 @@
   "tx_maps_lane_right": "Manténgase en el carril derecho",
   "tx_maps_lane_left": "Manténgase en el carril izquierdo",
   "tx_maps_lane_middle": "Manténgase en el carril central"
- }
+ },
+  "tx_maps_sign": "En la burbuja de la calle",
+  "tx_maps_sign_none": "Nada",
+  "tx_maps_sign_distance": "Distancia",
+  "tx_maps_sign_arrow": "Flecha"
 }

@@ -395,5 +395,9 @@
   "tx_maps_lane_right": "右側の車線を走行してください",
   "tx_maps_lane_left": "左側の車線を走行してください",
   "tx_maps_lane_middle": "中央の車線を走行してください"
- }
+ },
+  "tx_maps_sign": "道路名の吹き出し",
+  "tx_maps_sign_none": "なし",
+  "tx_maps_sign_distance": "距離",
+  "tx_maps_sign_arrow": "矢印"
 }

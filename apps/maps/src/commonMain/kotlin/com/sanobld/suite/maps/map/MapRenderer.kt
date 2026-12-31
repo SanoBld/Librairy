@@ -124,6 +124,8 @@ data class Overlay(
     val turnName: String = "",
     /** The arrow of that turn, shown beside the name. */
     val turnPicture: ImageVector? = null,
+    /** Or how far that turn is. */
+    val turnDistance: String = "",
     /** Points of the road the turn leads to, the best to name first. */
     val turnRoad: List<LatLon> = emptyList(),
     /** What of the screen is under the panels, in pixels: nothing is written there. */
@@ -346,8 +348,13 @@ class MapRenderer(
      */
     private fun DrawScope.signpost(overlay: Overlay, c: MapColors, camera: Camera, lens: Lens?, area: Rect, seen: (LatLon) -> Offset, here: Offset?) {
         val written = sign(overlay.turnName.let { if (it.length > 26) it.take(25) + "…" else it }, c.onChip)
-        // A chip of Material You: the arrow of the turn in its round, then the name
-        val lead = if (overlay.turnPicture == null) 14f * density else 42f * density
+        // A chip of Material You: the name, and before it the arrow or the distance when chosen
+        val far = overlay.turnDistance.takeIf { it.isNotEmpty() && overlay.turnPicture == null }?.let { sign(it, c.onChipMark) }
+        val lead = when {
+            overlay.turnPicture != null -> 42f * density
+            far != null -> far.size.width + 29f * density
+            else -> 16f * density
+        }
         val w = lead + written.size.width + 16f * density
         val h = maxOf(40f * density, written.size.height + 16f * density)
         val room = Rect(overlay.clearStart + 6f * density, overlay.clearTop, size.width - overlay.clearEnd, size.height - overlay.clearBottom)
@@ -375,6 +382,12 @@ class MapRenderer(
                     val board = Rect(centre.x - w / 2, centre.y - h / 2, centre.x + w / 2, centre.y + h / 2)
                     if (!free(board)) continue
                     chip(board, tip, c, overlay.turnPicture)
+                    if (far != null) {
+                        val inset = 5f * density
+                        val pill = Size(far.size.width + 18f * density, board.height - inset * 2)
+                        drawRoundRect(c.chipMark, Offset(board.left + inset, board.top + inset), pill, CornerRadius(pill.height / 2))
+                        drawText(far, topLeft = Offset(board.left + inset + 9f * density, board.center.y - far.size.height / 2f))
+                    }
                     drawText(written, topLeft = Offset(board.left + lead, board.center.y - written.size.height / 2f))
                     return
                 }

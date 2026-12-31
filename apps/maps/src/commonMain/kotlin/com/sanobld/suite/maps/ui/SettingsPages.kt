@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.material.icons.rounded.Signpost
 import com.sanobld.suite.data.SettingsStore
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -228,6 +229,10 @@ fun LookPage(nav: NavController) {
                 SettingChoiceRow(Icons.Rounded.Navigation, tx("maps_color_me"), LineColors.map { ChoiceOption(it, tx("maps_color_$it")) }, value, { settings.put(MapsPrefs.meColor, it) })
             }
             row { Switch(Icons.Rounded.Palette, "maps_tinted", MapsPrefs.tinted) }
+            row {
+                val value by settings.collectAsState(MapsPrefs.signExtra)
+                SettingChoiceRow(Icons.Rounded.Signpost, tx("maps_sign"), listOf("none", "distance", "arrow").map { ChoiceOption(it, tx("maps_sign_$it")) }, value, { settings.put(MapsPrefs.signExtra, it) })
+            }
             row {
                 val value by settings.collectAsState(MapsPrefs.puck)
                 SettingChoiceRow(Icons.Rounded.NearMe, tx("maps_puck"), listOf("arrow", "chevron", "dot").map { ChoiceOption(it, tx("maps_puck_$it")) }, value, { settings.put(MapsPrefs.puck, it) })

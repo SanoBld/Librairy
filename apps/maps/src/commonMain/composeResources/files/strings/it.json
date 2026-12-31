@@ -395,5 +395,9 @@
   "tx_maps_lane_right": "Resti nella corsia di destra",
   "tx_maps_lane_left": "Resti nella corsia di sinistra",
   "tx_maps_lane_middle": "Resti nella corsia centrale"
- }
+ },
+  "tx_maps_sign": "Sul fumetto della via",
+  "tx_maps_sign_none": "Niente",
+  "tx_maps_sign_distance": "Distanza",
+  "tx_maps_sign_arrow": "Freccia"
 }
