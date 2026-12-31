@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.nav
 
+import com.sanobld.suite.maps.data.straightened
 import com.sanobld.suite.maps.data.Step
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -163,6 +164,7 @@ class Navigator(
 
     /** The route with its zones de danger, for those who drive. */
     private suspend fun withZones(route: Route, travel: Travel): Route {
+        if (travel == Travel.Walk) return route.copy(points = straightened(route.points), zones = emptyList())
         if (travel != Travel.Car || !settings.get(MapsPrefs.dangers)) return route.copy(zones = emptyList())
         // Reading the list and laying the zones on a long route take a moment: never on the thread of the screen
         val all = zones ?: try {

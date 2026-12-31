@@ -411,6 +411,18 @@ class LogicTest {
         assertTrue(!com.sanobld.suite.maps.map.crosses(at(60f, 0f), at(60f, 100f), board))
     }
 
+    /** A kerb-side jog is flattened, a real corner is kept, and no point is lost. */
+    @Test
+    fun walkingLinesAreStraightened() {
+        fun at(north: Double, east: Double) = com.sanobld.suite.maps.data.LatLon(48.0 + north / 111_200, 2.0 + east / 74_500)
+        val jog = listOf(at(0.0, 0.0), at(20.0, 0.0), at(21.0, 2.0), at(40.0, 0.0), at(40.0, 40.0))
+        val out = com.sanobld.suite.maps.data.straightened(jog)
+        assertEquals(jog.size, out.size)
+        assertTrue(kotlin.math.abs(out[2].lon - 2.0) < 1e-6)
+        assertEquals(jog[3], out[3])
+        assertEquals(jog[4], out[4])
+    }
+
     @Test
     fun offlineAreas() {
         val area = com.sanobld.suite.maps.data.OfflineArea("Lyon | centre", 45.73, 4.80, 45.79, 4.88, 1234, 1_000_000)
