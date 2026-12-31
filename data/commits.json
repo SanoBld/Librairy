@@ -1,6 +1,24 @@
 {
-  "updated": "2026-12-31T07:16:09Z",
+  "updated": "2026-12-31T10:40:51Z",
   "commits": [
+    {
+      "sha": "98ee0032184d410b9a47ba16e21b9ff84a8ad740",
+      "message": "Merge pull request #35 from SanoBld/claude/project-thread-s0w8c4\n\nReconstruire le site après chaque publication",
+      "date": "2026-12-31T10:40:35Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/98ee0032184d410b9a47ba16e21b9ff84a8ad740",
+      "tags": []
+    },
+    {
+      "sha": "a559d8183b21c3454a1fc5446c80d7bea4d4e29e",
+      "message": "Rebuild the site after every release\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-31T07:18:39Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/a559d8183b21c3454a1fc5446c80d7bea4d4e29e",
+      "tags": []
+    },
     {
       "sha": "084eaff561c1ebeed58d4faa20f1b3e1bf708774",
       "message": "chore: bump version to 1.1.1 [skip ci]",
