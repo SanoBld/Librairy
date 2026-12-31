@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T23:34:32Z",
+  "updated": "2026-12-31T05:13:36Z",
   "stars": 0,
   "releases": [
     {
@@ -37,7 +37,7 @@
         {
           "name": "Calculatrice-iphone.ipa",
           "size": 21953869,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-iphone.ipa"
         },
         {
@@ -73,7 +73,7 @@
         {
           "name": "Calculatrice-linux.deb",
           "size": 111670746,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Calculatrice-linux.deb"
         },
         {
@@ -175,7 +175,7 @@
         {
           "name": "Dictaphone-iphone.ipa",
           "size": 21696700,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Dictaphone-iphone.ipa"
         },
         {
@@ -313,7 +313,7 @@
         {
           "name": "Fichiers-iphone.ipa",
           "size": 22934399,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Fichiers-iphone.ipa"
         },
         {
@@ -451,7 +451,7 @@
         {
           "name": "Horloge-iphone.ipa",
           "size": 22541284,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Horloge-iphone.ipa"
         },
         {
@@ -589,7 +589,7 @@
         {
           "name": "Librairy-iphone.ipa",
           "size": 21543785,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-iphone.ipa"
         },
         {
@@ -667,7 +667,7 @@
         {
           "name": "Librairy-Setup-arm64.exe",
           "size": 104343335,
-          "download_count": 0,
+          "download_count": 1,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.1.0/Librairy-Setup-arm64.exe"
         },
         {
