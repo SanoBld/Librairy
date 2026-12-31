@@ -1,6 +1,51 @@
 {
-  "updated": "2026-12-31T16:31:39Z",
+  "updated": "2026-12-31T17:37:11Z",
   "commits": [
+    {
+      "sha": "21b9e29daefa7ece38dfd8f35d04d4a419867d07",
+      "message": "Merge pull request #41 from SanoBld/claude/project-thread-njgtsk\n\nMap: smooth zoom, fades, calmer voice, spared battery",
+      "date": "2026-12-31T17:36:56Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/21b9e29daefa7ece38dfd8f35d04d4a419867d07",
+      "tags": []
+    },
+    {
+      "sha": "23ed92d67ae0f6dabe2c181b8953efdc73ba02b6",
+      "message": "Map 1.3.2\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T17:27:06Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/23ed92d67ae0f6dabe2c181b8953efdc73ba02b6",
+      "tags": []
+    },
+    {
+      "sha": "2e4a8ef85c03db983f4bfa37fb56b73317bd7ed6",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-31T17:27:06Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/2e4a8ef85c03db983f4bfa37fb56b73317bd7ed6",
+      "tags": []
+    },
+    {
+      "sha": "d37bcdd97006645ea7489bb04839f7d1d2ff474f",
+      "message": "Map: rest the position, compass and music once the app is left\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T17:11:03Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/d37bcdd97006645ea7489bb04839f7d1d2ff474f",
+      "tags": []
+    },
+    {
+      "sha": "c9af56672a0b52d11d27106401baa3c6893ecebc",
+      "message": "Map: smooth zoom held at roundabouts, fades instead of pops, calmer voice, spared battery\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T17:02:59Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c9af56672a0b52d11d27106401baa3c6893ecebc",
+      "tags": []
+    },
     {
       "sha": "18b257ad51e902a26bd0e55f0090b4ea2bb013bf",
       "message": "chore: bump version to 1.3.1 [skip ci]",
