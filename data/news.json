@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "news_1798734234",
+      "type": "update",
+      "title": "Maps v1.3.1",
+      "body": "### Improvements\n- **Map:** the map follows the way you travel: no footpaths at the wheel, cycle lanes on a bicycle, clear paths on foot\n- **Map:** stops have their own sign and colour, with the icon of the place\n- **Map:** the next road is named in a Material You chip; it can be hidden, or show the distance or an arrow\n- **Map:** the turn arrow is white, fills the route and always stays on top\n- **Map:** a new search bar with a single cross, themed buttons and no more shadows\n\n### Fixes\n- **Map:** the road name points at the road to take, never covers your way and no longer jumps about\n- **Map:** convoy: leaving really leaves, and cars find each other again after a lost connection\n- **Map:** walking routes no longer zigzag along every kerb"
+    },
+    {
       "id": "news_1798723099",
       "type": "update",
       "title": "Librairy v1.3.0",
