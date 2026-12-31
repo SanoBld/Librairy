@@ -283,5 +283,19 @@
  "vr.pre": "ベータ",
  "vr.setup": "インストーラー",
  "vr.zip": "ポータブル",
- "vr.version": "バージョン"
+ "vr.version": "バージョン",
+ "library.f5.title": "見つける",
+ "library.f5.text": "GitHub、GitLab、Codeberg、F-Droid を検索するか、アドレスを貼り付けて、ほかのアプリを追加できます。",
+ "library.f6.title": "容量の管理",
+ "library.f6.text": "アプリの容量を確認し、保存されたインストーラーの削除やアンインストールができます。",
+ "library.f7.title": "LastStats",
+ "library.f7.text": "もう一つの自作アプリもリストにあり、独自のリリースから更新されます。",
+ "maps.f4.title": "予定と休憩",
+ "maps.f4.text": "希望に応じて、Android のリマインダー付きの予定ルートと、長距離での休憩の提案。",
+ "maps.f5.title": "分かりやすい交差点",
+ "maps.f5.text": "地図に次の道路名、出口番号、走る車線、実際のラウンドアバウトの出口を表示。",
+ "legal.data.3": "Librairy の「見つける」タブは、検索語を GitHub、GitLab、Codeberg、F-Droid に送信します。",
+ "legal.apps.1": "充電スタンドは、Map が data.gouv.fr の全国リストを参照します。",
+ "help.use.5.q": "ほかのアプリも追加できますか？",
+ "help.use.5.a": "はい、Librairy の「見つける」タブからできます。インストール前に公開者を確認してください。"
 }

@@ -217,7 +217,7 @@
     const badges = (isLatest ? `<span class="rel-badge">${esc(t('releases.latest'))}</span>` : '') +
       (isBeta(rel) ? `<span class="rel-badge">${esc(t('releases.pre'))}</span>` : '');
     const body = (rel.body || '').trim();
-    const assets = (rel.assets || []).filter((a) => !/\.(sha256|sig|blockmap)$/i.test(a.name));
+    const assets = (rel.assets || []).filter((a) => !/\.(sha256|sig|blockmap|log|png)$/i.test(a.name));
 
     const total = assets.reduce((n, a) => n + (a.download_count || 0), 0);
     el.innerHTML = `
