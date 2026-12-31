@@ -17,6 +17,11 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Next version
+
+### Fixes
+- **All apps:** what is new in a version keeps its formatting: highlight, underline, tables, lists and links
+
 ## Weather v1.1.1
 
 ### Fixes

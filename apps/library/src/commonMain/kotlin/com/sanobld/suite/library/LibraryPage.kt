@@ -87,6 +87,7 @@ import com.sanobld.suite.ui.settings.SettingsNote
 import com.sanobld.suite.ui.settings.SettingsPageFrame
 import com.sanobld.suite.ui.settings.SettingsSection
 import com.sanobld.suite.update.PackageKind
+import com.sanobld.suite.update.ReleaseNotes
 import com.sanobld.suite.update.UpdatePlatform
 import com.sanobld.suite.update.VersionList
 import kotlinx.coroutines.launch
@@ -322,6 +323,11 @@ internal fun AppDetails(nav: NavController, id: String, state: Library) {
             MainButton(app, data, state)
         }
         if (!app.inSuite && app != LastStats) SettingsNote(Icons.Rounded.Info, tx("lib_trust"))
+        val news = data.latest(app)?.notes.orEmpty()
+        if (news.isNotBlank()) {
+            GroupTitle(tx("upd_notes"))
+            Tile(first = true, last = true) { Box(Modifier.padding(16.dp)) { ReleaseNotes(news) } }
+        }
         val mine = data.installed[app.id]
         SettingsSection(tx("lib_manage")) {
             if (data.history(app).any { it.version.isNotEmpty() }) {

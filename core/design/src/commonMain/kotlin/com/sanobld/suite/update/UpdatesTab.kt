@@ -104,7 +104,7 @@ internal fun UpdatesContent(modifier: Modifier = Modifier) {
                 }
                 Text(status, style = MaterialTheme.typography.bodyLarge, color = if (state.problem != null) scheme.error else scheme.onSurface)
                 if (release != null && release.notes.isNotBlank()) {
-                    Text(release.notes.trim(), style = MaterialTheme.typography.bodySmall, maxLines = 12, overflow = TextOverflow.Ellipsis)
+                    ReleaseNotes(release.notes)
                 }
                 val progress = state.progress
                 if (progress != null) LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
