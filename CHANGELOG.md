@@ -22,6 +22,11 @@
 ### Improvements
 - **Map:** a softer route colour in the light theme
 
+## Next version
+
+### Fixes
+- **All apps:** what is new in a version keeps its formatting: highlight, underline, tables, lists and links
+
 ## Weather v1.1.1
 
 ### Fixes
