@@ -28,3 +28,8 @@
 .home .project-actions { flex-wrap: wrap; gap: .4rem; }
 .home .project-actions > * { white-space: nowrap; flex: 0 0 auto; }
 @media (max-width: 640px) { .home .project-actions > * { flex: 1 1 100%; justify-content: center; } }
+
+/* long release notes must wrap instead of widening the page on phones */
+.rel-main { width: 100%; min-width: 0; }
+.rel-notes { overflow-wrap: anywhere; }
+.rel-notes table { display: block; max-width: 100%; overflow-x: auto; }

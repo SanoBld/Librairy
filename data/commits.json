@@ -1,6 +1,132 @@
 {
-  "updated": "2026-12-31T05:13:37Z",
+  "updated": "2026-12-31T05:42:53Z",
   "commits": [
+    {
+      "sha": "ea27d901a90b88ce319d81e574b62bb22baca349",
+      "message": "Merge pull request #33 from SanoBld/claude/project-thread-s0w8c4\n\nPublier Map 1.2.0, Librairy 1.1.1 et Weather 1.1.1 (PR 30, 31, 33, 34)",
+      "date": "2026-12-31T05:42:35Z",
+      "author": "SanoBld",
+      "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/ea27d901a90b88ce319d81e574b62bb22baca349",
+      "tags": []
+    },
+    {
+      "sha": "6c743a6c0178e889539bc8bd3aa4ea0d31d287da",
+      "message": "Release Map 1.2.0, Librairy 1.1.1 and Weather 1.1.1\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-31T02:02:48Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/6c743a6c0178e889539bc8bd3aa4ea0d31d287da",
+      "tags": []
+    },
+    {
+      "sha": "2a58dcd816b4dd1e31b6ec2a7271c83eb55f69d1",
+      "message": "Merge branch 'pr34' into claude/project-thread-s0w8c4",
+      "date": "2026-12-31T02:02:48Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/2a58dcd816b4dd1e31b6ec2a7271c83eb55f69d1",
+      "tags": []
+    },
+    {
+      "sha": "1b0c8e2cf687b3bd82ed840ed845e33435070ea4",
+      "message": "Merge branch 'pr31' into claude/project-thread-s0w8c4\n\n# Conflicts:\n#\tCHANGELOG.md",
+      "date": "2026-12-31T02:02:48Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1b0c8e2cf687b3bd82ed840ed845e33435070ea4",
+      "tags": []
+    },
+    {
+      "sha": "c07683553bb4f97d3fc92f8a6b565820b3de854b",
+      "message": "Merge branch 'pr30' into claude/project-thread-s0w8c4",
+      "date": "2026-12-31T02:02:48Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/c07683553bb4f97d3fc92f8a6b565820b3de854b",
+      "tags": []
+    },
+    {
+      "sha": "f43bb125cf9a8b95b195edd2a004ab36d783245a",
+      "message": "Site: let release tables scroll on phones\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV",
+      "date": "2026-12-31T01:36:55Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/f43bb125cf9a8b95b195edd2a004ab36d783245a",
+      "tags": []
+    },
+    {
+      "sha": "40db66ba5094261ff62d31e62b636f305a9d40a1",
+      "message": "Site: update to 1.1.0, fresh screenshots, Map's next features\n\nAlso hide the test logs attached to 1.1.0 and stop the versions page from overflowing on phones.\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ6bCYN29B4jpkZ4oV",
+      "date": "2026-12-31T01:36:43Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/40db66ba5094261ff62d31e62b636f305a9d40a1",
+      "tags": []
+    },
+    {
+      "sha": "e61d0fc07bea9721b6971864010ec1216c84899f",
+      "message": "Weather: focus the town search when there is no town yet\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-31T01:36:25Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/e61d0fc07bea9721b6971864010ec1216c84899f",
+      "tags": []
+    },
+    {
+      "sha": "abc2c5acd39f9cf861e2b37b82e70642770bc9a6",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-73mr4r",
+      "date": "2026-12-31T01:32:34Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/abc2c5acd39f9cf861e2b37b82e70642770bc9a6",
+      "tags": []
+    },
+    {
+      "sha": "fb170ca599126394841748c88e6b6ecf82a629c4",
+      "message": "Map: road name on a signpost, flat route line, clearer colours, exit number in every roundabout\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T01:25:12Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/fb170ca599126394841748c88e6b6ecf82a629c4",
+      "tags": []
+    },
+    {
+      "sha": "8e7c1190c7ac1df2aeb525d0a5c0d7b72d0edf33",
+      "message": "Map: its own direction arrows, roundabouts drawn with their real exit\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T00:49:10Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/8e7c1190c7ac1df2aeb525d0a5c0d7b72d0edf33",
+      "tags": []
+    },
+    {
+      "sha": "16ddc8fe079238aaaec45529f39b03e90ff87a17",
+      "message": "Librairy: a refused request is not shown as a missing file\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-31T00:45:10Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/16ddc8fe079238aaaec45529f39b03e90ff87a17",
+      "tags": []
+    },
+    {
+      "sha": "cc94b31f308f85b4f8aa5eb8669944f8a8fa0306",
+      "message": "Keep the launch logs and pictures out of releases\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpN3Y5x5gibQpntHbsT",
+      "date": "2026-12-31T00:43:17Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/cc94b31f308f85b4f8aa5eb8669944f8a8fa0306",
+      "tags": []
+    },
+    {
+      "sha": "1bdbec4f7635e02b15ee2b8c0afbd11522899b16",
+      "message": "Map: flat map in dense towns, junction kept on screen, exits and lanes, shorter alerts, ranks said in words\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-31T00:43:08Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/1bdbec4f7635e02b15ee2b8c0afbd11522899b16",
+      "tags": []
+    },
     {
       "sha": "c747b2f3a4b8b249609701e8c3232ef8d2897b41",
       "message": "chore: bump version to 1.1.0 [skip ci]",
@@ -8,6 +134,51 @@
       "author": "github-actions[bot]",
       "avatar": "https://avatars.githubusercontent.com/in/15368?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/c747b2f3a4b8b249609701e8c3232ef8d2897b41",
+      "tags": []
+    },
+    {
+      "sha": "3f316e7651a57a8c5586722087e25dbd3be5880f",
+      "message": "Map: steady 3D buildings, closer junctions in town, road name off the junction, softer danger zones\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-30T22:03:52Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/3f316e7651a57a8c5586722087e25dbd3be5880f",
+      "tags": []
+    },
+    {
+      "sha": "8db7431560e433aa10ebc76b8a4c50f60d7a55b9",
+      "message": "Changelog: .msi fix\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-30T21:29:08Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/8db7431560e433aa10ebc76b8a4c50f60d7a55b9",
+      "tags": []
+    },
+    {
+      "sha": "3900ced515c184d3f9f4d451c4185f1d30dbd154",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-73mr4r",
+      "date": "2026-12-30T21:29:08Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/3900ced515c184d3f9f4d451c4185f1d30dbd154",
+      "tags": []
+    },
+    {
+      "sha": "df1a788c3c757208137f711d052b9831410201fd",
+      "message": "Changelog: Map changes wait for the version after 1.1.0\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-30T21:21:28Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/df1a788c3c757208137f711d052b9831410201fd",
+      "tags": []
+    },
+    {
+      "sha": "bcddb5af49c2aa99bc406fc22d8ceb846218b41b",
+      "message": "Merge remote-tracking branch 'origin/main' into claude/project-thread-njgtsk",
+      "date": "2026-12-30T21:21:16Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/bcddb5af49c2aa99bc406fc22d8ceb846218b41b",
       "tags": []
     },
     {
@@ -40,12 +211,57 @@
       "tags": []
     },
     {
+      "sha": "91a05cf906aa38a3cea9c9756e609ed6ca63d2bf",
+      "message": "Librairy: open .msi files with Windows Installer\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpQ9BxWhLQh4dXPqKoJ",
+      "date": "2026-12-30T21:19:36Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/91a05cf906aa38a3cea9c9756e609ed6ca63d2bf",
+      "tags": []
+    },
+    {
       "sha": "251ec4a6f97ae9cda22811a55d0bf6a8cfbf2451",
       "message": "Merge pull request #26 from SanoBld/claude/project-thread-s0w8c4\n\nRéunir les PR 24 à 29 : version par appli, Librairy, site, style, traductions, plateformes",
       "date": "2026-12-30T21:09:59Z",
       "author": "SanoBld",
       "avatar": "https://avatars.githubusercontent.com/u/117576435?v=4",
       "url": "https://github.com/SanoBld/Librairy/commit/251ec4a6f97ae9cda22811a55d0bf6a8cfbf2451",
+      "tags": []
+    },
+    {
+      "sha": "82e60bed15d07eebb33f8fc51c4ff2919617249f",
+      "message": "Map: trial builds can drive a trip without moving (-Pmaps.testDrive=true)\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-30T21:05:43Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/82e60bed15d07eebb33f8fc51c4ff2919617249f",
+      "tags": []
+    },
+    {
+      "sha": "fbf0b17dc2826fb54f275b62b2807d92b789896c",
+      "message": "Map: fast chargers from the national IRVE list, changelog, large screens checked from above\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-30T21:00:11Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/fbf0b17dc2826fb54f275b62b2807d92b789896c",
+      "tags": []
+    },
+    {
+      "sha": "a82cec4491f09b3095511afce73716fe9e2feff1",
+      "message": "Map: saved and scheduled trips, stops on long trips (both opt-in), settings in four pages\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-30T20:37:05Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/a82cec4491f09b3095511afce73716fe9e2feff1",
+      "tags": []
+    },
+    {
+      "sha": "133ac7b9f21cbcc19801e4066a3e8aea12fc48b3",
+      "message": "Map: visible 3D buildings that never hide the way, glowing route, road bubble, calm tilted view from above, rough positions ignored\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01X5ivpPprtvmBvcA9ggMP6u",
+      "date": "2026-12-30T20:31:43Z",
+      "author": "claude",
+      "avatar": "https://avatars.githubusercontent.com/u/81847?v=4",
+      "url": "https://github.com/SanoBld/Librairy/commit/133ac7b9f21cbcc19801e4066a3e8aea12fc48b3",
       "tags": []
     },
     {

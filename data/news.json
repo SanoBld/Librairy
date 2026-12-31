@@ -17,12 +17,6 @@
       "type": "update",
       "title": "Librairy v1.0.0",
       "body": "First version of the suite: seven apps for Android, Windows, Linux, macOS and iPhone, free and without ads.\n\n### Highlights\n- **Librairy:** the main app, which installs the others and keeps them up to date\n- **Calculator:** exact results, scientific mode, history, unit and currency converter, date calculation, bill splitting with a tip\n- **Clock:** alarms, world clock with more than 4,400 cities, timers with your recent durations, stopwatch and Android widgets\n- **Weather:** 16-day forecast, rain for the next two hours, air quality, pollen, alerts, radar and an optional morning forecast on Android\n- **Voice recorder:** background recording, markers, trimming, and transcription done on the device\n- **Files:** explorer with trash, archives, search, space analysis, viewers for documents, pictures and videos, Google Drive, OneDrive and folders synced with the cloud\n- **Map:** places, routes by car, bike, foot and public transport, voice guidance with the position on the lock screen, Android Auto, danger zones, downloadable maps, trip statistics, live sharing and convoy mode (in testing)\n- **Two styles:** Material You or Nothing in every app except Map\n- **Backup:** each app saves and restores its data, and Librairy saves the whole suite at once (Android and computers)\n\n### Improvements\n- **Built-in updates:** each app looks for new versions, takes the file made for your device and keeps the list of older versions\n- **Swipe to delete:** the same gesture everywhere, with \"Undo\"; a small move deletes nothing\n- **Newspaper font:** in the Nothing style, an optional serif for big numbers and titles; the calculator uses it on its keys too\n- **Map:** 3D buildings, brand logos, filters, speed bumps and level crossings, your own places, usual trips and contacts on the map (optional), elevation and shared bikes, natural voices\n- **Ten languages**\n\n### Website\n- Download site with the file recommended for your device and the list of every version"
-    },
-    {
-      "id": "news_1798070400",
-      "type": "info",
-      "title": "La suite Librairy est en préparation",
-      "body": "Calculatrice, horloge, météo, dictaphone, puis fichiers et Map. Les téléchargements ouvriront avec la première version."
     }
   ]
 }
