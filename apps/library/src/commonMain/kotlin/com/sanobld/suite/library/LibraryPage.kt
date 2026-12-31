@@ -245,7 +245,8 @@ private fun status(app: CatalogApp, data: LibraryData): Pair<String, Boolean>? {
         problem != null -> tx(problem) to true
         data.hasUpdate(app) -> tx("upd_available", mapOf("v" to latest)) to false
         mine != null -> tx("lib_installed", mapOf("v" to mine)) to false
-        data.answered && data.history(app).isEmpty() -> tx("lib_no_file") to false
+        // Said only when the source answered: a refusal of GitHub is not a missing file
+        app.source.key in data.releases && data.history(app).isEmpty() -> tx("lib_no_file") to false
         else -> null
     }
 }

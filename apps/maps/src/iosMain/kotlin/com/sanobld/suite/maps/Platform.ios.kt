@@ -203,3 +203,8 @@ actual suspend fun readContacts(): List<Contact> = emptyList()
 
 @Composable
 actual fun rememberContactsAsk(onResult: (Boolean) -> Unit): () -> Unit = { onResult(false) }
+
+actual fun canRemind(): Boolean = false
+actual fun setReminders(reminders: List<Reminder>) {}
+@Composable
+actual fun rememberNotifyAsk(onResult: (Boolean) -> Unit): () -> Unit = { onResult(false) }

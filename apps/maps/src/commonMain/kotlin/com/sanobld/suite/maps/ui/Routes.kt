@@ -118,9 +118,11 @@ internal fun TravelChoice(travel: Travel, onTravel: (Travel) -> Unit) {
 
 /** Under the routes, always in sight: go. */
 @Composable
-internal fun StartBar(onStart: () -> Unit) {
+internal fun StartBar(onStart: () -> Unit, /** Trial builds only. */ onTest: (() -> Unit)? = null) {
     M3PressRow(Modifier.fillMaxWidth(), spacing = 3.dp) {
-        Joined(0, 1, tx("maps_start"), Icons.Rounded.Navigation, onStart, main = true, height = 60.dp)
+        val n = if (onTest != null) 2 else 1
+        Joined(0, n, tx("maps_start"), Icons.Rounded.Navigation, onStart, main = true, height = 60.dp)
+        if (onTest != null) Joined(1, n, tx("maps_test_drive"), Icons.Rounded.PlayArrow, onTest, height = 60.dp)
     }
 }
 
@@ -139,6 +141,8 @@ internal fun RoutesContent(
     weather: Weather? = null,
     /** The relief of the chosen way, on foot or by bike. */
     climb: Climb? = null,
+    /** What stands under the routes: saving the trip, the stops of a long one. */
+    extra: @Composable (Route) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     Group {
@@ -173,6 +177,7 @@ internal fun RoutesContent(
             if (travel == Travel.Car && best != null && best.metres < 1500) Text(tx("maps_walk_instead"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = scheme.tertiary)
             if (travel == Travel.Transit) Text(tx("maps_transit_credit"), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             else if (best != null) {
+                extra(best)
                 if (climb != null) ClimbCard(climb, travel, best.seconds)
                 if (weather != null) Group(Modifier.padding(top = 8.dp)) { WeatherRow(weather, tx("maps_weather_arrival")) }
                 if (best.events.isNotEmpty()) Group(Modifier.padding(top = 8.dp)) { for (e in best.events.take(5)) EventRow(e, e.at, units) }
@@ -273,7 +278,7 @@ private fun Steps(route: Route, units: String) {
         route.steps.forEachIndexed { i, step ->
             val metres = route.along[route.steps.getOrNull(i + 1)?.at ?: route.points.lastIndex] - route.along[step.at]
             Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(step.turn.icon(), null, Modifier.size(24.dp))
+                TurnPicture(step, route, 32.dp)
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(step.text, style = MaterialTheme.typography.bodyMedium)
                     if (metres > 0) Text(distanceText(metres, units), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

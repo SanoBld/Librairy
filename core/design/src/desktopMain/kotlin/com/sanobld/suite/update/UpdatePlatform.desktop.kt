@@ -48,7 +48,9 @@ actual object UpdatePlatform {
         if (kind == PackageKind.WindowsSetup) {
             // An update runs by itself and opens the app again; a first install shows its pages
             val quiet = if (update) listOf("/SILENT", "/SUPPRESSMSGBOXES", "/CLOSEAPPLICATIONS") else emptyList()
-            ProcessBuilder(listOf(path) + quiet).start()
+            // A .msi (other projects of Librairy) is not a program: Windows Installer opens it
+            val command = if (path.endsWith(".msi", ignoreCase = true)) listOf("msiexec", "/i", path) else listOf(path) + quiet
+            ProcessBuilder(command).start()
             if (self) exitProcess(0)
         } else if (os.contains("mac")) {
             Desktop.getDesktop().open(File(path))

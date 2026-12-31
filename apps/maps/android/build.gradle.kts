@@ -6,6 +6,8 @@ plugins {
 }
 
 android {
+    // -Pmaps.testDrive=true makes a trial build, with a button to drive a trip without moving
+    defaultConfig { manifestPlaceholders["testDrive"] = providers.gradleProperty("maps.testDrive").orNull == "true" }
     // Only the JNI library of the voices is used, not its C and C++ faces
     packaging { jniLibs { excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so") } }
     // The car screens and the guidance service run on a simulated Android (Robolectric), without a phone or a car.

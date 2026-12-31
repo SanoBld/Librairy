@@ -283,5 +283,19 @@
  "vr.pre": "Beta",
  "vr.setup": "installer",
  "vr.zip": "portatile",
- "vr.version": "Versione"
+ "vr.version": "Versione",
+ "library.f5.title": "Scopri",
+ "library.f5.text": "Cerca su GitHub, GitLab, Codeberg e F-Droid, o incolla un indirizzo, per aggiungere altre app.",
+ "library.f6.title": "Gestire lo spazio",
+ "library.f6.text": "Vedere quanto occupano le app, eliminare i programmi di installazione conservati e disinstallare.",
+ "library.f7.title": "LastStats",
+ "library.f7.text": "L'altra mia app è nell'elenco e si aggiorna dalle sue versioni.",
+ "maps.f4.title": "Viaggi e soste",
+ "maps.f4.text": "Se vuoi: un viaggio programmato con promemoria su Android e soste suggerite nei lunghi tragitti.",
+ "maps.f5.title": "Incroci chiari",
+ "maps.f5.text": "Nome della prossima strada sulla mappa, numero di uscita, corsie da prendere e uscite reali delle rotonde.",
+ "legal.data.3": "In Librairy la scheda Scopri invia la ricerca a GitHub, GitLab, Codeberg o F-Droid.",
+ "legal.apps.1": "Per le colonnine di ricarica, Map consulta l'elenco nazionale su data.gouv.fr.",
+ "help.use.5.q": "Posso aggiungere un'app da altrove?",
+ "help.use.5.a": "Sì, nella scheda Scopri di Librairy. Controlla chi pubblica il progetto prima di installarlo."
 }

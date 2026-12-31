@@ -283,5 +283,19 @@
  "vr.pre": "测试版",
  "vr.setup": "安装程序",
  "vr.zip": "免安装版",
- "vr.version": "版本"
+ "vr.version": "版本",
+ "library.f5.title": "发现",
+ "library.f5.text": "搜索 GitHub、GitLab、Codeberg 和 F-Droid，或粘贴网址，添加其他应用。",
+ "library.f6.title": "管理存储空间",
+ "library.f6.text": "查看应用占用的空间，清除保留的安装包并卸载。",
+ "library.f7.title": "LastStats",
+ "library.f7.text": "我的另一款应用也在列表中，按它自己的版本更新。",
+ "maps.f4.title": "行程与休息",
+ "maps.f4.text": "可选：在 Android 上带提醒的计划行程，以及长途中的停靠建议。",
+ "maps.f5.title": "清晰的路口",
+ "maps.f5.text": "地图上显示下一条道路名称、出口编号、应走车道和环岛的实际出口。",
+ "legal.data.3": "在 Librairy 中，“发现”标签页会把搜索内容发送给 GitHub、GitLab、Codeberg 或 F-Droid。",
+ "legal.apps.1": "充电桩信息由 Map 向 data.gouv.fr 的全国清单查询。",
+ "help.use.5.q": "可以添加其他来源的应用吗？",
+ "help.use.5.a": "可以，在 Librairy 的“发现”标签页中。安装前请确认项目的发布者。"
 }

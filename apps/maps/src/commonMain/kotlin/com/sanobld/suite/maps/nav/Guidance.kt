@@ -50,7 +50,17 @@ fun progress(route: Route, point: LatLon, from: Int = 0): Progress {
     var end = start
     while (end < last && route.along[end] - route.along[from.coerceIn(0, last)] < 800) end++
     look(start..end)
-    if (best > 60) look(0..last)
+    // Lost around here: looked for along the whole route, taken only if clearly closer, so that a road that
+    // passes near again later (a loop, a way back) does not draw the guidance to it
+    if (best > 60) {
+        val near = Triple(best, index, t)
+        look(0..last)
+        if (near.first - best < 30) {
+            best = near.first
+            index = near.second
+            t = near.third
+        }
+    }
     val done = route.along[index] + (route.along[index + 1] - route.along[index]) * t
     // The next instruction is the first one still ahead; the departure is where one already is
     val ahead = route.steps.indexOfFirst { route.along[it.at.coerceIn(0, route.points.lastIndex)] > done + 1 && it.at > 0 }

@@ -33,6 +33,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -197,6 +198,57 @@ class ScreensTest {
         onNodeWithContentDescription("Vue inclinée").performClick()
         settle()
         shot("driving-flat")
+    }
+
+    /** A trial build drives the trip on screen; the published one has no such button. */
+    @Test
+    fun testDrive() = mapsTest { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        onNodeWithText("Simuler").assertDoesNotExist()
+        Maps.testDrive = true
+        try {
+            ui { c.nav.plan(Goal, from = Start) }
+            ui { c.nav.replan() }
+            onNodeWithText("Simuler").performClick()
+            settle(3000)
+            assertEquals(true, (c.nav.trip.value as Trip.Driving).simulated)
+            shot("test-drive")
+            ui { c.nav.stop() }
+        } finally {
+            Maps.testDrive = false
+        }
+    }
+
+    @Test
+    fun savedTripsAndSettings() = mapsTest { c ->
+        ui { c.nav.settings.put(MapsPrefs.trips, true) }
+        ui { c.nav.plan(Goal, from = Start) }
+        mainClock.autoAdvance = true
+        onNodeWithText("Enregistrer ce trajet").performScrollTo().performClick()
+        mainClock.autoAdvance = false
+        settle()
+        shot("plan-save")
+        onNodeWithText("Valider").performClick()
+        settle()
+        assertEquals(1, c.nav.settings.get(MapsPrefs.plans).size)
+        ui { c.nav.stop() }
+        onNodeWithText("Trajets prévus").assertExists()
+        onNodeWithContentDescription("Paramètres").performClick()
+        settle()
+        shot("settings")
+        onNodeWithText("Trajets").performClick()
+        settle()
+        shot("settings-routes")
+    }
+
+    @Test
+    fun nightNearATurn() = mapsTest(dark = true) { c ->
+        ui { c.nav.plan(Goal, from = Start) }
+        ui { c.nav.start() }
+        val route = (c.nav.trip.value as Trip.Driving).route
+        ui { c.gps.listener!!(Fix(route.points[route.points.size / 2], speed = 9.0, accuracy = 5f)) }
+        settle()
+        shot("driving-night")
     }
 
     @Test
@@ -550,7 +602,7 @@ class TurnTest {
 class SizesTest {
     private fun every(name: String, width: Int, height: Int, fontScale: Float = 1f, dark: Boolean = false, flat: Boolean = false) =
         mapsTest(dark = dark, width = width, height = height, fontScale = fontScale) { c ->
-            if (flat) c.nav.settings.put(MapsPrefs.view, "flat")
+            if (flat) c.nav.settings.put(MapsPrefs.view, "north")
             ui { c.gps.listener!!(Fix(Start.point, heading = 120.0, accuracy = 30f)) }
             shot("size-$name-1home")
             ui { c.nav.plan(Goal, from = Start) }
@@ -570,8 +622,8 @@ class SizesTest {
     @Test fun largeText() = every("text", 360, 740, fontScale = 1.5f)
     @Test fun sideways() = every("side", 740, 360)
     @Test fun square() = every("square", 700, 700)
-    @Test fun tablet() = every("tablet", 800, 1280)
-    // Drawn without a graphics chip here: the large screen is checked flat
+    @Test fun tablet() = every("tablet", 800, 1280, flat = true)
+    // Drawn without a graphics chip here: the large screens are checked from straight above
     @Test fun desktop() = every("desktop", 1440, 900, dark = true, flat = true)
 
     @Test
