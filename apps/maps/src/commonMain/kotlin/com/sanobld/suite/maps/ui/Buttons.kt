@@ -88,7 +88,7 @@ internal fun ControlStack(items: List<ControlItem>, modifier: Modifier = Modifie
             val color by animateColorAsState(if (item.strong) scheme.primaryContainer else scheme.surfaceContainerHigh)
             Surface(
                 Modifier.width(52.dp).height(52.dp + grow * (p - give.value)),
-                shape = shape, color = color, shadowElevation = 4.dp,
+                shape = shape, color = color,
             ) {
                 Box(
                     Modifier.clip(shape).clickable(source, ripple(), role = Role.Button) {

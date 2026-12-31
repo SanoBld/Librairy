@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.Travel
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -217,7 +218,6 @@ internal class Names(private val measurer: TextMeasurer) {
         val brand = brandOf(spot.name, spot.kind.key)
         if (brand != null) {
             val wide = r * 1.15f
-            drawCircle(Color(0x33000000), wide + 1.5f * density, at + Offset(0f, density))
             drawCircle(Color.White, wide + 1.2f * density, at)
             val half = wide * 0.72f
             withTransform({
@@ -233,7 +233,6 @@ internal class Names(private val measurer: TextMeasurer) {
             else drawRoundRect(color, Offset(at.x - radius, at.y - radius + dy), Size(radius * 2, radius * 2), CornerRadius(radius * 0.72f))
         }
         if (brand == null) {
-            shape(r + 1.6f * density, Color(0x33000000), density)
             shape(r + 1.4f * density, c.halo)
             shape(r, container)
             val glyph = glyphs.getOrPut(spot.kind) { spot.kind.icon().outline() }
@@ -275,6 +274,8 @@ internal class Names(private val measurer: TextMeasurer) {
         }
 
         fun name(name: Name, id: TileId) {
+            // At the wheel, footpaths and door numbers are only noise
+            if (c.travel == Travel.Car && (name.foot || name.kind == NameKind.Number)) return
             val p = world(id, name.x, name.y)
             val at = seen(p) ?: return
             if (name.kind != NameKind.Number && name.text in written) return

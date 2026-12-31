@@ -146,7 +146,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
     val step = p.next ?: return
     Surface(
         Modifier.animateContentSize(spring(dampingRatio = 0.8f, stiffness = 500f)),
-        shape = RoundedCornerShape(24.dp), color = scheme.primary, contentColor = scheme.onPrimary, shadowElevation = 6.dp,
+        shape = RoundedCornerShape(24.dp), color = scheme.primary, contentColor = scheme.onPrimary,
     ) {
         AnimatedContent(
             step to trip.rerouting,
@@ -187,7 +187,7 @@ internal fun Banner(trip: Trip.Driving, units: String) {
                         }
                     }
                 }
-                if (!rerouting && shown.lanes.size > 1 && p.toNext < 800) Lanes(shown.lanes)
+                if (!rerouting && shown.side != null && p.toNext < 800) Lanes(shown.lanes)
             }
         }
     }
@@ -215,7 +215,7 @@ private fun Lanes(lanes: List<Lane>) {
 internal fun StreetName(name: String) {
     AnimatedContent(name, Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) { street ->
         Box(Modifier.fillMaxWidth(), Alignment.Center) {
-        if (street.isNotEmpty()) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
+        if (street.isNotEmpty()) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Text(street, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         }
@@ -279,7 +279,7 @@ private fun DangerPill(zone: Zone, done: Double, units: String) {
             scaleY = knock.value
             transformOrigin = TransformOrigin(0f, 0.5f)
         },
-        shape = CircleShape, color = DangerColor, contentColor = Color.White, shadowElevation = 4.dp,
+        shape = CircleShape, color = DangerColor, contentColor = Color.White,
     ) {
         // Once inside, the pill fills as the zone goes by
         Row(
@@ -320,7 +320,7 @@ internal fun SpeedSign(limit: Int?, kmh: Double?, units: String) {
         }
     }
     // One capsule: the limit and the speed side by side, round again when only one is known
-    Surface(Modifier.padding(bottom = 8.dp), shape = CircleShape, color = color, contentColor = ink, shadowElevation = 3.dp) {
+    Surface(Modifier.padding(bottom = 8.dp), shape = CircleShape, color = color, contentColor = ink) {
         Row(Modifier.animateContentSize(spring(dampingRatio = 0.75f, stiffness = 400f)).height(62.dp).padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             if (max != null) Box(
                 Modifier.graphicsLayer {
@@ -357,7 +357,7 @@ private fun Rolling(value: Int, content: @Composable (Int) -> Unit) {
 internal fun DrivingHead(trip: Trip.Driving, units: String, onStop: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.Rounded.Close, tx("maps_stop"), onClick = onStop)
+        RoundButton(Icons.Rounded.Close, tx("maps_stop"), tint = scheme.onPrimary, color = scheme.primary, onClick = onStop)
         Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(durationText(trip.progress.secondsLeft), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.primary, maxLines = 1)
             Text(
@@ -551,7 +551,7 @@ internal fun EventRow(ahead: RoadAhead, metres: Double, units: String) {
 @Composable
 private fun EventPill(next: RoadAhead, done: Double, units: String, short: Boolean, more: Int) {
     Surface(
-        Modifier.padding(bottom = 8.dp), shape = CircleShape, shadowElevation = 4.dp,
+        Modifier.padding(bottom = 8.dp), shape = CircleShape,
         color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -575,7 +575,7 @@ private fun EventPill(next: RoadAhead, done: Double, units: String, short: Boole
 internal fun FasterCard(trip: Trip.Driving, onTake: () -> Unit, onRefuse: () -> Unit) {
     Passing(trip.faster) { faster ->
         Surface(
-            Modifier.padding(bottom = 8.dp).widthIn(max = 300.dp), shape = RoundedCornerShape(22.dp), shadowElevation = 6.dp,
+            Modifier.padding(bottom = 8.dp).widthIn(max = 300.dp), shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ) {
             Column(Modifier.padding(12.dp)) {
@@ -626,7 +626,7 @@ internal fun MusicPill() {
         val playing = track
         if (playing != null || !allowed) Surface(
             if (allowed) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().m3Clickable({ askTrackAccess() }, shape = RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp,
+            shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(playing?.title ?: tx("maps_music_allow"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

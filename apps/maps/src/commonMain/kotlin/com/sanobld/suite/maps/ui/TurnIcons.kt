@@ -178,14 +178,6 @@ fun roundaboutAngle(step: Step, route: Route): Double {
     return (after - before + 540) % 360 - 180
 }
 
-/** The side a step goes to: 1 to the right, -1 to the left, 0 straight on. */
-fun turnSide(step: Step, route: Route): Int = when (step.turn) {
-    Turn.Right, Turn.SlightRight, Turn.SharpRight, Turn.UturnRight, Turn.KeepRight, Turn.ExitRight -> 1
-    Turn.Left, Turn.SlightLeft, Turn.SharpLeft, Turn.UturnLeft, Turn.KeepLeft, Turn.ExitLeft -> -1
-    Turn.Roundabout -> roundaboutAngle(step, route).let { if (it > 30) 1 else if (it < -30) -1 else 0 }
-    else -> 0
-}
-
 /** The picture of a step with, on a roundabout, the number of the exit in its ring. */
 @Composable
 internal fun TurnPicture(step: Step, route: Route, size: Dp, modifier: Modifier = Modifier) {

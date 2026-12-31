@@ -130,7 +130,6 @@ internal fun MapChips(settings: SettingsStore, modifier: Modifier = Modifier) {
             FilterChip(
                 on, { settings.put(MapsPrefs.hidden, if (on) off + f.key else off - f.key) }, { Text(tx("maps_show_${f.key}")) },
                 leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(18.dp)) }) else null,
-                elevation = FilterChipDefaults.filterChipElevation(elevation = 3.dp),
                 colors = FilterChipDefaults.filterChipColors(containerColor = scheme.surfaceContainerHigh, selectedContainerColor = scheme.secondaryContainer),
             )
         }

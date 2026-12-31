@@ -154,7 +154,7 @@ private fun AreaPicker(onClose: () -> Unit) {
         )
         Surface(
             Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp), color = scheme.surfaceContainerHigh, shadowElevation = 4.dp,
+            shape = RoundedCornerShape(24.dp), color = scheme.surfaceContainerHigh,
         ) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Icons.Rounded.Close, tx("maps_close"), onClick = onClose)

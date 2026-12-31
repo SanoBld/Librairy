@@ -80,9 +80,12 @@ fun MarkTile(icon: ImageVector, color: Color, label: String, modifier: Modifier 
 
 /** A round button of the head of a sheet: it turns squarer under the finger. */
 @Composable
-fun RoundButton(icon: ImageVector, label: String, tint: Color = MaterialTheme.colorScheme.onSurfaceVariant, onClick: () -> Unit) {
+fun RoundButton(
+    icon: ImageVector, label: String, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    color: Color = MaterialTheme.colorScheme.secondaryContainer, onClick: () -> Unit,
+) {
     M3MorphSurface(
-        rest = M3Corners.all(20.dp), pressed = M3Corners.all(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        rest = M3Corners.all(20.dp), pressed = M3Corners.all(10.dp), color = color,
         modifier = Modifier.size(40.dp), pressedScale = 0.9f, onClick = onClick,
     ) { Icon(icon, label, Modifier.size(20.dp), tint = tint) }
 }

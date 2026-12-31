@@ -1,5 +1,6 @@
 package com.sanobld.suite.maps.map
 
+import com.sanobld.suite.maps.data.Travel
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -27,8 +28,18 @@ data class MapColors(
     val text: Color, val minorText: Color, val waterText: Color, val halo: Color,
     val route: Color, val routeCasing: Color, val routeOther: Color, val me: Color, val marker: Color, val onMarker: Color,
     val onMe: Color = Color.White,
+    /** The stops on the way. */
+    val stop: Color = marker,
+    val onStop: Color = Color.White,
+    /** How the person is being guided: what that way of going cannot take steps back. Null when not guiding. */
+    val travel: Travel? = null,
     /** The colour of the phone, that warms the marks. */
     val accent: Color = route,
+    /** The chip that names the road to take, in the tones of the phone. */
+    val chip: Color = route,
+    val onChip: Color = Color.White,
+    val chipMark: Color = route,
+    val onChipMark: Color = Color.White,
 ) {
     /** What is written over the colour of the route. */
     val onRoute: Color get() = if (route.red * 0.3f + route.green * 0.6f + route.blue * 0.1f > 0.62f) Color(0xFF10131C) else Color.White
@@ -66,6 +77,19 @@ fun soft(color: Color, lightness: Float = 0.56f): Color {
     return Color.hsl(hue.mod(360f), saturation.coerceIn(0.56f, 0.62f), lightness)
 }
 
+/** The colour of the stops: the theme's hue turned towards a quieter neighbour, well apart from the line and the arrival. */
+fun stopColor(theme: Color, dark: Boolean): Color {
+    val high = maxOf(theme.red, theme.green, theme.blue)
+    val low = minOf(theme.red, theme.green, theme.blue)
+    val spread = high - low
+    val hue = if (spread < 0.04f) 220f else 60f * when (high) {
+        theme.red -> ((theme.green - theme.blue) / spread).mod(6f)
+        theme.green -> (theme.blue - theme.red) / spread + 2f
+        else -> (theme.red - theme.green) / spread + 4f
+    }
+    return Color.hsl((hue - 60f).mod(360f), 0.55f, if (dark) 0.7f else 0.34f)
+}
+
 fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standard, look: MapLook = MapLook()): MapColors {
     val route = lineColor(look.route, dark, scheme)
     val me = lineColor(look.me, dark, scheme)
@@ -100,8 +124,8 @@ fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standa
     val onMe = if (me.red * 0.3f + me.green * 0.6f + me.blue * 0.1f > 0.6f) Color(0xFF14151A) else Color.White
     val tone = scheme.primary
     fun Color.warm(by: Float) = lerp(this, tone, by)
-    val base = if (!look.tinted) plain.copy(onMe = onMe, accent = tone) else plain.copy(
-        onMe = onMe, accent = tone,
+    val base = if (!look.tinted) plain.copy(onMe = onMe, accent = tone, stop = stopColor(tone, dark), onStop = if (dark) Color(0xFF10201C) else Color.White) else plain.copy(
+        onMe = onMe, accent = tone, stop = stopColor(tone, dark), onStop = if (dark) Color(0xFF10201C) else Color.White,
         // The ground takes a breath of the colour of the phone, as the rest of Material You does
         land = plain.land.warm(if (dark) 0.07f else 0.022f), residential = plain.residential.warm(if (dark) 0.08f else 0.032f),
         commercial = lerp(plain.commercial, scheme.tertiaryContainer, 0.3f), industrial = plain.industrial.warm(0.07f),
@@ -111,21 +135,22 @@ fun mapColors(dark: Boolean, scheme: ColorScheme, mode: MapMode = MapMode.Standa
         buildingWall = lerp(plain.buildingWall, scheme.primaryContainer, if (dark) 0.06f else 0.4f).let { if (dark) it else lerp(it, tone, 0.08f) },
         casing = plain.casing.warm(if (dark) 0.04f else 0.08f),
     )
+    val toned = base.copy(chip = scheme.primaryContainer, onChip = scheme.onPrimaryContainer, chipMark = scheme.primary, onChipMark = scheme.onPrimary)
     return when (mode) {
-        MapMode.Standard -> base
+        MapMode.Standard -> toned
         // The roads are glass over the pictures, and the names are white with a dark edge
-        MapMode.Satellite -> base.copy(
+        MapMode.Satellite -> toned.copy(
             road = Color(0x59FFFFFF), secondary = Color(0x66FFFFFF), primary = Color(0x99FFE28A), motorway = Color(0xB3FFB84D),
             path = Color(0x80FFFFFF), rail = Color(0x66FFFFFF), boundary = Color(0xB3FFFFFF),
             text = Color.White, minorText = Color(0xFFE6E6E6), waterText = Color(0xFFCDE9FF), halo = Color(0xCC000000),
         )
         // Public transport stands out, the rest steps back
-        MapMode.Transit -> base.copy(
-            primary = base.road, motorway = lerp(base.road, base.motorway, 0.35f), primaryCasing = base.casing,
-            motorwayCasing = base.casing, rail = if (dark) Color(0xFFB9BDCB) else Color(0xFF5E6278), subway = Color(0xFFA23FC0),
+        MapMode.Transit -> toned.copy(
+            primary = toned.road, motorway = lerp(toned.road, toned.motorway, 0.35f), primaryCasing = toned.casing,
+            motorwayCasing = toned.casing, rail = if (dark) Color(0xFFB9BDCB) else Color(0xFF5E6278), subway = Color(0xFFA23FC0),
         )
-        MapMode.Bike -> base.copy(
-            primary = lerp(base.road, base.primary, 0.4f), motorway = lerp(base.road, base.motorway, 0.4f),
+        MapMode.Bike -> toned.copy(
+            primary = lerp(toned.road, toned.primary, 0.4f), motorway = lerp(toned.road, toned.motorway, 0.4f),
             cycleway = if (dark) Color(0xFF4FD173) else Color(0xFF0F9D45),
         )
     }

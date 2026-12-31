@@ -17,6 +17,20 @@
   Sections, as in LastStats: ### Highlights, ### Improvements, ### Fixes, ### Website.
 -->
 
+## Map v1.3.1
+
+### Improvements
+- **Map:** the map follows the way you travel: no footpaths at the wheel, cycle lanes on a bicycle, clear paths on foot
+- **Map:** stops have their own sign and colour, with the icon of the place
+- **Map:** the next road is named in a Material You chip; it can be hidden, or show the distance or an arrow
+- **Map:** the turn arrow is white, fills the route and always stays on top
+- **Map:** a new search bar with a single cross, themed buttons and no more shadows
+
+### Fixes
+- **Map:** the road name points at the road to take, never covers your way and no longer jumps about
+- **Map:** convoy: leaving really leaves, and cars find each other again after a lost connection
+- **Map:** walking routes no longer zigzag along every kerb
+
 ## v1.3.0
 
 ### Improvements

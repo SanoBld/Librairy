@@ -2,6 +2,9 @@
 
 package com.sanobld.suite.maps.ui
 
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.layout.heightIn
 import com.sanobld.suite.maps.map.CarPin
 import com.sanobld.suite.maps.data.climbOf
@@ -155,8 +158,6 @@ private class Pace {
     }
 }
 
-/** How far past a turn the name of the new road is written, in metres. */
-private const val NAME_AFTER_TURN = 55.0
 
 @Composable
 fun MapsScreen() {
@@ -513,6 +514,7 @@ fun MapsScreen() {
     }
 
     val puck by settings.collectAsState(MapsPrefs.puck)
+    val signExtra by settings.collectAsState(MapsPrefs.signExtra)
     val showContacts by settings.collectAsState(MapsPrefs.contacts)
     var contacts by remember { mutableStateOf(emptyList<PersonPin>()) }
     LaunchedEffect(showContacts, active) {
@@ -530,12 +532,16 @@ fun MapsScreen() {
     val convoy by navigator.convoy.state.collectAsState()
     val showCars by settings.collectAsState(MapsPrefs.convoyCars)
     val showWays by settings.collectAsState(MapsPrefs.convoyWays)
+    // How much of the screen the banner and the sheet cover, so that nothing is written under them
+    var covered by remember { mutableIntStateOf(0) }
+    var coveredBelow by remember { mutableIntStateOf(0) }
     val overlay = Overlay(
         routes = driving?.let { listOf(it.route.points) } ?: planning?.routes?.map { it.points }.orEmpty(),
         chosen = if (driving != null) 0 else planning?.chosen ?: 0,
         passed = driving?.progress?.index ?: 0,
         destination = selected?.point ?: driving?.to?.point ?: planning?.to?.point,
         stops = driving?.via?.map { it.point } ?: planning?.via?.map { it.point }.orEmpty(),
+        stopKinds = (driving?.via ?: planning?.via).orEmpty().map { it.kind },
         people = pins,
         parked = parked?.point,
         found = if (around != null) results.orEmpty().map { it.point } else emptyList(),
@@ -572,13 +578,16 @@ fun MapsScreen() {
             val along = d.route.along
             d.route.slice(Zone(along[at.coerceIn(0, along.lastIndex)] - 30, along[at.coerceIn(0, along.lastIndex)] + 32))
         }.orEmpty(),
-        turnName = driving?.progress?.next?.takeIf { notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
-        turnSide = driving?.progress?.next?.let { turnSide(it, driving.route) } ?: 0,
-        turnAt = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let {
-            // Named a little way down the road it leads to, so that the junction itself stays clear
-            val from = d.route.along[it.at.coerceIn(0, d.route.points.lastIndex)]
-            d.route.slice(Zone(from, (from + NAME_AFTER_TURN).coerceAtMost(d.route.length).coerceAtLeast(from + 1))).last()
-        } },
+        turnName = driving?.progress?.next?.takeIf { signExtra != "off" && notable(it.turn) && driving.progress.toNext < 600 }?.street.orEmpty(),
+        turnPicture = driving?.takeIf { signExtra == "arrow" }?.let { d -> d.progress.next?.takeIf { notable(it.turn) && d.progress.toNext < 600 }?.picture(d.route) },
+        turnDistance = driving?.takeIf { signExtra == "distance" && it.progress.toNext < 600 }?.let { distanceText(it.progress.toNext, units) }.orEmpty(),
+        turnRoad = driving?.let { d -> d.progress.next?.takeIf { d.progress.toNext < 600 && notable(it.turn) }?.let { step ->
+            // Points of the road taken, past the junction and before the next one, the best first
+            val from = d.route.along[(if (step.until >= 0) step.until else step.at).coerceIn(0, d.route.points.lastIndex)]
+            val next = d.route.steps.firstOrNull { it.at > maxOf(step.at, step.until) }?.let { d.route.along[it.at] } ?: d.route.length
+            listOf(48.0, 62.0, 40.0, 90.0, 20.0).filter { from + it <= next }.ifEmpty { listOf((next - from) / 2) }
+                .map { metres -> d.route.slice(Zone(from, (from + metres).coerceAtMost(d.route.length).coerceAtLeast(from + 1))).last() }
+        } }.orEmpty(),
     )
 
     val trafficKey by settings.collectAsState(MapsPrefs.trafficKey)
@@ -595,7 +604,7 @@ fun MapsScreen() {
     val small by Maps.small.collectAsState()
     if (small && driving != null) {
         Box(Modifier.fillMaxSize()) {
-            MapView(map, navigator.tiles, colors, overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false, raised = style == "3d" || style == "auto", adaptive = style == "auto", hidden = hidden, calm = saver,
+            MapView(map, navigator.tiles, colors.copy(travel = driving.travel), overlay, buildings, onTap = {}, onLongPress = {}, modifier = Modifier.fillMaxSize(), marks = false, raised = style == "3d" || style == "auto", adaptive = style == "auto", hidden = hidden, calm = saver,
                 speed = fix?.speed ?: 0.0, guided = driving.takeIf { it.progress.off < 40 }?.let { it.route to it.progress.done })
             SmallBanner(driving, units, Modifier.align(Alignment.TopCenter))
         }
@@ -606,7 +615,13 @@ fun MapsScreen() {
         val wide = maxWidth > 700.dp
         val screen = maxHeight
         MapView(
-            map, navigator.tiles, colors, overlay, buildings,
+            map, navigator.tiles, colors.copy(travel = driving?.travel),
+            with(LocalDensity.current) {
+                // Wide windows have their panels at the side; the round buttons stand on the other one
+                if (wide) overlay.copy(clearStart = 384.dp.toPx(), clearTop = 8.dp.toPx(), clearBottom = 8.dp.toPx(), clearEnd = 72.dp.toPx())
+                else overlay.copy(clearTop = if (driving != null) covered.toFloat() else 60.dp.toPx(), clearBottom = coveredBelow.toFloat(), clearEnd = 72.dp.toPx())
+            },
+            buildings,
             onTap = {
                 layers = false
                 if (picking == null) selected = null
@@ -642,7 +657,8 @@ fun MapsScreen() {
         var bannerHeight by remember { mutableIntStateOf(0) }
         if (driving != null) Column(
             Modifier.align(if (wide) Alignment.TopStart else Alignment.TopCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
-                .padding(12.dp).then(if (wide) Modifier.width(360.dp) else Modifier.fillMaxWidth()),
+                .padding(12.dp).then(if (wide) Modifier.width(360.dp) else Modifier.fillMaxWidth())
+                .onGloballyPositioned { covered = it.boundsInRoot().bottom.toInt() },
         ) {
             Box(Modifier.onSizeChanged { bannerHeight = it.height }) { Banner(driving, units) }
             Column(Modifier.padding(top = 8.dp)) {
@@ -756,7 +772,8 @@ fun MapsScreen() {
                     val offerParking by settings.collectAsState(MapsPrefs.parkingOffer)
                     // One line: how fast, the road one is on, and the parking when the end is near
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                        if (showSpeed) SpeedSign(driving.route.speedAt(driving.progress.index), fix?.speed?.times(3.6), units)
+                        // The limit of the road is the one of cars
+                        if (showSpeed && driving.travel != Travel.Walk) SpeedSign(driving.route.speedAt(driving.progress.index).takeIf { driving.travel == Travel.Car }, fix?.speed?.times(3.6), units)
                         Box(Modifier.weight(1f).padding(horizontal = 6.dp).heightIn(min = 70.dp), Alignment.Center) {
                             StreetName(driving.progress.street)
                         }
@@ -774,7 +791,9 @@ fun MapsScreen() {
         Column(
             if (wide) Modifier.align(if (driving != null) Alignment.BottomStart else Alignment.TopStart)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).padding(12.dp).width(360.dp)
-            else Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+            else Modifier.align(Alignment.BottomCenter).fillMaxWidth().onGloballyPositioned {
+                coveredBelow = it.findRootCoordinates().size.height - it.boundsInRoot().top.toInt()
+            },
         ) {
             if (!wide) cluster()
             MapSheet(

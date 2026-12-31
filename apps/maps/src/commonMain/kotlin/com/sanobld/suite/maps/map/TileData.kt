@@ -15,7 +15,11 @@ internal enum class Paint {
 internal enum class NameKind { Town, Place, Water, Peak, Shield, Street, Number }
 
 /** A name to write: [x], [y] in tile units, [angle] in degrees for a street. */
-internal class Name(val text: String, val x: Float, val y: Float, val kind: NameKind, val rank: Int, val angle: Float = 0f, val length: Float = 0f)
+internal class Name(
+    val text: String, val x: Float, val y: Float, val kind: NameKind, val rank: Int, val angle: Float = 0f, val length: Float = 0f,
+    /** A way no car takes: a passage, a footpath, a flight of steps. */
+    val foot: Boolean = false,
+)
 
 /** A place of the map: shop, station, museum... [x], [y] in tile units. */
 internal class Spot(val name: String, val kind: PlaceKind, val x: Float, val y: Float, val rank: Int)
@@ -205,5 +209,5 @@ private fun name(layer: String, f: MvtFeature, k: Float): Name? {
         "secondary", "tertiary" -> 2
         else -> 3
     }
-    return Name(text, x, y, NameKind.Street, rank, angle, kotlin.math.sqrt(best) * k)
+    return Name(text, x, y, NameKind.Street, rank, angle, kotlin.math.sqrt(best) * k, foot = kind == "path" || kind == "pedestrian")
 }

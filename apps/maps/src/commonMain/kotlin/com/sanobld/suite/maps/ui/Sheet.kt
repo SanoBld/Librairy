@@ -167,7 +167,6 @@ fun MapSheet(
         modifier,
         shape = if (wide) RoundedCornerShape(28.dp) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         color = scheme.surfaceContainerLow,
-        shadowElevation = 8.dp,
     ) {
         Column(Modifier.fillMaxWidth().then(bars)) {
             Column(
