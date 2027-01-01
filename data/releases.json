@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T23:12:54Z",
+  "updated": "2027-01-01T05:37:36Z",
   "stars": 0,
   "releases": [
     {
@@ -31,7 +31,7 @@
         {
           "name": "Calculatrice-android.apk",
           "size": 9507787,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Calculatrice-android.apk"
         },
         {
@@ -535,7 +535,7 @@
         {
           "name": "Librairy-android.apk",
           "size": 9643667,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Librairy-android.apk"
         },
         {
@@ -769,7 +769,7 @@
         {
           "name": "Meteo-android-arm64.apk",
           "size": 10955336,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/v1.3.0/Meteo-android-arm64.apk"
         },
         {
@@ -929,7 +929,7 @@
         {
           "name": "Meteo-iphone.ipa",
           "size": 23648364,
-          "download_count": 6,
+          "download_count": 8,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/weather-v1.1.1/Meteo-iphone.ipa"
         },
         {
@@ -1041,7 +1041,7 @@
         {
           "name": "Map-android-arm64.apk",
           "size": 37163655,
-          "download_count": 1,
+          "download_count": 2,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/maps-v1.3.2/Map-android-arm64.apk"
         },
         {
