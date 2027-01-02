@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T23:17:44Z",
+  "updated": "2027-01-02T05:00:35Z",
   "stars": 0,
   "releases": [
     {
@@ -929,7 +929,7 @@
         {
           "name": "Meteo-iphone.ipa",
           "size": 23648364,
-          "download_count": 10,
+          "download_count": 11,
           "browser_download_url": "https://github.com/SanoBld/Librairy/releases/download/weather-v1.1.1/Meteo-iphone.ipa"
         },
         {
